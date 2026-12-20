@@ -17,7 +17,8 @@ import org.slf4j.LoggerFactory;
  * The settings file, config/presentation-tweaks.properties: one line per switch, {@code key=true} or
  * {@code key=false}. A missing key counts as on. The first time the game starts the file is written with every
  * switch, so the switches can be found and changed by hand; later only keys that are missing are added and the
- * player's own values stay. Whenever the mod writes the file it writes it anew, so comment lines added by hand are
+ * player's own values stay. A switch that came over from Convenience Tweaks starts with the value that mod's file
+ * holds for it ({@link #fromConvenienceTweaks}). Whenever the mod writes the file it writes it anew, so comment lines added by hand are
  * not kept. The file is read and written as UTF-8, and a backslash in a hand-added line survives a rewrite.
  * A file that cannot be read (a broken {@code \\u} escape, say) is left alone: the switches count as on and the
  * file is only written again when a switch is changed in the game.
@@ -53,7 +54,24 @@ public final class TweaksSettings {
         write(p);
     }
 
-    /** Adds the keys that are not in the file yet, switched on ({@link Tweaks#defaultValue}). */
+    /**
+     * The value config/convenience-tweaks.properties holds for a key, or null when that file or the key is not
+     * there or the file cannot be read. For the switches that came over from Convenience Tweaks: that mod keeps
+     * lines it no longer knows, so the old value is still there after it was updated. The file is only read.
+     */
+    static String fromConvenienceTweaks(String key) {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("convenience-tweaks.properties");
+        if (!Files.isRegularFile(file)) return null;
+        try {
+            Properties old = new Properties();
+            old.load(new StringReader(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)));
+            return old.getProperty(key);
+        } catch (IOException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Adds the keys that are not in the file yet, with {@link Tweaks#defaultValue}. */
     static synchronized void writeMissing(List<String> keys) {
         Properties p = load();
         boolean missing = false;

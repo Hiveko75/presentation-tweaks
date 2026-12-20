@@ -16,7 +16,8 @@ import net.minecraft.network.chat.MutableComponent;
 /**
  * The settings screen, built on the game's own options screen (the one Video Settings uses): a title, one wide
  * button per switch in a list that scrolls when the window is short, and Done. Each button's tooltip says what the
- * switch does. A change is written to the settings file and used at once. A switch whose tweak cannot work here is
+ * switch does. A button that names what its tweak takes away shows OFF while the tweak is on
+ * ({@link Tweaks#SHOWN_INVERTED}). A change is written to the settings file and used at once. A switch whose tweak cannot work here is
  * greyed out with the reason ({@link Tweaks#unavailable}). Opened from Mod Menu's Configure button
  * ({@link ModMenuEntry}). Only the game's own widgets are used, so the screen follows resource packs.
  * <p>
@@ -47,7 +48,10 @@ public class TweaksScreen extends OptionsSubScreen {
     }
 
     private static Component label(String key) {
-        Component value = Tweaks.isOn(key) ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+        boolean on = Tweaks.isOn(key);
+        // a button that names what the tweak removes shows OFF while the tweak is on
+        if (Tweaks.SHOWN_INVERTED.contains(key)) on = !on;
+        Component value = on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
         return CommonComponents.optionNameValue(Component.translatable("presentation-tweaks.option." + key), value);
     }
 

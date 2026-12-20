@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Glowing armor trims",
   "presentation-tweaks.option.glowing_trims.tooltip": "Armor trims are drawn at full brightness, so they stay bright in the dark.",
+  "presentation-tweaks.option.clean_name_tags": "Name tag background",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Name tags are drawn without their dark background, only the text.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Own effect particles",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Your own potion effect particles are not drawn in first person. Other players, and you in third person, still show them.",
   "presentation-tweaks.unavailable.other_mod": "Off: %s is installed and does the same."
 }

@@ -3,7 +3,7 @@
   "id": "presentation-tweaks",
   "version": "${version}",
   "name": "Presentation Tweaks",
-  "description": "Small changes to how the game looks, each with its own switch. So far: armor trims drawn at full brightness, so they stay bright in the dark. The sister mod of Convenience Tweaks, which holds the tweaks that change how the game is used.",
+  "description": "Small changes to how the game looks, each with its own switch: armor trims at full brightness, name tags without their dark background, and no potion effect particles of your own in first person. The sister mod of Convenience Tweaks, which holds the tweaks that change how the game is used.",
   "authors": ["Hiveko"],
   "contact": {
     "sources": "https://github.com/Hiveko75/presentation-tweaks",

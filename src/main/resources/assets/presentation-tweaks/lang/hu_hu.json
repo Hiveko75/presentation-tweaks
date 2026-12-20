@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Világító páncéldíszek",
   "presentation-tweaks.option.glowing_trims.tooltip": "A páncéldíszek teljes fényerővel jelennek meg, így sötétben is világosak maradnak.",
+  "presentation-tweaks.option.clean_name_tags": "Névtábla háttere",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "A névtáblák sötét háttér nélkül, csak a szöveggel látszanak.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Saját állapothatások",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "A saját állapothatásaid örvénye belső nézetben nem látszik; a hatások ugyanúgy működnek. A többi játékosnál, és nálad külső nézetben, továbbra is megjelenik.",
   "presentation-tweaks.unavailable.other_mod": "Kikapcsolva: a(z) %s telepítve van, és ugyanezt csinálja."
 }

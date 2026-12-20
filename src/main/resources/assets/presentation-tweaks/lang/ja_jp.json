@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "光る防具の装飾",
   "presentation-tweaks.option.glowing_trims.tooltip": "防具の装飾を最大の明るさで描画するので、暗い場所でも明るく見えます。",
+  "presentation-tweaks.option.clean_name_tags": "名札の背景",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "ネームタグを暗い背景なしで、文字だけ表示します。",
+  "presentation-tweaks.option.hide_own_effect_particles": "自分の効果のパーティクル",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "自分のポーション効果のパーティクルを一人称視点では表示しません。ほかのプレイヤーや三人称視点の自分には表示されます。",
   "presentation-tweaks.unavailable.other_mod": "オフ: %s が入っていて、同じことをします。"
 }

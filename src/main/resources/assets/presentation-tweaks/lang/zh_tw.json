@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "發光的盔甲紋樣",
   "presentation-tweaks.option.glowing_trims.tooltip": "盔甲紋樣以最大亮度繪製，在黑暗中也保持明亮。",
+  "presentation-tweaks.option.clean_name_tags": "名稱標籤背景",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "名稱標籤不再繪製深色背景，只顯示文字。",
+  "presentation-tweaks.option.hide_own_effect_particles": "自身效果粒子",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "第一人稱視角下不繪製你自己的藥水效果粒子。其他玩家以及第三人稱視角下的你仍會顯示。",
   "presentation-tweaks.unavailable.other_mod": "已關閉：已安裝%s，它有相同的功能。"
 }

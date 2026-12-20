@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Svítící ornamenty zbroje",
   "presentation-tweaks.option.glowing_trims.tooltip": "Ornamenty zbroje se vykreslují s plným jasem, takže zůstávají jasné i ve tmě.",
+  "presentation-tweaks.option.clean_name_tags": "Pozadí jmenovek",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Jmenovky se vykreslují bez tmavého pozadí, jen text.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Částice tvých účinků",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Částice tvých vlastních efektů lektvarů se z pohledu první osoby nevykreslují. Ostatní hráči, a ty z pohledu třetí osoby, je ukazují dál.",
   "presentation-tweaks.unavailable.other_mod": "Vypnuto: je nainstalován %s, který dělá totéž."
 }

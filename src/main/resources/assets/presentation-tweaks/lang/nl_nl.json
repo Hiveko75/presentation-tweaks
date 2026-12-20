@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Lichtgevende harnasversieringen",
   "presentation-tweaks.option.glowing_trims.tooltip": "Harnasversieringen worden op volle helderheid getekend en blijven dus ook in het donker helder.",
+  "presentation-tweaks.option.clean_name_tags": "Achtergrond van namen",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Naamkaartjes worden zonder donkere achtergrond getekend, alleen de tekst.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Eigen effectdeeltjes",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "De deeltjes van je eigen drankeffecten worden in de eerste persoon niet getekend. Andere spelers, en jij in de derde persoon, tonen ze nog wel.",
   "presentation-tweaks.unavailable.other_mod": "Uit: %s is geïnstalleerd en doet hetzelfde."
 }

@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Leuchtende Rüstungsbesätze",
   "presentation-tweaks.option.glowing_trims.tooltip": "Rüstungsbesätze werden mit voller Helligkeit gezeichnet und bleiben so auch im Dunkeln hell.",
+  "presentation-tweaks.option.clean_name_tags": "Namenshintergrund",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Namensschilder werden ohne ihren dunklen Hintergrund gezeichnet, nur der Text.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Eigene Effektpartikel",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Die Partikel deiner eigenen Trankeffekte werden in der Ego-Perspektive nicht gezeichnet. Andere Spieler und du in der Außenansicht zeigen sie weiterhin.",
   "presentation-tweaks.unavailable.other_mod": "Aus: %s ist installiert und macht dasselbe."
 }

@@ -4,6 +4,8 @@
   "plugin": "io.github.hiveko.presentationtweaks.MixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "nametags.NameTagBackgroundMixin",
+    "particles.OwnEffectParticlesMixin",
     "trims.GlowingTrimsMixin"
   ],
   "injectors": {

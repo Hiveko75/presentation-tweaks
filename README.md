@@ -7,8 +7,9 @@ Fabric Loader.
 It is the sister mod of [Convenience Tweaks](https://github.com/Hiveko75/convenience-tweaks): that one holds the
 tweaks that change how the game is used, this one the tweaks that only change how it looks.
 
-State on 20 Dec 2026: the code is written and checked against the game files of every version, but no jar has
-been built and nothing has been tried in the game yet.
+State on 20 Dec 2026: a first test build with the glowing trims switch alone was tried in the game and worked. The
+two switches that came over from Convenience Tweaks afterwards are checked against the game files of every
+version, but not built here yet.
 
 ## The tweaks
 
@@ -17,15 +18,25 @@ Every switch is on at first.
 | Switch | What it does |
 |---|---|
 | `glowing_trims` | Armor trims are drawn at full brightness, so they stay bright in the dark while the armor under them darkens as usual. For all worn armor: players, mobs and armor stands. |
+| `clean_name_tags` | Name tags are drawn without their dark background, only the text. Chat and text displays keep the game's text background setting. |
+| `hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
+
+The last two came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
+name tag stay in Convenience Tweaks.
 
 ## Settings
 
 Mod Menu's Configure button opens the settings screen (Mod Menu is optional; without it there is no button). It is
 the game's own options screen, the one Video Settings uses, with one button per switch and a tooltip that says what
-the switch does. A change there counts at once.
+the switch does. A change there counts at once. Two buttons name what the tweak takes away and show OFF while the
+tweak is on: Name tag background (`clean_name_tags`) and Own effect particles (`hide_own_effect_particles`).
 
 The switches are also in `config/presentation-tweaks.properties`, written with every switch the first time the game
 starts. A change made in the file by hand counts after a restart.
+
+The two switches from Convenience Tweaks keep what was set there: the first time this mod writes them to its own
+file, it takes their values from `config/convenience-tweaks.properties` if that file names them (so a switch that
+was off stays off). After that only this mod's file counts. The other file is only read, never changed.
 
 Texts in English, Hungarian, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Czech, Dutch, Russian,
 Ukrainian, Turkish, Japanese, Korean and Chinese (simplified and traditional), with the game's own words for its
@@ -39,6 +50,9 @@ with the reason in the tooltip. Checked by mod id (read from each mod's own file
 - Glowing trims: Glowing Trims by MinionDude19 (`glowing-trims`) and Glowing Trims Mod by terex-mint
   (`glowing_trims`). Both change the same light value, so with two of them the one applied last would overrule the
   other's setting.
+
+The other two switches have no such list. Next to an older Convenience Tweaks build that still has the two
+switches, both mods hook the same place and the tweak is on while either mod has it on.
 
 With shaders the trim is handed to the shader pack with the full light value; how the pack shows it has not been
 looked at in the game yet.
@@ -58,6 +72,17 @@ the place the wearer stands in. The mod replaces that value with the game's "ful
 The idea comes from the [Glowing Trims](https://modrinth.com/mod/glowingtrims) mod by MinionDude19; the code here
 is written anew.
 
+## Where the other two hook in
+
+| Switch | Minecraft | Where |
+|---|---|---|
+| `clean_name_tags` | 26.4, 26.3, 26.2 | `SubmitNodeCollection.submitNameTag`: the background opacity it reads becomes 0 |
+| | 26.1.2, 1.21.11 | `NameTagFeatureRenderer.Storage.add`: the same read |
+| | 1.21, 1.21.1 | `EntityRenderer.renderNameTag`: the same read |
+| `hide_own_effect_particles` | all | `LivingEntity.tickEffects`: the particle is not added for your own player in first person |
+
+Both are the code Convenience Tweaks had, moved over unchanged.
+
 ## Building
 
 GitHub Actions: *Build* builds every jar; *Release* builds them and publishes a release with the version's
@@ -70,7 +95,8 @@ bash .github/mc-gradle.sh 26.4 build -Pmc=26.4   # 26.4 needs a newer Loom and G
 ./gradlew -p mc1.21.1 build      # -> mc1.21.1/build/libs
 ```
 
-Sources: `src/main/java` (every version) and `platform/mc<version>/` (that version only). The build files, the
+Sources: `src/main/java` (every version) and `platform/mc<version>/` (that version only). The hooks use MixinExtras,
+which Fabric Loader brings along. The build files, the
 settings file code and the settings screen are taken over from Convenience Tweaks.
 
 ## Licence

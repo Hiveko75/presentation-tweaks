@@ -1,6 +1,7 @@
 package io.github.hiveko.presentationtweaks;
 
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.network.chat.Component;
 
@@ -10,11 +11,18 @@ import net.minecraft.network.chat.Component;
  * the game starts). The sister mod Convenience Tweaks holds the tweaks that change how the game is used.
  * <ul>
  *   <li>{@code glowing_trims}: armor trims are drawn with the full light value, so they stay bright in the dark
- *       ({@code mixin.trims}).</li>
+ *       ({@code mixin.trims});</li>
+ *   <li>{@code clean_name_tags}: name tags are drawn without their dark background ({@code mixin.nametags});</li>
+ *   <li>{@code hide_own_effect_particles}: your own potion effect particles are not drawn in first person
+ *       ({@code mixin.particles}).</li>
  * </ul>
+ * The last two came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
+ * {@link #defaultValue}.
  */
 public final class Tweaks {
     public static final String GLOWING_TRIMS = "glowing_trims";
+    public static final String CLEAN_NAME_TAGS = "clean_name_tags";
+    public static final String HIDE_OWN_EFFECT_PARTICLES = "hide_own_effect_particles";
 
     /**
      * The light value of full block light and full sky light (15 and 15, as the game packs them): what the game
@@ -22,11 +30,22 @@ public final class Tweaks {
      */
     public static final int FULL_BRIGHT = 0xF000F0;
 
-    /** All switches, in the order they are written to the settings file. */
-    public static final List<String> KEYS = List.of(GLOWING_TRIMS);
+    /** All switches, in the order they are written to the settings file and shown on the settings screen. */
+    public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES);
+
+    /**
+     * Switches whose button names what the tweak takes away ("Name tag background", "Own effect particles"): the
+     * button shows OFF while the tweak is on. The settings file always holds the tweak's own state.
+     */
+    public static final Set<String> SHOWN_INVERTED = Set.of(CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES);
+
+    /** Switches that Convenience Tweaks had before; its settings file is asked once for their value. */
+    private static final Set<String> FROM_CONVENIENCE_TWEAKS = Set.of(CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES);
 
     private static volatile boolean loaded;
     private static volatile boolean glowingTrims;
+    private static volatile boolean cleanNameTags;
+    private static volatile boolean hideOwnEffectParticles;
 
     private Tweaks() {}
 
@@ -36,13 +55,38 @@ public final class Tweaks {
         return glowingTrims;
     }
 
-    /** The current value of a switch, by its key. */
-    public static boolean isOn(String key) {
-        return GLOWING_TRIMS.equals(key) && glowingTrims();
+    /** Whether name tags are drawn without their background. Asked for every name tag that is drawn. */
+    public static boolean cleanNameTags() {
+        if (!loaded) reload();
+        return cleanNameTags;
     }
 
-    /** The value a switch has when the settings file does not name it. */
+    /** Whether your own effect particles are left out in first person. Asked when the game spawns one. */
+    public static boolean hideOwnEffectParticles() {
+        if (!loaded) reload();
+        return hideOwnEffectParticles;
+    }
+
+    /** The current value of a switch, by its key. */
+    public static boolean isOn(String key) {
+        return switch (key) {
+            case GLOWING_TRIMS -> glowingTrims();
+            case CLEAN_NAME_TAGS -> cleanNameTags();
+            case HIDE_OWN_EFFECT_PARTICLES -> hideOwnEffectParticles();
+            default -> false;
+        };
+    }
+
+    /**
+     * The value a switch gets when the settings file does not name it yet: on, except that a switch which came over
+     * from Convenience Tweaks takes the value that mod's settings file still holds for it. The value is then written
+     * to this mod's own file, so the other file is asked only once per switch.
+     */
     public static String defaultValue(String key) {
+        if (FROM_CONVENIENCE_TWEAKS.contains(key)) {
+            String old = TweaksSettings.fromConvenienceTweaks(key);
+            if (old != null && "false".equalsIgnoreCase(old.trim())) return "false";
+        }
         return "true";
     }
 
@@ -65,6 +109,8 @@ public final class Tweaks {
     public static synchronized void reload() {
         TweaksSettings.writeMissing(KEYS);
         glowingTrims = read(GLOWING_TRIMS);
+        cleanNameTags = read(CLEAN_NAME_TAGS);
+        hideOwnEffectParticles = read(HIDE_OWN_EFFECT_PARTICLES);
         loaded = true;
     }
 

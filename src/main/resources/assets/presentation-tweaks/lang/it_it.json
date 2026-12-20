@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Ornamenti delle armature luminosi",
   "presentation-tweaks.option.glowing_trims.tooltip": "Gli ornamenti delle armature sono disegnati alla massima luminosità e restano chiari anche al buio.",
+  "presentation-tweaks.option.clean_name_tags": "Sfondo delle targhette",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Le targhette dei nomi sono disegnate senza lo sfondo scuro, solo il testo.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Particelle dei tuoi effetti",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Le particelle dei tuoi effetti di pozione non vengono disegnate in prima persona. Gli altri giocatori, e tu in terza persona, le mostrano ancora.",
   "presentation-tweaks.unavailable.other_mod": "Disattivato: %s è installato e fa la stessa cosa."
 }

@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Enfeites de armadura brilhantes",
   "presentation-tweaks.option.glowing_trims.tooltip": "Os enfeites de armadura são desenhados com brilho máximo e continuam claros no escuro.",
+  "presentation-tweaks.option.clean_name_tags": "Fundo das etiquetas",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "As etiquetas de nome aparecem sem o fundo escuro, só o texto.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Partículas dos efeitos",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "As partículas dos seus próprios efeitos de poção não aparecem em primeira pessoa. Outros jogadores, e você em terceira pessoa, continuam mostrando.",
   "presentation-tweaks.unavailable.other_mod": "Desligado: %s está instalado e faz o mesmo."
 }

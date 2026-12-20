@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Parlayan zırh süslemeleri",
   "presentation-tweaks.option.glowing_trims.tooltip": "Zırh süslemeleri tam parlaklıkta çizilir, böylece karanlıkta da parlak kalır.",
+  "presentation-tweaks.option.clean_name_tags": "Ad etiketi arka planı",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Ad etiketleri koyu arka planı olmadan, yalnızca metin olarak çizilir.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Efekt parçacıklarım",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Kendi iksir etkilerinin parçacıkları birinci şahıs görünümünde çizilmez. Diğer oyuncular ve üçüncü şahıs görünümünde sen, onları göstermeye devam eder.",
   "presentation-tweaks.unavailable.other_mod": "Kapalı: %s yüklü ve aynı işi yapıyor."
 }

@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Świecące zdobienia zbroi",
   "presentation-tweaks.option.glowing_trims.tooltip": "Zdobienia zbroi są rysowane z pełną jasnością, więc pozostają jasne także w ciemności.",
+  "presentation-tweaks.option.clean_name_tags": "Tło plakietek",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Plakietki z nazwami są rysowane bez ciemnego tła, sam tekst.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Cząstki twoich efektów",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Cząstki twoich własnych efektów mikstur nie są rysowane w widoku z pierwszej osoby. Inni gracze, a także ty w widoku z trzeciej osoby, nadal je pokazują.",
   "presentation-tweaks.unavailable.other_mod": "Wyłączone: zainstalowano %s, który robi to samo."
 }

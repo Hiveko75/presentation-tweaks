@@ -2,5 +2,9 @@
   "presentation-tweaks.title": "Presentation Tweaks",
   "presentation-tweaks.option.glowing_trims": "Светящаяся отделка брони",
   "presentation-tweaks.option.glowing_trims.tooltip": "Отделка брони рисуется с полной яркостью и остаётся яркой даже в темноте.",
+  "presentation-tweaks.option.clean_name_tags": "Фон бирок",
+  "presentation-tweaks.option.clean_name_tags.tooltip": "Таблички с именами рисуются без тёмного фона, только текст.",
+  "presentation-tweaks.option.hide_own_effect_particles": "Частицы на себе",
+  "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Частицы ваших собственных эффектов зелий не рисуются в виде от первого лица. У других игроков и у вас в виде от третьего лица они остаются.",
   "presentation-tweaks.unavailable.other_mod": "Выключено: установлен %s, он делает то же самое."
 }
