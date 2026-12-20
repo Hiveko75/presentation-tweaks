@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Las etiquetas de nombre se dibujan sin su fondo oscuro, solo el texto.",
   "presentation-tweaks.option.hide_own_effect_particles": "Tus partículas de efecto",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Las partículas de tus propios efectos de poción no se dibujan en primera persona. Los demás jugadores, y tú en tercera persona, las siguen mostrando.",
+  "presentation-tweaks.option.tight_fire": "Sin fuego flotante",
+  "presentation-tweaks.option.tight_fire.tooltip": "El fuego sobre un bloque bajo o estrecho, como una losa, se dibuja pegado al bloque en lugar de flotar en el aire. Al cambiarlo, el mundo se vuelve a dibujar.",
   "presentation-tweaks.unavailable.other_mod": "Desactivado: %s está instalado y hace lo mismo."
 }

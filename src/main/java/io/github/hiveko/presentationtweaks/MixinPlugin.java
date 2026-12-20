@@ -9,7 +9,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
  * Leaves a tweak's mixins out when a mod that clashes with it is installed ({@link Overlaps}): glowing trims with
- * another glowing trims mod. Every other tweak is applied whatever else is installed.
+ * another glowing trims mod, no floating fire with Tightfire. Every other tweak is applied whatever else is
+ * installed.
  */
 public class MixinPlugin implements IMixinConfigPlugin {
     @Override
@@ -24,6 +25,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.contains(".mixin.trims.")) return Overlaps.installed(Overlaps.GLOWING_TRIMS) == null;
+        if (mixinClassName.contains(".mixin.fire.")) return Overlaps.installed(Overlaps.TIGHT_FIRE) == null;
         return true;
     }
 

@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Le targhette dei nomi sono disegnate senza lo sfondo scuro, solo il testo.",
   "presentation-tweaks.option.hide_own_effect_particles": "Particelle dei tuoi effetti",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Le particelle dei tuoi effetti di pozione non vengono disegnate in prima persona. Gli altri giocatori, e tu in terza persona, le mostrano ancora.",
+  "presentation-tweaks.option.tight_fire": "Niente fuoco sospeso",
+  "presentation-tweaks.option.tight_fire.tooltip": "Il fuoco su un blocco basso o sottile, come una lastra, è disegnato a contatto con il blocco invece di restare sospeso in aria. Quando cambi l'opzione il mondo viene ridisegnato.",
   "presentation-tweaks.unavailable.other_mod": "Disattivato: %s è installato e fa la stessa cosa."
 }

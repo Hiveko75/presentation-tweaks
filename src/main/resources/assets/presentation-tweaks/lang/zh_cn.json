@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "名称标签不再绘制深色背景，只显示文字。",
   "presentation-tweaks.option.hide_own_effect_particles": "自身效果粒子",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "第一人称视角下不绘制你自己的药水效果粒子。其他玩家以及第三人称视角下的你仍会显示。",
+  "presentation-tweaks.option.tight_fire": "火不悬空",
+  "presentation-tweaks.option.tight_fire.tooltip": "台阶等较矮或较窄方块上的火会紧贴方块绘制，而不是悬在空中。切换时会重新绘制世界。",
   "presentation-tweaks.unavailable.other_mod": "已关闭：已安装%s，它有相同的功能。"
 }

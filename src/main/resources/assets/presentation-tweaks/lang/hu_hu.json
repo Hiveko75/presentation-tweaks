@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "A névtáblák sötét háttér nélkül, csak a szöveggel látszanak.",
   "presentation-tweaks.option.hide_own_effect_particles": "Saját állapothatások",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "A saját állapothatásaid örvénye belső nézetben nem látszik; a hatások ugyanúgy működnek. A többi játékosnál, és nálad külső nézetben, továbbra is megjelenik.",
+  "presentation-tweaks.option.tight_fire": "Nincs lebegő tűz",
+  "presentation-tweaks.option.tight_fire.tooltip": "Az alacsony vagy keskeny blokkon, például lapon égő tűz a blokkhoz simul, nem lebeg a levegőben. Átkapcsoláskor a világ újrarajzolódik.",
   "presentation-tweaks.unavailable.other_mod": "Kikapcsolva: a(z) %s telepítve van, és ugyanezt csinálja."
 }

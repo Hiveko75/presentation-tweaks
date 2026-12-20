@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Plakietki z nazwami są rysowane bez ciemnego tła, sam tekst.",
   "presentation-tweaks.option.hide_own_effect_particles": "Cząstki twoich efektów",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Cząstki twoich własnych efektów mikstur nie są rysowane w widoku z pierwszej osoby. Inni gracze, a także ty w widoku z trzeciej osoby, nadal je pokazują.",
+  "presentation-tweaks.option.tight_fire": "Bez unoszącego się ognia",
+  "presentation-tweaks.option.tight_fire.tooltip": "Ogień na niskim lub wąskim bloku, na przykład na płycie, jest rysowany przy samym bloku, zamiast unosić się w powietrzu. Po zmianie świat jest rysowany od nowa.",
   "presentation-tweaks.unavailable.other_mod": "Wyłączone: zainstalowano %s, który robi to samo."
 }

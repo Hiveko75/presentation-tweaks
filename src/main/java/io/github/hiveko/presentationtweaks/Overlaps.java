@@ -12,9 +12,12 @@ import net.fabricmc.loader.api.ModContainer;
  * <ul>
  *   <li>glowing trims: the other mods change the same light value. With two of them the later one wins, so a pulse
  *       or an "off" set in the other mod would be overruled by this switch.</li>
+ *   <li>no floating fire: Tightfire gives the fire block its own offset function when the game registers its
+ *       blocks; this mod would replace it, and with the switch off take it away.</li>
  * </ul>
  * Mod ids were read from each mod's fabric.mod.json (20 Dec 2026): Glowing Trims by MinionDude19
- * ({@code glowing-trims}) and Glowing Trims Mod by terex-mint ({@code glowing_trims}). The shown name is taken from
+ * ({@code glowing-trims}), Glowing Trims Mod by terex-mint ({@code glowing_trims}) and Tightfire by AmyMialee
+ * ({@code tightfire}). The shown name is taken from
  * the installed mod itself.
  * <p>
  * Uses no game classes: {@code MixinPlugin} calls it before the mixins are applied. The same code as Convenience
@@ -22,9 +25,11 @@ import net.fabricmc.loader.api.ModContainer;
  */
 public final class Overlaps {
     public static final String GLOWING_TRIMS = "glowing_trims";
+    public static final String TIGHT_FIRE = "tight_fire";
 
     private static final Map<String, List<String>> MODS = Map.ofEntries(
-            Map.entry(GLOWING_TRIMS, List.of("glowing-trims", "glowing_trims")));
+            Map.entry(GLOWING_TRIMS, List.of("glowing-trims", "glowing_trims")),
+            Map.entry(TIGHT_FIRE, List.of("tightfire")));
 
     private Overlaps() {}
 

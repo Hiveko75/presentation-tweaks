@@ -8,8 +8,8 @@ It is the sister mod of [Convenience Tweaks](https://github.com/Hiveko75/conveni
 tweaks that change how the game is used, this one the tweaks that only change how it looks.
 
 State on 20 Dec 2026: a first test build with the glowing trims switch alone was tried in the game and worked. The
-two switches that came over from Convenience Tweaks afterwards are checked against the game files of every
-version, but not built here yet.
+two switches that came over from Convenience Tweaks and the no floating fire switch are checked against the game
+files of every version, but not built and not tried in the game yet.
 
 ## The tweaks
 
@@ -20,8 +20,9 @@ Every switch is on at first.
 | `glowing_trims` | Armor trims are drawn at full brightness, so they stay bright in the dark while the armor under them darkens as usual. For all worn armor: players, mobs and armor stands. |
 | `clean_name_tags` | Name tags are drawn without their dark background, only the text. Chat and text displays keep the game's text background setting. |
 | `hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
+| `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The outline you see when you aim at the fire moves with it. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
 
-The last two came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
+`clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
 
 ## Settings
@@ -51,7 +52,10 @@ with the reason in the tooltip. Checked by mod id (read from each mod's own file
   (`glowing_trims`). Both change the same light value, so with two of them the one applied last would overrule the
   other's setting.
 
-The other two switches have no such list. Next to an older Convenience Tweaks build that still has the two
+- No floating fire: Tightfire by AmyMialee (`tightfire`). It gives the fire block its own shift when the game
+  registers its blocks; this mod would replace that, and take it away with the switch off.
+
+The two switches from Convenience Tweaks have no such list. Next to an older Convenience Tweaks build that still has the two
 switches, both mods hook the same place and the tweak is on while either mod has it on.
 
 With shaders the trim is handed to the shader pack with the full light value; how the pack shows it has not been
@@ -71,6 +75,37 @@ the place the wearer stands in. The mod replaces that value with the game's "ful
 
 The idea comes from the [Glowing Trims](https://modrinth.com/mod/glowingtrims) mod by MinionDude19; the code here
 is written anew.
+
+## How no floating fire works
+
+The game can shift a block's model by an "offset function"; it does so for grass and flowers. While the switch is
+on, every state of the fire block has such a function, and while it is off the states are as the game made them.
+The function looks at the block the fire burns on and returns the room between that block and the fire:
+
+- fire on the ground: down to the top of the block below (half a block on a bottom slab);
+- fire on walls: toward the wall block, on each horizontal axis that has a wall on exactly one side;
+- fire under a ceiling only: up to the underside of the block above.
+
+What it costs:
+
+- Nothing is hooked into the drawing of blocks. Other blocks are not touched, and with the switch off fire takes
+  the game's own path as well.
+- The function runs when a chunk section that holds fire is built again, once per fire block. It looks at one
+  neighbour for fire on the ground and at up to four for fire on walls; a full block ends the check at once.
+- Nothing runs per frame, except for the outline while your crosshair's ray passes a fire block.
+- Sodium asks for the same offset when it builds chunks (read in its block renderer for all six versions), so it
+  needs nothing extra.
+
+The outline moves only in the game's own (client) world. The world's server keeps the game's shape, so the rules
+of the game are untouched, in singleplayer and on servers. It moves at most half a block: a click sends the spot
+that was hit, and the server ignores a click whose spot lies more than one block from the middle of the clicked
+block. On a carpet the flames therefore sit on the carpet while the outline stays a little above it.
+
+Not covered: fire that touches both a wall and a ceiling is not moved up, and fire between two opposite walls is
+not moved sideways (one shift cannot serve both sides).
+
+The idea comes from the [Tightfire](https://modrinth.com/mod/tightfire) mod by AmyMialee; the code here is written
+anew and works differently (Tightfire sets its function once at block registration and has no switch).
 
 ## Where the other two hook in
 
@@ -95,7 +130,7 @@ bash .github/mc-gradle.sh 26.4 build -Pmc=26.4   # 26.4 needs a newer Loom and G
 ./gradlew -p mc1.21.1 build      # -> mc1.21.1/build/libs
 ```
 
-Sources: `src/main/java` (every version) and `platform/mc<version>/` (that version only). The hooks use MixinExtras,
+Sources: `src/main/java` (every version) and `platform/mc<version>/` (that version only). Some hooks use MixinExtras,
 which Fabric Loader brings along. The build files, the
 settings file code and the settings screen are taken over from Convenience Tweaks.
 

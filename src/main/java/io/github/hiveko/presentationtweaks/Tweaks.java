@@ -3,6 +3,7 @@ package io.github.hiveko.presentationtweaks;
 import java.util.List;
 import java.util.Set;
 
+import io.github.hiveko.presentationtweaks.fire.TightFire;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -14,7 +15,9 @@ import net.minecraft.network.chat.Component;
  *       ({@code mixin.trims});</li>
  *   <li>{@code clean_name_tags}: name tags are drawn without their dark background ({@code mixin.nametags});</li>
  *   <li>{@code hide_own_effect_particles}: your own potion effect particles are not drawn in first person
- *       ({@code mixin.particles}).</li>
+ *       ({@code mixin.particles});</li>
+ *   <li>{@code tight_fire}: fire is drawn against the block it burns on instead of floating above a low block or
+ *       beside a thin one ({@link TightFire}).</li>
  * </ul>
  * The last two came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
  * {@link #defaultValue}.
@@ -23,6 +26,7 @@ public final class Tweaks {
     public static final String GLOWING_TRIMS = "glowing_trims";
     public static final String CLEAN_NAME_TAGS = "clean_name_tags";
     public static final String HIDE_OWN_EFFECT_PARTICLES = "hide_own_effect_particles";
+    public static final String TIGHT_FIRE = "tight_fire";
 
     /**
      * The light value of full block light and full sky light (15 and 15, as the game packs them): what the game
@@ -31,7 +35,8 @@ public final class Tweaks {
     public static final int FULL_BRIGHT = 0xF000F0;
 
     /** All switches, in the order they are written to the settings file and shown on the settings screen. */
-    public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES);
+    public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
+            TIGHT_FIRE);
 
     /**
      * Switches whose button names what the tweak takes away ("Name tag background", "Own effect particles"): the
@@ -46,6 +51,7 @@ public final class Tweaks {
     private static volatile boolean glowingTrims;
     private static volatile boolean cleanNameTags;
     private static volatile boolean hideOwnEffectParticles;
+    private static volatile boolean tightFire;
 
     private Tweaks() {}
 
@@ -67,12 +73,22 @@ public final class Tweaks {
         return hideOwnEffectParticles;
     }
 
+    /**
+     * Whether fire is drawn against the block it burns on. Read by {@link TightFire#apply} only, when the game
+     * starts and when the switch changes: nothing asks for it while the world is drawn.
+     */
+    public static boolean tightFire() {
+        if (!loaded) reload();
+        return tightFire;
+    }
+
     /** The current value of a switch, by its key. */
     public static boolean isOn(String key) {
         return switch (key) {
             case GLOWING_TRIMS -> glowingTrims();
             case CLEAN_NAME_TAGS -> cleanNameTags();
             case HIDE_OWN_EFFECT_PARTICLES -> hideOwnEffectParticles();
+            case TIGHT_FIRE -> tightFire();
             default -> false;
         };
     }
@@ -99,10 +115,14 @@ public final class Tweaks {
         return other == null ? null : Component.translatable("presentation-tweaks.unavailable.other_mod", other);
     }
 
-    /** Sets a switch, writes it to the settings file and uses it at once. */
+    /**
+     * Sets a switch, writes it to the settings file and uses it at once. For no floating fire that means changing
+     * the fire block and drawing the world again.
+     */
     public static void set(String key, boolean on) {
         TweaksSettings.set(key, Boolean.toString(on));
         reload();
+        if (TIGHT_FIRE.equals(key)) TightFire.apply(true);
     }
 
     /** Reads the switches from the settings file again. */
@@ -111,6 +131,7 @@ public final class Tweaks {
         glowingTrims = read(GLOWING_TRIMS);
         cleanNameTags = read(CLEAN_NAME_TAGS);
         hideOwnEffectParticles = read(HIDE_OWN_EFFECT_PARTICLES);
+        tightFire = read(TIGHT_FIRE);
         loaded = true;
     }
 

@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Name tags are drawn without their dark background, only the text.",
   "presentation-tweaks.option.hide_own_effect_particles": "Own effect particles",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Your own potion effect particles are not drawn in first person. Other players, and you in third person, still show them.",
+  "presentation-tweaks.option.tight_fire": "No floating fire",
+  "presentation-tweaks.option.tight_fire.tooltip": "Fire on a low or thin block, such as a slab, is drawn against that block instead of floating in the air. The world is drawn again when you change this.",
   "presentation-tweaks.unavailable.other_mod": "Off: %s is installed and does the same."
 }

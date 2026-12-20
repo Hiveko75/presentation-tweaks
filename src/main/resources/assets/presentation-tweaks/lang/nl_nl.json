@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Naamkaartjes worden zonder donkere achtergrond getekend, alleen de tekst.",
   "presentation-tweaks.option.hide_own_effect_particles": "Eigen effectdeeltjes",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "De deeltjes van je eigen drankeffecten worden in de eerste persoon niet getekend. Andere spelers, en jij in de derde persoon, tonen ze nog wel.",
+  "presentation-tweaks.option.tight_fire": "Geen zwevend vuur",
+  "presentation-tweaks.option.tight_fire.tooltip": "Vuur op een laag of smal blok, zoals een plaat, wordt tegen het blok getekend in plaats van in de lucht te zweven. Bij het omschakelen wordt de wereld opnieuw getekend.",
   "presentation-tweaks.unavailable.other_mod": "Uit: %s is geïnstalleerd en doet hetzelfde."
 }

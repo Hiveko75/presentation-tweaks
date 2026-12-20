@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "ネームタグを暗い背景なしで、文字だけ表示します。",
   "presentation-tweaks.option.hide_own_effect_particles": "自分の効果のパーティクル",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "自分のポーション効果のパーティクルを一人称視点では表示しません。ほかのプレイヤーや三人称視点の自分には表示されます。",
+  "presentation-tweaks.option.tight_fire": "炎を浮かせない",
+  "presentation-tweaks.option.tight_fire.tooltip": "ハーフブロックのような低いブロックや細いブロックの上の炎を、宙に浮かせずブロックに接して表示します。切り替えるとワールドを描画し直します。",
   "presentation-tweaks.unavailable.other_mod": "オフ: %s が入っていて、同じことをします。"
 }

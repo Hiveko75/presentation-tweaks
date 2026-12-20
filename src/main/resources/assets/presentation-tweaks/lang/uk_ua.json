@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Таблички з іменами малюються без темного тла, лише текст.",
   "presentation-tweaks.option.hide_own_effect_particles": "Частинки на собі",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Частинки ваших власних ефектів зілль не малюються у вигляді від першої особи. В інших гравців і у вас у вигляді від третьої особи вони лишаються.",
+  "presentation-tweaks.option.tight_fire": "Без вогню в повітрі",
+  "presentation-tweaks.option.tight_fire.tooltip": "Вогонь на низькому або вузькому блоці, наприклад на плиті, малюється впритул до блока, а не висить у повітрі. Після перемикання світ малюється заново.",
   "presentation-tweaks.unavailable.other_mod": "Вимкнено: встановлено %s, він робить те саме."
 }

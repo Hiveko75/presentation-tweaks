@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Jmenovky se vykreslují bez tmavého pozadí, jen text.",
   "presentation-tweaks.option.hide_own_effect_particles": "Částice tvých účinků",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Částice tvých vlastních efektů lektvarů se z pohledu první osoby nevykreslují. Ostatní hráči, a ty z pohledu třetí osoby, je ukazují dál.",
+  "presentation-tweaks.option.tight_fire": "Žádný vznášející se oheň",
+  "presentation-tweaks.option.tight_fire.tooltip": "Oheň na nízkém nebo tenkém bloku, například na půlbloku, se vykresluje těsně u bloku, místo aby se vznášel ve vzduchu. Při změně se svět vykreslí znovu.",
   "presentation-tweaks.unavailable.other_mod": "Vypnuto: je nainstalován %s, který dělá totéž."
 }

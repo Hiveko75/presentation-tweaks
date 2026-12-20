@@ -6,5 +6,7 @@
   "presentation-tweaks.option.clean_name_tags.tooltip": "Ad etiketleri koyu arka planı olmadan, yalnızca metin olarak çizilir.",
   "presentation-tweaks.option.hide_own_effect_particles": "Efekt parçacıklarım",
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Kendi iksir etkilerinin parçacıkları birinci şahıs görünümünde çizilmez. Diğer oyuncular ve üçüncü şahıs görünümünde sen, onları göstermeye devam eder.",
+  "presentation-tweaks.option.tight_fire": "Havada duran ateş yok",
+  "presentation-tweaks.option.tight_fire.tooltip": "Basamak gibi alçak veya ince bir bloğun üstündeki ateş havada durmak yerine bloğa bitişik çizilir. Değiştirince dünya yeniden çizilir.",
   "presentation-tweaks.unavailable.other_mod": "Kapalı: %s yüklü ve aynı işi yapıyor."
 }
