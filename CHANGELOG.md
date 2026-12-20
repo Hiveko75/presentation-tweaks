@@ -17,6 +17,8 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
   block models, set on the fire block only, so nothing runs per frame. The chunk builders (the game's and Sodium's)
   work out the shift from their own copy of the world, not from the live one. The frame drawn around the fire you
   aim at moves with the flames; what the crosshair hits is unchanged. Changing the switch draws the world again.
+  With a Sodium build the hook does not fit, fire in chunks and its frame keep the game's height, and the game
+  starts as usual.
   Left out while Tightfire is installed.
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.

@@ -101,9 +101,11 @@ copy, so it must not be read from there. The world therefore comes from the rend
 On 1.21 and 1.21.1 the game hands the world to the function, so the function is all that is needed.
 
 The Sodium hook is only applied when Sodium is installed. It sits on the one call Sodium makes for blocks that have
-an offset function (read in Sodium 0.8.12, 0.9.1, 0.9.3-beta.1 and 0.9.4). If a Sodium build has no such call, the
-hook is left out with a warning in the log, and fire in the chunks Sodium builds keeps the game's height; nothing
-else breaks.
+an offset function (read in Sodium 0.8.12, 0.9.1, 0.9.3-beta.1 and 0.9.4), and it is the one hook of this mod that
+may find nothing: if a Sodium build has no such call, or its builder's world cannot be read, fire in the chunks
+Sodium builds keeps the game's height, the frame around it stays there too, and the log says why. Nothing else
+breaks. When the hook works, the log has the line "Sodium's chunk builder is hooked" after the first fire it
+placed.
 
 What it costs:
 
@@ -117,7 +119,9 @@ What it costs:
 **The frame around the fire.** Only the frame that is drawn moves with the flames. The fire's shape itself is not
 changed, so what the crosshair hits, clicks, and everything the game's rules ask stay the game's, in singleplayer
 and on servers. You therefore aim at the game's own spot, which on a slab lies half a block above the foot of the
-flames, and the frame shows at the flames.
+flames, and the frame shows at the flames. The frame is not moved while the flames in chunks are known to keep
+the game's height: when Sodium's builder cannot be read, or when a builder on another thread asked for the shift
+and Sodium's hook has never answered.
 
 Not covered: fire that touches both a wall and a ceiling is not moved up, and fire between two opposite walls is
 not moved sideways (one shift cannot serve both sides).

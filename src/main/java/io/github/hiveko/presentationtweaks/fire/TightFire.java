@@ -43,6 +43,11 @@ import org.slf4j.LoggerFactory;
  * The frame drawn around the fire you aim at moves with the flames ({@code FireOutlineMixin}). What the crosshair
  * hits is not changed: the fire's shape stays the game's, for the game's rules, for clicks and for servers.
  * <p>
+ * When the chunks are built by something that cannot be given its world, the flames in them keep the game's
+ * height, and the frame must not move away from them. {@link #chunksKeepGameHeight()} says so; it is true when
+ * Sodium's world cannot be read at all, or when a builder on another thread asked the offset function while
+ * Sodium's hook has never answered. One neighbour that cannot be read does not count.
+ * <p>
  * The shift, from the fire's own state:
  * <ul>
  *   <li>fire on the ground (no side set): down to the top of the block below;</li>
@@ -60,7 +65,12 @@ public final class TightFire {
 
     /** Whether the fire block's states carry the offset function right now. */
     private static volatile boolean installed;
-    private static volatile boolean warned;
+    /** Sodium's hook has worked out a shift from the builder's own world at least once. */
+    private static volatile boolean chunkBuilderAnswers;
+    /** Sodium's hook is in, but the builder's world cannot be read at all. */
+    private static volatile boolean chunkBuilderHasNoWorld;
+    /** The offset function was asked from a thread that is not the game's own. */
+    private static volatile boolean askedFromOtherThread;
 
     private TightFire() {}
 
@@ -107,14 +117,43 @@ public final class TightFire {
      */
     public static Vec3 offsetWithoutWorld(BlockState fire, BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.isSameThread()) return offset(fire, mc.level, pos);
-        if (!warned) {
-            warned = true;
+        if (mc.isSameThread()) {
+            // Sodium's builder can run a task on this thread too (tryStealTask): no shift here while its other
+            // threads get none
+            return chunksKeepGameHeight() ? Vec3.ZERO : offset(fire, mc.level, pos);
+        }
+        if (!askedFromOtherThread) {
+            askedFromOtherThread = true;
             LOGGER.warn("No floating fire: a renderer asked for the fire's shift from another thread and is not one"
                     + " this mod knows (thread {}). Fire keeps the game's height there.",
                     Thread.currentThread().getName());
         }
         return Vec3.ZERO;
+    }
+
+    /**
+     * Whether fire in chunks is known to keep the game's height although the switch is on, because the builder
+     * of the chunks cannot be given its world. The frame then stays where the game draws it. A builder on another
+     * thread that asks the offset function is taken for the chunk builder unless Sodium's hook has answered: once
+     * it has, Sodium's builder no longer asks the function for fire, so the one that asked was something else.
+     */
+    public static boolean chunksKeepGameHeight() {
+        return chunkBuilderHasNoWorld || (askedFromOtherThread && !chunkBuilderAnswers);
+    }
+
+    /** From Sodium's hook, each time it has the builder's world for a fire block. Logs the first time. */
+    public static void chunkBuilderAnswered() {
+        if (chunkBuilderAnswers) return;
+        chunkBuilderAnswers = true;
+        LOGGER.info("No floating fire: Sodium's chunk builder is hooked and brings its own world copy");
+    }
+
+    /** From Sodium's hook, once, when the builder's world cannot be read at all. */
+    public static void chunkBuilderHasNoWorld(String why) {
+        if (chunkBuilderHasNoWorld) return;
+        chunkBuilderHasNoWorld = true;
+        LOGGER.warn("No floating fire: Sodium's chunk builder is hooked, but {}. Fire in chunks keeps the game's"
+                + " height, and so does the frame around it.", why);
     }
 
     /** How far the fire at {@code pos} is shifted, in blocks. {@link Vec3#ZERO} itself when it is not shifted. */
@@ -161,11 +200,11 @@ public final class TightFire {
 
     /**
      * The shape of the frame drawn around the block the crosshair is on: for shifted fire, moved with the flames.
-     * Only the drawn frame; what the crosshair hits is the game's shape. Called on the game's own thread with the
-     * live world.
+     * Only the drawn frame; what the crosshair hits is the game's shape. Not moved while the flames in chunks are
+     * known to keep the game's height. Called on the game's own thread with the live world.
      */
     public static VoxelShape outline(VoxelShape shape, BlockState state, BlockGetter level, BlockPos pos) {
-        if (!shifts(state) || shape.isEmpty()) return shape;
+        if (!shifts(state) || shape.isEmpty() || chunksKeepGameHeight()) return shape;
         Vec3 offset = offset(state, level, pos);
         return offset == Vec3.ZERO ? shape : shape.move(offset.x, offset.y, offset.z);
     }

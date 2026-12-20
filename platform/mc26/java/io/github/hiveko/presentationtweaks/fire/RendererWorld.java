@@ -5,39 +5,48 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 
 import net.minecraft.world.level.BlockGetter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * The world copy Sodium's chunk builder works on: its field {@code level}, which the builder sets for each chunk
  * section it builds and which lives in the parent class of {@code BlockRenderer} (in a different package in older
  * Sodium builds). The field is looked up by name once, so this mod needs no Sodium at build time; reading it
  * afterwards is one call per fire block.
+ * <p>
+ * If the field is not there, holds something that is no world, or cannot be read, that is told to
+ * {@link TightFire#chunkBuilderHasNoWorld} once: fire in chunks then keeps the game's height, and so does the
+ * frame. A field that is simply empty at the moment is not such a failure.
  */
 public final class RendererWorld {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
     private static volatile MethodHandle getter;
     private static volatile boolean failed;
 
     private RendererWorld() {}
 
-    /** The world of this Sodium block renderer, or null when it cannot be read (logged once). */
+    /** The world of this Sodium block renderer, or null when it has none or it cannot be read. */
     public static BlockGetter of(Object renderer) {
+        if (failed) return null;
         MethodHandle handle = getter;
         if (handle == null) {
-            if (failed) return null;
             handle = find(renderer.getClass());
             if (handle == null) return null;
         }
+        Object value;
         try {
-            return handle.invoke(renderer) instanceof BlockGetter world ? world : null;
+            value = handle.invoke(renderer);
+        } catch (Error e) {
+            throw e; // out of memory and the like are not this mod's to hide
         } catch (Throwable e) {
-            return null;
+            return fail("reading its world failed (" + e + ")");
         }
+        if (value == null) return null;
+        if (value instanceof BlockGetter world) return world;
+        return fail("its world is a " + value.getClass().getName() + ", which this mod cannot ask for blocks");
     }
 
     private static synchronized MethodHandle find(Class<?> type) {
         if (getter != null) return getter;
+        if (failed) return null;
+        String why = "it has no field named level";
         for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
             try {
                 Field field = c.getDeclaredField("level");
@@ -47,12 +56,17 @@ public final class RendererWorld {
             } catch (NoSuchFieldException e) {
                 // look in the parent class
             } catch (ReflectiveOperationException | RuntimeException e) {
+                why = "its field level cannot be opened (" + e + ")";
                 break;
             }
         }
+        fail(why);
+        return null;
+    }
+
+    private static BlockGetter fail(String why) {
         failed = true;
-        LOGGER.warn("No floating fire: this Sodium build's chunk builder has no world this mod can read."
-                + " Fire in chunks keeps the game's height.");
+        TightFire.chunkBuilderHasNoWorld(why);
         return null;
     }
 }

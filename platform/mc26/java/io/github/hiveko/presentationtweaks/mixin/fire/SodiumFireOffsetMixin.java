@@ -18,24 +18,28 @@ import org.spongepowered.asm.mixin.injection.At;
  * worked out from the world copy that builder holds ({@link RendererWorld}), not from the live world. Blocks without
  * an offset function never get here, so nothing is added for them; grass and flowers pay one block comparison.
  * <p>
- * Only applied when Sodium is installed. If a Sodium build has no such call, the hook is left out with a warning in
- * the log, and the fire in chunks built by Sodium keeps the game's height ({@code TightFire.offsetWithoutWorld}).
+ * Only applied when Sodium is installed ({@code MixinPlugin}). This one hook is optional ({@code require = 0}):
+ * a hook that must match and finds no such call stops the class from loading, and with it the game. If a Sodium
+ * build has no such call, nothing is hooked, Sodium's builders get no shift from the offset function
+ * ({@code TightFire.offsetWithoutWorld}), fire in chunks keeps the game's height and the frame stays with it.
  * Read in Sodium 0.8.12 (1.21.11), 0.9.1 (26.1.2, 26.2), 0.9.3-beta.1 (26.3) and 0.9.4 (26.4).
  */
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
 public abstract class SodiumFireOffsetMixin {
-    @WrapOperation(method = "renderModel", remap = false, at = @At(value = "INVOKE", remap = true,
-            target = "Lnet/minecraft/world/level/block/state/BlockState;getOffset("
-                    + "Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;"))
+    @WrapOperation(method = "renderModel", require = 0, expect = 0, remap = false,
+            at = @At(value = "INVOKE", remap = true,
+                    target = "Lnet/minecraft/world/level/block/state/BlockState;getOffset("
+                            + "Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 presentationTweaks$fireOffset(BlockState state, BlockPos pos, Operation<Vec3> original) {
         if (!TightFire.shifts(state)) return original.call(state, pos);
         BlockGetter world = RendererWorld.of(this);
         if (world == null) return Vec3.ZERO;
+        TightFire.chunkBuilderAnswered();
         try {
             return TightFire.offset(state, world, pos);
         } catch (RuntimeException e) {
-            return Vec3.ZERO; // a world copy that cannot answer for the neighbour: the game's height
+            return Vec3.ZERO; // a world copy that cannot answer for this one neighbour: the game's height here
         }
     }
 }
