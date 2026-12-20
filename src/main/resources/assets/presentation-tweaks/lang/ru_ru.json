@@ -8,5 +8,11 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Частицы ваших собственных эффектов зелий не рисуются в виде от первого лица. У других игроков и у вас в виде от третьего лица они остаются.",
   "presentation-tweaks.option.tight_fire": "Без парящего огня",
   "presentation-tweaks.option.tight_fire.tooltip": "Огонь на низком или узком блоке, например на плите, рисуется вплотную к блоку, а не висит в воздухе. При переключении мир перерисовывается.",
-  "presentation-tweaks.unavailable.other_mod": "Выключено: установлен %s, он делает то же самое."
+  "presentation-tweaks.option.fxaa": "Сглаживание (FXAA)",
+  "presentation-tweaks.option.fxaa.tooltip": "Сглаживает зубчатые края изображения после отрисовки мира (FXAA). Более высокий уровень сглаживает больше краёв. Интерфейс и меню остаются чёткими. Отключено, пока используется набор шейдеров.",
+  "presentation-tweaks.value.low": "Низкое",
+  "presentation-tweaks.value.medium": "Среднее",
+  "presentation-tweaks.value.high": "Высокое",
+  "presentation-tweaks.unavailable.other_mod": "Выключено: установлен %s, он делает то же самое.",
+  "presentation-tweaks.unavailable.version": "Недоступно в этой версии Minecraft."
 }

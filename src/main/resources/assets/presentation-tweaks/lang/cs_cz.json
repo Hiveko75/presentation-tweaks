@@ -8,5 +8,11 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Částice tvých vlastních efektů lektvarů se z pohledu první osoby nevykreslují. Ostatní hráči, a ty z pohledu třetí osoby, je ukazují dál.",
   "presentation-tweaks.option.tight_fire": "Žádný vznášející se oheň",
   "presentation-tweaks.option.tight_fire.tooltip": "Oheň na nízkém nebo tenkém bloku, například na půlbloku, se vykresluje těsně u bloku, místo aby se vznášel ve vzduchu. Při změně se svět vykreslí znovu.",
-  "presentation-tweaks.unavailable.other_mod": "Vypnuto: je nainstalován %s, který dělá totéž."
+  "presentation-tweaks.option.fxaa": "Vyhlazování hran (FXAA)",
+  "presentation-tweaks.option.fxaa.tooltip": "Po vykreslení světa vyhladí zubaté hrany obrazu (FXAA). Vyšší úroveň vyhladí víc hran. HUD a nabídky zůstávají ostré. Při použití balíčku shaderů je vypnuto.",
+  "presentation-tweaks.value.low": "Nízké",
+  "presentation-tweaks.value.medium": "Střední",
+  "presentation-tweaks.value.high": "Vysoké",
+  "presentation-tweaks.unavailable.other_mod": "Vypnuto: je nainstalován %s, který dělá totéž.",
+  "presentation-tweaks.unavailable.version": "V této verzi Minecraftu není k dispozici."
 }

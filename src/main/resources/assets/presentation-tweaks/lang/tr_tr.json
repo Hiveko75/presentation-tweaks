@@ -8,5 +8,11 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Kendi iksir etkilerinin parçacıkları birinci şahıs görünümünde çizilmez. Diğer oyuncular ve üçüncü şahıs görünümünde sen, onları göstermeye devam eder.",
   "presentation-tweaks.option.tight_fire": "Havada duran ateş yok",
   "presentation-tweaks.option.tight_fire.tooltip": "Basamak gibi alçak veya ince bir bloğun üstündeki ateş havada durmak yerine bloğa bitişik çizilir. Değiştirince dünya yeniden çizilir.",
-  "presentation-tweaks.unavailable.other_mod": "Kapalı: %s yüklü ve aynı işi yapıyor."
+  "presentation-tweaks.option.fxaa": "Kenar yumuşatma (FXAA)",
+  "presentation-tweaks.option.fxaa.tooltip": "Dünya çizildikten sonra görüntünün tırtıklı kenarlarını yumuşatır (FXAA). Daha yüksek düzey daha çok kenarı yumuşatır. HUD ve menüler keskin kalır. Bir shader paketi kullanılırken kapalıdır.",
+  "presentation-tweaks.value.low": "Düşük",
+  "presentation-tweaks.value.medium": "Orta",
+  "presentation-tweaks.value.high": "Yüksek",
+  "presentation-tweaks.unavailable.other_mod": "Kapalı: %s yüklü ve aynı işi yapıyor.",
+  "presentation-tweaks.unavailable.version": "Bu Minecraft sürümünde yok."
 }

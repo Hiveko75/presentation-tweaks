@@ -8,5 +8,11 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "내 물약 효과의 입자를 1인칭 시점에서는 그리지 않습니다. 다른 플레이어와 3인칭 시점의 나에게는 계속 보입니다.",
   "presentation-tweaks.option.tight_fire": "떠 있는 불 없음",
   "presentation-tweaks.option.tight_fire.tooltip": "반 블록처럼 낮거나 얇은 블록 위의 불을 공중에 띄우지 않고 블록에 붙여서 그립니다. 바꾸면 세계를 다시 그립니다.",
-  "presentation-tweaks.unavailable.other_mod": "꺼짐: %s 모드가 설치되어 같은 일을 합니다."
+  "presentation-tweaks.option.fxaa": "안티에일리어싱 (FXAA)",
+  "presentation-tweaks.option.fxaa.tooltip": "월드를 그린 뒤 화면의 계단 모양 가장자리를 부드럽게 합니다(FXAA). 단계가 높을수록 더 많은 가장자리를 부드럽게 합니다. HUD와 메뉴는 선명하게 유지됩니다. 셰이더 팩을 사용하는 동안에는 꺼집니다.",
+  "presentation-tweaks.value.low": "낮음",
+  "presentation-tweaks.value.medium": "중간",
+  "presentation-tweaks.value.high": "높음",
+  "presentation-tweaks.unavailable.other_mod": "꺼짐: %s 모드가 설치되어 같은 일을 합니다.",
+  "presentation-tweaks.unavailable.version": "이 Minecraft 버전에서는 쓸 수 없습니다."
 }

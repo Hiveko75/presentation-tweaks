@@ -8,5 +8,11 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "第一人称视角下不绘制你自己的药水效果粒子。其他玩家以及第三人称视角下的你仍会显示。",
   "presentation-tweaks.option.tight_fire": "火不悬空",
   "presentation-tweaks.option.tight_fire.tooltip": "台阶等较矮或较窄方块上的火会紧贴方块绘制，而不是悬在空中。切换时会重新绘制世界。",
-  "presentation-tweaks.unavailable.other_mod": "已关闭：已安装%s，它有相同的功能。"
+  "presentation-tweaks.option.fxaa": "抗锯齿（FXAA）",
+  "presentation-tweaks.option.fxaa.tooltip": "在绘制世界之后平滑画面的锯齿边缘（FXAA）。等级越高，平滑的边缘越多。HUD和菜单保持清晰。使用光影包时关闭。",
+  "presentation-tweaks.value.low": "低",
+  "presentation-tweaks.value.medium": "中",
+  "presentation-tweaks.value.high": "高",
+  "presentation-tweaks.unavailable.other_mod": "已关闭：已安装%s，它有相同的功能。",
+  "presentation-tweaks.unavailable.version": "此Minecraft版本不可用。"
 }

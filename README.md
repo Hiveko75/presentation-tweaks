@@ -13,7 +13,7 @@ files of every version, but not built and not tried in the game yet.
 
 ## The tweaks
 
-Every switch is on at first.
+Every switch is on at first, and anti-aliasing is on High.
 
 | Switch | What it does |
 |---|---|
@@ -21,6 +21,7 @@ Every switch is on at first.
 | `clean_name_tags` | Name tags are drawn without their dark background, only the text. Chat and text displays keep the game's text background setting. |
 | `hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
+| `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with four values: Off, Low, Medium, High (`off`, `low`, `medium`, `high` in the file; High at first). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. **Only on Minecraft 26.4 so far**; on the other versions the button is greyed out. See "How anti-aliasing works". |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
@@ -54,6 +55,9 @@ with the reason in the tooltip. Checked by mod id (read from each mod's own file
 
 - No floating fire: Tightfire by AmyMialee (`tightfire`). It gives the fire block its own shift when the game
   registers its blocks; this mod would replace that, and take it away with the switch off.
+
+- Anti-aliasing: Salt's Anti Aliasing (`salts_anti_aliasing`), the original and Hiveko's OpenGL build. Both would
+  smooth the same picture.
 
 The two switches from Convenience Tweaks have no such list. Next to an older Convenience Tweaks build that still has the two
 switches, both mods hook the same place and the tweak is on while either mod has it on.
@@ -159,6 +163,41 @@ version only, with its mixin list). Some hooks use MixinExtras,
 which Fabric Loader brings along. The build files, the
 settings file code and the settings screen are taken over from Convenience Tweaks.
 
+## How anti-aliasing works
+
+FXAA looks at the finished picture of the world, finds places where the brightness jumps, and blends along those
+edges. It runs once per frame through the game's own post effect system, so it is the same on OpenGL and on
+Vulkan.
+
+- **One pass.** FXAA reads the game's main picture and writes an 8-bit result into a picture of its own. That
+  result then stands in for the main picture for the rest of the frame: the HUD, menus, the menu blur and
+  screenshots are drawn onto it, and nothing is copied back. Before the next frame the main picture gets its own
+  texture back.
+- **With and without cbbg.** With cbbg the main picture has more colour depth than 8 bits, and the small noise
+  FXAA rounds with is what keeps smooth gradients free of colour bands. Without cbbg the main picture is 8 bit
+  already, and the rounding only touches the pixels FXAA changed. The code does not ask which of the two it is.
+- **The levels** set how much contrast counts as an edge, with NVIDIA's own steps for FXAA 3.11:
+
+  | Level | Edge threshold | Lowest contrast |
+  |---|---|---|
+  | Low | 0.250 | 0.0833 |
+  | Medium | 0.166 | 0.0625 |
+  | High | 0.125 | 0.0312 |
+
+  How strongly fine detail is softened is 0.5 at every level. High is what the Vanilla Finest packs ran before.
+- **What it cannot do.** FXAA sees one frame at a time. A line thinner than a pixel that is there in one frame and
+  gone in the next keeps flickering at every level.
+- If the pass fails, it switches itself off with an error in the log and is tried again when the setting changes
+  or the resources are loaded again.
+
+Only Minecraft 26.4 has it so far. The older 26.x versions draw the picture differently and need their own code.
+
+Where it comes from: the shader is NVIDIA FXAA 3.11 as adapted in
+[Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing) by Salt and Fries, with the rounding step
+added. The code that runs it was written for Hiveko's OpenGL build of that mod and moved here. The notices are in
+the jar as `assets/presentation-tweaks/fxaa-LICENSE.txt`.
+
 ## Licence
 
-All rights reserved, see [LICENSE](LICENSE). Bug reports and questions are welcome as issues.
+All rights reserved, see [LICENSE](LICENSE). The FXAA shader keeps its own terms (NVIDIA's notice in the file,
+and MIT for Salt's Anti Aliasing), see `fxaa-LICENSE.txt`. Bug reports and questions are welcome as issues.

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Set;
 
 import io.github.hiveko.presentationtweaks.fire.TightFire;
+import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
+import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -17,7 +19,9 @@ import net.minecraft.network.chat.Component;
  *   <li>{@code hide_own_effect_particles}: your own potion effect particles are not drawn in first person
  *       ({@code mixin.particles});</li>
  *   <li>{@code tight_fire}: fire is drawn against the block it burns on instead of floating above a low block or
- *       beside a thin one ({@link TightFire}).</li>
+ *       beside a thin one ({@link TightFire});</li>
+ *   <li>{@code fxaa}: anti-aliasing of the finished world picture, off, low, medium or high ({@link Fxaa}; high
+ *       at first). The one setting that is not a plain switch.</li>
  * </ul>
  * The last two came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
  * {@link #defaultValue}.
@@ -27,6 +31,8 @@ public final class Tweaks {
     public static final String CLEAN_NAME_TAGS = "clean_name_tags";
     public static final String HIDE_OWN_EFFECT_PARTICLES = "hide_own_effect_particles";
     public static final String TIGHT_FIRE = "tight_fire";
+    /** Anti-aliasing: one of {@link Fxaa#VALUES}, not true or false. */
+    public static final String FXAA = "fxaa";
 
     /**
      * The light value of full block light and full sky light (15 and 15, as the game packs them): what the game
@@ -36,7 +42,7 @@ public final class Tweaks {
 
     /** All switches, in the order they are written to the settings file and shown on the settings screen. */
     public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
-            TIGHT_FIRE);
+            TIGHT_FIRE, FXAA);
 
     /**
      * Switches whose button names what the tweak takes away ("Name tag background", "Own effect particles"): the
@@ -52,6 +58,7 @@ public final class Tweaks {
     private static volatile boolean cleanNameTags;
     private static volatile boolean hideOwnEffectParticles;
     private static volatile boolean tightFire;
+    private static volatile int fxaaLevel;
 
     private Tweaks() {}
 
@@ -82,6 +89,12 @@ public final class Tweaks {
         return tightFire;
     }
 
+    /** The anti-aliasing level, 0 (off) to 3 (high): the index in {@link Fxaa#VALUES}. Asked once per frame. */
+    public static int fxaaLevel() {
+        if (!loaded) reload();
+        return fxaaLevel;
+    }
+
     /** The current value of a switch, by its key. */
     public static boolean isOn(String key) {
         return switch (key) {
@@ -89,6 +102,7 @@ public final class Tweaks {
             case CLEAN_NAME_TAGS -> cleanNameTags();
             case HIDE_OWN_EFFECT_PARTICLES -> hideOwnEffectParticles();
             case TIGHT_FIRE -> tightFire();
+            case FXAA -> fxaaLevel() != Fxaa.OFF;
             default -> false;
         };
     }
@@ -99,6 +113,7 @@ public final class Tweaks {
      * to this mod's own file, so the other file is asked only once per switch.
      */
     public static String defaultValue(String key) {
+        if (FXAA.equals(key)) return Fxaa.VALUES.get(Fxaa.HIGH);
         if (FROM_CONVENIENCE_TWEAKS.contains(key)) {
             String old = TweaksSettings.fromConvenienceTweaks(key);
             if (old != null && "false".equalsIgnoreCase(old.trim())) return "false";
@@ -108,11 +123,23 @@ public final class Tweaks {
 
     /**
      * Why a switch has no effect in this game, or null when it works: another mod does the same (its mixins are
-     * left out, {@code MixinPlugin}).
+     * left out, {@code MixinPlugin}), or this Minecraft version does not have it yet (anti-aliasing).
      */
     public static Component unavailable(String key) {
         String other = Overlaps.installedName(key);
-        return other == null ? null : Component.translatable("presentation-tweaks.unavailable.other_mod", other);
+        if (other != null) return Component.translatable("presentation-tweaks.unavailable.other_mod", other);
+        if (FXAA.equals(key) && !FxaaCompat.AVAILABLE) {
+            return Component.translatable("presentation-tweaks.unavailable.version");
+        }
+        return null;
+    }
+
+    /** Steps the anti-aliasing setting to its next value (off, low, medium, high, off), writes and uses it. */
+    public static void cycleFxaa() {
+        int next = (fxaaLevel() + 1) % Fxaa.VALUES.size();
+        TweaksSettings.set(FXAA, Fxaa.VALUES.get(next));
+        reload();
+        FxaaCompat.retry();
     }
 
     /**
@@ -132,7 +159,16 @@ public final class Tweaks {
         cleanNameTags = read(CLEAN_NAME_TAGS);
         hideOwnEffectParticles = read(HIDE_OWN_EFFECT_PARTICLES);
         tightFire = read(TIGHT_FIRE);
+        fxaaLevel = readFxaa();
         loaded = true;
+    }
+
+    /** {@code fxaa}: off, low, medium or high; a hand-written true counts as high, false or anything else as off. */
+    private static int readFxaa() {
+        String v = TweaksSettings.get(FXAA, Fxaa.VALUES.get(Fxaa.HIGH)).trim().toLowerCase(java.util.Locale.ROOT);
+        if (v.equals("true")) return Fxaa.HIGH;
+        int level = Fxaa.VALUES.indexOf(v);
+        return level < 0 ? Fxaa.OFF : level;
     }
 
     private static boolean read(String key) {

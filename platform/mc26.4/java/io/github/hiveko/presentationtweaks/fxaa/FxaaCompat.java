@@ -1,0 +1,48 @@
+package io.github.hiveko.presentationtweaks.fxaa;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import net.minecraft.client.renderer.GameRenderer;
+
+/**
+ * FXAA, what differs between Minecraft versions (26.4): the pass runs through the game's post chain and frame graph,
+ * and its 8-bit result stands in for the main picture ({@link FxaaPostEffect}). The mixins in {@code mixin.fxaa}
+ * call in here; {@link Fxaa} decides whether the pass runs.
+ */
+public final class FxaaCompat {
+    /** FXAA is there in this Minecraft version. */
+    public static final boolean AVAILABLE = true;
+
+    private static final FxaaPostEffect EFFECT = new FxaaPostEffect();
+
+    private FxaaCompat() {}
+
+    /** Before a frame is drawn: the main target holds its own colour texture again. */
+    public static void beginFrame() {
+        EFFECT.beginFrame();
+    }
+
+    /** After the world is drawn and before the HUD. */
+    public static void afterWorld(GameRenderer renderer) {
+        int level = Fxaa.levelToDraw();
+        if (level == Fxaa.OFF) {
+            EFFECT.releaseResources();
+            return;
+        }
+        EFFECT.apply(renderer, level);
+    }
+
+    /** Before any render target destroys its textures. */
+    public static void beforeDestroy(RenderTarget target) {
+        EFFECT.beforeTargetDestroyed(target);
+    }
+
+    /** The game's renderer closes. */
+    public static void close() {
+        EFFECT.releaseResources();
+    }
+
+    /** The setting changed or the resources were loaded again: a pass that failed is tried again. */
+    public static void retry() {
+        EFFECT.retry();
+    }
+}

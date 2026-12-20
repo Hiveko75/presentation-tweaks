@@ -14,10 +14,12 @@ import net.fabricmc.loader.api.ModContainer;
  *       or an "off" set in the other mod would be overruled by this switch.</li>
  *   <li>no floating fire: Tightfire gives the fire block its own offset function when the game registers its
  *       blocks; this mod would replace it, and with the switch off take it away.</li>
+ *   <li>anti-aliasing: Salt's Anti Aliasing does the same on the same picture, and both would smooth it.</li>
  * </ul>
  * Mod ids were read from each mod's fabric.mod.json (20 Dec 2026): Glowing Trims by MinionDude19
- * ({@code glowing-trims}), Glowing Trims Mod by terex-mint ({@code glowing_trims}) and Tightfire by AmyMialee
- * ({@code tightfire}). The shown name is taken from
+ * ({@code glowing-trims}), Glowing Trims Mod by terex-mint ({@code glowing_trims}), Tightfire by AmyMialee
+ * ({@code tightfire}) and Salt's Anti Aliasing ({@code salts_anti_aliasing}, the original 1.4 for 26.4 and Hiveko's
+ * OpenGL build). The shown name is taken from
  * the installed mod itself.
  * <p>
  * Uses no game classes: {@code MixinPlugin} calls it before the mixins are applied. The same code as Convenience
@@ -26,10 +28,12 @@ import net.fabricmc.loader.api.ModContainer;
 public final class Overlaps {
     public static final String GLOWING_TRIMS = "glowing_trims";
     public static final String TIGHT_FIRE = "tight_fire";
+    public static final String FXAA = "fxaa";
 
     private static final Map<String, List<String>> MODS = Map.ofEntries(
             Map.entry(GLOWING_TRIMS, List.of("glowing-trims", "glowing_trims")),
-            Map.entry(TIGHT_FIRE, List.of("tightfire")));
+            Map.entry(TIGHT_FIRE, List.of("tightfire")),
+            Map.entry(FXAA, List.of("salts_anti_aliasing")));
 
     private Overlaps() {}
 
