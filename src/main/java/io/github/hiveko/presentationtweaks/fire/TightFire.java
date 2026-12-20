@@ -107,7 +107,8 @@ public final class TightFire {
         double y = 0;
         double z = 0;
         if (east != west) {
-            x = east ? gap(level, pos.east(), Direction.Axis.X, false) : -gap(level, pos.west(), Direction.Axis.X, true);
+            x = east ? gap(level, pos.east(), Direction.Axis.X, false)
+                    : -gap(level, pos.west(), Direction.Axis.X, true);
         }
         if (south != north) {
             z = south ? gap(level, pos.south(), Direction.Axis.Z, false)
