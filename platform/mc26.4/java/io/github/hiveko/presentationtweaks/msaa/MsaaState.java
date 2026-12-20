@@ -45,14 +45,31 @@ public final class MsaaState {
         return texture instanceof SampledTexture sampled ? Math.max(1, sampled.presentationTweaks$sampleCount()) : 1;
     }
 
-    /** The sample count of a pass: the highest among the pictures it draws into (they should all agree). */
+    /**
+     * The sample count of a pass: that of the pictures it draws into. Vulkan wants them all to agree. A pass that
+     * mixes a multisampled picture with a plain one (the main colour with some other target's depth, say) cannot
+     * be drawn properly; it is reported, and MSAA is off from the next frame on.
+     */
     public static int passSamples(RenderPassDescriptor descriptor) {
-        int samples = 1;
+        int highest = 1;
+        int lowest = Integer.MAX_VALUE;
         List<RenderPassDescriptor.Attachment> attachments = descriptor.attachments();
         for (int i = 0; i < attachments.size(); i++) {
             RenderPassDescriptor.Attachment attachment = attachments.get(i);
-            if (attachment != null) samples = Math.max(samples, sampleCount(attachment.textureView()));
+            if (attachment == null || attachment.textureView() == null) continue;
+            int samples = sampleCount(attachment.textureView());
+            highest = Math.max(highest, samples);
+            lowest = Math.min(lowest, samples);
         }
-        return samples;
+        if (highest > 1 && lowest != highest) {
+            String label;
+            try {
+                label = descriptor.label() == null ? "?" : descriptor.label().get();
+            } catch (RuntimeException e) {
+                label = "?";
+            }
+            SceneMsaa.mixedPass(label, lowest, highest);
+        }
+        return highest;
     }
 }

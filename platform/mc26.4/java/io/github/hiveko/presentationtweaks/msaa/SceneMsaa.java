@@ -272,6 +272,14 @@ public final class SceneMsaa {
                 .baseArrayLayer(0).layerCount(1);
     }
 
+    /** A pass mixes multisampled and plain pictures: say so once and stop using MSAA after this frame. */
+    static void mixedPass(String label, int lowest, int highest) {
+        if (failed) return;
+        failed = true;
+        LOGGER.error("MSAA switched off until the game is restarted: the pass \"{}\" draws into pictures with {} and"
+                + " {} samples at once, which this version cannot handle", label, lowest, highest);
+    }
+
     private static void off(String why) {
         if (!saidWhyOff) {
             saidWhyOff = true;
