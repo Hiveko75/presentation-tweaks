@@ -104,8 +104,8 @@ The Sodium hook is only applied when Sodium is installed. It sits on the one cal
 an offset function (read in Sodium 0.8.12, 0.9.1, 0.9.3-beta.1 and 0.9.4), and it is the one hook of this mod that
 may find nothing: if a Sodium build has no such call, or its builder's world cannot be read, fire in the chunks
 Sodium builds keeps the game's height and the frame around it stays there too. The log says why, as long as
-that Sodium build still asks for the shift. Nothing else breaks. When the hook works, the log has the line "Sodium's chunk builder is hooked" after the first fire it
-placed.
+that Sodium build still asks for the shift. Nothing else breaks. When the hook works, the log has the line
+"Sodium's chunk builder is hooked" after the first fire it placed.
 
 What it costs:
 
