@@ -103,8 +103,8 @@ On 1.21 and 1.21.1 the game hands the world to the function, so the function is 
 The Sodium hook is only applied when Sodium is installed. It sits on the one call Sodium makes for blocks that have
 an offset function (read in Sodium 0.8.12, 0.9.1, 0.9.3-beta.1 and 0.9.4), and it is the one hook of this mod that
 may find nothing: if a Sodium build has no such call, or its builder's world cannot be read, fire in the chunks
-Sodium builds keeps the game's height, the frame around it stays there too, and the log says why. Nothing else
-breaks. When the hook works, the log has the line "Sodium's chunk builder is hooked" after the first fire it
+Sodium builds keeps the game's height and the frame around it stays there too. The log says why, as long as
+that Sodium build still asks for the shift. Nothing else breaks. When the hook works, the log has the line "Sodium's chunk builder is hooked" after the first fire it
 placed.
 
 What it costs:
@@ -119,9 +119,10 @@ What it costs:
 **The frame around the fire.** Only the frame that is drawn moves with the flames. The fire's shape itself is not
 changed, so what the crosshair hits, clicks, and everything the game's rules ask stay the game's, in singleplayer
 and on servers. You therefore aim at the game's own spot, which on a slab lies half a block above the foot of the
-flames, and the frame shows at the flames. The frame is not moved while the flames in chunks are known to keep
-the game's height: when Sodium's builder cannot be read, or when a builder on another thread asked for the shift
-and Sodium's hook has never answered.
+flames, and the frame shows at the flames. With Sodium on 1.21.11 and later, the frame follows from the
+first fire block Sodium's hook has placed, and not at all when the hook does not fit that Sodium build or the
+builder's world cannot be read: frame and flames then both keep the game's height. Without Sodium, and on 1.21.1,
+the frame always follows.
 
 Not covered: fire that touches both a wall and a ceiling is not moved up, and fire between two opposite walls is
 not moved sideways (one shift cannot serve both sides).

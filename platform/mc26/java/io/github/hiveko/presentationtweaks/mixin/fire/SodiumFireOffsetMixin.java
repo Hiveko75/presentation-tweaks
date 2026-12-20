@@ -21,7 +21,8 @@ import org.spongepowered.asm.mixin.injection.At;
  * Only applied when Sodium is installed ({@code MixinPlugin}). This one hook is optional ({@code require = 0}):
  * a hook that must match and finds no such call stops the class from loading, and with it the game. If a Sodium
  * build has no such call, nothing is hooked, Sodium's builders get no shift from the offset function
- * ({@code TightFire.offsetWithoutWorld}), fire in chunks keeps the game's height and the frame stays with it.
+ * ({@code TightFire.offsetWithoutWorld}), fire in chunks keeps the game's height and the frame stays with it,
+ * because the frame only follows once this hook has answered ({@code TightFire.chunksKeepGameHeight}).
  * Read in Sodium 0.8.12 (1.21.11), 0.9.1 (26.1.2, 26.2), 0.9.3-beta.1 (26.3) and 0.9.4 (26.4).
  */
 @Pseudo

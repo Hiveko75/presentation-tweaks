@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
  * renderer, as F3 + A does.
  */
 public final class FireCompat {
+    /** Sodium is handed the world by the game's own call here, so there is no hook into its chunk builder. */
+    public static final boolean SODIUM_HOOK = false;
+
     private FireCompat() {}
 
     public static BlockBehaviour.OffsetFunction offsetFunction() {

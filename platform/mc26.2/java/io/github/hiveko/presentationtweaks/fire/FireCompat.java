@@ -10,6 +10,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
  * the level extractor, as F3 + A does.
  */
 public final class FireCompat {
+    /** With Sodium installed, the shift in chunks comes from the hook into its builder (SodiumFireOffsetMixin). */
+    public static final boolean SODIUM_HOOK = true;
+
     private FireCompat() {}
 
     public static BlockBehaviour.OffsetFunction offsetFunction() {

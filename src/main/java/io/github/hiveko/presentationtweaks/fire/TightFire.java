@@ -3,6 +3,7 @@ package io.github.hiveko.presentationtweaks.fire;
 import io.github.hiveko.presentationtweaks.Overlaps;
 import io.github.hiveko.presentationtweaks.Tweaks;
 import io.github.hiveko.presentationtweaks.mixin.fire.BlockStateOffsetAccessor;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,10 +44,11 @@ import org.slf4j.LoggerFactory;
  * The frame drawn around the fire you aim at moves with the flames ({@code FireOutlineMixin}). What the crosshair
  * hits is not changed: the fire's shape stays the game's, for the game's rules, for clicks and for servers.
  * <p>
- * When the chunks are built by something that cannot be given its world, the flames in them keep the game's
- * height, and the frame must not move away from them. {@link #chunksKeepGameHeight()} says so; it is true when
- * Sodium's world cannot be read at all, or when a builder on another thread asked the offset function while
- * Sodium's hook has never answered. One neighbour that cannot be read does not count.
+ * The frame must not move away from flames that were not moved. Where Sodium builds the chunks and needs the hook
+ * (Sodium installed, 1.21.11 and later), the frame therefore follows only once that hook has really worked out a
+ * shift, and not when the builder's world cannot be read at all ({@link #chunksKeepGameHeight()}). Without Sodium
+ * the game's own renderer is hooked and must match, and on 1.21.1 the world is handed over, so the frame always
+ * follows there. One neighbour that cannot be read does not count.
  * <p>
  * The shift, from the fire's own state:
  * <ul>
@@ -63,13 +65,20 @@ public final class TightFire {
     /** A gap smaller than this (blocks) counts as none. */
     private static final double MIN_GAP = 1.0E-4;
 
+    /**
+     * Sodium builds the chunks and this Minecraft version needs the hook into its builder for the shift. Asked once
+     * (mod id {@code sodium}, as in {@code MixinPlugin}).
+     */
+    private static final boolean EXPECT_SODIUM_HOOK =
+            FireCompat.SODIUM_HOOK && FabricLoader.getInstance().isModLoaded("sodium");
+
     /** Whether the fire block's states carry the offset function right now. */
     private static volatile boolean installed;
     /** Sodium's hook has worked out a shift from the builder's own world at least once. */
     private static volatile boolean chunkBuilderAnswers;
     /** Sodium's hook is in, but the builder's world cannot be read at all. */
     private static volatile boolean chunkBuilderHasNoWorld;
-    /** The offset function was asked from a thread that is not the game's own. */
+    /** The offset function was asked from a thread that is not the game's own (only for the one log line). */
     private static volatile boolean askedFromOtherThread;
 
     private TightFire() {}
@@ -118,8 +127,8 @@ public final class TightFire {
     public static Vec3 offsetWithoutWorld(BlockState fire, BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.isSameThread()) {
-            // Sodium's builder can run a task on this thread too (tryStealTask): no shift here while its other
-            // threads get none
+            // Sodium's builder can run a task on this thread too (tryStealTask): while its hook has not answered,
+            // its other threads get no shift, so none here either
             return chunksKeepGameHeight() ? Vec3.ZERO : offset(fire, mc.level, pos);
         }
         if (!askedFromOtherThread) {
@@ -132,13 +141,15 @@ public final class TightFire {
     }
 
     /**
-     * Whether fire in chunks is known to keep the game's height although the switch is on, because the builder
-     * of the chunks cannot be given its world. The frame then stays where the game draws it. A builder on another
-     * thread that asks the offset function is taken for the chunk builder unless Sodium's hook has answered: once
-     * it has, Sodium's builder no longer asks the function for fire, so the one that asked was something else.
+     * Whether fire in chunks keeps the game's height although the switch is on: Sodium builds the chunks, and its
+     * hook has not worked out a shift yet or cannot read the builder's world at all. The frame then stays where
+     * the game draws it. A hook that does not fit the Sodium build never answers, so this stays true with it.
+     * <p>
+     * It does not go by who else asks the offset function: a question from some other mod's thread says nothing
+     * about the chunks. Always false without Sodium and on 1.21.1.
      */
     public static boolean chunksKeepGameHeight() {
-        return chunkBuilderHasNoWorld || (askedFromOtherThread && !chunkBuilderAnswers);
+        return EXPECT_SODIUM_HOOK && (chunkBuilderHasNoWorld || !chunkBuilderAnswers);
     }
 
     /** From Sodium's hook, each time it has the builder's world for a fire block. Logs the first time. */
@@ -200,8 +211,8 @@ public final class TightFire {
 
     /**
      * The shape of the frame drawn around the block the crosshair is on: for shifted fire, moved with the flames.
-     * Only the drawn frame; what the crosshair hits is the game's shape. Not moved while the flames in chunks are
-     * known to keep the game's height. Called on the game's own thread with the live world.
+     * Only the drawn frame; what the crosshair hits is the game's shape. Not moved while the flames in chunks keep
+     * the game's height ({@link #chunksKeepGameHeight()}). Called on the game's own thread with the live world.
      */
     public static VoxelShape outline(VoxelShape shape, BlockState state, BlockGetter level, BlockPos pos) {
         if (!shifts(state) || shape.isEmpty() || chunksKeepGameHeight()) return shape;
