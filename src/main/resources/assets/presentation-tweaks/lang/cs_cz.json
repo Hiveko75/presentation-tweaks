@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Svítící ornamenty zbroje",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Ornamenty zbroje se vykreslují s plným jasem, takže zůstávají jasné i ve tmě.",
+  "presentation-tweaks.unavailable.other_mod": "Vypnuto: je nainstalován %s, který dělá totéž."
+}

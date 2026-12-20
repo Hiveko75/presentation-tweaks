@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Świecące zdobienia zbroi",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Zdobienia zbroi są rysowane z pełną jasnością, więc pozostają jasne także w ciemności.",
+  "presentation-tweaks.unavailable.other_mod": "Wyłączone: zainstalowano %s, który robi to samo."
+}

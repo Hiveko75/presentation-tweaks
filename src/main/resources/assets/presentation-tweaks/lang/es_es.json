@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Diseños de armadura brillantes",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Los diseños de armadura se dibujan con el brillo máximo, así que se ven claros también en la oscuridad.",
+  "presentation-tweaks.unavailable.other_mod": "Desactivado: %s está instalado y hace lo mismo."
+}

@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Ornamenti delle armature luminosi",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Gli ornamenti delle armature sono disegnati alla massima luminosità e restano chiari anche al buio.",
+  "presentation-tweaks.unavailable.other_mod": "Disattivato: %s è installato e fa la stessa cosa."
+}

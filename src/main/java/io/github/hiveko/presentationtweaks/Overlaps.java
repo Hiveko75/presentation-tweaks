@@ -1,0 +1,56 @@
+package io.github.hiveko.presentationtweaks;
+
+import java.util.List;
+import java.util.Map;
+
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+
+/**
+ * Mods that do the same as a tweak in a way that clashes when both run, so the tweak stays off while one of them is
+ * installed (its mixins are left out by {@code MixinPlugin}, its switch is greyed out by {@code Tweaks.unavailable}).
+ * <ul>
+ *   <li>glowing trims: the other mods change the same light value. With two of them the later one wins, so a pulse
+ *       or an "off" set in the other mod would be overruled by this switch.</li>
+ * </ul>
+ * Mod ids were read from each mod's fabric.mod.json (20 Dec 2026): Glowing Trims by MinionDude19
+ * ({@code glowing-trims}) and Glowing Trims Mod by terex-mint ({@code glowing_trims}). The shown name is taken from
+ * the installed mod itself.
+ * <p>
+ * Uses no game classes: {@code MixinPlugin} calls it before the mixins are applied. The same code as Convenience
+ * Tweaks' list of clashing mods.
+ */
+public final class Overlaps {
+    public static final String GLOWING_TRIMS = "glowing_trims";
+
+    private static final Map<String, List<String>> MODS = Map.ofEntries(
+            Map.entry(GLOWING_TRIMS, List.of("glowing-trims", "glowing_trims")));
+
+    private Overlaps() {}
+
+    /** The mod id of an installed mod that clashes with this tweak, or null when there is none. */
+    public static String installed(String tweak) {
+        List<String> ids = MODS.get(tweak);
+        if (ids == null) return null;
+        FabricLoader loader = FabricLoader.getInstance();
+        for (String entry : ids) {
+            // "id@path": the mod counts only when it has that file (two mods with the same id)
+            int at = entry.indexOf('@');
+            String id = at < 0 ? entry : entry.substring(0, at);
+            if (!loader.isModLoaded(id)) continue;
+            if (at >= 0 && loader.getModContainer(id).flatMap(m -> m.findPath(entry.substring(at + 1))).isEmpty()) {
+                continue;
+            }
+            return id;
+        }
+        return null;
+    }
+
+    /** The name of an installed mod that clashes with this tweak, as that mod gives it, or null when there is none. */
+    public static String installedName(String tweak) {
+        String id = installed(tweak);
+        if (id == null) return null;
+        return FabricLoader.getInstance().getModContainer(id)
+                .map(ModContainer::getMetadata).map(m -> m.getName()).filter(n -> !n.isBlank()).orElse(id);
+    }
+}

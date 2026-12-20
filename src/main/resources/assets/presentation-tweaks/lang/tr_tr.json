@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Parlayan zırh süslemeleri",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Zırh süslemeleri tam parlaklıkta çizilir, böylece karanlıkta da parlak kalır.",
+  "presentation-tweaks.unavailable.other_mod": "Kapalı: %s yüklü ve aynı işi yapıyor."
+}

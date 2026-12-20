@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "presentation-tweaks",
+  "version": "${version}",
+  "name": "Presentation Tweaks",
+  "description": "Small changes to how the game looks, each with its own switch. So far: armor trims drawn at full brightness, so they stay bright in the dark. The sister mod of Convenience Tweaks, which holds the tweaks that change how the game is used.",
+  "authors": ["Hiveko"],
+  "contact": {
+    "sources": "https://github.com/Hiveko75/presentation-tweaks",
+    "issues": "https://github.com/Hiveko75/presentation-tweaks/issues"
+  },
+  "license": "ARR",
+  "environment": "client",
+  "entrypoints": {
+    "modmenu": ["io.github.hiveko.presentationtweaks.screen.ModMenuEntry"]
+  },
+  "mixins": [
+    {
+      "config": "presentation-tweaks.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_min}",
+    "minecraft": "${minecraft_range}",
+    "java": ">=${java_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Glowing armor trims",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Armor trims are drawn at full brightness, so they stay bright in the dark.",
+  "presentation-tweaks.unavailable.other_mod": "Off: %s is installed and does the same."
+}

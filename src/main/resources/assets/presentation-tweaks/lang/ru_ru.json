@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Светящаяся отделка брони",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Отделка брони рисуется с полной яркостью и остаётся яркой даже в темноте.",
+  "presentation-tweaks.unavailable.other_mod": "Выключено: установлен %s, он делает то же самое."
+}

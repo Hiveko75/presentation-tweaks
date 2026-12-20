@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Ornements d'armure lumineux",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Les ornements d'armure sont affichés à pleine luminosité et restent donc clairs dans le noir.",
+  "presentation-tweaks.unavailable.other_mod": "Désactivé : %s est installé et fait la même chose."
+}

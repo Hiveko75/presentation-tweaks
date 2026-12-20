@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "发光的盔甲纹饰",
+  "presentation-tweaks.option.glowing_trims.tooltip": "盔甲纹饰以最大亮度绘制，在黑暗中也保持明亮。",
+  "presentation-tweaks.unavailable.other_mod": "已关闭：已安装%s，它有相同的功能。"
+}

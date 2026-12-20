@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Lichtgevende harnasversieringen",
+  "presentation-tweaks.option.glowing_trims.tooltip": "Harnasversieringen worden op volle helderheid getekend en blijven dus ook in het donker helder.",
+  "presentation-tweaks.unavailable.other_mod": "Uit: %s is geïnstalleerd en doet hetzelfde."
+}

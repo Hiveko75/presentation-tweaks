@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "光る防具の装飾",
+  "presentation-tweaks.option.glowing_trims.tooltip": "防具の装飾を最大の明るさで描画するので、暗い場所でも明るく見えます。",
+  "presentation-tweaks.unavailable.other_mod": "オフ: %s が入っていて、同じことをします。"
+}

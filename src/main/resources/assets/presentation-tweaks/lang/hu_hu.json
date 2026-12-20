@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "Világító páncéldíszek",
+  "presentation-tweaks.option.glowing_trims.tooltip": "A páncéldíszek teljes fényerővel jelennek meg, így sötétben is világosak maradnak.",
+  "presentation-tweaks.unavailable.other_mod": "Kikapcsolva: a(z) %s telepítve van, és ugyanezt csinálja."
+}

@@ -1,0 +1,136 @@
+package io.github.hiveko.presentationtweaks;
+
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Properties;
+
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * The settings file, config/presentation-tweaks.properties: one line per switch, {@code key=true} or
+ * {@code key=false}. A missing key counts as on. The first time the game starts the file is written with every
+ * switch, so the switches can be found and changed by hand; later only keys that are missing are added and the
+ * player's own values stay. Whenever the mod writes the file it writes it anew, so comment lines added by hand are
+ * not kept. The file is read and written as UTF-8, and a backslash in a hand-added line survives a rewrite.
+ * A file that cannot be read (a broken {@code \\u} escape, say) is left alone: the switches count as on and the
+ * file is only written again when a switch is changed in the game.
+ * <p>
+ * The same code as Convenience Tweaks' settings file.
+ */
+public final class TweaksSettings {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
+    private static Properties props;
+    /** The file is there but could not be read: don't write over it just to add missing keys. */
+    private static boolean unreadable;
+
+    private TweaksSettings() {}
+
+    public static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("presentation-tweaks.properties");
+    }
+
+    /**
+     * The value of a key, or the fallback when the key is not in the file. Uses the file as it was last read:
+     * {@link #writeMissing} (the first step of every reload) and {@link #set} read it anew, so a reload reads the
+     * file once and not once per switch.
+     */
+    public static synchronized String get(String key, String fallback) {
+        Properties p = props != null ? props : load();
+        return p.getProperty(key, fallback);
+    }
+
+    /** Sets a key and writes the file. */
+    public static synchronized void set(String key, String value) {
+        Properties p = load();
+        p.setProperty(key, value == null ? "" : value);
+        write(p);
+    }
+
+    /** Adds the keys that are not in the file yet, switched on ({@link Tweaks#defaultValue}). */
+    static synchronized void writeMissing(List<String> keys) {
+        Properties p = load();
+        boolean missing = false;
+        for (String k : keys) {
+            if (!p.containsKey(k)) {
+                p.setProperty(k, Tweaks.defaultValue(k));
+                missing = true;
+            }
+        }
+        if (missing && !unreadable) write(p);
+    }
+
+    private static Properties load() {
+        Properties loaded = new Properties();
+        Path file = file();
+        unreadable = false;
+        if (Files.isRegularFile(file)) {
+            try {
+                // bytes that are not UTF-8 become a replacement character instead of an error
+                loaded.load(new StringReader(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)));
+            } catch (IOException | IllegalArgumentException e) { // IllegalArgumentException: a malformed unicode escape
+                LOGGER.warn("Could not read {}; every switch counts as on until it is fixed", file, e);
+                loaded = new Properties();
+                unreadable = true;
+            }
+        }
+        props = loaded;
+        return props;
+    }
+
+    /** Writes the file in the switches' order, with a short explanation, keeping keys the mod does not know. */
+    private static void write(Properties p) {
+        Path file = file();
+        try {
+            Files.createDirectories(file.getParent());
+            try (BufferedWriter w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+                w.write("# Presentation Tweaks: true = on, false = off. Read when the game starts.\n");
+                for (String k : Tweaks.KEYS) {
+                    if (p.containsKey(k)) w.write(line(k, p.getProperty(k)));
+                }
+                for (String k : p.stringPropertyNames()) {
+                    if (!Tweaks.KEYS.contains(k)) w.write(line(k, p.getProperty(k)));
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Could not write {}", file, e);
+        }
+    }
+
+    /**
+     * One {@code key=value} line that {@link Properties#load} reads back as the same key and value: backslashes, line
+     * breaks and, in the key, the characters that would end it are escaped. The mod's own keys and values need none.
+     */
+    static String line(String key, String value) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < key.length(); i++) {
+            char c = key.charAt(i);
+            if (c == '\\' || c == ' ' || c == '=' || c == ':' || c == '#' || c == '!') out.append('\\');
+            appendEscaped(out, c);
+        }
+        out.append('=');
+        String v = value.trim();
+        for (int i = 0; i < v.length(); i++) {
+            char c = v.charAt(i);
+            if (c == '\\') out.append('\\');
+            appendEscaped(out, c);
+        }
+        return out.append('\n').toString();
+    }
+
+    private static void appendEscaped(StringBuilder out, char c) {
+        switch (c) {
+            case '\n' -> out.append("\\n");
+            case '\r' -> out.append("\\r");
+            case '\t' -> out.append("\\t");
+            case '\f' -> out.append("\\f");
+            default -> out.append(c);
+        }
+    }
+}

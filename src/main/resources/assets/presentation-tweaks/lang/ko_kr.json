@@ -1,0 +1,6 @@
+{
+  "presentation-tweaks.title": "Presentation Tweaks",
+  "presentation-tweaks.option.glowing_trims": "빛나는 갑옷 장식",
+  "presentation-tweaks.option.glowing_trims.tooltip": "갑옷 장식을 최대 밝기로 그려서 어두운 곳에서도 밝게 보입니다.",
+  "presentation-tweaks.unavailable.other_mod": "꺼짐: %s 모드가 설치되어 같은 일을 합니다."
+}
