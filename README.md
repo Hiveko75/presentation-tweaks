@@ -197,6 +197,29 @@ Where it comes from: the shader is NVIDIA FXAA 3.11 as adapted in
 added. The code that runs it was written for Hiveko's OpenGL build of that mod and moved here. The notices are in
 the jar as `assets/presentation-tweaks/fxaa-LICENSE.txt`.
 
+## How MSAA works (experimental, branch `msaa-vulkan`)
+
+Setting `msaa` in the settings file: `off`, `2`, `4` or `8`. Minecraft 26.4 with Vulkan only, no button yet, and a
+restart is needed after changing it from or to `off`.
+
+The game's drawing layer knows only pictures with one sample per pixel, so this goes below it:
+
+- A second scene picture is made with the sample count, in the main picture's own colour and depth formats.
+- While the world is drawn, the main target hands out that picture's textures, so the game, Sodium and other mods
+  draw into it without knowing.
+- A Vulkan pipeline and a render pass are built for one sample count. Each pipeline set in a multisampled pass is
+  swapped for a copy of itself built for that count, and the render pass cache gets a child cache per count.
+- Right after the world, Vulkan's resolve command averages the samples into the real main picture. The hand, the
+  HUD, FXAA and cbbg then work on that as always.
+
+It stays off with Improved Transparency (later passes would read a multisampled depth), while a shader pack is in
+use, on OpenGL, and beside Salt's Anti Aliasing. Depth copies from or to the main target are skipped while the
+world is drawn. All ten hooks must have gone in, otherwise it is not used and the log names the missing ones. A
+failure switches it off until the game is restarted.
+
+It follows the Vulkan MSAA of Salt's Anti Aliasing (Salt and Fries); the notice is in
+`assets/presentation-tweaks/msaa-LICENSE.txt` of the 26.4 build.
+
 ## Licence
 
 All rights reserved, see [LICENSE](LICENSE). The FXAA shader keeps its own terms (NVIDIA's notice in the file,

@@ -27,6 +27,13 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
   an Iris shader pack is in use; works with and without cbbg. Only on Minecraft 26.4 so far, greyed out elsewhere.
   It is the FXAA of Hiveko's OpenGL build of Salt's Anti Aliasing, moved here with its one-pass method; High
   equals what the packs ran with that build. Left out while Salt's Anti Aliasing is installed.
+- **MSAA, experimental** (`msaa`, off at first; 20 Dec, not built yet, not tried in the game; on the branch
+  `msaa-vulkan`): the world is drawn with 2, 4 or 8 samples per pixel, which also calms thin lines that flash in
+  the distance. Only on Minecraft 26.4 with the Vulkan graphics API. No button yet: write `msaa=4` (or 2, 8) into
+  the settings file and restart the game; with it off none of its hooks are in the game. The multisampled picture
+  takes the main picture's format, so it is meant to work with cbbg. Not used with Improved Transparency or while
+  a shader pack is in use; the hand is not smoothed. If anything fails it switches itself off until the next start
+  and says so in the log. Left out while Salt's Anti Aliasing is installed. After that mod's Vulkan MSAA.
 - Settings screen behind Mod Menu's Configure button, and `config/presentation-tweaks.properties`.
 - Texts in 17 languages.
 - Minecraft 26.4, 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1.

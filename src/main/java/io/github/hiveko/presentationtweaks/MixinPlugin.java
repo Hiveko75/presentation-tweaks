@@ -1,5 +1,7 @@
 package io.github.hiveko.presentationtweaks;
 
+import io.github.hiveko.presentationtweaks.msaa.Msaa;
+import io.github.hiveko.presentationtweaks.msaa.MsaaHooks;
 import java.util.List;
 import java.util.Set;
 
@@ -31,6 +33,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
             return false;
         }
         if (mixinClassName.contains(".mixin.fxaa.")) return Overlaps.installed(Overlaps.FXAA) == null;
+        // Deep hooks in the game's Vulkan code: only with the setting on at start, and never beside Salt's mod.
+        if (mixinClassName.contains(".mixin.msaa.")) {
+            return Msaa.requested() > 1 && Overlaps.installed(Overlaps.FXAA) == null;
+        }
         if (mixinClassName.contains(".mixin.fire.")) return Overlaps.installed(Overlaps.TIGHT_FIRE) == null;
         return true;
     }
@@ -50,5 +56,6 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (mixinClassName.contains(".mixin.msaa.")) MsaaHooks.applied(mixinClassName);
     }
 }
