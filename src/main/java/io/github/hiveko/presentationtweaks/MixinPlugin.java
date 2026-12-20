@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.objectweb.asm.tree.ClassNode;
+import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -44,5 +45,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(".SodiumFireOffsetMixin")) {
+            LoggerFactory.getLogger("Presentation Tweaks")
+                    .info("No floating fire: Sodium's chunk builder is hooked and brings its own world copy");
+        }
     }
 }

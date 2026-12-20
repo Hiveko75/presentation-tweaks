@@ -4,15 +4,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
- * No floating fire, what differs between Minecraft versions (26.2): the offset function gets no world, so the game's
- * own world is asked (also from the threads that build chunks, which only read it), and the world is drawn again
- * through the level extractor, as F3 + A does.
+ * No floating fire, what differs between Minecraft versions (26.2): the offset function is not told which world to
+ * look in, so the renderers that are hooked bring their own ({@code mixin.fire}) and the function itself only
+ * answers on the game's own thread ({@code TightFire.offsetWithoutWorld}). The world is drawn again through
+ * the level extractor, as F3 + A does.
  */
 public final class FireCompat {
     private FireCompat() {}
 
     public static BlockBehaviour.OffsetFunction offsetFunction() {
-        return (state, pos) -> TightFire.offset(state, Minecraft.getInstance().level, pos);
+        return TightFire::offsetWithoutWorld;
     }
 
     public static void redrawWorld(Minecraft mc) {

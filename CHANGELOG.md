@@ -13,10 +13,11 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
 - **Own effect particles** (`hide_own_effect_particles`, on at first): your own potion effect particles are not
   drawn in first person. Moved here from Convenience Tweaks.
 - **No floating fire** (`tight_fire`, on at first): fire on a low block such as a slab, or beside a thin one such
-  as a fence post, is drawn against that block instead of hanging in the air, and its outline moves with it. Done
-  with the game's own offset for block models, set on the fire block only, so nothing is added to the drawing of
-  other blocks and nothing runs per frame. Changing the switch draws the world again. Left out while Tightfire is
-  installed.
+  as a fence post, is drawn against that block instead of hanging in the air. Done with the game's own offset for
+  block models, set on the fire block only, so nothing runs per frame. The chunk builders (the game's and Sodium's)
+  work out the shift from their own copy of the world, not from the live one. The frame drawn around the fire you
+  aim at moves with the flames; what the crosshair hits is unchanged. Changing the switch draws the world again.
+  Left out while Tightfire is installed.
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.
 - Settings screen behind Mod Menu's Configure button, and `config/presentation-tweaks.properties`.

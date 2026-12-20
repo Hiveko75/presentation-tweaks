@@ -15,25 +15,33 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * No floating fire ({@code tight_fire}): fire is drawn against the block it burns on. The game draws fire at the
  * edge of its own block space, so on a block that does not fill its space (a slab, a carpet) or next to a thin one
  * (a fence post) the flames hang in the air.
  * <p>
- * How: the game can shift a block's model by an "offset function" (it does so for grass and flowers). While the
- * switch is on, every state of the fire block has such a function; while it is off, the states are as the game
- * made them. Nothing is hooked into the drawing of blocks:
+ * How: the game can shift a block's model by an "offset function" (it does so for grass and flowers), and every
+ * renderer asks each block whether it has one. While the switch is on, every state of the fire block has such a
+ * function; while it is off, the states are as the game made them. So other blocks are not touched at all, and
+ * nothing runs per frame.
+ * <p>
+ * The shift depends on the block the fire burns on, and the function is not told which world to look in (from
+ * 1.21.11 on). Chunks are built on other threads from their own copy of the world, and the live world must not be
+ * read from there: it can be a step ahead of that copy, which would shift the fire by what the copy does not show.
+ * So the world comes from the renderer that asks:
  * <ul>
- *   <li>other blocks are not touched at all, and with the switch off fire takes the game's own path too;</li>
- *   <li>the function runs only when a chunk section that holds fire is built again, once per fire block: one
- *       neighbour is looked at for fire on the ground, up to four for fire on walls, and a full block ends the
- *       check at once;</li>
- *   <li>nothing runs per frame, except the outline below while the crosshair's ray passes a fire block.</li>
+ *   <li>the game's block renderer and Sodium's chunk builder are hooked at the one place where they call the
+ *       offset function, and the shift is worked out from the world copy they hold ({@code mixin.fire});</li>
+ *   <li>any other caller on the game's own thread gets the shift from the live world, which is safe there;</li>
+ *   <li>any other caller on another thread gets no shift: the fire keeps the game's height there (logged once).</li>
  * </ul>
- * The outline you see when you aim at fire moves with the flames ({@code mixin.fire.FireShapeMixin}), but only in
- * the game's own (client) world: the world's server keeps the game's shape, so nothing changes for the rules of
- * the game, and on a server without the mod nothing is different either.
+ * On 1.21.1 the game hands the world to the function, so none of this is needed there.
+ * <p>
+ * The frame drawn around the fire you aim at moves with the flames ({@code FireOutlineMixin}). What the crosshair
+ * hits is not changed: the fire's shape stays the game's, for the game's rules, for clicks and for servers.
  * <p>
  * The shift, from the fire's own state:
  * <ul>
@@ -42,25 +50,27 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *   <li>fire under a ceiling only (no wall): up to the underside of the block above.</li>
  * </ul>
  * The idea is the Tightfire mod's (AmyMialee); the code is written anew and works differently (Tightfire sets the
- * function once when the game registers its blocks, so it cannot be switched).
+ * function once when the game registers its blocks, so it cannot be switched, and reads the live world from any
+ * thread).
  */
 public final class TightFire {
-    /**
-     * The outline moves at most this far (blocks). A click sends the spot that was hit, and the world's server
-     * ignores a click whose spot lies more than one block from the middle of the clicked block; the fire's outline
-     * starts half a block from the middle.
-     */
-    private static final double MAX_OUTLINE_SHIFT = 0.5;
+    private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
     /** A gap smaller than this (blocks) counts as none. */
     private static final double MIN_GAP = 1.0E-4;
 
     /** Whether the fire block's states carry the offset function right now. */
     private static volatile boolean installed;
+    private static volatile boolean warned;
 
     private TightFire() {}
 
     public static boolean installed() {
         return installed;
+    }
+
+    /** Whether this block is fire that is drawn shifted right now. The block comes first: it is the cheap test. */
+    public static boolean shifts(BlockState state) {
+        return state.getBlock() == Blocks.FIRE && installed;
     }
 
     /**
@@ -89,6 +99,22 @@ public final class TightFire {
                 ((BlockStateOffsetAccessor) (Object) state).presentationTweaks$setOffsetFunction(function);
             }
         }
+    }
+
+    /**
+     * The shift for a caller that brought no world (the offset function itself, from 1.21.11 on): from the live
+     * world on the game's own thread, none on any other thread.
+     */
+    public static Vec3 offsetWithoutWorld(BlockState fire, BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.isSameThread()) return offset(fire, mc.level, pos);
+        if (!warned) {
+            warned = true;
+            LOGGER.warn("No floating fire: a renderer asked for the fire's shift from another thread and is not one"
+                    + " this mod knows (thread {}). Fire keeps the game's height there.",
+                    Thread.currentThread().getName());
+        }
+        return Vec3.ZERO;
     }
 
     /** How far the fire at {@code pos} is shifted, in blocks. {@link Vec3#ZERO} itself when it is not shifted. */
@@ -134,18 +160,13 @@ public final class TightFire {
     }
 
     /**
-     * The fire's outline, moved with the flames. Only for the fire block itself and only when asked for the game's
-     * own world: the world's server and the chunk builder get the game's shape.
+     * The shape of the frame drawn around the block the crosshair is on: for shifted fire, moved with the flames.
+     * Only the drawn frame; what the crosshair hits is the game's shape. Called on the game's own thread with the
+     * live world.
      */
     public static VoxelShape outline(VoxelShape shape, BlockState state, BlockGetter level, BlockPos pos) {
-        if (level == null || level != Minecraft.getInstance().level || state.getBlock() != Blocks.FIRE) return shape;
-        if (shape.isEmpty()) return shape;
+        if (!shifts(state) || shape.isEmpty()) return shape;
         Vec3 offset = offset(state, level, pos);
-        if (offset == Vec3.ZERO) return shape;
-        return shape.move(limit(offset.x), limit(offset.y), limit(offset.z));
-    }
-
-    private static double limit(double shift) {
-        return Math.max(-MAX_OUTLINE_SHIFT, Math.min(MAX_OUTLINE_SHIFT, shift));
+        return offset == Vec3.ZERO ? shape : shape.move(offset.x, offset.y, offset.z);
     }
 }

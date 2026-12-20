@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "fire.BlockStateOffsetAccessor",
-    "fire.FireShapeMixin",
+    "fire.FireOffsetMixin",
+    "fire.FireOutlineMixin",
+    "fire.SodiumFireOffsetMixin",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
     "trims.GlowingTrimsMixin"

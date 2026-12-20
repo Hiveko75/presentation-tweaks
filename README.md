@@ -20,7 +20,7 @@ Every switch is on at first.
 | `glowing_trims` | Armor trims are drawn at full brightness, so they stay bright in the dark while the armor under them darkens as usual. For all worn armor: players, mobs and armor stands. |
 | `clean_name_tags` | Name tags are drawn without their dark background, only the text. Chat and text displays keep the game's text background setting. |
 | `hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
-| `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The outline you see when you aim at the fire moves with it. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
+| `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
@@ -78,34 +78,53 @@ is written anew.
 
 ## How no floating fire works
 
-The game can shift a block's model by an "offset function"; it does so for grass and flowers. While the switch is
-on, every state of the fire block has such a function, and while it is off the states are as the game made them.
-The function looks at the block the fire burns on and returns the room between that block and the fire:
+The game can shift a block's model by an "offset function"; it does so for grass and flowers, and every renderer
+asks each block whether it has one. While the switch is on, every state of the fire block has such a function, and
+while it is off the states are as the game made them. The function looks at the block the fire burns on and returns
+the room between that block and the fire:
 
 - fire on the ground: down to the top of the block below (half a block on a bottom slab);
 - fire on walls: toward the wall block, on each horizontal axis that has a wall on exactly one side;
 - fire under a ceiling only: up to the underside of the block above.
 
+**Which world it looks in.** From 1.21.11 on the game does not tell the function which world to look in. Chunks are
+built on other threads from their own copy of the world, and the live world may already be a step ahead of that
+copy, so it must not be read from there. The world therefore comes from the renderer that asks:
+
+| Who asks | World used |
+|---|---|
+| The game's block renderer (`ModelBlockRenderer.tesselateBlock`) | the one it was handed: the chunk builder's copy while a chunk is built |
+| Sodium's chunk builder (`BlockRenderer.renderModel`) | its own copy of the chunk section and its neighbours |
+| Anything else on the game's own thread | the live world, which is safe there |
+| Anything else on another thread | none: fire keeps the game's height there, and the log says so once |
+
+On 1.21 and 1.21.1 the game hands the world to the function, so the function is all that is needed.
+
+The Sodium hook is only applied when Sodium is installed. It sits on the one call Sodium makes for blocks that have
+an offset function (read in Sodium 0.8.12, 0.9.1, 0.9.3-beta.1 and 0.9.4). If a Sodium build has no such call, the
+hook is left out with a warning in the log, and fire in the chunks Sodium builds keeps the game's height; nothing
+else breaks.
+
 What it costs:
 
-- Nothing is hooked into the drawing of blocks. Other blocks are not touched, and with the switch off fire takes
-  the game's own path as well.
-- The function runs when a chunk section that holds fire is built again, once per fire block. It looks at one
-  neighbour for fire on the ground and at up to four for fire on walls; a full block ends the check at once.
-- Nothing runs per frame, except for the outline while your crosshair's ray passes a fire block.
-- Sodium asks for the same offset when it builds chunks (read in its block renderer for all six versions), so it
-  needs nothing extra.
+- Blocks without an offset function pay nothing with Sodium: the hook is inside the branch they never enter.
+  Without Sodium the game's renderer makes one block comparison per drawn block while a chunk is built.
+- Grass, flowers and the like pay one block comparison.
+- A fire block: one neighbour is looked at for fire on the ground, up to four for fire on walls; a full block ends
+  the check at once. This runs when its chunk section is built again, not per frame.
+- Nothing runs per frame, except one block comparison while the crosshair is on a block.
 
-The outline moves only in the game's own (client) world. The world's server keeps the game's shape, so the rules
-of the game are untouched, in singleplayer and on servers. It moves at most half a block: a click sends the spot
-that was hit, and the server ignores a click whose spot lies more than one block from the middle of the clicked
-block. On a carpet the flames therefore sit on the carpet while the outline stays a little above it.
+**The frame around the fire.** Only the frame that is drawn moves with the flames. The fire's shape itself is not
+changed, so what the crosshair hits, clicks, and everything the game's rules ask stay the game's, in singleplayer
+and on servers. You therefore aim at the game's own spot, which on a slab lies half a block above the foot of the
+flames, and the frame shows at the flames.
 
 Not covered: fire that touches both a wall and a ceiling is not moved up, and fire between two opposite walls is
 not moved sideways (one shift cannot serve both sides).
 
 The idea comes from the [Tightfire](https://modrinth.com/mod/tightfire) mod by AmyMialee; the code here is written
-anew and works differently (Tightfire sets its function once at block registration and has no switch).
+anew and works differently (Tightfire sets its function once at block registration, has no switch, and reads the
+live world from every thread).
 
 ## Where the other two hook in
 
@@ -130,7 +149,8 @@ bash .github/mc-gradle.sh 26.4 build -Pmc=26.4   # 26.4 needs a newer Loom and G
 ./gradlew -p mc1.21.1 build      # -> mc1.21.1/build/libs
 ```
 
-Sources: `src/main/java` (every version) and `platform/mc<version>/` (that version only). Some hooks use MixinExtras,
+Sources: `src/main/java` (every version), `platform/mc26/java` (26.x and 1.21.11) and `platform/mc<version>/` (that
+version only, with its mixin list). Some hooks use MixinExtras,
 which Fabric Loader brings along. The build files, the
 settings file code and the settings screen are taken over from Convenience Tweaks.
 

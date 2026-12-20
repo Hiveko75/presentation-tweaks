@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "package": "io.github.hiveko.presentationtweaks.mixin",
+  "plugin": "io.github.hiveko.presentationtweaks.MixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "fire.BlockStateOffsetAccessor",
+    "fire.FireOutlineMixin",
+    "nametags.NameTagBackgroundMixin",
+    "particles.OwnEffectParticlesMixin",
+    "trims.GlowingTrimsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
