@@ -16,7 +16,8 @@ import org.lwjgl.system.MemoryStack;
 /**
  * Sends the three FXAA values of the chosen quality level to the shader (26.4): the block {@code FxaaConfig} of
  * fxaa.json. The game creates that block's buffer from the file's values; this writes the level's values into it,
- * and only again when they change. A buffer the game made read-only is replaced once by a writable one.
+ * and only again when they change. A buffer the game made read-only is replaced once by a writable one. The
+ * vignette's colour goes into its own block the same way.
  * <p>
  * Moved here from Hiveko's OpenGL build of Salt's Anti Aliasing (branch mc26.4), where this class was written.
  */
@@ -30,34 +31,35 @@ final class FxaaUniforms {
     static void update(PostChain chain, float subpixel, float edgeThreshold, float minContrast) {
         for (PostPass pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
             Map<String, GpuBuffer> uniforms = ((PostPassAccessor) pass).presentationTweaks$customUniforms();
-            GpuBuffer previous = uniforms.get(FXAA_UNIFORM);
-            if (previous == null) continue;
-            write(uniforms, previous, subpixel, edgeThreshold, minContrast);
+            write(uniforms, FXAA_UNIFORM, subpixel, edgeThreshold, minContrast);
         }
     }
 
-    private static void write(Map<String, GpuBuffer> uniforms, GpuBuffer previous, float subpixel,
-            float edgeThreshold, float minContrast) {
+    /**
+     * Writes these values to the start of the named block of one pass; a block the pass does not have is skipped.
+     * Also used for the vignette's colour (see FxaaVignette).
+     */
+    static void write(Map<String, GpuBuffer> uniforms, String name, float... values) {
+        GpuBuffer previous = uniforms.get(name);
+        if (previous == null) return;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             ByteBuffer data = stack.malloc((int) previous.size()).order(ByteOrder.nativeOrder());
-            data.putFloat(subpixel);
-            data.putFloat(edgeThreshold);
-            data.putFloat(minContrast);
+            for (float value : values) {
+                if (data.remaining() >= Float.BYTES) data.putFloat(value);
+            }
             while (data.hasRemaining()) data.put((byte) 0);
             data.flip();
-
             int hash = hash(data);
             GpuBuffer target = previous;
             if (previous.isClosed() || (previous.usage() & GpuBuffer.USAGE_COPY_DST) == 0) {
-                target = RenderSystem.getDevice().createBuffer(() -> "Presentation Tweaks " + FXAA_UNIFORM,
+                target = RenderSystem.getDevice().createBuffer(() -> "Presentation Tweaks " + name,
                         WRITABLE_UNIFORM_USAGE, data);
-                GpuBuffer old = uniforms.put(FXAA_UNIFORM, target);
+                GpuBuffer old = uniforms.put(name, target);
                 if (old != null && !old.isClosed()) old.close();
                 LAST_UPLOADED_HASHES.remove(old);
                 LAST_UPLOADED_HASHES.put(target, hash);
                 return;
             }
-
             Integer last = LAST_UPLOADED_HASHES.get(target);
             if (last != null && last == hash) return;
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(target.slice(), data);

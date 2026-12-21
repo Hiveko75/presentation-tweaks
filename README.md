@@ -173,6 +173,12 @@ Vulkan.
   result then stands in for the main picture for the rest of the frame: the HUD, menus, the menu blur and
   screenshots are drawn onto it, and nothing is copied back. Before the next frame the main picture gets its own
   texture back.
+- **The vignette goes first.** The game draws its vignette (the darker screen edges) as the first part of the HUD,
+  which would put it after FXAA's rounding. A smooth darkening on a picture that is already rounded is rounded
+  again, without noise, and shows as bands. So in a frame where FXAA runs and the HUD holds the game's one
+  full-screen vignette, the FXAA pass multiplies the picture with that vignette's own texture and colour before it
+  rounds, and the HUD leaves that one element out. Setting, resource pack texture, brightness and world border tint
+  stay the game's. In any other case the game draws the vignette itself.
 - **With and without cbbg.** With cbbg the main picture has more colour depth than 8 bits, and the small noise
   FXAA rounds with is what keeps smooth gradients free of colour bands. Without cbbg the main picture is 8 bit
   already, and the rounding only touches the pixels FXAA changed. The code does not ask which of the two it is.

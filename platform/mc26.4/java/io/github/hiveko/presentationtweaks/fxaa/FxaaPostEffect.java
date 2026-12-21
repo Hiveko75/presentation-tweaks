@@ -28,6 +28,9 @@ import org.slf4j.LoggerFactory;
  * bits. With the game's own 8-bit main picture the same pass runs and the rounding only touches the pixels FXAA
  * changed. Nothing here asks which of the two it is.
  * <p>
+ * The game's vignette is applied in the same pass, before the rounding ({@link FxaaVignette}): the game draws it
+ * as part of the HUD, and on the rounded result it would be rounded a second time, without noise.
+ * <p>
  * Moved here from Hiveko's OpenGL build of Salt's Anti Aliasing (branch mc26.4, 1.1+opengl.5), where this class
  * was written.
  */
@@ -40,6 +43,7 @@ final class FxaaPostEffect {
 
     private final CrossFrameResourcePool resourcePool = new CrossFrameResourcePool(3);
     private final ResolvedScene result = new ResolvedScene();
+    private final FxaaVignette vignette = new FxaaVignette();
     private boolean disabledAfterFailure;
     private boolean announced;
     private boolean warnedAboutReplacedEffect;
@@ -57,6 +61,11 @@ final class FxaaPostEffect {
     /** Before the world is drawn: the main target gets its own colour texture back. */
     void beginFrame() {
         result.restore();
+        vignette.beginFrame();
+    }
+
+    boolean tookVignette(Object element) {
+        return vignette.took(element);
     }
 
     void beforeTargetDestroyed(RenderTarget target) {
@@ -76,6 +85,7 @@ final class FxaaPostEffect {
             return;
         }
         RenderTarget mainTarget = gameRenderer.mainRenderTarget();
+        boolean drawn = false;
         try {
             PostChain postChain = minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS);
             if (postChain == null) {
@@ -86,6 +96,7 @@ final class FxaaPostEffect {
                 LOGGER.info("FXAA runs through the game's post chain");
             }
             FxaaUniforms.update(postChain, Fxaa.SUBPIXEL, Fxaa.edgeThreshold(level), Fxaa.minContrast(level));
+            vignette.prepare(postChain, gameRenderer.gameRenderState().guiRenderState);
             RenderTarget resultTarget = result.prepare(mainTarget);
             FrameGraphBuilder frame = new FrameGraphBuilder();
             Targets targets = new Targets();
@@ -99,6 +110,7 @@ final class FxaaPostEffect {
             // that effect wrote it and nothing is traded.
             boolean wroteResult = targets.get(RESULT_TARGET) != resultBefore;
             frame.execute(resourcePool);
+            drawn = true;
             if (wroteResult) {
                 result.showOn(mainTarget);
             } else if (!warnedAboutReplacedEffect) {
@@ -113,6 +125,7 @@ final class FxaaPostEffect {
             LOGGER.error("FXAA switched off after a rendering failure; it is tried again when the setting"
                     + " changes or the resources are loaded again", exception);
         } finally {
+            vignette.finish(drawn);
             resourcePool.endFrame();
         }
     }

@@ -27,6 +27,10 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
   an Iris shader pack is in use; works with and without cbbg. Only on Minecraft 26.4 so far, greyed out elsewhere.
   It is the FXAA of Hiveko's OpenGL build of Salt's Anti Aliasing, moved here with its one-pass method; High
   equals what the packs ran with that build. Left out while Salt's Anti Aliasing is installed.
+  The game's vignette is applied in the same step, before the picture is rounded to 8 bits (21 Dec). The game draws
+  it as part of the HUD, after FXAA; rounded a second time there, it left grey bands on dark, flat surfaces with
+  cbbg. The Vignette setting, the resource pack's texture and the world border's red tint are unchanged, and with
+  FXAA off the game draws the vignette itself as before.
 - Settings screen behind Mod Menu's Configure button, and `config/presentation-tweaks.properties`.
 - **Mod icon:** a paintbrush (Microsoft's Fluent Emoji, 3D, MIT; the notice is in the jar as
   `assets/presentation-tweaks/icon-LICENSE.txt`), the pair of Convenience Tweaks' wrench. (21 Dec; not built yet.)

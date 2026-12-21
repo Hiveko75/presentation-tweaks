@@ -55,15 +55,39 @@ layout(std140) uniform FxaaConfig {
     float EdgeThresholdMin;
 };
 
+// Presentation Tweaks: the game's vignette, taken over from the HUD (see FxaaVignette.java). VignetteSampler is the
+// texture the game would have drawn it with and VignetteTint that draw's colour; the tint is all zero in a frame
+// without a vignette, and the texture is not read then.
+uniform sampler2D VignetteSampler;
+
+layout(std140) uniform FxaaVignette {
+    vec4 VignetteTint;
+};
+
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
+
+// The same sum as the game's vignette draw: the picture is multiplied by (1 - texture * colour), and a texel with
+// no alpha changes nothing. The HUD has its top at the first row of the texture, the scene has its bottom at
+// texCoord.y = 0, hence the turned y. Done before the rounding below, so the darkening is rounded once, with noise.
+vec3 withVignette(vec3 color) {
+    if (VignetteTint.a <= 0.0) {
+        return color;
+    }
+    vec4 shade = textureLod(VignetteSampler, vec2(texCoord.x, 1.0 - texCoord.y), 0.0) * VignetteTint;
+    if (shade.a == 0.0) {
+        return color;
+    }
+    return color * (1.0 - clamp(shade.rgb, 0.0, 1.0));
+}
 
 // Presentation Tweaks: the result goes into an 8-bit working copy. Rounding it with a small noise (less than one
 // brightness step) keeps the smooth gradients of a main picture with more colour depth (cbbg's 16-bit one);
 // plain rounding would bring back the colour bands there. A value that already sits on an 8-bit step stays
 // exactly as it is, so with an 8-bit main picture only the pixels this pass changed can differ, by one step.
+// The vignette comes first: a darkening added after this step would be rounded again, without the noise.
 vec4 roundToEightBits(vec4 color) {
-    vec3 c = clamp(color.rgb, 0.0, 1.0);
+    vec3 c = clamp(withVignette(color.rgb), 0.0, 1.0);
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     return vec4(floor(c * 255.0 + noise) / 255.0, color.a);
 }

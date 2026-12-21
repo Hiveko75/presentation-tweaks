@@ -31,6 +31,11 @@ public final class FxaaCompat {
         EFFECT.apply(renderer, level);
     }
 
+    /** The HUD drawer asks whether this frame's FXAA pass has already applied this HUD element (the vignette). */
+    public static boolean tookVignette(Object element) {
+        return EFFECT.tookVignette(element);
+    }
+
     /** Before any render target destroys its textures. */
     public static void beforeDestroy(RenderTarget target) {
         EFFECT.beforeTargetDestroyed(target);
