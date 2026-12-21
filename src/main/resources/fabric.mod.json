@@ -10,6 +10,7 @@
     "issues": "https://github.com/Hiveko75/presentation-tweaks/issues"
   },
   "license": "ARR",
+  "icon": "assets/presentation-tweaks/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["io.github.hiveko.presentationtweaks.PresentationTweaks"],
