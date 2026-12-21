@@ -17,7 +17,7 @@ import net.minecraft.network.chat.MutableComponent;
 /**
  * The settings screen, built on the game's own options screen (the one Video Settings uses): a title, one wide
  * button per switch in a list that scrolls when the window is short, and Done. Each button's tooltip says what the
- * switch does. The anti-aliasing button steps through Off, Low, Medium and High. A button that names what its
+ * switch does. The anti-aliasing button steps through Off, Medium and High. A button that names what its
  * tweak takes away shows OFF while the tweak is on ({@link Tweaks#SHOWN_INVERTED}). A change is written to the
  * settings file and used at once. A switch whose tweak cannot work here is greyed out with the reason
  * ({@link Tweaks#unavailable}). Opened from Mod Menu's Configure button ({@link ModMenuEntry}). Only the game's
@@ -42,7 +42,7 @@ public class TweaksScreen extends OptionsSubScreen {
     private static Button button(String key) {
         Component why = Tweaks.unavailable(key);
         Button button = Button.builder(label(key), b -> {
-            // anti-aliasing steps through its four values; every other button is a switch
+            // anti-aliasing steps through its three values; every other button is a switch
             if (Tweaks.FXAA.equals(key)) Tweaks.cycleFxaa();
             else Tweaks.set(key, !Tweaks.isOn(key));
             b.setMessage(label(key));

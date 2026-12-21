@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Az alacsony vagy keskeny blokkon, például lapon égő tűz a blokkhoz simul, nem lebeg a levegőben. Átkapcsoláskor a világ újrarajzolódik.",
   "presentation-tweaks.option.fxaa": "Élsimítás (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "A világ kirajzolása után elsimítja a kép recés éleit (FXAA). Magasabb szinten több élt simít el. A HUD és a menük élesek maradnak. Shadercsomag használata közben nem működik.",
-  "presentation-tweaks.value.low": "Alacsony",
   "presentation-tweaks.value.medium": "Közepes",
   "presentation-tweaks.value.high": "Magas",
   "presentation-tweaks.unavailable.other_mod": "Kikapcsolva: a(z) %s telepítve van, és ugyanezt csinálja.",

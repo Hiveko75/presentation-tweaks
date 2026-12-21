@@ -23,7 +23,7 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.
 - **Anti-aliasing (FXAA)** (`fxaa`, High at first; 20 Dec, not built yet, not tried in the game): the jagged edges
-  of the world picture are smoothed before the HUD is drawn. One button with Off, Low, Medium and High. Off while
+  of the world picture are smoothed before the HUD is drawn. One button with Off, Medium and High. Off while
   an Iris shader pack is in use; works with and without cbbg. Only on Minecraft 26.4 so far, greyed out elsewhere.
   It is the FXAA of Hiveko's OpenGL build of Salt's Anti Aliasing, moved here with its one-pass method; High
   equals what the packs ran with that build. Left out while Salt's Anti Aliasing is installed.

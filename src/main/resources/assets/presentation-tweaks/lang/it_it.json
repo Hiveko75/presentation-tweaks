@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Il fuoco su un blocco basso o sottile, come una lastra, è disegnato a contatto con il blocco invece di restare sospeso in aria. Quando cambi l'opzione il mondo viene ridisegnato.",
   "presentation-tweaks.option.fxaa": "Antialiasing (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Ammorbidisce i bordi seghettati dell'immagine dopo il disegno del mondo (FXAA). Un livello più alto ammorbidisce più bordi. L'HUD e i menu restano nitidi. Disattivato mentre è in uso un pacchetto di shader.",
-  "presentation-tweaks.value.low": "Basso",
   "presentation-tweaks.value.medium": "Medio",
   "presentation-tweaks.value.high": "Alto",
   "presentation-tweaks.unavailable.other_mod": "Disattivato: %s è installato e fa la stessa cosa.",

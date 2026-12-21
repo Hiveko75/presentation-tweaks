@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Vuur op een laag of smal blok, zoals een plaat, wordt tegen het blok getekend in plaats van in de lucht te zweven. Bij het omschakelen wordt de wereld opnieuw getekend.",
   "presentation-tweaks.option.fxaa": "Anti-aliasing (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Maakt de gekartelde randen van het beeld glad nadat de wereld is getekend (FXAA). Een hoger niveau maakt meer randen glad. De HUD en de menu's blijven scherp. Uit zolang er een shaderpakket in gebruik is.",
-  "presentation-tweaks.value.low": "Laag",
   "presentation-tweaks.value.medium": "Gemiddeld",
   "presentation-tweaks.value.high": "Hoog",
   "presentation-tweaks.unavailable.other_mod": "Uit: %s is geïnstalleerd en doet hetzelfde.",

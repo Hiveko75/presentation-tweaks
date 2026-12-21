@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
  *       ({@code mixin.particles});</li>
  *   <li>{@code tight_fire}: fire is drawn against the block it burns on instead of floating above a low block or
  *       beside a thin one ({@link TightFire});</li>
- *   <li>{@code fxaa}: anti-aliasing of the finished world picture, off, low, medium or high ({@link Fxaa}; high
+ *   <li>{@code fxaa}: anti-aliasing of the finished world picture, off, medium or high ({@link Fxaa}; high
  *       at first). The one setting that is not a plain switch.</li>
  * </ul>
  * The last two came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
@@ -89,7 +89,7 @@ public final class Tweaks {
         return tightFire;
     }
 
-    /** The anti-aliasing level, 0 (off) to 3 (high): the index in {@link Fxaa#VALUES}. Asked once per frame. */
+    /** The anti-aliasing level, 0 (off) to 2 (high): the index in {@link Fxaa#VALUES}. Asked once per frame. */
     public static int fxaaLevel() {
         if (!loaded) reload();
         return fxaaLevel;
@@ -134,7 +134,7 @@ public final class Tweaks {
         return null;
     }
 
-    /** Steps the anti-aliasing setting to its next value (off, low, medium, high, off), writes and uses it. */
+    /** Steps the anti-aliasing setting to its next value (off, medium, high, off), writes and uses it. */
     public static void cycleFxaa() {
         int next = (fxaaLevel() + 1) % Fxaa.VALUES.size();
         TweaksSettings.set(FXAA, Fxaa.VALUES.get(next));
@@ -163,10 +163,14 @@ public final class Tweaks {
         loaded = true;
     }
 
-    /** {@code fxaa}: off, low, medium or high; a hand-written true counts as high, false or anything else as off. */
+    /**
+     * {@code fxaa}: off, medium or high; a hand-written true counts as high, false or anything else as off. "low",
+     * a level up to 21 Dec 2026, now counts as medium.
+     */
     private static int readFxaa() {
         String v = TweaksSettings.get(FXAA, Fxaa.VALUES.get(Fxaa.HIGH)).trim().toLowerCase(java.util.Locale.ROOT);
         if (v.equals("true")) return Fxaa.HIGH;
+        if (v.equals("low")) return Fxaa.MEDIUM;
         int level = Fxaa.VALUES.indexOf(v);
         return level < 0 ? Fxaa.OFF : level;
     }

@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Вогонь на низькому або вузькому блоці, наприклад на плиті, малюється впритул до блока, а не висить у повітрі. Після перемикання світ малюється заново.",
   "presentation-tweaks.option.fxaa": "Згладжування (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Згладжує зубчасті краї зображення після промальовування світу (FXAA). Вищий рівень згладжує більше країв. Інтерфейс і меню лишаються чіткими. Вимкнено, поки використовується пакет шейдерів.",
-  "presentation-tweaks.value.low": "Низьке",
   "presentation-tweaks.value.medium": "Середнє",
   "presentation-tweaks.value.high": "Високе",
   "presentation-tweaks.unavailable.other_mod": "Вимкнено: встановлено %s, він робить те саме.",

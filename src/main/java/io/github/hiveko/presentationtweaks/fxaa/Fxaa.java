@@ -8,8 +8,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Anti-aliasing ({@code fxaa}): the jagged edges of the finished world picture are smoothed with FXAA, after the
- * world is drawn and before the HUD, so the HUD and the menus stay sharp. One setting with four values: off, low,
- * medium, high.
+ * world is drawn and before the HUD, so the HUD and the menus stay sharp. One setting with three values: off, medium,
+ * high.
  * <p>
  * The levels set how much contrast counts as an edge; a higher level smooths more edges. "High" is what the
  * Vanilla Finest packs ran before, with Hiveko's build of Salt's Anti Aliasing. How strongly fine detail is
@@ -25,11 +25,10 @@ import org.slf4j.LoggerFactory;
 public final class Fxaa {
     private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
     public static final int OFF = 0;
-    public static final int LOW = 1;
-    public static final int MEDIUM = 2;
-    public static final int HIGH = 3;
+    public static final int MEDIUM = 1;
+    public static final int HIGH = 2;
     /** The values of the setting, in the order the settings button steps through them; the index is the level. */
-    public static final List<String> VALUES = List.of("off", "low", "medium", "high");
+    public static final List<String> VALUES = List.of("off", "medium", "high");
     /** How strongly fine detail is softened (0 to 1), the same at every level. */
     public static final float SUBPIXEL = 0.5F;
 
@@ -39,12 +38,12 @@ public final class Fxaa {
 
     /** The share of the local brightness that a contrast must reach to count as an edge. */
     public static float edgeThreshold(int level) {
-        return level >= HIGH ? 0.125F : level == MEDIUM ? 0.166F : 0.250F;
+        return level >= HIGH ? 0.125F : 0.166F;
     }
 
     /** The contrast below which nothing counts as an edge, so dark areas are left alone. */
     public static float minContrast(int level) {
-        return level >= HIGH ? 0.0312F : level == MEDIUM ? 0.0625F : 0.0833F;
+        return level >= HIGH ? 0.0312F : 0.0625F;
     }
 
     /** The level to draw this frame with: the chosen one, or {@link #OFF} while a shader pack is in use. */

@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Ogień na niskim lub wąskim bloku, na przykład na płycie, jest rysowany przy samym bloku, zamiast unosić się w powietrzu. Po zmianie świat jest rysowany od nowa.",
   "presentation-tweaks.option.fxaa": "Wygładzanie krawędzi (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Wygładza poszarpane krawędzie obrazu po narysowaniu świata (FXAA). Wyższy poziom wygładza więcej krawędzi. HUD i menu pozostają ostre. Wyłączone, gdy używany jest pakiet shaderów.",
-  "presentation-tweaks.value.low": "Niskie",
   "presentation-tweaks.value.medium": "Średnie",
   "presentation-tweaks.value.high": "Wysokie",
   "presentation-tweaks.unavailable.other_mod": "Wyłączone: zainstalowano %s, który robi to samo.",

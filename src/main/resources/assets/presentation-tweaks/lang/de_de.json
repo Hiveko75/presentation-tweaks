@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Feuer auf einem niedrigen oder schmalen Block, etwa einer Stufe, wird direkt am Block gezeichnet, statt in der Luft zu schweben. Beim Umschalten wird die Welt neu gezeichnet.",
   "presentation-tweaks.option.fxaa": "Kantenglättung (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Glättet nach dem Zeichnen der Welt die gezackten Kanten des Bildes (FXAA). Eine höhere Stufe glättet mehr Kanten. HUD und Menüs bleiben scharf. Aus, solange ein Shaderpaket verwendet wird.",
-  "presentation-tweaks.value.low": "Niedrig",
   "presentation-tweaks.value.medium": "Mittel",
   "presentation-tweaks.value.high": "Hoch",
   "presentation-tweaks.unavailable.other_mod": "Aus: %s ist installiert und macht dasselbe.",

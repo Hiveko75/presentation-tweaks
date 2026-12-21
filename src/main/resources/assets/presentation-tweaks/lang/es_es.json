@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "El fuego sobre un bloque bajo o estrecho, como una losa, se dibuja pegado al bloque en lugar de flotar en el aire. Al cambiarlo, el mundo se vuelve a dibujar.",
   "presentation-tweaks.option.fxaa": "Suavizado de bordes (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Suaviza los bordes dentados de la imagen después de dibujar el mundo (FXAA). Un nivel más alto suaviza más bordes. El HUD y los menús siguen nítidos. Desactivado mientras se usa un paquete de shaders.",
-  "presentation-tweaks.value.low": "Bajo",
   "presentation-tweaks.value.medium": "Medio",
   "presentation-tweaks.value.high": "Alto",
   "presentation-tweaks.unavailable.other_mod": "Desactivado: %s está instalado y hace lo mismo.",

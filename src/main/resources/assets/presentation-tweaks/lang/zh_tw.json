@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "半磚等較矮或較窄方塊上的火會緊貼方塊繪製，而不是懸在空中。切換時會重新繪製世界。",
   "presentation-tweaks.option.fxaa": "反鋸齒（FXAA）",
   "presentation-tweaks.option.fxaa.tooltip": "在繪製世界之後平滑畫面的鋸齒邊緣（FXAA）。等級越高，平滑的邊緣越多。HUD和選單保持清晰。使用光影包時關閉。",
-  "presentation-tweaks.value.low": "低",
   "presentation-tweaks.value.medium": "中",
   "presentation-tweaks.value.high": "高",
   "presentation-tweaks.unavailable.other_mod": "已關閉：已安裝%s，它有相同的功能。",

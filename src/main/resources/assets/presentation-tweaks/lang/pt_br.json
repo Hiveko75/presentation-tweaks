@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "O fogo sobre um bloco baixo ou estreito, como uma laje, é desenhado junto ao bloco em vez de flutuar no ar. Ao mudar, o mundo é desenhado de novo.",
   "presentation-tweaks.option.fxaa": "Antisserrilhamento (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Suaviza as bordas serrilhadas da imagem depois que o mundo é desenhado (FXAA). Um nível mais alto suaviza mais bordas. A HUD e os menus continuam nítidos. Desativado enquanto um pacote de sombreadores está em uso.",
-  "presentation-tweaks.value.low": "Baixo",
   "presentation-tweaks.value.medium": "Médio",
   "presentation-tweaks.value.high": "Alto",
   "presentation-tweaks.unavailable.other_mod": "Desligado: %s está instalado e faz o mesmo.",

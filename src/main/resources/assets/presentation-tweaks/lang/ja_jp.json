@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "ハーフブロックのような低いブロックや細いブロックの上の炎を、宙に浮かせずブロックに接して表示します。切り替えるとワールドを描画し直します。",
   "presentation-tweaks.option.fxaa": "アンチエイリアス（FXAA）",
   "presentation-tweaks.option.fxaa.tooltip": "ワールドの描画後に、画面のギザギザした輪郭をなめらかにします（FXAA）。レベルが高いほど多くの輪郭をなめらかにします。HUDとメニューはくっきりしたままです。シェーダーパックの使用中はオフになります。",
-  "presentation-tweaks.value.low": "低",
   "presentation-tweaks.value.medium": "中",
   "presentation-tweaks.value.high": "高",
   "presentation-tweaks.unavailable.other_mod": "オフ: %s が入っていて、同じことをします。",

@@ -10,7 +10,6 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Fire on a low or thin block, such as a slab, is drawn against that block instead of floating in the air. The world is drawn again when you change this.",
   "presentation-tweaks.option.fxaa": "Anti-aliasing (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Smooths the jagged edges of the picture after the world is drawn (FXAA). A higher level smooths more edges. The HUD and menus stay sharp. Off while a shader pack is in use.",
-  "presentation-tweaks.value.low": "Low",
   "presentation-tweaks.value.medium": "Medium",
   "presentation-tweaks.value.high": "High",
   "presentation-tweaks.unavailable.other_mod": "Off: %s is installed and does the same.",
