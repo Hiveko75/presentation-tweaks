@@ -32,7 +32,8 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
   cbbg. The Vignette setting, the resource pack's texture and the world border's red tint are unchanged, and with
   FXAA off the game draws the vignette itself as before.
 - Settings screen behind Mod Menu's Configure button, and `config/presentation-tweaks.properties`.
-- **Mod icon:** a paintbrush (Microsoft's Fluent Emoji, 3D, MIT; the notice is in the jar as
-  `assets/presentation-tweaks/icon-LICENSE.txt`), the pair of Convenience Tweaks' wrench. (21 Dec; not built yet.)
+- **Mod icon:** a paintbrush on purple, own pixel drawing in the style of the Sky Fade icon, matching Convenience Tweaks
+  and Keycaps. (22 Dec, not built yet; the released files still have the Fluent Emoji paintbrush of 21 Dec, whose
+  licence notice leaves the jar with it.)
 - Texts in 17 languages.
 - Minecraft 26.4, 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1.
