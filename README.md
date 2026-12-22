@@ -183,9 +183,10 @@ it is the same on OpenGL and on Vulkan. The points below describe those versions
 - **With and without cbbg.** With cbbg the main picture has more colour depth than 8 bits, and the small noise
   FXAA rounds with is what keeps smooth gradients free of colour bands. Without cbbg the main picture is 8 bit
   already, and the rounding only touches the pixels FXAA changed. The code does not ask which of the two it is.
-  One side effect with cbbg 1.5.0 on 26.3 and 26.1.2: opened from inside a world, its settings screen can
-  say that no float format is available, because it looks at the picture that stands in. The world is still drawn
-  with cbbg's colour depth.
+- **cbbg's last step.** cbbg normally rounds the finished frame itself, in a pass of its own when the frame is shown.
+  After FXAA the frame has 8 bits already, so on 26.3, 26.2, 26.1.2 and 1.21.11 that pass is skipped, for the
+  screen and for screenshots. On 26.4 Hiveko's build of cbbg skips it itself. With FXAA off, in cbbg's demo mode and
+  on 1.21.1 cbbg does its last step as always.
 - **The levels** set how much contrast counts as an edge, with NVIDIA's own steps for FXAA 3.11:
 
   | Level | Edge threshold | Lowest contrast |

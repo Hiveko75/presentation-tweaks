@@ -25,6 +25,11 @@ public abstract class FxaaGameRendererMixin {
         FxaaCompat.afterWorld((GameRenderer) (Object) this);
     }
 
+    @Inject(method = "render", at = @At("RETURN"))
+    private void presentationTweaks$frameFinished(CallbackInfo ci) {
+        FxaaCompat.endFrame();
+    }
+
     @Inject(method = "close", at = @At("HEAD"))
     private void presentationTweaks$releaseOnClose(CallbackInfo ci) {
         FxaaCompat.close();

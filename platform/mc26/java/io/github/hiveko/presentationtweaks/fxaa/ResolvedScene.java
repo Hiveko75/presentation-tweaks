@@ -48,6 +48,11 @@ final class ResolvedScene {
         shownOn = main;
     }
 
+    /** Whether the FXAA result is the main picture now. */
+    boolean shown() {
+        return shownOn != null;
+    }
+
     /** Gives the main target its own colour texture back. */
     void restore() {
         RenderTarget main = shownOn;

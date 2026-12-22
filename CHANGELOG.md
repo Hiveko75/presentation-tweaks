@@ -34,6 +34,8 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
   First written for Minecraft 26.4; 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 have it since 22 Dec (not built yet, not
   tried in the game). 1.21.11 and newer run the same pass as 26.4. 1.21.1 has a pass of its own that writes the
   main picture's own colour format, so nothing is rounded there and the vignette needs no special step.
+  With cbbg on 26.3, 26.2, 26.1.2 and 1.21.11, cbbg's own rounding pass is skipped for frames FXAA has already
+  rounded, on the screen and in screenshots (22 Dec, not built yet, not tried in the game).
 - Settings screen behind Mod Menu's Configure button, and `config/presentation-tweaks.properties`.
 - **Mod icon:** a paintbrush on purple, own pixel drawing in the style of the Sky Fade icon, matching Convenience Tweaks
   and Keycaps. (22 Dec, not built yet; the released files still have the Fluent Emoji paintbrush of 21 Dec, whose

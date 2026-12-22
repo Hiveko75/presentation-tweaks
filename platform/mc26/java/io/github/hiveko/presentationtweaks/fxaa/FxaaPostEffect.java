@@ -64,6 +64,10 @@ final class FxaaPostEffect {
         vignette.beginFrame();
     }
 
+    boolean resultShown() {
+        return result.shown();
+    }
+
     boolean tookVignette(Object element) {
         return vignette.took(element);
     }

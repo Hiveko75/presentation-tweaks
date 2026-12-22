@@ -15,11 +15,24 @@ public final class FxaaCompat {
 
     private static final FxaaPostEffect EFFECT = new FxaaPostEffect();
 
+    private static boolean frameFinished;
+
     private FxaaCompat() {}
 
     /** Before a frame is drawn: the main target holds its own colour texture again. */
     public static void beginFrame() {
+        frameFinished = false;
         EFFECT.beginFrame();
+    }
+
+    /** The frame is drawn, HUD included; what follows only shows it, or takes a screenshot of it. */
+    public static void endFrame() {
+        frameFinished = true;
+    }
+
+    /** Between two frames: whether the finished picture is the 8-bit one FXAA wrote and the HUD was drawn onto. */
+    public static boolean finishedPictureIsEightBit() {
+        return frameFinished && EFFECT.resultShown();
     }
 
     /** After the world is drawn and before the HUD. */
