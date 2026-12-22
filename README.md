@@ -21,7 +21,7 @@ Every switch is on at first, and anti-aliasing is on High.
 | `clean_name_tags` | Name tags are drawn without their dark background, only the text. Chat and text displays keep the game's text background setting. |
 | `hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
-| `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. **Only on Minecraft 26.4 so far**; on the other versions the button is greyed out. See "How anti-aliasing works". |
+| `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
@@ -158,16 +158,17 @@ bash .github/mc-gradle.sh 26.4 build -Pmc=26.4   # 26.4 needs a newer Loom and G
 ./gradlew -p mc1.21.1 build      # -> mc1.21.1/build/libs
 ```
 
-Sources: `src/main/java` (every version), `platform/mc26/java` (26.x and 1.21.11) and `platform/mc<version>/` (that
-version only, with its mixin list). Some hooks use MixinExtras,
+Sources: `src/main/java` (every version), `platform/mc26/java` (26.x and 1.21.11), `platform/renderpearl/` (26.3 and
+26.4) and `platform/blaze3d/` (1.21.11, 26.1.2 and 26.2) for code that names the game's graphics classes, which moved
+to another package in 26.3, and `platform/mc<version>/` (that version only, with its mixin list). Some hooks use MixinExtras,
 which Fabric Loader brings along. The build files, the
 settings file code and the settings screen are taken over from Convenience Tweaks.
 
 ## How anti-aliasing works
 
 FXAA looks at the finished picture of the world, finds places where the brightness jumps, and blends along those
-edges. It runs once per frame through the game's own post effect system, so it is the same on OpenGL and on
-Vulkan.
+edges. It runs once per frame. On Minecraft 1.21.11 and newer it goes through the game's own post effect system, so
+it is the same on OpenGL and on Vulkan. The points below describe those versions; 1.21.1 follows at the end.
 
 - **One pass.** FXAA reads the game's main picture and writes an 8-bit result into a picture of its own. That
   result then stands in for the main picture for the rest of the frame: the HUD, menus, the menu blur and
@@ -182,6 +183,9 @@ Vulkan.
 - **With and without cbbg.** With cbbg the main picture has more colour depth than 8 bits, and the small noise
   FXAA rounds with is what keeps smooth gradients free of colour bands. Without cbbg the main picture is 8 bit
   already, and the rounding only touches the pixels FXAA changed. The code does not ask which of the two it is.
+  One side effect with cbbg 1.5.0 on 26.3 and 26.1.2: opened from inside a world, its settings screen can
+  say that no float format is available, because it looks at the picture that stands in. The world is still drawn
+  with cbbg's colour depth.
 - **The levels** set how much contrast counts as an edge, with NVIDIA's own steps for FXAA 3.11:
 
   | Level | Edge threshold | Lowest contrast |
@@ -195,7 +199,10 @@ Vulkan.
 - If the pass fails, it switches itself off with an error in the log and is tried again when the setting changes
   or the resources are loaded again.
 
-Only Minecraft 26.4 has it so far. The older 26.x versions draw the picture differently and need their own code.
+**Minecraft 1.21.1** draws with OpenGL directly, so the mod draws the pass itself there. The result has the same colour
+format as the main picture and is copied back onto it. With cbbg the main picture therefore keeps its colour depth, the
+HUD and the vignette are drawn onto that, and cbbg rounds the finished frame. Neither the noise nor the vignette step is
+needed. The price is one copy of the picture per frame.
 
 Where it comes from: the shader is NVIDIA FXAA 3.11 as adapted in
 [Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing) by Salt and Fries, with the rounding step

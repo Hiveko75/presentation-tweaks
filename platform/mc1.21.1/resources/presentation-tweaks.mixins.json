@@ -6,6 +6,9 @@
   "client": [
     "fire.BlockStateOffsetAccessor",
     "fire.FireOutlineMixin",
+    "fxaa.FxaaGameRendererMixin",
+    "fxaa.FxaaReloadMixin",
+    "fxaa.FxaaRenderTargetMixin",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
     "trims.GlowingTrimsMixin"

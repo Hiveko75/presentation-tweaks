@@ -1,0 +1,66 @@
+package io.github.hiveko.presentationtweaks.fxaa;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import org.joml.Matrix3x2fc;
+
+/**
+ * What {@link FxaaPostEffect} and {@link FxaaVignette} need from the game and Minecraft 26.4 names in its own way.
+ */
+public final class FxaaGame {
+    private FxaaGame() {}
+
+    /** Whether this frame draws the world. */
+    static boolean worldDrawn(GameRenderer renderer) {
+        return renderer.gameRenderState().shouldRenderLevel;
+    }
+
+    /** The game's main picture. */
+    static RenderTarget mainTarget(GameRenderer renderer) {
+        return renderer.mainRenderTarget();
+    }
+
+    /** An 8-bit picture of this size, without depth. */
+    static TextureTarget newResultTarget(String label, int width, int height) {
+        return new TextureTarget(label, width, height, GpuFormat.RGBA8_UNORM, null);
+    }
+
+    /** The one vignette picture of this frame's HUD if it is drawn the way the game draws it, otherwise null. */
+    static HudVignette fullScreenVignette(GameRenderer renderer) {
+        GuiRenderState hud = renderer.gameRenderState().guiRenderState;
+        BlitRenderState[] found = new BlitRenderState[1];
+        int[] count = new int[1];
+        hud.forEachElement(element -> {
+            if (element instanceof BlitRenderState blit && blit.pipeline() == GuiPipeline.VIGNETTE) {
+                found[0] = blit;
+                count[0]++;
+            }
+        }, GuiRenderState.TraverseRange.ALL);
+        BlitRenderState blit = found[0];
+        if (count[0] != 1 || blit == null) return null;
+        GpuTextureView texture = blit.textureSetup().texure0();
+        if (texture == null || texture.isClosed() || blit.scissorArea() != null) return null;
+        var window = Minecraft.getInstance().getWindow();
+        if (blit.x0() != 0 || blit.y0() != 0 || blit.x1() != window.getGuiScaledWidth()
+                || blit.y1() != window.getGuiScaledHeight()) {
+            return null;
+        }
+        if (blit.u0() != 0.0F || blit.u1() != 1.0F || blit.v0() != 0.0F || blit.v1() != 1.0F) return null;
+        Matrix3x2fc pose = blit.pose();
+        if (pose.m00() != 1.0F || pose.m01() != 0.0F || pose.m10() != 0.0F || pose.m11() != 1.0F
+                || pose.m20() != 0.0F || pose.m21() != 0.0F) {
+            return null;
+        }
+        GpuSampler sampler = blit.textureSetup().sampler0();
+        return new HudVignette(blit, texture, sampler == null || sampler.getMagFilter() == FilterMode.LINEAR, blit.color());
+    }
+}

@@ -8,6 +8,13 @@
     "fire.FireOffsetMixin",
     "fire.FireOutlineMixin",
     "fire.SodiumFireOffsetMixin",
+    "fxaa.FxaaGameRendererMixin",
+    "fxaa.FxaaGuiRendererMixin",
+    "fxaa.FxaaReloadMixin",
+    "fxaa.FxaaRenderTargetMixin",
+    "fxaa.PostChainAccessor",
+    "fxaa.PostPassAccessor",
+    "fxaa.RenderTargetAccessor",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
     "trims.GlowingTrimsMixin"

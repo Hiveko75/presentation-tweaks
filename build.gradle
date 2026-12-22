@@ -13,10 +13,12 @@ base {
     archivesName = project.archives_base_name
 }
 
-// src/main/java for every version, platform/mc26/java for all 26.x, platform/mc<version>/ for this one.
+// src/main/java for every version, platform/mc26/java for all 26.x, platform/<graphics>/ for the versions that name
+// the game's graphics classes the same way (graphics= in versions/<version>.properties), platform/mc<version>/ for
+// this one.
 sourceSets.main {
-    java.srcDirs += ['platform/mc26/java', "platform/mc${mc}/java"]
-    resources.srcDirs += ["platform/mc${mc}/resources"]
+    java.srcDirs += ['platform/mc26/java', "platform/${v.graphics}/java", "platform/mc${mc}/java"]
+    resources.srcDirs += ["platform/${v.graphics}/resources", "platform/mc${mc}/resources"]
 }
 
 repositories {

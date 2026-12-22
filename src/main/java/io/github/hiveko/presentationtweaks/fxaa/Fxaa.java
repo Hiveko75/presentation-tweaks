@@ -17,9 +17,10 @@ import org.slf4j.LoggerFactory;
  * numbers are NVIDIA's own steps for FXAA 3.11 (its "edge threshold" and "edge threshold min").
  * <p>
  * Nothing runs while an Iris shader pack is in use ({@link ShaderPacks}): the pack draws the scene itself and
- * most packs bring their own anti-aliasing. It works with and without cbbg, see {@code FxaaPostEffect}.
+ * most packs bring their own anti-aliasing. It works with and without cbbg, see {@code FxaaPostEffect} (1.21.11 and
+ * newer) and {@code FxaaPass} (1.21.1).
  * <p>
- * Only on Minecraft 26.4 so far ({@code FxaaCompat.AVAILABLE}). Left out while Salt's Anti Aliasing is installed.
+ * On every supported Minecraft version ({@code FxaaCompat}). Left out while Salt's Anti Aliasing is installed.
  * The shader is the one of Salt's Anti Aliasing (NVIDIA FXAA 3.11); see fxaa-LICENSE.txt in the jar.
  */
 public final class Fxaa {

@@ -13,10 +13,11 @@ base {
     archivesName = rootProps.archives_base_name
 }
 
-// The same sources as the 26.x builds (src/main/java, platform/mc26/java) plus platform/mc1.21.11/.
+// The same sources as the 26.x builds (src/main/java, platform/mc26/java) plus platform/blaze3d/ (graphics
+// classes named as in 26.1.2 and 26.2) and platform/mc1.21.11/.
 sourceSets.main {
-    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc26/java'), new File(root, 'platform/mc1.21.11/java')]
-    resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, 'platform/mc1.21.11/resources')]
+    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc26/java'), new File(root, 'platform/blaze3d/java'), new File(root, 'platform/mc1.21.11/java')]
+    resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, 'platform/blaze3d/resources'), new File(root, 'platform/mc1.21.11/resources')]
 }
 
 repositories {

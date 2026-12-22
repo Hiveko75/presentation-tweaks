@@ -22,15 +22,18 @@ switches from Convenience Tweaks and no floating fire are not built yet.)
   Left out while Tightfire is installed.
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.
-- **Anti-aliasing (FXAA)** (`fxaa`, High at first; 20 Dec, not built yet, not tried in the game): the jagged edges
+- **Anti-aliasing (FXAA)** (`fxaa`, High at first; 20 Dec): the jagged edges
   of the world picture are smoothed before the HUD is drawn. One button with Off, Medium and High. Off while
-  an Iris shader pack is in use; works with and without cbbg. Only on Minecraft 26.4 so far, greyed out elsewhere.
+  an Iris shader pack is in use; works with and without cbbg.
   It is the FXAA of Hiveko's OpenGL build of Salt's Anti Aliasing, moved here with its one-pass method; High
   equals what the packs ran with that build. Left out while Salt's Anti Aliasing is installed.
   The game's vignette is applied in the same step, before the picture is rounded to 8 bits (21 Dec). The game draws
   it as part of the HUD, after FXAA; rounded a second time there, it left grey bands on dark, flat surfaces with
   cbbg. The Vignette setting, the resource pack's texture and the world border's red tint are unchanged, and with
   FXAA off the game draws the vignette itself as before.
+  First written for Minecraft 26.4; 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 have it since 22 Dec (not built yet, not
+  tried in the game). 1.21.11 and newer run the same pass as 26.4. 1.21.1 has a pass of its own that writes the
+  main picture's own colour format, so nothing is rounded there and the vignette needs no special step.
 - Settings screen behind Mod Menu's Configure button, and `config/presentation-tweaks.properties`.
 - **Mod icon:** a paintbrush on purple, own pixel drawing in the style of the Sky Fade icon, matching Convenience Tweaks
   and Keycaps. (22 Dec, not built yet; the released files still have the Fluent Emoji paintbrush of 21 Dec, whose

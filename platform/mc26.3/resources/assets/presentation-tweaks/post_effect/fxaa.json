@@ -1,0 +1,53 @@
+{
+  "targets": {},
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "presentation-tweaks:post/fxaa",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Vignette",
+          "target": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "presentation-tweaks:fxaa_result",
+      "uniforms": {
+        "FxaaConfig": [
+          {
+            "name": "SubpixelBlend",
+            "type": "float",
+            "value": 0.5
+          },
+          {
+            "name": "EdgeThreshold",
+            "type": "float",
+            "value": 0.125
+          },
+          {
+            "name": "EdgeThresholdMin",
+            "type": "float",
+            "value": 0.0312
+          }
+        ],
+        "FxaaVignette": [
+          {
+            "name": "VignetteTint",
+            "type": "vec4",
+            "value": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
