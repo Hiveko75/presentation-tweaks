@@ -13,9 +13,10 @@ base {
     archivesName = rootProps.archives_base_name
 }
 
-// src/main/java plus platform/mc1.21.1/ (1.21.1 draws armor trims in another class than 26.x and 1.21.11).
+// src/main/java plus platform/mc1.21.1/ (1.21.1 draws armor trims in another class than 26.x and 1.21.11)
+// and platform/gl/ (Sodium's own OpenGL terrain).
 sourceSets.main {
-    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc1.21.1/java')]
+    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/gl/java'), new File(root, 'platform/mc1.21.1/java')]
     resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, 'platform/mc1.21.1/resources')]
 }
 

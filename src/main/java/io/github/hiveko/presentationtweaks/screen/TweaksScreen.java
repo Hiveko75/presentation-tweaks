@@ -4,6 +4,8 @@ import java.util.List;
 
 import io.github.hiveko.presentationtweaks.Tweaks;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
+import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
+import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -17,7 +19,7 @@ import net.minecraft.network.chat.MutableComponent;
 /**
  * The settings screen, built on the game's own options screen (the one Video Settings uses): a title, one wide
  * button per switch in a list that scrolls when the window is short, and Done. Each button's tooltip says what the
- * switch does. The anti-aliasing button steps through Off, Medium and High. A button that names what its
+ * switch does. The sky fade shares its row with a button that opens its own settings. The anti-aliasing button steps through Off, Medium and High. A button that names what its
  * tweak takes away shows OFF while the tweak is on ({@link Tweaks#SHOWN_INVERTED}). A change is written to the
  * settings file and used at once. A switch whose tweak cannot work here is greyed out with the reason
  * ({@link Tweaks#unavailable}). Opened from Mod Menu's Configure button ({@link ModMenuEntry}). Only the game's
@@ -28,6 +30,8 @@ import net.minecraft.network.chat.MutableComponent;
 public class TweaksScreen extends OptionsSubScreen {
     /** As wide as the game's own full-width option buttons (two columns of 150 and the gap of 10). */
     private static final int BUTTON_WIDTH = 310;
+    /** One of the game's two columns. */
+    private static final int HALF_WIDTH = 150;
 
     public TweaksScreen(Screen parent) {
         super(parent, Minecraft.getInstance().options, Component.translatable("presentation-tweaks.title"));
@@ -36,17 +40,29 @@ public class TweaksScreen extends OptionsSubScreen {
     @Override
     protected void addOptions() {
         // one button per row: a row of the game's list holds up to two widgets, and a single wide one fills it
-        for (String key : Tweaks.KEYS) list.addSmall(List.<AbstractWidget>of(button(key)));
+        for (String key : Tweaks.KEYS) {
+            list.addSmall(Tweaks.SKY_FADE.equals(key) ? skyFadeRow() : List.<AbstractWidget>of(button(key, BUTTON_WIDTH, () -> {})));
+        }
     }
 
-    private static Button button(String key) {
+    /** The sky fade's switch and, beside it, the button to its settings, which only works while the switch is on. */
+    private List<AbstractWidget> skyFadeRow() {
+        Button settings = Button.builder(Component.translatable("presentation-tweaks.option.sky_fade.settings"),
+                b -> SkyFadeScreen.open(this)).width(HALF_WIDTH).build();
+        Runnable update = () -> settings.active = Tweaks.skyFade() && Tweaks.unavailable(Tweaks.SKY_FADE) == null;
+        update.run();
+        return List.of(button(Tweaks.SKY_FADE, HALF_WIDTH, update), settings);
+    }
+
+    private static Button button(String key, int width, Runnable changed) {
         Component why = Tweaks.unavailable(key);
         Button button = Button.builder(label(key), b -> {
             // anti-aliasing steps through its three values; every other button is a switch
             if (Tweaks.FXAA.equals(key)) Tweaks.cycleFxaa();
             else Tweaks.set(key, !Tweaks.isOn(key));
             b.setMessage(label(key));
-        }).width(BUTTON_WIDTH).tooltip(Tooltip.create(tooltip(key, why))).build();
+            changed.run();
+        }).width(width).tooltip(Tooltip.create(tooltip(key, why))).build();
         button.active = why == null;
         return button;
     }
@@ -67,7 +83,9 @@ public class TweaksScreen extends OptionsSubScreen {
     }
 
     private static Component tooltip(String key, Component why) {
-        MutableComponent text = Component.translatable("presentation-tweaks.option." + key + ".tooltip");
+        // Minecraft 26.4 fades the terrain by itself (Improved Fog), so the sky fade does something else there
+        String form = Tweaks.SKY_FADE.equals(key) && SkyFade.vanillaFog() ? ".tooltip_improved_fog" : ".tooltip";
+        MutableComponent text = Component.translatable("presentation-tweaks.option." + key + form);
         if (why != null) text = text.append("\n\n").append(why);
         return text;
     }

@@ -2,10 +2,14 @@ package io.github.hiveko.presentationtweaks;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import io.github.hiveko.presentationtweaks.fire.TightFire;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
+import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
+import io.github.hiveko.presentationtweaks.skyfade.SodiumCheck;
+import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -22,11 +26,14 @@ import net.minecraft.network.chat.Component;
  *       beside a thin one ({@link TightFire});</li>
  *   <li>{@code sun_in_rain}: in rain the sun stays faintly visible instead of disappearing
  *       ({@link io.github.hiveko.presentationtweaks.sky.SunInRain});</li>
+ *   <li>{@code sky_fade}: the terrain at the edge of the render distance fades into the sky behind it, and resource
+ *       packs can add a haze ring at the horizon ({@link SkyFade}; its own settings are in {@link SkyFadeConfig});</li>
  *   <li>{@code fxaa}: anti-aliasing of the finished world picture, off, medium or high ({@link Fxaa}; high
  *       at first). The one setting that is not a plain switch.</li>
  * </ul>
  * {@code clean_name_tags} and {@code hide_own_effect_particles} came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
- * {@link #defaultValue}.
+ * {@link #defaultValue}. {@code sky_fade} was the separate mod Sky Fade; the values in its settings file are taken over
+ * the same way.
  */
 public final class Tweaks {
     public static final String GLOWING_TRIMS = "glowing_trims";
@@ -34,6 +41,7 @@ public final class Tweaks {
     public static final String HIDE_OWN_EFFECT_PARTICLES = "hide_own_effect_particles";
     public static final String TIGHT_FIRE = "tight_fire";
     public static final String SUN_IN_RAIN = "sun_in_rain";
+    public static final String SKY_FADE = "sky_fade";
     /** Anti-aliasing: one of {@link Fxaa#VALUES}, not true or false. */
     public static final String FXAA = "fxaa";
 
@@ -43,9 +51,12 @@ public final class Tweaks {
      */
     public static final int FULL_BRIGHT = 0xF000F0;
 
-    /** All switches, in the order they are written to the settings file and shown on the settings screen. */
+    /** All switches, in the order they are shown on the settings screen. */
     public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
-            TIGHT_FIRE, SUN_IN_RAIN, FXAA);
+            TIGHT_FIRE, SUN_IN_RAIN, SKY_FADE, FXAA);
+
+    /** Everything the settings file holds, in the order it is written: the switches, then the sky fade's settings. */
+    public static final List<String> FILE_KEYS = Stream.concat(KEYS.stream(), SkyFadeConfig.KEYS.stream()).toList();
 
     /**
      * Switches whose button names what the tweak takes away ("Name tag background", "Own effect particles"): the
@@ -62,6 +73,7 @@ public final class Tweaks {
     private static volatile boolean hideOwnEffectParticles;
     private static volatile boolean tightFire;
     private static volatile boolean sunInRain;
+    private static volatile boolean skyFade;
     private static volatile int fxaaLevel;
 
     private Tweaks() {}
@@ -99,6 +111,12 @@ public final class Tweaks {
         return sunInRain;
     }
 
+    /** Whether the sky fade is on. Asked a few times per frame. */
+    public static boolean skyFade() {
+        if (!loaded) reload();
+        return skyFade;
+    }
+
     /** The anti-aliasing level, 0 (off) to 2 (high): the index in {@link Fxaa#VALUES}. Asked once per frame. */
     public static int fxaaLevel() {
         if (!loaded) reload();
@@ -113,6 +131,7 @@ public final class Tweaks {
             case HIDE_OWN_EFFECT_PARTICLES -> hideOwnEffectParticles();
             case TIGHT_FIRE -> tightFire();
             case SUN_IN_RAIN -> sunInRain();
+            case SKY_FADE -> skyFade();
             case FXAA -> fxaaLevel() != Fxaa.OFF;
             default -> false;
         };
@@ -125,8 +144,9 @@ public final class Tweaks {
      */
     public static String defaultValue(String key) {
         if (FXAA.equals(key)) return Fxaa.VALUES.get(Fxaa.HIGH);
+        if (SkyFadeConfig.KEYS.contains(key)) return SkyFadeConfig.defaultValue(key);
         if (FROM_CONVENIENCE_TWEAKS.contains(key)) {
-            String old = TweaksSettings.fromConvenienceTweaks(key);
+            String old = TweaksSettings.fromOtherFile("convenience-tweaks.properties", key);
             if (old != null && "false".equalsIgnoreCase(old.trim())) return "false";
         }
         return "true";
@@ -134,13 +154,17 @@ public final class Tweaks {
 
     /**
      * Why a switch has no effect in this game, or null when it works: another mod does the same (its mixins are
-     * left out, {@code MixinPlugin}), or this Minecraft version does not have it yet (anti-aliasing).
+     * left out, {@code MixinPlugin}), this Minecraft version does not have it yet (anti-aliasing), or the mod it works
+     * with is missing (the sky fade needs Sodium).
      */
     public static Component unavailable(String key) {
         String other = Overlaps.installedName(key);
         if (other != null) return Component.translatable("presentation-tweaks.unavailable.other_mod", other);
         if (FXAA.equals(key) && !FxaaCompat.AVAILABLE) {
             return Component.translatable("presentation-tweaks.unavailable.version");
+        }
+        if (SKY_FADE.equals(key) && !SodiumCheck.sodium()) {
+            return Component.translatable("presentation-tweaks.unavailable.needs_mod", "Sodium");
         }
         return null;
     }
@@ -155,22 +179,25 @@ public final class Tweaks {
 
     /**
      * Sets a switch, writes it to the settings file and uses it at once. For no floating fire that means changing
-     * the fire block and drawing the world again.
+     * the fire block and drawing the world again; for the sky fade on 26.4, loading the resources again.
      */
     public static void set(String key, boolean on) {
         TweaksSettings.set(key, Boolean.toString(on));
         reload();
         if (TIGHT_FIRE.equals(key)) TightFire.apply(true);
+        if (SKY_FADE.equals(key)) SkyFade.switched();
     }
 
     /** Reads the switches from the settings file again. */
     public static synchronized void reload() {
-        TweaksSettings.writeMissing(KEYS);
+        TweaksSettings.writeMissing(FILE_KEYS);
         glowingTrims = read(GLOWING_TRIMS);
         cleanNameTags = read(CLEAN_NAME_TAGS);
         hideOwnEffectParticles = read(HIDE_OWN_EFFECT_PARTICLES);
         tightFire = read(TIGHT_FIRE);
         sunInRain = read(SUN_IN_RAIN);
+        skyFade = read(SKY_FADE);
+        SkyFadeConfig.read();
         fxaaLevel = readFxaa();
         loaded = true;
     }

@@ -14,9 +14,9 @@ base {
 }
 
 // The same sources as the 26.x builds (src/main/java, platform/mc26/java) plus platform/blaze3d/ (graphics
-// classes named as in 26.1.2 and 26.2) and platform/mc1.21.11/.
+// classes named as in 26.1.2 and 26.2), platform/gl/ (Sodium's own OpenGL terrain) and platform/mc1.21.11/.
 sourceSets.main {
-    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc26/java'), new File(root, 'platform/blaze3d/java'), new File(root, 'platform/mc1.21.11/java')]
+    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc26/java'), new File(root, 'platform/blaze3d/java'), new File(root, 'platform/gl/java'), new File(root, 'platform/mc1.21.11/java')]
     resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, 'platform/blaze3d/resources'), new File(root, 'platform/mc1.21.11/resources')]
 }
 
@@ -34,6 +34,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     // Mod Menu's API for the Configure button (Modrinth version Tyk71iSw; not bundled)
     modCompileOnly("maven.modrinth:modmenu:Tyk71iSw") { transitive = false }
+    // Distant Horizons 3.4.0, only to compile the sky fade's fog hook (optional at run time)
+    modCompileOnly("maven.modrinth:distanthorizons:vkVmWfM2") { transitive = false }
 }
 
 processResources {

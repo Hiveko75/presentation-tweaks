@@ -22,6 +22,7 @@ Every switch is on at first, and anti-aliasing is on High.
 | `hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
 | `sun_in_rain` | "Sun in the rain": in rain the sun stays faintly visible (30 % of its normal strength) instead of disappearing. The more it thunders, the less of it is left; in a full thunderstorm it is gone, as in the game. The moon stays hidden in rain. Off while an Iris shader pack is in use, because those draw their own sun. |
+| `sky_fade` | "Sky fade": the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Resource packs can add a band of haze at the horizon. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. Its own settings are behind the button beside the switch. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
@@ -41,6 +42,9 @@ The two switches from Convenience Tweaks keep what was set there: the first time
 file, it takes their values from `config/convenience-tweaks.properties` if that file names them (so a switch that
 was off stays off). After that only this mod's file counts. The other file is only read, never changed.
 
+The sky fade's settings are in the same file, each name starting with `sky_fade_`. They take over the values of the
+separate Sky Fade mod in the same way, from `config/sky-fade.properties`.
+
 Texts in English, Hungarian, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Czech, Dutch, Russian,
 Ukrainian, Turkish, Japanese, Korean and Chinese (simplified and traditional), with the game's own words for its
 things in each language.
@@ -59,6 +63,18 @@ with the reason in the tooltip. Checked by mod id (read from each mod's own file
 
 - Anti-aliasing: Salt's Anti Aliasing (`salts_anti_aliasing`), the original and Hiveko's OpenGL build. Both would
   smooth the same picture.
+
+- Sky fade: the separate Sky Fade mod (`sky-fade`), which this switch replaces. While it is installed, that mod does
+  the work.
+
+The sky fade beside other sky and terrain mods:
+
+| Installed | What the sky fade does |
+|---|---|
+| Voxy, drawing | The terrain fade pauses, because Voxy's distant terrain continues behind the edge. Horizon cover and haze ring stay. |
+| Atmospherics, switched on | Only the terrain fade and the horizon cover. The haze ring is left to Atmospherics, and so is Voxy's distant terrain. |
+| Both | Nothing is drawn, until one of them is switched off. |
+| Distant Horizons (not on 26.4 and 1.21.1) | Its fog takes the colour of the haze ring; on request (`sky_fade_dh_biome_fog`) the biome fog runs on into its terrain. |
 
 The two switches from Convenience Tweaks have no such list. Next to an older Convenience Tweaks build that still has the two
 switches, both mods hook the same place and the tweak is on while either mod has it on.
@@ -161,7 +177,8 @@ bash .github/mc-gradle.sh 26.4 build -Pmc=26.4   # 26.4 needs a newer Loom and G
 
 Sources: `src/main/java` (every version), `platform/mc26/java` (26.x and 1.21.11), `platform/renderpearl/` (26.3 and
 26.4) and `platform/blaze3d/` (1.21.11, 26.1.2 and 26.2) for code that names the game's graphics classes, which moved
-to another package in 26.3, and `platform/mc<version>/` (that version only, with its mixin list). Some hooks use MixinExtras,
+to another package in 26.3, `platform/gl/` (1.21.1, 1.21.11 and 26.1.2) for the sky fade where Sodium draws with its own
+OpenGL code, and `platform/mc<version>/` (that version only, with its mixin list). Some hooks use MixinExtras,
 which Fabric Loader brings along. The build files, the
 settings file code and the settings screen are taken over from Convenience Tweaks.
 
@@ -210,6 +227,41 @@ Where it comes from: the shader is NVIDIA FXAA 3.11 as adapted in
 [Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing) by Salt and Fries, with the rounding step
 added. The code that runs it was written for Hiveko's OpenGL build of that mod and moved here. The notices are in
 the jar as `assets/presentation-tweaks/fxaa-LICENSE.txt`.
+
+## How the sky fade works
+
+This was the mod [Sky Fade](https://github.com/Hiveko75/sky-fade) until 23 Dec 2026. Right after the sky is drawn, and
+before the terrain, the picture is copied. Sodium's terrain shader then applies the normal fog as before and, across the
+fog at the edge of the render distance, fades from that result into the copied sky at the same place on screen. Closer
+than that nothing changes. The sky is read without its stars, so they do not shine through faded terrain.
+
+- **Sodium versions.** The change to Sodium's shader is made only for the Sodium versions listed in
+  `platform/mc<version>/resources/presentation-tweaks.sky-fade.versions.properties`. With any other version Sodium is
+  left alone and the log says so; horizon cover and haze ring still work.
+- **Horizon cover.** From 1° below the horizon down, the sky is covered in the fog colour, so sun, moon and stars do
+  not show there. Under water and below the world the cover rises. Minecraft 26.4 does this itself.
+- **Haze ring.** A band of haze around the horizon, per biome, from the resource packs' `assets/sky-fade/haze.json`
+  (the path kept its name, so packs made for Sky Fade work). Without such a file there is no ring.
+- **Minecraft 26.4.** The game fades the terrain by itself with the video setting Improved Fog. The sky fade adds the
+  fade width, the haze ring, the sky without stars, and clouds that show through the fade while Improved Transparency
+  is off.
+
+| Setting | What it does |
+|---|---|
+| `sky_fade_width` | How many blocks before the edge of the render distance the fade starts, up to 64. 0 is the game's own: a tenth of the render distance, 4 to 64 blocks. |
+| `sky_fade_horizon_cover`, `sky_fade_haze_ring` | Switch the two parts described above. |
+| `sky_fade_thick_fog_blend` | The last tenth of thick normal fog (rain, a foggy biome) fades into the sky as well. Needs the horizon cover. Not on 26.4 and 1.21.1. |
+| `sky_fade_clouds_through_fade` | Clouds behind the fading terrain show through it: `smooth` (26.3; draws the game's clouds a second time), `pattern` (leaves out pixels in a fine pattern) or `off`. Where `smooth` is not available it works as `pattern`. |
+| `sky_fade_sodium_fog_occlusion_off` | Keeps Sodium's "Use Fog Occlusion" off while the game runs, so close biome fog does not leave chunks out. |
+| `sky_fade_voxy_keep_distant_terrain` | Voxy draws its distant terrain also when the fog ends inside the render distance (Overworld, not in a fluid). Not on 26.4 and 1.21.1. |
+| `sky_fade_voxy_pause` | When the terrain fade pauses with Voxy: `auto` (while Voxy draws), `always` or `never`. |
+| `sky_fade_dh_fog_follows_ring`, `sky_fade_dh_biome_fog`, `sky_fade_dh_biome_fog_max` | The Distant Horizons parts: its fog takes the ring's colour, biome fog on its terrain (off at first), and how thick that may get (0 to 1). |
+
+The format of `haze.json` is described in the
+[Sky Fade README](https://github.com/Hiveko75/sky-fade#horizon-cover-and-haze-ring-all-jars).
+
+The idea comes from the "fog override" of [Chunks Fade In](https://github.com/kerudion/chunksfadein) by kerudion, which
+puts the sky in place of the fog colour; the code here is written anew.
 
 ## Licence
 

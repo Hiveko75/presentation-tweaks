@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.hiveko.presentationtweaks.skyfade.mixin",
+  "plugin": "io.github.hiveko.presentationtweaks.skyfade.SkyFadeMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AtmosphericFogMixin",
+    "FogRendererMixin",
+    "LevelRendererMixin",
+    "SkyRendererMixin",
+    "VoxyFogCutoffMixin",
+    "gl.DefaultShaderInterfaceMixin",
+    "gl.ShaderLoaderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

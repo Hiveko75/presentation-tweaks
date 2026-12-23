@@ -3,7 +3,7 @@
   "id": "presentation-tweaks",
   "version": "${version}",
   "name": "Presentation Tweaks",
-  "description": "Small changes to how the game looks, each with its own switch: armor trims at full brightness, name tags without their dark background, no potion effect particles of your own in first person, and fire that sits on low blocks instead of floating. The sister mod of Convenience Tweaks, which holds the tweaks that change how the game is used.",
+  "description": "Small changes to how the game looks, each with its own switch: armor trims at full brightness, name tags without their dark background, no potion effect particles of your own in first person, fire that sits on low blocks instead of floating, a sun that stays visible in rain, terrain that fades into the sky at the edge of the render distance, and anti-aliasing. The sister mod of Convenience Tweaks, which holds the tweaks that change how the game is used.",
   "authors": ["Hiveko"],
   "contact": {
     "sources": "https://github.com/Hiveko75/presentation-tweaks",
@@ -20,6 +20,10 @@
     {
       "config": "presentation-tweaks.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "presentation-tweaks.sky-fade.mixins.json",
+      "environment": "client"
     }
   ],
   "depends": {
@@ -28,6 +32,7 @@
     "java": ">=${java_version}"
   },
   "suggests": {
-    "modmenu": "*"
+    "modmenu": "*",
+    "sodium": "*"
   }
 }

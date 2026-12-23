@@ -22,6 +22,11 @@ First version (20 Dec 2026).
 - **Sun in the rain** (`sun_in_rain`, on at first; 23 Dec, not built, not tried in the game yet): in rain the sun
   stays faintly visible instead of disappearing. In a thunderstorm it goes out as in the game, and so does the moon in
   any rain. Off while an Iris shader pack is in use.
+- **Sky fade** (`sky_fade`, on at first; 23 Dec, not built, not tried in the game yet): the separate mod Sky Fade 1.1.0 is
+  part of this mod now. The terrain at the edge of the render distance fades into the sky behind it, and resource packs
+  can add a band of haze at the horizon (`assets/sky-fade/haze.json`, as before). Its settings screen opens from the
+  button beside the switch, and the values set for Sky Fade are taken over once. With Atmospherics it only fades the
+  terrain, and it pauses while Voxy draws. Needs Sodium. Left out while Sky Fade itself is installed.
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.
 - **Anti-aliasing (FXAA)** (`fxaa`, High at first; 20 Dec): the jagged edges

@@ -15,10 +15,10 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The settings file, config/presentation-tweaks.properties: one line per switch, {@code key=true} or
- * {@code key=false}. A missing key counts as on. The first time the game starts the file is written with every
+ * {@code key=false}, and the values of the settings that are not plain switches. A missing key counts as on. The first time the game starts the file is written with every
  * switch, so the switches can be found and changed by hand; later only keys that are missing are added and the
  * player's own values stay. A switch that came over from Convenience Tweaks starts with the value that mod's file
- * holds for it ({@link #fromConvenienceTweaks}). Whenever the mod writes the file it writes it anew, so comment lines added by hand are
+ * holds for it, and the sky fade's settings with those of the separate Sky Fade mod ({@link #fromOtherFile}). Whenever the mod writes the file it writes it anew, so comment lines added by hand are
  * not kept. The file is read and written as UTF-8, and a backslash in a hand-added line survives a rewrite.
  * A file that cannot be read (a broken {@code \\u} escape, say) is left alone: the switches count as on and the
  * file is only written again when a switch is changed in the game.
@@ -55,12 +55,12 @@ public final class TweaksSettings {
     }
 
     /**
-     * The value config/convenience-tweaks.properties holds for a key, or null when that file or the key is not
-     * there or the file cannot be read. For the switches that came over from Convenience Tweaks: that mod keeps
-     * lines it no longer knows, so the old value is still there after it was updated. The file is only read.
+     * The value another settings file in the config folder holds for a key, or null when that file or the key is not
+     * there or the file cannot be read. For what came over from Convenience Tweaks (that mod keeps lines it no longer
+     * knows, so the old value is still there after it was updated) and from Sky Fade. The file is only read.
      */
-    static String fromConvenienceTweaks(String key) {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("convenience-tweaks.properties");
+    public static String fromOtherFile(String name, String key) {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve(name);
         if (!Files.isRegularFile(file)) return null;
         try {
             Properties old = new Properties();
@@ -109,11 +109,11 @@ public final class TweaksSettings {
             Files.createDirectories(file.getParent());
             try (BufferedWriter w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
                 w.write("# Presentation Tweaks: true = on, false = off. Read when the game starts.\n");
-                for (String k : Tweaks.KEYS) {
+                for (String k : Tweaks.FILE_KEYS) {
                     if (p.containsKey(k)) w.write(line(k, p.getProperty(k)));
                 }
                 for (String k : p.stringPropertyNames()) {
-                    if (!Tweaks.KEYS.contains(k)) w.write(line(k, p.getProperty(k)));
+                    if (!Tweaks.FILE_KEYS.contains(k)) w.write(line(k, p.getProperty(k)));
                 }
             }
         } catch (IOException e) {

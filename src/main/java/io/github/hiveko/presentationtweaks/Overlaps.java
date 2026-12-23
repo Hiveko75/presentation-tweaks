@@ -29,11 +29,13 @@ public final class Overlaps {
     public static final String GLOWING_TRIMS = "glowing_trims";
     public static final String TIGHT_FIRE = "tight_fire";
     public static final String FXAA = "fxaa";
+    public static final String SKY_FADE = "sky_fade";
 
     private static final Map<String, List<String>> MODS = Map.ofEntries(
             Map.entry(GLOWING_TRIMS, List.of("glowing-trims", "glowing_trims")),
             Map.entry(TIGHT_FIRE, List.of("tightfire")),
-            Map.entry(FXAA, List.of("salts_anti_aliasing")));
+            Map.entry(FXAA, List.of("salts_anti_aliasing")),
+            Map.entry(SKY_FADE, List.of("sky-fade")));
 
     private Overlaps() {}
 

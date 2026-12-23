@@ -19,6 +19,8 @@ base {
 sourceSets.main {
     java.srcDirs += ['platform/mc26/java', "platform/${v.graphics}/java", "platform/mc${mc}/java"]
     resources.srcDirs += ["platform/${v.graphics}/resources", "platform/mc${mc}/resources"]
+    // Sodium for 26.1.2 draws terrain with its own OpenGL code
+    if (v.gl == 'true') java.srcDirs += ['platform/gl/java']
 }
 
 repositories {
@@ -34,6 +36,8 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${v.loader_version}"
     // Mod Menu's API for the Configure button; not bundled, the button only appears with Mod Menu
     compileOnly(v.modmenu) { transitive = false }
+    // Distant Horizons' API, only to compile the sky fade's fog hook. Sodium and Voxy are hooked by name.
+    if (v.distanthorizons) compileOnly(v.distanthorizons) { transitive = false }
 }
 
 processResources {
