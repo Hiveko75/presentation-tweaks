@@ -5,6 +5,7 @@
   "plugin": "io.github.hiveko.presentationtweaks.skyfade.SkyFadeMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "FogOcclusionMixin",
     "AtmosphericFogMixin",
     "CloudRendererMixin",
     "DefaultChunkRendererMixin",

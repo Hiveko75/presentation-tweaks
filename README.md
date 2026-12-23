@@ -73,7 +73,7 @@ The sky fade beside other sky and terrain mods:
 |---|---|
 | Voxy, drawing | The terrain fade pauses, because Voxy's distant terrain continues behind the edge. Horizon cover and haze ring stay. |
 | Atmospherics, switched on | Only the terrain fade and the horizon cover. The haze ring is left to Atmospherics, and so is Voxy's distant terrain. |
-| Both | Nothing is drawn, until one of them is switched off. |
+| Both | Sky Fade draws nothing. Fog occlusion stays off for Voxy. |
 | Distant Horizons (not on 26.4 and 1.21.1) | Its fog takes the colour of the haze ring; on request (`sky_fade_dh_biome_fog`) the biome fog runs on into its terrain. |
 
 The two switches from Convenience Tweaks have no such list. Next to an older Convenience Tweaks build that still has the two
@@ -252,7 +252,7 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 | `sky_fade_horizon_cover`, `sky_fade_haze_ring` | Switch the two parts described above. |
 | `sky_fade_thick_fog_blend` | The last tenth of thick normal fog (rain, a foggy biome) fades into the sky as well. Needs the horizon cover. Not on 26.4 and 1.21.1. |
 | `sky_fade_clouds_through_fade` | Clouds behind the fading terrain show through it: `smooth` (26.3; draws the game's clouds a second time), `pattern` (leaves out pixels in a fine pattern) or `off`. Where `smooth` is not available it works as `pattern`. |
-| `sky_fade_sodium_fog_occlusion_off` | Keeps Sodium's "Use Fog Occlusion" off while the game runs, so close biome fog does not leave chunks out. |
+| `sky_fade_sodium_fog_occlusion_off` | Ignores Sodium's "Use Fog Occlusion" during the terrain fade so close fog does not leave chunks out. While Voxy renders, fog occlusion stays off even if the fade is paused or switched off. Sodium's saved preference stays unchanged. |
 | `sky_fade_voxy_keep_distant_terrain` | Voxy draws its distant terrain also when the fog ends inside the render distance (Overworld, not in a fluid). Not on 26.4 and 1.21.1. |
 | `sky_fade_voxy_pause` | When the terrain fade pauses with Voxy: `auto` (while Voxy draws), `always` or `never`. |
 | `sky_fade_dh_fog_follows_ring`, `sky_fade_dh_biome_fog`, `sky_fade_dh_biome_fog_max` | The Distant Horizons parts: its fog takes the ring's colour, biome fog on its terrain (off at first), and how thick that may get (0 to 1). |

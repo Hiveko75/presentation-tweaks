@@ -98,7 +98,8 @@ public final class SkyExtras {
 
     /** Draws the haze ring into the sky pass. {@code sunAngle} in radians, 0 at noon. */
     public static void draw(RenderPass pass, float sunAngle) {
-        if (failed || !Tweaks.skyFade() || SkyFade.shaderPack() || !SkyFadeConfig.hazeRing()) return;
+        if (failed || !Tweaks.skyFade() || SkyFade.shaderPack() || SkyFade.atmospherics()
+                || !SkyFadeConfig.hazeRing()) return;
         try {
             long now = System.nanoTime();
             float seconds = lastFrame == 0 ? 0f : (now - lastFrame) / 1.0e9f;

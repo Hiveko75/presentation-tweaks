@@ -25,7 +25,7 @@ import net.minecraft.client.renderer.fog.FogData;
  * </ul>
  *
  * <p>Not here on 26.4: Sky Fade's own sky copy and terrain fade, the horizon cover, the thick fog blend (the game
- * does these), and the Voxy and Distant Horizons parts (no 26.4 versions of those mods yet).
+ * does these). The fade width and the terrain shader additions follow the same pause as on earlier versions.
  */
 public final class VanillaFogAddon {
     /** Render distance fog ends above this are not a render distance (another mod's "no fog"). */
@@ -63,7 +63,7 @@ public final class VanillaFogAddon {
     /** The fade width setting, applied to the fog the game set up for this frame. */
     public static void fadeWidth(FogData fog) {
         int width = SkyFadeConfig.fadeWidth();
-        if (width <= 0 || fog == null || !Tweaks.skyFade()) return;
+        if (width <= 0 || fog == null || !SkyFade.active()) return;
         float end = fog.renderDistanceEnd;
         if (!(end > 0f) || end >= NO_FOG) return;
         fog.renderDistanceStart = Math.max(0f, end - width);
@@ -91,14 +91,18 @@ public final class VanillaFogAddon {
             }
             return source;
         }
-        String out = source.substring(0, sampler.end()) + HELPERS + source.substring(sampler.end());
-        out = SKY_READ.matcher(out).replaceFirst(Matcher.quoteReplacement("vec3 skyColor = sf_skyAt(pixelCoords);"));
+        // Shader sources can be cached across Iris and Voxy switches. Only the active pipeline defines this flag.
+        String out = source.substring(0, sampler.end()) + "#ifdef PT_SKY_FADE\n" + HELPERS + "#endif\n"
+                + source.substring(sampler.end());
+        String sky = String.join("\n", "", "#ifdef PT_SKY_FADE", "    vec3 skyColor = sf_skyAt(pixelCoords);",
+                "#else", read.group(), "#endif", "");
+        out = SKY_READ.matcher(out).replaceFirst(Matcher.quoteReplacement(sky));
         if (SkyFadeConfig.cloudsThroughFadeActive()) {
             Matcher m = RENDER_FOG.matcher(out);
             m.find();
             String in = m.group(1);
             String through = String.join("\n",
-                    in + "#if defined(IMPROVED_FOG) && !defined(CLOUDS_IN_FOG) && !defined(OIT_ACCUMULATE)",
+                    in + "#if defined(PT_SKY_FADE) && defined(IMPROVED_FOG) && !defined(CLOUDS_IN_FOG) && !defined(OIT_ACCUMULATE)",
                     in + "// Sky Fade: clouds show through the far half of the fade (the clouds are drawn after the terrain)",
                     in + "if (renderDistanceValue > environmentalValue) {",
                     in + "    if (2.0 * renderDistanceValue - 1.0 > sf_pattern(gl_FragCoord.xy)) discard;",

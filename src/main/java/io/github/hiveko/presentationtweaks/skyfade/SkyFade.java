@@ -56,8 +56,9 @@ public final class SkyFade {
     private static boolean atmospherics;
 
     private static boolean voxyChecked;
-    private static Object voxyConfig;
+    private static java.lang.reflect.Field voxyConfig;
     private static Method voxyRendering;
+    private static boolean voxyDrawing;
 
     private SkyFade() {}
 
@@ -210,55 +211,21 @@ public final class SkyFade {
         if (now - checkedAt >= CHECK_MS) {
             checkedAt = now;
             shaderPack = ShaderPacks.inUse();
-            boolean voxyDrawing = voxyRendering();
+            voxyDrawing = voxyRendering();
             active = Tweaks.skyFade() && !shaderPack && !voxyPaused(voxyDrawing);
             watchVoxyHook(voxyDrawing && !shaderPack);
             atmospherics = atmosphericsOn();
-            keepSodiumFogOcclusionOff();
         }
     }
 
-    private static boolean sodiumOptionsFailed;
-    private static java.lang.reflect.Method sodiumOptions;
-    private static java.lang.reflect.Field sodiumPerformance;
-    private static java.lang.reflect.Field sodiumFogOcclusion;
-    private static boolean fogOcclusionLogged;
+    /** Voxy needs the chunks behind close fog even while its distant terrain pauses our fade. */
+    public static boolean voxyNeedsChunks() {
+        refresh();
+        return voxyDrawing;
+    }
 
-    /**
-     * Keeps Sodium's "Use Fog Occlusion" off while the setting is on. With it on, Sodium does not draw
-     * chunks behind the end of the fog, which shows as missing terrain when a biome's fog is close and
-     * fades into the sky. Sodium reads the option every frame, so setting the value is enough; Sodium's
-     * own settings file is only changed when Sodium saves its settings itself.
-     */
-    private static void keepSodiumFogOcclusionOff() {
-        if (sodiumOptionsFailed || !SkyFadeConfig.sodiumFogOcclusionOff()) return;
-        try {
-            if (sodiumOptions == null) {
-                sodiumOptions = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getMethod("options");
-            }
-            Object options;
-            try {
-                options = sodiumOptions.invoke(null);
-            } catch (java.lang.reflect.InvocationTargetException notReadyYet) {
-                return;
-            }
-            if (options == null) return;
-            if (sodiumFogOcclusion == null) {
-                sodiumPerformance = options.getClass().getField("performance");
-                sodiumFogOcclusion = sodiumPerformance.getType().getField("useFogOcclusion");
-            }
-            Object performance = sodiumPerformance.get(options);
-            if (sodiumFogOcclusion.getBoolean(performance)) {
-                sodiumFogOcclusion.setBoolean(performance, false);
-                if (!fogOcclusionLogged) {
-                    fogOcclusionLogged = true;
-                    LOGGER.info("Sky Fade switched Sodium's Use Fog Occlusion off (setting sky_fade_sodium_fog_occlusion_off)");
-                }
-            }
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            sodiumOptionsFailed = true;
-            LOGGER.warn("Sky Fade could not reach Sodium's Use Fog Occlusion option; it is left as it is ({})", e.toString());
-        }
+    public static boolean suppressFogOcclusion() {
+        return voxyNeedsChunks() || (active() && SkyFadeConfig.sodiumFogOcclusionOff());
     }
 
     private static boolean atmosphericsOn() {
@@ -343,7 +310,7 @@ public final class SkyFade {
             if (FabricLoader.getInstance().isModLoaded("voxy")) {
                 try {
                     Class<?> config = Class.forName("me.cortex.voxy.client.config.VoxyConfig");
-                    voxyConfig = config.getField("CONFIG").get(null);
+                    voxyConfig = config.getField("CONFIG");
                     voxyRendering = config.getMethod("isRenderingEnabled");
                 } catch (ReflectiveOperationException | LinkageError e) {
                     LOGGER.warn("Could not reach Voxy's settings; Sky Fade stays off while Voxy is installed", e);
@@ -353,7 +320,8 @@ public final class SkyFade {
         if (!FabricLoader.getInstance().isModLoaded("voxy")) return false;
         if (voxyRendering == null || voxyConfig == null) return true;
         try {
-            return (Boolean) voxyRendering.invoke(voxyConfig);
+            Object config = voxyConfig.get(null);
+            return config == null || (Boolean) voxyRendering.invoke(config);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return true;
         }

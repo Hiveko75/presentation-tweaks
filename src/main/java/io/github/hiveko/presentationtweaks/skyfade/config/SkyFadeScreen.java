@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade.config;
 
+import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -60,20 +61,14 @@ public class SkyFadeScreen extends Screen {
         if (VANILLA_FOG) {
             // Minecraft 26.4: the game fades the terrain, covers the horizon and blends thick fog by itself.
             int by = this.height - 64;
-            addRenderableWidget(Button.builder(ringLabel(), b -> {
-                SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
-                b.setMessage(ringLabel());
-            }).bounds(x, by, w, 20).build());
+            addRingButton(x, by, w);
             addRenderableWidget(Button.builder(cloudLabel(), b -> {
                 SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
                 b.setMessage(cloudLabel());
             }).bounds(x, by - 24, w, 20).build()).setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                     tr("tooltip.clouds_improved_fog", "With Improved Transparency on, the game already shows the clouds "
                             + "in the fade, and this changes nothing.")));
-            addRenderableWidget(Button.builder(occlusionLabel(), b -> {
-                SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
-                b.setMessage(occlusionLabel());
-            }).bounds(x, by - 48, w, 20).build());
+            addOcclusionButton(x, by - 48, w);
             addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                     .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
             return;
@@ -90,15 +85,7 @@ public class SkyFadeScreen extends Screen {
                 SkyFadeConfig.setHorizonCover(!SkyFadeConfig.horizonCover());
                 b.setMessage(coverLabel());
             }).bounds(x, by, half, 20).build());
-            Button ringButton = addRenderableWidget(Button.builder(ringLabel(), b -> {
-                SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
-                b.setMessage(ringLabel());
-            }).bounds(x + half + 6, by, half, 20).build());
-            if (ATMOSPHERICS) {
-                ringButton.active = false;
-                ringButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("tooltip.haze_ring_atmospherics",
-                        "Atmospherics draws its own haze ring. The ring of Presentation Tweaks is used when Atmospherics is switched off.")));
-            }
+            addRingButton(x + half + 6, by, half);
             if (extras) {
                 addRenderableWidget(Button.builder(blendLabel(), b -> {
                     SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
@@ -147,10 +134,7 @@ public class SkyFadeScreen extends Screen {
                             + "rendering switch. Always or never: for a Voxy version Presentation Tweaks cannot read that switch from.")));
         }
         int ow = extras ? (w - 6) / 2 : w;
-        addRenderableWidget(Button.builder(occlusionLabel(), b -> {
-            SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
-            b.setMessage(occlusionLabel());
-        }).bounds(x, oy, ow, 20).build());
+        addOcclusionButton(x, oy, ow);
         if (extras) {
             Button voxyButton = addRenderableWidget(Button.builder(voxyLabel(), b -> {
                 SkyFadeConfig.setVoxyKeepTerrain(!SkyFadeConfig.voxyKeepTerrain());
@@ -196,7 +180,7 @@ public class SkyFadeScreen extends Screen {
     /** Minecraft 26.4: Sky Fade as an add-on to the game's Improved Fog. */
     private static final boolean VANILLA_FOG = io.github.hiveko.presentationtweaks.skyfade.SkyFade.vanillaFog();
 
-    /** Atmospherics draws its own haze ring and handles Voxy; those settings do nothing then. */
+    /** The Voxy hook is omitted when Atmospherics is installed. The haze ring follows its live master switch. */
     private static final boolean ATMOSPHERICS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("atmospherics");
 
     /** Jars that can mix the clouds into the fade (26.3): the clouds row has three values there. */
@@ -214,10 +198,22 @@ public class SkyFadeScreen extends Screen {
                         : tr("value.voxy_pause_auto", "Paused while Voxy draws"));
     }
 
+    private void addRingButton(int x, int y, int width) {
+        Button ring = addRenderableWidget(Button.builder(ringLabel(), b -> {
+            SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
+            b.setMessage(ringLabel());
+        }).bounds(x, y, width, 20).build());
+        if (SkyFade.atmospherics()) {
+            ring.active = false;
+            ring.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("tooltip.haze_ring_atmospherics",
+                    "Atmospherics draws its own haze ring. The ring of Presentation Tweaks is used when Atmospherics is switched off.")));
+        }
+    }
+
     /** The haze band around the horizon, from resource packs. */
     private static Component ringLabel() {
         Component name = tr("option.haze_ring", "Haze ring");
-        if (ATMOSPHERICS) return CommonComponents.optionNameValue(name, Component.literal("Atmospherics"));
+        if (SkyFade.atmospherics()) return CommonComponents.optionNameValue(name, Component.literal("Atmospherics"));
         return CommonComponents.optionStatus(name, SkyFadeConfig.hazeRing());
     }
 
@@ -248,10 +244,18 @@ public class SkyFadeScreen extends Screen {
         return CommonComponents.optionStatus(tr("option.dh_biome_fog", "Biome fog with DH"), SkyFadeConfig.dhBiomeFog());
     }
 
-    /** Sodium's Use Fog Occlusion is kept off while this is on. */
+    private void addOcclusionButton(int x, int y, int width) {
+        Button button = addRenderableWidget(Button.builder(occlusionLabel(), b -> {
+            SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
+            b.setMessage(occlusionLabel());
+        }).bounds(x, y, width, 20).build());
+        button.active = !SkyFade.voxyNeedsChunks();
+    }
+
     private static Component occlusionLabel() {
         return CommonComponents.optionNameValue(tr("option.sodium_fog_occlusion", "Sodium fog occlusion"),
-                SkyFadeConfig.sodiumFogOcclusionOff() ? tr("value.kept_off", "Kept off") : tr("value.not_touched", "Not touched"));
+                SkyFade.voxyNeedsChunks() || SkyFadeConfig.sodiumFogOcclusionOff()
+                        ? tr("value.kept_off", "Kept off") : tr("value.not_touched", "Not touched"));
     }
 
     /** Voxy keeps drawing its distant terrain when the fog ends inside the render distance. */
