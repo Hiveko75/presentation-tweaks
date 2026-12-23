@@ -17,7 +17,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
  */
 public final class SunInRain {
     /** How strongly the sun is drawn in full rain (1 = as in clear weather). */
-    private static final float LEFT = 0.15F;
+    private static final float LEFT = 0.30F;
     /** The sun's height (sine of the angle above the horizon) where this starts and where it is complete. */
     private static final float LOW = 0.02F;
     private static final float HIGH = 0.2F;
