@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Sodium fog occlusion",
   "presentation-tweaks.sky_fade.value.kept_off": "Kept off",
   "presentation-tweaks.sky_fade.value.not_touched": "Not touched",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Fog occlusion stays off while Voxy draws distant terrain so that no gaps appear in the fog.",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "While the terrain fade is paused, this setting has no effect.",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "Voxy terrain in close fog",
   "presentation-tweaks.sky_fade.value.shown": "Shown",
   "presentation-tweaks.sky_fade.value.voxy_decides": "Voxy decides",

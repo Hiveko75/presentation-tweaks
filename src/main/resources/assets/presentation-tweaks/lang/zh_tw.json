@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Sodium 霧遮擋",
   "presentation-tweaks.sky_fade.value.kept_off": "保持關閉",
   "presentation-tweaks.sky_fade.value.not_touched": "不更動",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Voxy 繪製遠處地形時，霧遮擋會保持關閉，以免霧中出現空隙。",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "地形淡出暫停時，這項設定不會生效。",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "近霧中的 Voxy 地形",
   "presentation-tweaks.sky_fade.value.shown": "顯示",
   "presentation-tweaks.sky_fade.value.voxy_decides": "由 Voxy 決定",

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -26,6 +27,8 @@ public class SkyFadeScreen extends Screen {
     private final int cloudBefore;
     /** Fade width in half chunks (8 blocks each); 0 = game default. */
     private int steps;
+    private Button occlusionButton;
+    private Occlusion displayedOcclusion;
 
     public SkyFadeScreen(Screen parent) {
         super(Component.translatable("presentation-tweaks.option.sky_fade"));
@@ -47,8 +50,8 @@ public class SkyFadeScreen extends Screen {
         int x = (this.width - w) / 2;
         int y = this.height / 6;
         addRenderableWidget(new StringWidget(x, y, w, 9, this.title, this.font));
-        addRenderableWidget(new WidthSlider(x, y + 20, w));
-        addRenderableWidget(new MultiLineTextWidget(x, y + 48, VANILLA_FOG
+        WidthSlider slider = addRenderableWidget(new WidthSlider(x, y + 20, w));
+        Component widthHelp = VANILLA_FOG
                 ? tr("fade_width.help_improved_fog",
                 "How far before the edge of your render distance the terrain starts fading into the sky (with the game's "
                         + "Improved Fog on; without it, into the fog colour). Game default: a tenth of the render distance "
@@ -56,8 +59,9 @@ public class SkyFadeScreen extends Screen {
                 : tr("fade_width.help",
                 "How far before the edge of your render distance the terrain starts fading into the sky. "
                         + "Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. "
-                        + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change."),
-                this.font).setMaxWidth(w).setCentered(true));
+                        + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change.");
+        MultiLineTextWidget help = new MultiLineTextWidget(x, y + 48, widthHelp, this.font);
+        help.setMaxWidth(w).setCentered(true);
         if (VANILLA_FOG) {
             // Minecraft 26.4: the game fades the terrain, covers the horizon and blends thick fog by itself.
             int by = this.height - 64;
@@ -69,6 +73,8 @@ public class SkyFadeScreen extends Screen {
                     tr("tooltip.clouds_improved_fog", "With Improved Transparency on, the game already shows the clouds "
                             + "in the fade, and this changes nothing.")));
             addOcclusionButton(x, by - 48, w);
+            if (VOXY) addPauseButton(x, by - 72, w);
+            showWidthHelp(slider, help, widthHelp, by - (VOXY ? 72 : 48));
             addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                     .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
             return;
@@ -125,14 +131,9 @@ public class SkyFadeScreen extends Screen {
         }
         if (VOXY) {
             top -= 24;
-            addRenderableWidget(Button.builder(pauseLabel(), b -> {
-                SkyFadeConfig.setVoxyPause((SkyFadeConfig.voxyPause() + 1) % 3);
-                b.setMessage(pauseLabel());
-            }).bounds(x, top, w, 20).build()).setTooltip(net.minecraft.client.gui.components.Tooltip.create(
-                    tr("tooltip.voxy_pause", "Voxy's distant terrain continues behind the edge of the normal terrain, so "
-                            + "there is no sky there to fade into. Paused while Voxy draws: the fade follows Voxy's own "
-                            + "rendering switch. Always or never: for a Voxy version Presentation Tweaks cannot read that switch from.")));
+            addPauseButton(x, top, w);
         }
+        showWidthHelp(slider, help, widthHelp, top);
         int ow = extras ? (w - 6) / 2 : w;
         addOcclusionButton(x, oy, ow);
         if (extras) {
@@ -148,6 +149,23 @@ public class SkyFadeScreen extends Screen {
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
+    }
+
+    private void showWidthHelp(WidthSlider slider, MultiLineTextWidget help, Component text, int firstRow) {
+        if (help.getY() + help.getHeight() + 4 <= firstRow) addRenderableWidget(help);
+        else slider.setTooltip(Tooltip.create(text));
+    }
+
+    private void addPauseButton(int x, int y, int width) {
+        addRenderableWidget(Button.builder(pauseLabel(), b -> {
+            SkyFadeConfig.setVoxyPause((SkyFadeConfig.voxyPause() + 1) % 3);
+            SkyFade.invalidatePause();
+            b.setMessage(pauseLabel());
+            updateOcclusion();
+        }).bounds(x, y, width, 20).build()).setTooltip(Tooltip.create(
+                tr("tooltip.voxy_pause", "Voxy's distant terrain continues behind the edge of the normal terrain, so "
+                        + "there is no sky there to fade into. Paused while Voxy draws: the fade follows Voxy's own "
+                        + "rendering switch. Always or never: for a Voxy version Presentation Tweaks cannot read that switch from.")));
     }
 
     @Override
@@ -244,18 +262,45 @@ public class SkyFadeScreen extends Screen {
         return CommonComponents.optionStatus(tr("option.dh_biome_fog", "Biome fog with DH"), SkyFadeConfig.dhBiomeFog());
     }
 
+    private enum Occlusion { VOXY, PAUSED, KEPT_OFF, UNCHANGED }
+
     private void addOcclusionButton(int x, int y, int width) {
-        Button button = addRenderableWidget(Button.builder(occlusionLabel(), b -> {
+        occlusionButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
             SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
-            b.setMessage(occlusionLabel());
+            updateOcclusion();
         }).bounds(x, y, width, 20).build());
-        button.active = !SkyFade.voxyNeedsChunks();
+        displayedOcclusion = null;
+        updateOcclusion();
     }
 
-    private static Component occlusionLabel() {
-        return CommonComponents.optionNameValue(tr("option.sodium_fog_occlusion", "Sodium fog occlusion"),
-                SkyFade.voxyNeedsChunks() || SkyFadeConfig.sodiumFogOcclusionOff()
-                        ? tr("value.kept_off", "Kept off") : tr("value.not_touched", "Not touched"));
+    @Override
+    public void tick() {
+        super.tick();
+        updateOcclusion();
+    }
+
+    private static Occlusion occlusionState() {
+        if (SkyFade.voxyNeedsChunks()) return Occlusion.VOXY;
+        if (!SkyFade.active()) return Occlusion.PAUSED;
+        return SkyFade.suppressFogOcclusion() ? Occlusion.KEPT_OFF : Occlusion.UNCHANGED;
+    }
+
+    private void updateOcclusion() {
+        if (occlusionButton == null) return;
+        Occlusion state = occlusionState();
+        if (state == displayedOcclusion) return;
+        displayedOcclusion = state;
+        boolean off = state == Occlusion.VOXY || state == Occlusion.KEPT_OFF;
+        occlusionButton.setMessage(CommonComponents.optionNameValue(tr("option.sodium_fog_occlusion", "Sodium fog occlusion"),
+                off ? tr("value.kept_off", "Kept off") : tr("value.not_touched", "Not touched")));
+        occlusionButton.active = state == Occlusion.KEPT_OFF || state == Occlusion.UNCHANGED;
+        occlusionButton.setTooltip(switch (state) {
+            case VOXY -> Tooltip.create(tr("tooltip.occlusion_voxy",
+                    "Fog occlusion stays off while Voxy draws distant terrain so that no gaps appear in the fog."));
+            case PAUSED -> Tooltip.create(tr("tooltip.occlusion_paused",
+                    "While the terrain fade is paused, this setting has no effect."));
+            default -> null;
+        });
     }
 
     /** Voxy keeps drawing its distant terrain when the fog ends inside the render distance. */

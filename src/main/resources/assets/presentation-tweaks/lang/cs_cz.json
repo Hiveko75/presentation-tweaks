@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Zakrývání mlhou v Sodiu",
   "presentation-tweaks.sky_fade.value.kept_off": "Ponecháno vypnuté",
   "presentation-tweaks.sky_fade.value.not_touched": "Beze změny",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Když Voxy vykresluje vzdálený terén, zakrývání mlhou zůstává vypnuté, aby v mlze nevznikaly mezery.",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "Když je prolínání terénu pozastavené, toto nastavení nemá žádný účinek.",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "Terén Voxy v blízké mlze",
   "presentation-tweaks.sky_fade.value.shown": "Zobrazeno",
   "presentation-tweaks.sky_fade.value.voxy_decides": "Rozhoduje Voxy",

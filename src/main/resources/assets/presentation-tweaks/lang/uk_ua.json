@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Приховування туманом у Sodium",
   "presentation-tweaks.sky_fade.value.kept_off": "Залишено вимкненим",
   "presentation-tweaks.sky_fade.value.not_touched": "Без змін",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Поки Voxy показує віддалену місцевість, приховування туманом вимкнено, щоб у тумані не з’являлися прогалини.",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "Поки перехід місцевості призупинено, це налаштування не діє.",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "Місцевість Voxy у близькому тумані",
   "presentation-tweaks.sky_fade.value.shown": "Видно",
   "presentation-tweaks.sky_fade.value.voxy_decides": "Вирішує Voxy",

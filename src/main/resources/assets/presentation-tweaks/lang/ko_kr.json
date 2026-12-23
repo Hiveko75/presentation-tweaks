@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Sodium 안개 가림",
   "presentation-tweaks.sky_fade.value.kept_off": "꺼진 상태로 유지",
   "presentation-tweaks.sky_fade.value.not_touched": "건드리지 않음",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Voxy가 먼 지형을 그리는 동안에는 안개 속에 빈틈이 생기지 않도록 안개 가림이 꺼집니다.",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "지형 페이드가 일시 중지된 동안에는 이 설정이 적용되지 않습니다.",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "가까운 안개 속 Voxy 지형",
   "presentation-tweaks.sky_fade.value.shown": "표시",
   "presentation-tweaks.sky_fade.value.voxy_decides": "Voxy가 결정",

@@ -103,9 +103,14 @@ public final class SkyFade {
         }
     }
 
+    /** Recheck Voxy on the next query, including the settings screen's status label. */
+    public static void invalidatePause() {
+        checkedAt = 0;
+    }
+
     /** Called when the switch {@code sky_fade} changed in the game. */
     public static void switched() {
-        checkedAt = 0;
+        invalidatePause();
         // 26.4: what Sky Fade adds to Sodium's terrain shader is written into it when the resources are loaded. In the
         // other versions the shader asks each frame (a 1x1 texture is bound while the fade is off).
         if (vanillaFog()) Minecraft.getInstance().reloadResourcePacks();

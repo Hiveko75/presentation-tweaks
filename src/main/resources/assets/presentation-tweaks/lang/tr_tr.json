@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Sodium sis örtmesi",
   "presentation-tweaks.sky_fade.value.kept_off": "Kapalı tutuldu",
   "presentation-tweaks.sky_fade.value.not_touched": "Dokunulmadı",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Voxy uzaktaki araziyi çizerken siste boşluk oluşmaması için sis örtmesi kapalı kalır.",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "Arazi geçişi duraklatıldığında bu ayarın etkisi olmaz.",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "Yakın siste Voxy arazisi",
   "presentation-tweaks.sky_fade.value.shown": "Görünür",
   "presentation-tweaks.sky_fade.value.voxy_decides": "Voxy karar verir",

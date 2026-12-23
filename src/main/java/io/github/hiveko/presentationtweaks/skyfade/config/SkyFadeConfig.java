@@ -33,8 +33,8 @@ import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
  * distant terrain when the normal fog ends inside the render distance. {@code sky_fade_voxy_pause}
  * (auto/always/never): whether the terrain fade pauses with Voxy: while Voxy is drawing (auto), whenever
  * Voxy is installed (always), or not at all (never). {@code sky_fade_sodium_fog_occlusion_off}
- * (true/false): Sodium's "Use Fog Occlusion" is kept switched off while the game runs, so close fog
- * does not stop chunks from being drawn.
+ * (true/false) skips Sodium's fog occlusion during the terrain fade. Voxy needs this even when the fade
+ * is paused or off. Neither case changes Sodium's saved preference.
  */
 public final class SkyFadeConfig {
     /** The widest fade: 4 chunks. The slider goes in half chunks (8 blocks). */

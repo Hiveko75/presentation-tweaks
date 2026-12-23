@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Köd általi takarás",
   "presentation-tweaks.sky_fade.value.kept_off": "Tiltva",
   "presentation-tweaks.sky_fade.value.not_touched": "Érintetlen",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Amíg a Voxy a távoli terepet rajzolja, a köd általi takarás ki van kapcsolva, hogy ne látszódjanak rések a ködben.",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "Amíg a terephalványítás szünetel, ennek a beállításnak nincs hatása.",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "Voxy-terep ködben",
   "presentation-tweaks.sky_fade.value.shown": "Látszik",
   "presentation-tweaks.sky_fade.value.voxy_decides": "A Voxy dönt",

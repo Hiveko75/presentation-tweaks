@@ -36,6 +36,8 @@
   "presentation-tweaks.sky_fade.option.sodium_fog_occlusion": "Sodium-Nebelverdeckung",
   "presentation-tweaks.sky_fade.value.kept_off": "Aus gelassen",
   "presentation-tweaks.sky_fade.value.not_touched": "Unverändert",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_voxy": "Solange Voxy entferntes Gelände darstellt, bleibt die Nebelverdeckung aus, damit im Nebel keine Lücken entstehen.",
+  "presentation-tweaks.sky_fade.tooltip.occlusion_paused": "Solange der Geländeübergang pausiert, hat diese Einstellung keine Wirkung.",
   "presentation-tweaks.sky_fade.option.voxy_terrain": "Voxy-Gelände in nahem Nebel",
   "presentation-tweaks.sky_fade.value.shown": "Sichtbar",
   "presentation-tweaks.sky_fade.value.voxy_decides": "Voxy entscheidet",

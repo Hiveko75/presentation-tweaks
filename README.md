@@ -236,8 +236,9 @@ fog at the edge of the render distance, fades from that result into the copied s
 than that nothing changes. The sky is read without its stars, so they do not shine through faded terrain.
 
 - **Sodium versions.** The change to Sodium's shader is made only for the Sodium versions listed in
-  `platform/mc<version>/resources/presentation-tweaks.sky-fade.versions.properties`. With any other version Sodium is
-  left alone and the log says so; horizon cover and haze ring still work.
+  `platform/mc<version>/resources/presentation-tweaks.sky-fade.versions.properties`. With other versions the shader
+  stays unchanged. The horizon cover and haze ring still work. Fog occlusion is handled separately on any Sodium
+  version that reads the same option when choosing which chunks to draw.
 - **Horizon cover.** From 1° below the horizon down, the sky is covered in the fog colour, so sun, moon and stars do
   not show there. Under water and below the world the cover rises. Minecraft 26.4 does this itself.
 - **Haze ring.** A band of haze around the horizon, per biome, from the resource packs' `assets/sky-fade/haze.json`
