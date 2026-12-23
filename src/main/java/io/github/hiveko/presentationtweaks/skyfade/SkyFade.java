@@ -284,6 +284,8 @@ public final class SkyFade {
      */
     private static void watchVoxyHook(boolean voxyDrawing) {
         if (voxyHookSeen || voxyHookReported || !voxyDrawing) return;
+        // Voxy's switch is also on in the main menu, where it draws nothing (the settings screen asks there too).
+        if (Minecraft.getInstance().level == null) return;
         if (voxyHookInJar == null) {
             voxyHookInJar = SkyFade.class.getResource("/io/github/hiveko/presentationtweaks/skyfade/mixin/VoxyFogCutoffMixin.class") != null
                     && !FabricLoader.getInstance().isModLoaded("atmospherics");
