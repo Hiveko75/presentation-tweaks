@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "El fuego sobre un bloque bajo o estrecho, como una losa, se dibuja pegado al bloque en lugar de flotar en el aire. Al cambiarlo, el mundo se vuelve a dibujar.",
   "presentation-tweaks.option.sun_in_rain": "Sol con lluvia",
   "presentation-tweaks.option.sun_in_rain.tooltip": "Con lluvia, el sol sigue viéndose débilmente en vez de desaparecer. Con tormenta sigue desapareciendo. Desactivado mientras se usa un paquete de shaders.",
+  "presentation-tweaks.option.black_rain": "Lluvia negra",
+  "presentation-tweaks.option.black_rain.tooltip": "En el jardín pálido, la lluvia y sus salpicaduras son de un gris oscuro, casi negro.",
   "presentation-tweaks.option.sky_fade": "Difuminado en el cielo",
   "presentation-tweaks.option.sky_fade.tooltip": "El terreno en el borde de tu distancia de renderizado se difumina en el cielo que hay detrás en vez de en un color de niebla uniforme. Los paquetes de recursos pueden añadir una banda de bruma en el horizonte. Desactivado mientras se usa un paquete de shaders. El difuminado del terreno también se detiene mientras Voxy dibuja.",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "Complementa la Niebla mejorada del juego, que difumina el terreno lejano en el cielo: anchura ajustable, sin estrellas en el terreno difuminado, nubes que se ven a través y una banda de bruma en el horizonte de los paquetes de recursos. Desactivado mientras se usa un paquete de shaders. Al cambiarlo se vuelven a cargar los recursos.",

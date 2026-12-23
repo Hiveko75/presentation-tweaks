@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Il fuoco su un blocco basso o sottile, come una lastra, è disegnato a contatto con il blocco invece di restare sospeso in aria. Quando cambi l'opzione il mondo viene ridisegnato.",
   "presentation-tweaks.option.sun_in_rain": "Sole sotto la pioggia",
   "presentation-tweaks.option.sun_in_rain.tooltip": "Con la pioggia il sole resta debolmente visibile invece di sparire. Durante un temporale sparisce ancora. Disattivato mentre è in uso un pacchetto di shader.",
+  "presentation-tweaks.option.black_rain": "Pioggia nera",
+  "presentation-tweaks.option.black_rain.tooltip": "Nel giardino pallido la pioggia e i suoi schizzi sono grigio scuro, quasi neri.",
   "presentation-tweaks.option.sky_fade": "Dissolvenza nel cielo",
   "presentation-tweaks.option.sky_fade.tooltip": "Il terreno al limite della visibilità si dissolve nel cielo che ha dietro invece che in un colore di nebbia uniforme. I pacchetti di risorse possono aggiungere una fascia di foschia all'orizzonte. Disattivato mentre è in uso un pacchetto di shader. La dissolvenza del terreno è in pausa anche mentre Voxy disegna.",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "Completa la Nebbia migliorata del gioco, che dissolve il terreno lontano nel cielo: larghezza regolabile, niente stelle nel terreno dissolto, nuvole visibili attraverso e una fascia di foschia all'orizzonte dai pacchetti di risorse. Disattivato mentre è in uso un pacchetto di shader. Quando cambi l'opzione le risorse vengono ricaricate.",

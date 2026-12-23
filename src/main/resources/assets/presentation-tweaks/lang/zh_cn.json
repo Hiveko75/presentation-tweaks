@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "台阶等较矮或较窄方块上的火会紧贴方块绘制，而不是悬在空中。切换时会重新绘制世界。",
   "presentation-tweaks.option.sun_in_rain": "雨中的太阳",
   "presentation-tweaks.option.sun_in_rain.tooltip": "下雨时太阳不会消失，而是保持淡淡可见。雷雨时仍会消失。使用光影包时关闭。",
+  "presentation-tweaks.option.black_rain": "黑雨",
+  "presentation-tweaks.option.black_rain.tooltip": "在苍白之园，雨和溅起的水花呈深灰色，接近黑色。",
   "presentation-tweaks.option.sky_fade": "渐隐到天空",
   "presentation-tweaks.option.sky_fade.tooltip": "渲染距离边缘的地形会渐隐到其后的天空中，而不是渐隐到单一的雾色中。资源包可以在地平线上添加一条雾霭带。使用光影包时关闭。Voxy绘制时，地形渐隐也会暂停。",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "在游戏的“改进迷雾显示”（让远处地形渐隐到天空中）之上增加：可设置的渐隐宽度、渐隐的地形中不会透出星星、可以透出云，以及资源包提供的地平线雾霭带。使用光影包时关闭。切换时会重新加载资源。",

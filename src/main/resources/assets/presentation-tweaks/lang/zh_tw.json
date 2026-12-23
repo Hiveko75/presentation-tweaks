@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "半磚等較矮或較窄方塊上的火會緊貼方塊繪製，而不是懸在空中。切換時會重新繪製世界。",
   "presentation-tweaks.option.sun_in_rain": "雨中的太陽",
   "presentation-tweaks.option.sun_in_rain.tooltip": "下雨時太陽不會消失，而是保持淡淡可見。雷雨時仍會消失。使用光影包時關閉。",
+  "presentation-tweaks.option.black_rain": "黑雨",
+  "presentation-tweaks.option.black_rain.tooltip": "在蒼白之園，雨和濺起的水花呈深灰色，接近黑色。",
   "presentation-tweaks.option.sky_fade": "淡入天空",
   "presentation-tweaks.option.sky_fade.tooltip": "顯示距離邊緣的地形會淡入其後方的天空，而不是淡入單一的霧色。資源包可以在地平線上加入一條霧靄帶。使用光影包時關閉。Voxy 繪製時，地形淡入也會暫停。",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "在遊戲的「改善迷霧效果」（讓遠處地形淡入天空）之上增加：可設定的淡入寬度、淡入的地形中不會透出星星、可以透出雲，以及資源包提供的地平線霧靄帶。使用光影包時關閉。切換時會重新載入資源。",

@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Basamak gibi alçak veya ince bir bloğun üstündeki ateş havada durmak yerine bloğa bitişik çizilir. Değiştirince dünya yeniden çizilir.",
   "presentation-tweaks.option.sun_in_rain": "Yağmurda güneş",
   "presentation-tweaks.option.sun_in_rain.tooltip": "Yağmurda güneş kaybolmak yerine hafifçe görünür kalır. Fırtınada yine kaybolur. Bir shader paketi kullanılırken kapalıdır.",
+  "presentation-tweaks.option.black_rain": "Siyah yağmur",
+  "presentation-tweaks.option.black_rain.tooltip": "Solgun Bahçe'de yağmur ve yere düşen damlaları koyu gri, neredeyse siyahtır.",
   "presentation-tweaks.option.sky_fade": "Gökyüzüne geçiş",
   "presentation-tweaks.option.sky_fade.tooltip": "Görüş mesafesinin kenarındaki arazi, tek renk bir sis yerine arkasındaki gökyüzüne karışır. Kaynak paketleri ufka bir pus şeridi ekleyebilir. Bir shader paketi kullanılırken kapalıdır. Voxy çizerken de arazi geçişi duraklatılır.",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "Uzak araziyi gökyüzüne karıştıran oyunun Geliştirilmiş Sis ayarını tamamlar: ayarlanabilir genişlik, solan arazide yıldız görünmemesi, araziden görünen bulutlar ve kaynak paketlerinden ufukta bir pus şeridi. Bir shader paketi kullanılırken kapalıdır. Değiştirince kaynaklar yeniden yüklenir.",

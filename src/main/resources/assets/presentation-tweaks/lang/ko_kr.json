@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "반 블록처럼 낮거나 얇은 블록 위의 불을 공중에 띄우지 않고 블록에 붙여서 그립니다. 바꾸면 세계를 다시 그립니다.",
   "presentation-tweaks.option.sun_in_rain": "빗속의 태양",
   "presentation-tweaks.option.sun_in_rain.tooltip": "비가 올 때 태양이 사라지지 않고 희미하게 보입니다. 폭풍우 때는 그대로 사라집니다. 셰이더 팩을 사용하는 동안에는 꺼집니다.",
+  "presentation-tweaks.option.black_rain": "검은 비",
+  "presentation-tweaks.option.black_rain.tooltip": "창백한 정원에서는 비와 땅에 튀는 물방울이 검은색에 가까운 짙은 회색으로 보입니다.",
   "presentation-tweaks.option.sky_fade": "하늘로 페이드",
   "presentation-tweaks.option.sky_fade.tooltip": "렌더 거리 가장자리의 지형이 단색 안개 대신 그 뒤의 하늘로 스며듭니다. 리소스 팩으로 지평선에 연무 띠를 더할 수 있습니다. 셰이더 팩을 사용하는 동안에는 꺼집니다. Voxy가 그리는 동안에도 지형 페이드가 일시 정지됩니다.",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "먼 지형을 하늘로 스며들게 하는 게임의 '개선된 안개'에 더해집니다. 페이드 너비 조절, 스며든 지형에 별이 비치지 않는 하늘, 비쳐 보이는 구름, 리소스 팩의 지평선 연무 띠가 추가됩니다. 셰이더 팩을 사용하는 동안에는 꺼집니다. 바꾸면 리소스를 다시 불러옵니다.",

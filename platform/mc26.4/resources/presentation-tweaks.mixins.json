@@ -17,6 +17,9 @@
     "fxaa.RenderTargetAccessor",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
+    "sky.BlackRainMixin",
+    "sky.BlackRainSplashMixin",
+    "sky.QuadColorAccessor",
     "sky.SunInRainMixin",
     "trims.GlowingTrimsMixin"
   ],

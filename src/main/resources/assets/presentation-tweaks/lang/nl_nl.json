@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Vuur op een laag of smal blok, zoals een plaat, wordt tegen het blok getekend in plaats van in de lucht te zweven. Bij het omschakelen wordt de wereld opnieuw getekend.",
   "presentation-tweaks.option.sun_in_rain": "Zon in de regen",
   "presentation-tweaks.option.sun_in_rain.tooltip": "Bij regen blijft de zon zwak zichtbaar in plaats van te verdwijnen. Bij onweer verdwijnt ze nog steeds. Uit zolang er een shaderpakket in gebruik is.",
+  "presentation-tweaks.option.black_rain": "Zwarte regen",
+  "presentation-tweaks.option.black_rain.tooltip": "In de bleke tuin zijn de regen en de spetters donkergrijs, bijna zwart.",
   "presentation-tweaks.option.sky_fade": "Overgang naar de lucht",
   "presentation-tweaks.option.sky_fade.tooltip": "Het terrein aan de rand van je weergavebereik gaat over in de lucht erachter in plaats van in één effen mistkleur. Bronpakketten kunnen een nevelband aan de horizon toevoegen. Uit zolang er een shaderpakket in gebruik is. De overgang pauzeert ook zolang Voxy tekent.",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "Vult de Verbeterde mist van het spel aan, die ver terrein in de lucht laat overgaan: een instelbare breedte, geen sterren in het vervaagde terrein, wolken die erdoorheen te zien zijn en een nevelband aan de horizon uit bronpakketten. Uit zolang er een shaderpakket in gebruik is. Bij het omschakelen worden de bronnen opnieuw geladen.",

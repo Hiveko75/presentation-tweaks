@@ -22,6 +22,9 @@ First version (20 Dec 2026).
 - **Sun in the rain** (`sun_in_rain`, on at first; 23 Dec, not built, not tried in the game yet): in rain the sun
   stays faintly visible instead of disappearing. In a thunderstorm it goes out as in the game, and so does the moon in
   any rain. Off while an Iris shader pack is in use.
+- **Black rain** (`black_rain`, on at first; 23 Dec, not built, not tried in the game yet): in the pale garden the rain
+  and its splashes on the ground are a very dark grey, with a soft change of about eight blocks at the edge of the biome.
+  Needs no resource pack. Not on Minecraft 1.21.1, which has no pale garden: the button is greyed out there.
 - **Sky fade** (`sky_fade`, on at first; 23 Dec, not built, not tried in the game yet): the separate mod Sky Fade 1.1.0 is
   part of this mod now. The terrain at the edge of the render distance fades into the sky behind it, and resource packs
   can add a band of haze at the horizon (`assets/sky-fade/haze.json`, as before). Its settings screen opens from the

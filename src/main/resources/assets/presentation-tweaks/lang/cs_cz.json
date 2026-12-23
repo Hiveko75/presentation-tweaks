@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Oheň na nízkém nebo tenkém bloku, například na půlbloku, se vykresluje těsně u bloku, místo aby se vznášel ve vzduchu. Při změně se svět vykreslí znovu.",
   "presentation-tweaks.option.sun_in_rain": "Slunce v dešti",
   "presentation-tweaks.option.sun_in_rain.tooltip": "Za deště zůstává slunce slabě vidět, místo aby zmizelo. Při bouřce mizí jako dřív. Při použití balíčku shaderů je vypnuto.",
+  "presentation-tweaks.option.black_rain": "Černý déšť",
+  "presentation-tweaks.option.black_rain.tooltip": "V bledém hvozdu jsou déšť a jeho kapky na zemi tmavě šedé, téměř černé.",
   "presentation-tweaks.option.sky_fade": "Prolínání do oblohy",
   "presentation-tweaks.option.sky_fade.tooltip": "Terén na okraji dohlednosti se prolíná do oblohy za ním místo do jednolité barvy mlhy. Balíčky modifikací mohou přidat pás oparu na obzoru. Při použití balíčku shaderů je vypnuto. Prolínání terénu se také pozastaví, dokud Voxy kreslí.",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "Doplňuje Vylepšenou mlhu ve hře, která prolíná vzdálený terén do oblohy: nastavitelná šířka prolínání, žádné hvězdy v prolnutém terénu, prosvítající mraky a pás oparu na obzoru z balíčků modifikací. Při použití balíčku shaderů je vypnuto. Při změně se znovu načtou zdroje.",

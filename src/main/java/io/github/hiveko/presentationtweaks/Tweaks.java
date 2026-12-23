@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import io.github.hiveko.presentationtweaks.fire.TightFire;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
+import io.github.hiveko.presentationtweaks.sky.BlackRain;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import io.github.hiveko.presentationtweaks.skyfade.SodiumCheck;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
@@ -26,6 +27,7 @@ import net.minecraft.network.chat.Component;
  *       beside a thin one ({@link TightFire});</li>
  *   <li>{@code sun_in_rain}: in rain the sun stays faintly visible instead of disappearing
  *       ({@link io.github.hiveko.presentationtweaks.sky.SunInRain});</li>
+ *   <li>{@code black_rain}: in the pale garden the rain and its splashes are a very dark grey ({@link BlackRain});</li>
  *   <li>{@code sky_fade}: the terrain at the edge of the render distance fades into the sky behind it, and resource
  *       packs can add a haze ring at the horizon ({@link SkyFade}; its own settings are in {@link SkyFadeConfig});</li>
  *   <li>{@code fxaa}: anti-aliasing of the finished world picture, off, medium or high ({@link Fxaa}; high
@@ -41,6 +43,7 @@ public final class Tweaks {
     public static final String HIDE_OWN_EFFECT_PARTICLES = "hide_own_effect_particles";
     public static final String TIGHT_FIRE = "tight_fire";
     public static final String SUN_IN_RAIN = "sun_in_rain";
+    public static final String BLACK_RAIN = "black_rain";
     public static final String SKY_FADE = "sky_fade";
     /** Anti-aliasing: one of {@link Fxaa#VALUES}, not true or false. */
     public static final String FXAA = "fxaa";
@@ -53,7 +56,7 @@ public final class Tweaks {
 
     /** All switches, in the order they are shown on the settings screen. */
     public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
-            TIGHT_FIRE, SUN_IN_RAIN, SKY_FADE, FXAA);
+            TIGHT_FIRE, SUN_IN_RAIN, BLACK_RAIN, SKY_FADE, FXAA);
 
     /** Everything the settings file holds, in the order it is written: the switches, then the sky fade's settings. */
     public static final List<String> FILE_KEYS = Stream.concat(KEYS.stream(), SkyFadeConfig.KEYS.stream()).toList();
@@ -73,6 +76,7 @@ public final class Tweaks {
     private static volatile boolean hideOwnEffectParticles;
     private static volatile boolean tightFire;
     private static volatile boolean sunInRain;
+    private static volatile boolean blackRain;
     private static volatile boolean skyFade;
     private static volatile int fxaaLevel;
 
@@ -111,6 +115,15 @@ public final class Tweaks {
         return sunInRain;
     }
 
+    /**
+     * Whether the rain is dark in the pale garden. Asked for every column of rain and every splash, possibly on
+     * another thread.
+     */
+    public static boolean blackRain() {
+        if (!loaded) reload();
+        return blackRain;
+    }
+
     /** Whether the sky fade is on. Asked a few times per frame. */
     public static boolean skyFade() {
         if (!loaded) reload();
@@ -131,6 +144,7 @@ public final class Tweaks {
             case HIDE_OWN_EFFECT_PARTICLES -> hideOwnEffectParticles();
             case TIGHT_FIRE -> tightFire();
             case SUN_IN_RAIN -> sunInRain();
+            case BLACK_RAIN -> blackRain();
             case SKY_FADE -> skyFade();
             case FXAA -> fxaaLevel() != Fxaa.OFF;
             default -> false;
@@ -154,13 +168,13 @@ public final class Tweaks {
 
     /**
      * Why a switch has no effect in this game, or null when it works: another mod does the same (its mixins are
-     * left out, {@code MixinPlugin}), this Minecraft version does not have it yet (anti-aliasing), or the mod it works
-     * with is missing (the sky fade needs Sodium).
+     * left out, {@code MixinPlugin}), this Minecraft version cannot have it (black rain without a pale
+     * garden, anti-aliasing), or the mod it works with is missing (the sky fade needs Sodium).
      */
     public static Component unavailable(String key) {
         String other = Overlaps.installedName(key);
         if (other != null) return Component.translatable("presentation-tweaks.unavailable.other_mod", other);
-        if (FXAA.equals(key) && !FxaaCompat.AVAILABLE) {
+        if (FXAA.equals(key) && !FxaaCompat.AVAILABLE || BLACK_RAIN.equals(key) && !BlackRain.AVAILABLE) {
             return Component.translatable("presentation-tweaks.unavailable.version");
         }
         if (SKY_FADE.equals(key) && !SodiumCheck.sodium()) {
@@ -196,6 +210,7 @@ public final class Tweaks {
         hideOwnEffectParticles = read(HIDE_OWN_EFFECT_PARTICLES);
         tightFire = read(TIGHT_FIRE);
         sunInRain = read(SUN_IN_RAIN);
+        blackRain = read(BLACK_RAIN);
         skyFade = read(SKY_FADE);
         SkyFadeConfig.read();
         fxaaLevel = readFxaa();

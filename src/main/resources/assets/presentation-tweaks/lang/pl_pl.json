@@ -10,6 +10,8 @@
   "presentation-tweaks.option.tight_fire.tooltip": "Ogień na niskim lub wąskim bloku, na przykład na płycie, jest rysowany przy samym bloku, zamiast unosić się w powietrzu. Po zmianie świat jest rysowany od nowa.",
   "presentation-tweaks.option.sun_in_rain": "Słońce w deszczu",
   "presentation-tweaks.option.sun_in_rain.tooltip": "Gdy pada deszcz, słońce pozostaje słabo widoczne, zamiast znikać. Podczas burzy nadal znika. Wyłączone, gdy używany jest pakiet shaderów.",
+  "presentation-tweaks.option.black_rain": "Czarny deszcz",
+  "presentation-tweaks.option.black_rain.tooltip": "W bladym ogrodzie deszcz i jego rozbryzgi są ciemnoszare, prawie czarne.",
   "presentation-tweaks.option.sky_fade": "Przejście w niebo",
   "presentation-tweaks.option.sky_fade.tooltip": "Teren na krawędzi zasięgu renderowania przechodzi w niebo za nim, a nie w jednolity kolor mgły. Paczki zasobów mogą dodać pas zamglenia na horyzoncie. Wyłączone, gdy używany jest pakiet shaderów. Przejście terenu jest też wstrzymane, gdy Voxy rysuje.",
   "presentation-tweaks.option.sky_fade.tooltip_improved_fog": "Uzupełnia Ulepszoną mgłę gry, dzięki której daleki teren przechodzi w niebo: regulowana szerokość, brak gwiazd w zanikającym terenie, prześwitujące chmury i pas zamglenia na horyzoncie z paczek zasobów. Wyłączone, gdy używany jest pakiet shaderów. Po zmianie zasoby są wczytywane od nowa.",
