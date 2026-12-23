@@ -23,7 +23,8 @@ public final class ShaderPacks {
 
     private ShaderPacks() {}
 
-    /** True while Iris has a shader pack in use. Called on the render thread, once per frame while FXAA is on. */
+    /** True while Iris has a shader pack in use. Called on the render thread, once per frame
+     * while FXAA is on and once while the sun is kept visible in rain. */
     public static boolean inUse() {
         if (!IRIS_LOADED) return false;
         if (failed) return true;
@@ -36,7 +37,7 @@ public final class ShaderPacks {
             return Boolean.TRUE.equals(inUse.invoke(api));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             failed = true;
-            LOGGER.warn("Iris is installed but its shader pack state could not be read; FXAA stays off", e);
+            LOGGER.warn("Iris is installed but its shader pack state could not be read; FXAA and the sun in the rain stay off", e);
             return true;
         }
     }

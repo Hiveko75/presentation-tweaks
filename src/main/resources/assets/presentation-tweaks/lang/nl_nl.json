@@ -8,6 +8,8 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "De deeltjes van je eigen drankeffecten worden in de eerste persoon niet getekend. Andere spelers, en jij in de derde persoon, tonen ze nog wel.",
   "presentation-tweaks.option.tight_fire": "Geen zwevend vuur",
   "presentation-tweaks.option.tight_fire.tooltip": "Vuur op een laag of smal blok, zoals een plaat, wordt tegen het blok getekend in plaats van in de lucht te zweven. Bij het omschakelen wordt de wereld opnieuw getekend.",
+  "presentation-tweaks.option.sun_in_rain": "Zon in de regen",
+  "presentation-tweaks.option.sun_in_rain.tooltip": "Bij regen blijft de zon zwak zichtbaar in plaats van te verdwijnen. Bij onweer verdwijnt ze nog steeds. Uit zolang er een shaderpakket in gebruik is.",
   "presentation-tweaks.option.fxaa": "Anti-aliasing (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Maakt de gekartelde randen van het beeld glad nadat de wereld is getekend (FXAA). Een hoger niveau maakt meer randen glad. De HUD en de menu's blijven scherp. Uit zolang er een shaderpakket in gebruik is.",
   "presentation-tweaks.value.medium": "Gemiddeld",

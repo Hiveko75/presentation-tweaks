@@ -8,6 +8,8 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Your own potion effect particles are not drawn in first person. Other players, and you in third person, still show them.",
   "presentation-tweaks.option.tight_fire": "No floating fire",
   "presentation-tweaks.option.tight_fire.tooltip": "Fire on a low or thin block, such as a slab, is drawn against that block instead of floating in the air. The world is drawn again when you change this.",
+  "presentation-tweaks.option.sun_in_rain": "Sun in the rain",
+  "presentation-tweaks.option.sun_in_rain.tooltip": "In rain the sun stays faintly visible instead of disappearing. In a thunderstorm it still goes out. Off while a shader pack is in use.",
   "presentation-tweaks.option.fxaa": "Anti-aliasing (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Smooths the jagged edges of the picture after the world is drawn (FXAA). A higher level smooths more edges. The HUD and menus stay sharp. Off while a shader pack is in use.",
   "presentation-tweaks.value.medium": "Medium",

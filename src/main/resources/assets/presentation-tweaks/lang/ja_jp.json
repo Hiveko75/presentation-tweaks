@@ -8,6 +8,8 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "自分のポーション効果のパーティクルを一人称視点では表示しません。ほかのプレイヤーや三人称視点の自分には表示されます。",
   "presentation-tweaks.option.tight_fire": "炎を浮かせない",
   "presentation-tweaks.option.tight_fire.tooltip": "ハーフブロックのような低いブロックや細いブロックの上の炎を、宙に浮かせずブロックに接して表示します。切り替えるとワールドを描画し直します。",
+  "presentation-tweaks.option.sun_in_rain": "雨の中の太陽",
+  "presentation-tweaks.option.sun_in_rain.tooltip": "雨のとき、太陽が消えずにうっすらと見えたままになります。雷雨のときは今までどおり消えます。シェーダーパックの使用中はオフになります。",
   "presentation-tweaks.option.fxaa": "アンチエイリアス（FXAA）",
   "presentation-tweaks.option.fxaa.tooltip": "ワールドの描画後に、画面のギザギザした輪郭をなめらかにします（FXAA）。レベルが高いほど多くの輪郭をなめらかにします。HUDとメニューはくっきりしたままです。シェーダーパックの使用中はオフになります。",
   "presentation-tweaks.value.medium": "中",

@@ -19,6 +19,9 @@ First version (20 Dec 2026).
   With a Sodium build the hook does not fit, fire in chunks and its frame keep the game's height, and the game
   starts as usual.
   Left out while Tightfire is installed.
+- **Sun in the rain** (`sun_in_rain`, on at first; 23 Dec, not built, not tried in the game yet): in rain the sun
+  stays faintly visible instead of disappearing. In a thunderstorm it goes out as in the game, and so does the moon in
+  any rain. Off while an Iris shader pack is in use.
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.
 - **Anti-aliasing (FXAA)** (`fxaa`, High at first; 20 Dec): the jagged edges

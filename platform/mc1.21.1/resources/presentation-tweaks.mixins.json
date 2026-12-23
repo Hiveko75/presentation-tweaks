@@ -11,6 +11,7 @@
     "fxaa.FxaaRenderTargetMixin",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
+    "sky.SunInRainMixin",
     "trims.GlowingTrimsMixin"
   ],
   "injectors": {

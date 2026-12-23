@@ -8,6 +8,8 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "第一人稱視角下不繪製你自己的藥水效果粒子。其他玩家以及第三人稱視角下的你仍會顯示。",
   "presentation-tweaks.option.tight_fire": "火不懸空",
   "presentation-tweaks.option.tight_fire.tooltip": "半磚等較矮或較窄方塊上的火會緊貼方塊繪製，而不是懸在空中。切換時會重新繪製世界。",
+  "presentation-tweaks.option.sun_in_rain": "雨中的太陽",
+  "presentation-tweaks.option.sun_in_rain.tooltip": "下雨時太陽不會消失，而是保持淡淡可見。雷雨時仍會消失。使用光影包時關閉。",
   "presentation-tweaks.option.fxaa": "反鋸齒（FXAA）",
   "presentation-tweaks.option.fxaa.tooltip": "在繪製世界之後平滑畫面的鋸齒邊緣（FXAA）。等級越高，平滑的邊緣越多。HUD和選單保持清晰。使用光影包時關閉。",
   "presentation-tweaks.value.medium": "中",

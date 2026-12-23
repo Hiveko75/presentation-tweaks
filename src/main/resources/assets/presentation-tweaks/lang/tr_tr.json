@@ -8,6 +8,8 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "Kendi iksir etkilerinin parçacıkları birinci şahıs görünümünde çizilmez. Diğer oyuncular ve üçüncü şahıs görünümünde sen, onları göstermeye devam eder.",
   "presentation-tweaks.option.tight_fire": "Havada duran ateş yok",
   "presentation-tweaks.option.tight_fire.tooltip": "Basamak gibi alçak veya ince bir bloğun üstündeki ateş havada durmak yerine bloğa bitişik çizilir. Değiştirince dünya yeniden çizilir.",
+  "presentation-tweaks.option.sun_in_rain": "Yağmurda güneş",
+  "presentation-tweaks.option.sun_in_rain.tooltip": "Yağmurda güneş kaybolmak yerine hafifçe görünür kalır. Fırtınada yine kaybolur. Bir shader paketi kullanılırken kapalıdır.",
   "presentation-tweaks.option.fxaa": "Kenar yumuşatma (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Dünya çizildikten sonra görüntünün tırtıklı kenarlarını yumuşatır (FXAA). Daha yüksek düzey daha çok kenarı yumuşatır. HUD ve menüler keskin kalır. Bir shader paketi kullanılırken kapalıdır.",
   "presentation-tweaks.value.medium": "Orta",

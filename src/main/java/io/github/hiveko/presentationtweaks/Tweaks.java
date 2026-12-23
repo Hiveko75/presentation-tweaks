@@ -20,10 +20,12 @@ import net.minecraft.network.chat.Component;
  *       ({@code mixin.particles});</li>
  *   <li>{@code tight_fire}: fire is drawn against the block it burns on instead of floating above a low block or
  *       beside a thin one ({@link TightFire});</li>
+ *   <li>{@code sun_in_rain}: in rain the sun stays faintly visible instead of disappearing
+ *       ({@link io.github.hiveko.presentationtweaks.sky.SunInRain});</li>
  *   <li>{@code fxaa}: anti-aliasing of the finished world picture, off, medium or high ({@link Fxaa}; high
  *       at first). The one setting that is not a plain switch.</li>
  * </ul>
- * The last two came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
+ * {@code clean_name_tags} and {@code hide_own_effect_particles} came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
  * {@link #defaultValue}.
  */
 public final class Tweaks {
@@ -31,6 +33,7 @@ public final class Tweaks {
     public static final String CLEAN_NAME_TAGS = "clean_name_tags";
     public static final String HIDE_OWN_EFFECT_PARTICLES = "hide_own_effect_particles";
     public static final String TIGHT_FIRE = "tight_fire";
+    public static final String SUN_IN_RAIN = "sun_in_rain";
     /** Anti-aliasing: one of {@link Fxaa#VALUES}, not true or false. */
     public static final String FXAA = "fxaa";
 
@@ -42,7 +45,7 @@ public final class Tweaks {
 
     /** All switches, in the order they are written to the settings file and shown on the settings screen. */
     public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
-            TIGHT_FIRE, FXAA);
+            TIGHT_FIRE, SUN_IN_RAIN, FXAA);
 
     /**
      * Switches whose button names what the tweak takes away ("Name tag background", "Own effect particles"): the
@@ -58,6 +61,7 @@ public final class Tweaks {
     private static volatile boolean cleanNameTags;
     private static volatile boolean hideOwnEffectParticles;
     private static volatile boolean tightFire;
+    private static volatile boolean sunInRain;
     private static volatile int fxaaLevel;
 
     private Tweaks() {}
@@ -89,6 +93,12 @@ public final class Tweaks {
         return tightFire;
     }
 
+    /** Whether the sun stays faintly visible in rain. Asked once per frame, only while it rains by day. */
+    public static boolean sunInRain() {
+        if (!loaded) reload();
+        return sunInRain;
+    }
+
     /** The anti-aliasing level, 0 (off) to 2 (high): the index in {@link Fxaa#VALUES}. Asked once per frame. */
     public static int fxaaLevel() {
         if (!loaded) reload();
@@ -102,6 +112,7 @@ public final class Tweaks {
             case CLEAN_NAME_TAGS -> cleanNameTags();
             case HIDE_OWN_EFFECT_PARTICLES -> hideOwnEffectParticles();
             case TIGHT_FIRE -> tightFire();
+            case SUN_IN_RAIN -> sunInRain();
             case FXAA -> fxaaLevel() != Fxaa.OFF;
             default -> false;
         };
@@ -159,6 +170,7 @@ public final class Tweaks {
         cleanNameTags = read(CLEAN_NAME_TAGS);
         hideOwnEffectParticles = read(HIDE_OWN_EFFECT_PARTICLES);
         tightFire = read(TIGHT_FIRE);
+        sunInRain = read(SUN_IN_RAIN);
         fxaaLevel = readFxaa();
         loaded = true;
     }

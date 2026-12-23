@@ -8,6 +8,8 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "A saját állapothatásaid örvénye belső nézetben nem látszik; a hatások ugyanúgy működnek. A többi játékosnál, és nálad külső nézetben, továbbra is megjelenik.",
   "presentation-tweaks.option.tight_fire": "Nincs lebegő tűz",
   "presentation-tweaks.option.tight_fire.tooltip": "Az alacsony vagy keskeny blokkon, például lapon égő tűz a blokkhoz simul, nem lebeg a levegőben. Átkapcsoláskor a világ újrarajzolódik.",
+  "presentation-tweaks.option.sun_in_rain": "Nap az esőben",
+  "presentation-tweaks.option.sun_in_rain.tooltip": "Esőben a nap halványan látszik, nem tűnik el teljesen. Viharban továbbra is eltűnik. Shadercsomag használata közben nem működik.",
   "presentation-tweaks.option.fxaa": "Élsimítás (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "A világ kirajzolása után elsimítja a kép recés éleit (FXAA). Magasabb szinten több élt simít el. A HUD és a menük élesek maradnak. Shadercsomag használata közben nem működik.",
   "presentation-tweaks.value.medium": "Közepes",

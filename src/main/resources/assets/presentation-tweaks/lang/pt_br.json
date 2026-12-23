@@ -8,6 +8,8 @@
   "presentation-tweaks.option.hide_own_effect_particles.tooltip": "As partículas dos seus próprios efeitos de poção não aparecem em primeira pessoa. Outros jogadores, e você em terceira pessoa, continuam mostrando.",
   "presentation-tweaks.option.tight_fire": "Sem fogo flutuante",
   "presentation-tweaks.option.tight_fire.tooltip": "O fogo sobre um bloco baixo ou estreito, como uma laje, é desenhado junto ao bloco em vez de flutuar no ar. Ao mudar, o mundo é desenhado de novo.",
+  "presentation-tweaks.option.sun_in_rain": "Sol na chuva",
+  "presentation-tweaks.option.sun_in_rain.tooltip": "Na chuva, o sol continua levemente visível em vez de sumir. Em um temporal ele ainda some. Desativado enquanto um pacote de sombreadores está em uso.",
   "presentation-tweaks.option.fxaa": "Antisserrilhamento (FXAA)",
   "presentation-tweaks.option.fxaa.tooltip": "Suaviza as bordas serrilhadas da imagem depois que o mundo é desenhado (FXAA). Um nível mais alto suaviza mais bordas. A HUD e os menus continuam nítidos. Desativado enquanto um pacote de sombreadores está em uso.",
   "presentation-tweaks.value.medium": "Médio",
