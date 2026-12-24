@@ -95,9 +95,6 @@ the place the wearer stands in. The mod replaces that value with the game's "ful
 | 26.2, 26.1.2, 1.21.11 | `EquipmentLayerRenderer.renderLayers`: the first `submitModel` after `Sheets.armorTrimsSheet` |
 | 1.21, 1.21.1 | `HumanoidArmorLayer.renderTrim`: its `renderToBuffer` call |
 
-The idea comes from the [Glowing Trims](https://modrinth.com/mod/glowingtrims) mod by MinionDude19; the code here
-is written anew.
-
 ## How no floating fire works
 
 The game can shift a block's model by an "offset function"; it does so for grass and flowers, and every renderer
@@ -148,10 +145,6 @@ the frame always follows.
 
 Not covered: fire that touches both a wall and a ceiling is not moved up, and fire between two opposite walls is
 not moved sideways (one shift cannot serve both sides).
-
-The idea comes from the [Tightfire](https://modrinth.com/mod/tightfire) mod by AmyMialee; the code here is written
-anew and works differently (Tightfire sets its function once at block registration, has no switch, and reads the
-live world from every thread).
 
 ## Where the other two hook in
 
@@ -224,11 +217,6 @@ format as the main picture and is copied back onto it. With cbbg the main pictur
 HUD and the vignette are drawn onto that, and cbbg rounds the finished frame. Neither the noise nor the vignette step is
 needed. The price is one copy of the picture per frame.
 
-Where it comes from: the shader is NVIDIA FXAA 3.11 as adapted in
-[Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing) by Salt and Fries, with the rounding step
-added. The code that runs it was written for Hiveko's OpenGL build of that mod and moved here. The notices are in
-the jar as `assets/presentation-tweaks/fxaa-LICENSE.txt`.
-
 ## How the sky fade works
 
 This was the mod [Sky Fade](https://github.com/Hiveko75/sky-fade) until 23 Dec 2026. Right after the sky is drawn, and
@@ -262,10 +250,21 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 The format of `haze.json` is described in the
 [Sky Fade README](https://github.com/Hiveko75/sky-fade#horizon-cover-and-haze-ring-all-jars).
 
-The idea comes from the "fog override" of [Chunks Fade In](https://github.com/kerudion/chunksfadein) by kerudion, which
-puts the sky in place of the fog colour; the code here is written anew.
+## Credits and Licences
 
-## Licence
+Hiveko reserves all rights to the [original work](LICENSE).
 
-All rights reserved, see [LICENSE](LICENSE). The FXAA shader keeps its own terms (NVIDIA's notice in the file,
-and MIT for Salt's Anti Aliasing), see `fxaa-LICENSE.txt`. Bug reports and questions are welcome as issues.
+The anti-aliasing shader uses NVIDIA FXAA 3.11 by Timothy Lottes, adapted by Salt and Fries for
+[Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing). Hiveko added the rounding step
+and vignette where needed and brought over the code that runs the shader from his OpenGL version.
+The JAR includes NVIDIA's terms in the shader and the MIT licence for the adaptation in
+[fxaa-LICENSE.txt](src/main/resources/assets/presentation-tweaks/fxaa-LICENSE.txt).
+
+Three mods inspired features written independently here.
+
+- [Glowing Trims](https://modrinth.com/mod/glowingtrims) by MinionDude19 inspired glowing armour trims.
+- [Tightfire](https://modrinth.com/mod/tightfire) by AmyMialee inspired the fix for floating fire.
+- The fog override in [Chunks Fade In](https://github.com/kerudion/chunksfadein) by kerudion inspired
+  the sky fade at the horizon.
+
+Bug reports and questions are welcome as issues.
