@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
  *       ({@code mixin.particles});</li>
  *   <li>{@code tight_fire}: fire is drawn against the block it burns on instead of floating above a low block or
  *       beside a thin one ({@link TightFire});</li>
- *   <li>{@code sun_in_rain}: in rain the sun stays faintly visible instead of disappearing
+ *   <li>{@code sun_in_rain}: in rain the sun and the moon stay faintly visible instead of disappearing
  *       ({@link io.github.hiveko.presentationtweaks.sky.SunInRain});</li>
  *   <li>{@code black_rain}: in the pale garden the rain and its splashes are a very dark grey ({@link BlackRain});</li>
  *   <li>{@code sky_fade}: the terrain at the edge of the render distance fades into the sky behind it, and resource

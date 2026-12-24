@@ -19,9 +19,9 @@ First version (20 Dec 2026).
   With a Sodium build the hook does not fit, fire in chunks and its frame keep the game's height, and the game
   starts as usual.
   Left out while Tightfire is installed.
-- **Sun in the rain** (`sun_in_rain`, on at first; 23 Dec, not tried in the game yet): in rain the sun
-  stays faintly visible instead of disappearing. In a thunderstorm it goes out as in the game, and so does the moon in
-  any rain. Off while an Iris shader pack is in use.
+- **Sun and moon in the rain** (`sun_in_rain`, on at first): in rain the sun stays faintly visible instead of
+  disappearing (23 Dec), and so does the moon (25 Dec, not tried in the game yet). In a thunderstorm both go out as in
+  the game. Off while an Iris shader pack is in use.
 - **Black rain** (`black_rain`, on at first; 23 Dec, not tried in the game yet): in the pale garden the rain
   and its splashes on the ground are a very dark grey, with a soft change of about eight blocks at the edge of the biome.
   Needs no resource pack. Not on Minecraft 1.21.1, which has no pale garden: the button is greyed out there.
