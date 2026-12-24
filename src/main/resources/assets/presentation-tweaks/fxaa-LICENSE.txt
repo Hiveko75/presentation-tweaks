@@ -1,20 +1,15 @@
-Presentation Tweaks: the FXAA shader (assets/presentation-tweaks/shaders/post/fxaa.fsh, in the 1.21.1 file
-assets/minecraft/shaders/core/presentation_tweaks_fxaa.fsh) and the way it is run
+Presentation Tweaks uses NVIDIA FXAA 3.11 by Timothy Lottes, adapted by Salt and Fries
+for Salt's Anti Aliasing (https://modrinth.com/mod/salts-anti-aliasing).
 
-The shader is NVIDIA FXAA 3.11 by Timothy Lottes, as adapted for the mod Salt's Anti Aliasing by Salt and Fries
-(https://modrinth.com/mod/salts-anti-aliasing), with a rounding step and the game's vignette added by Hiveko (neither is
-needed on 1.21.1). NVIDIA's notice and
-conditions stand at the top of the shader file itself. The Java code that runs it through Minecraft's post chain
-was written by Hiveko for his OpenGL build of Salt's Anti Aliasing
-(https://github.com/Hiveko75/salts-anti-aliasing-openg) and moved here.
+NVIDIA's notice and conditions are at the top of the shader file.
+- Minecraft 1.21.1 uses assets/minecraft/shaders/core/presentation_tweaks_fxaa.fsh
+- Later versions use assets/presentation-tweaks/shaders/post/fxaa.fsh
 
-Salt's Anti Aliasing is listed as MIT on Modrinth; its author confirmed to Hiveko on 30 November 2026 that MIT is
-meant. The licence text of that build:
+On 30 November 2026, the author confirmed that the MIT licence applies to the adaptation.
 
 MIT License
 
 Copyright (c) 2026 Salt and Fries
-OpenGL post-effect modes: Copyright (c) 2026 Hiveko
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

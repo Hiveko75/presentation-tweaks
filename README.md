@@ -255,8 +255,7 @@ The format of `haze.json` is described in the
 Hiveko reserves all rights to the [original work](LICENSE).
 
 The anti-aliasing shader uses NVIDIA FXAA 3.11 by Timothy Lottes, adapted by Salt and Fries for
-[Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing). Hiveko added the rounding step
-and vignette where needed and brought over the code that runs the shader from his OpenGL version.
+[Salt's Anti Aliasing](https://modrinth.com/mod/salts-anti-aliasing).
 The JAR includes NVIDIA's terms in the shader and the MIT licence for the adaptation in
 [fxaa-LICENSE.txt](src/main/resources/assets/presentation-tweaks/fxaa-LICENSE.txt).
 
