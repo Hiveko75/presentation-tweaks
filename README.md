@@ -9,7 +9,7 @@ tweaks that change how the game is used, this one the tweaks that only change ho
 
 State on 20 Dec 2026: a first test build with the glowing trims switch alone was tried in the game and worked. The
 two switches that came over from Convenience Tweaks and the no floating fire switch are checked against the game
-files of every version, but not built and not tried in the game yet.
+files of every version, but not tried in the game yet.
 
 ## The tweaks
 
