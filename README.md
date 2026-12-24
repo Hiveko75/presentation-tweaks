@@ -260,11 +260,4 @@ and vignette where needed and brought over the code that runs the shader from hi
 The JAR includes NVIDIA's terms in the shader and the MIT licence for the adaptation in
 [fxaa-LICENSE.txt](src/main/resources/assets/presentation-tweaks/fxaa-LICENSE.txt).
 
-Three mods inspired features written independently here.
-
-- [Glowing Trims](https://modrinth.com/mod/glowingtrims) by MinionDude19 inspired glowing armour trims.
-- [Tightfire](https://modrinth.com/mod/tightfire) by AmyMialee inspired the fix for floating fire.
-- The fog override in [Chunks Fade In](https://github.com/kerudion/chunksfadein) by kerudion inspired
-  the sky fade at the horizon.
-
 Bug reports and questions are welcome as issues.
