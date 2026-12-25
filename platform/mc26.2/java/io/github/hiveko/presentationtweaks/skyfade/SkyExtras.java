@@ -1,8 +1,5 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.util.List;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -19,8 +16,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import io.github.hiveko.presentationtweaks.Tweaks;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
-import io.github.hiveko.presentationtweaks.skyfade.haze.HazeSettings;
-import io.github.hiveko.presentationtweaks.skyfade.haze.HazeState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffects;
@@ -30,26 +25,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.material.FogType;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 /**
- * The two things Sky Fade draws into the sky itself, right after the game's sun, moon and stars:
+ * What Sky Fade draws into the sky itself, right after the game's sun, moon and stars:
  *
  * <ul>
  * <li>the horizon cover: the sky from just below the horizon downwards in the fog colour, with a soft
  * edge, so sun, moon and stars do not show below the horizon (higher under water and below the world,
  * where the sky should not shine through);</li>
- * <li>the haze ring: a soft band of colour around the horizon, per biome, from the resource packs'
- * {@code assets/sky-fade/haze.json} ({@link HazeSettings}).</li>
  * </ul>
  *
- * <p>Both are part of the sky picture the terrain fades into. They are drawn with the game's own
+ * <p>It is part of the sky picture the terrain fades into. It is drawn with the game's own
  * pipeline for the sunrise glow (coloured triangles, blended, no depth), as small fans on a cylinder
  * around the camera; the band heights are set with the transform, so the meshes are made once.
  * Not drawn while an Iris shader pack is in use (the shader pack draws its own sky); Voxy does not
@@ -65,32 +55,17 @@ public final class SkyExtras {
     private static final int FANS = SEGMENTS * ROWS;
     private static final float RADIUS = 50f;
     private static final float BOWL_DEPTH = 4f;
-    private static final long BIOME_MS = 250;
-    private static final long PACKS_MS = 1000;
 
-    private static final HazeState STATE = new HazeState();
-    private static HazeSettings settings = new HazeSettings();
-    private static int packsKey;
-    private static long packsCheckedAt;
+    private static final CoverState STATE = new CoverState();
 
     private static float fogR = 0.7f, fogG = 0.8f, fogB = 1f;
     private static boolean underWater;
     private static boolean belowWorld;
-    private static String biome;
-    private static long biomeCheckedAt;
-    /** Time of day in ticks, 0 to 24000 (0 = sunrise). */
-    private static float dayTicks;
-    private static float rain;
-    private static float thunder;
     private static Object lastLevel;
     private static long lastFrame;
 
-    /** Band going up from y = 0 (clear) to y = 1 (solid), and the same going down to y = -1. */
-    private static GpuBuffer bandUp;
+    /** Band going down from y = 0 (clear) to y = -1 (solid). */
     private static GpuBuffer bandDown;
-    /** The same two bands, strongest towards +x and fading to nothing at the sides (for the twilight side). */
-    private static GpuBuffer sideUp;
-    private static GpuBuffer sideDown;
     /** Solid bowl below y = 0. */
     private static GpuBuffer bowl;
     private static boolean failed;
@@ -130,104 +105,47 @@ public final class SkyExtras {
         fogG = fog.color.y();
         fogB = fog.color.z();
         underWater = camera.getFluidInCamera() == FogType.WATER;
-        dayTicks = (float) (level.getOverworldClockTime() % 24000L);
-        rain = Math.max(0f, Math.min(1f, level.getRainLevel(1f)));
-        thunder = Math.max(0f, Math.min(1f, level.getThunderLevel(1f)));
         belowWorld = camera.position().y < level.getMinY();
         if (level != lastLevel) {
             lastLevel = level;
-            biome = null;
-            biomeCheckedAt = 0;
             STATE.reset();
-        }
-        long now = System.currentTimeMillis();
-        if (now - biomeCheckedAt >= BIOME_MS) {
-            biomeCheckedAt = now;
-            biome = level.getBiome(camera.blockPosition()).unwrapKey()
-                    .map(key -> key.identifier().toString()).orElse(null);
         }
     }
 
-    /** Draws the horizon cover and the haze ring onto the sky. {@code sunAngle} in radians, 0 at noon. */
+    /** Draws the horizon cover onto the sky. {@code sunAngle} in radians, 0 at noon. */
     public static void draw(RenderTarget target, float sunAngle) {
         if (failed || !Tweaks.skyFade() || SkyFade.shaderPack()) return;
-        // With Atmospherics on: no ring (it draws its own), and the cover only together with the terrain
+        // With Atmospherics on: the cover only together with the terrain
         // fade, which runs while Voxy is off (the cover is what the edge fades into below the horizon).
         boolean atmospherics = SkyFade.atmospherics();
         boolean cover = SkyFadeConfig.horizonCover() && (!atmospherics || SkyFade.active());
-        boolean ring = SkyFadeConfig.hazeRing() && !atmospherics;
-        if (!cover && !ring) return;
+        if (!cover) return;
         try {
             long now = System.nanoTime();
             float seconds = lastFrame == 0 ? 0f : (now - lastFrame) / 1.0e9f;
             lastFrame = now;
 
-            if (ring) {
-                reloadIfPacksChanged();
-                float day = settings.nightStart >= 0
-                        ? 1f - HazeSettings.window(dayTicks, settings.nightStart, settings.nightEnd)
-                        : Math.max(0f, Math.min(1f, (float) Math.cos(sunAngle) * 2f + 0.5f));
-                HazeSettings.Tint violet = settings.violet;
-                STATE.ring(settings.isEmpty() ? null : settings.look(biome), day, fogR, fogG, fogB, seconds,
-                        violet == null ? -1 : violet.color, violet == null ? 0f : violet.at(dayTicks),
-                        violet == null ? Float.NaN : violet.top, rain, thunder);
-            }
             if (belowWorld) STATE.cover(15f, 10f, seconds);
             else if (underWater) STATE.cover(40f, 20f, seconds);
             else STATE.cover(-1f, -8f, seconds);
 
-            boolean drawRing = ring && STATE.strength > 0.003f;
-            ringDrawnAt = drawRing ? now : 0;
-            if (!cover && !drawRing) return;
-            if (bandUp == null) build();
+            if (bandDown == null) build();
 
             Matrix4f base = RenderSystem.getModelViewMatrixCopy().scale(RADIUS);
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Sky Fade horizon",
                     target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
                 pass.setPipeline(RenderPipelines.SUNRISE_SUNSET);
                 RenderSystem.bindDefaultUniforms(pass);
-                if (cover) {
                     float start = tan(STATE.coverStart);
-                    float end = tan(STATE.coverEnd);
-                    Vector4f fog = new Vector4f(fogR, fogG, fogB, 1f);
-                    fans(pass, bandDown, FANS, 4,
-                            new Matrix4f(base).translate(0f, start, 0f).scale(1f, Math.max(1.0e-4f, start - end), 1f), fog);
-                    fans(pass, bowl, 1, SEGMENTS + 2, new Matrix4f(base).translate(0f, end, 0f), fog);
-                }
-                if (drawRing) {
-                    float[] angles = STATE.ringAngles();
-                    float bottom = tan(angles[0]);
-                    float middle = tan(angles[1]);
-                    float top = tan(angles[2]);
-                    Vector4f color = new Vector4f(STATE.r, STATE.g, STATE.b, STATE.strength);
-                    fans(pass, bandUp, FANS, 4,
-                            new Matrix4f(base).translate(0f, bottom, 0f).scale(1f, middle - bottom, 1f), color);
-                    fans(pass, bandDown, FANS, 4,
-                            new Matrix4f(base).translate(0f, top, 0f).scale(1f, top - middle, 1f), color);
-                    // Twilight: the ring turned towards the twilight colour on the side of the sun. The sun is in
-                    // the east (+x) at sunrise and in the west at sunset; the side bands fade out to both sides.
-                    HazeSettings.Tint twilight = settings.twilight;
-                    float glow = twilight == null ? 0f : twilight.at(dayTicks);
-                    if (glow > 0.01f) {
-                        float sunX = (float) -Math.sin(dayTicks / 24000.0 * Math.PI * 2.0 - Math.PI / 2.0);
-                        float amount = Math.min(1f, glow * (1f - rain) * Math.abs(sunX) * 1.57f) * 0.85f;
-                        if (amount > 0.01f) {
-                            Matrix4f side = new Matrix4f(base);
-                            if (sunX < 0f) side.rotateY((float) Math.PI);
-                            Vector4f tint = new Vector4f(((twilight.color >> 16) & 255) / 255f,
-                                    ((twilight.color >> 8) & 255) / 255f, (twilight.color & 255) / 255f,
-                                    amount * Math.min(1f, STATE.strength));
-                            fans(pass, sideUp, FANS, 4,
-                                    new Matrix4f(side).translate(0f, bottom, 0f).scale(1f, middle - bottom, 1f), tint);
-                            fans(pass, sideDown, FANS, 4,
-                                    new Matrix4f(side).translate(0f, top, 0f).scale(1f, top - middle, 1f), tint);
-                        }
-                    }
-                }
+                float end = tan(STATE.coverEnd);
+                Vector4f fog = new Vector4f(fogR, fogG, fogB, 1f);
+                fans(pass, bandDown, FANS, 4,
+                        new Matrix4f(base).translate(0f, start, 0f).scale(1f, Math.max(1.0e-4f, start - end), 1f), fog);
+                fans(pass, bowl, 1, SEGMENTS + 2, new Matrix4f(base).translate(0f, end, 0f), fog);
             }
         } catch (RuntimeException e) {
             failed = true;
-            SkyFade.LOGGER.error("Sky Fade could not draw the horizon cover and haze ring; both are off until the game restarts", e);
+            SkyFade.LOGGER.error("Sky Fade could not draw the horizon cover; it is off until the game restarts", e);
         }
     }
 
@@ -270,18 +188,6 @@ public final class SkyExtras {
         return new float[] {dhFogStart, dhFogEnd};
     }
 
-    private static long ringDrawnAt;
-
-    /**
-     * The colour at the horizon while a haze ring is being drawn: the ring over the game's fog colour, as
-     * strong as the ring is. Null when there is no ring (off, strength 0, shader pack, not drawn lately).
-     */
-    public static float[] horizonColor() {
-        if (ringDrawnAt == 0 || System.nanoTime() - ringDrawnAt > 1_000_000_000L) return null;
-        float a = Math.min(1f, STATE.strength);
-        return new float[] {fogR + (STATE.r - fogR) * a, fogG + (STATE.g - fogG) * a, fogB + (STATE.b - fogB) * a};
-    }
-
     private static void fans(RenderPass pass, GpuBuffer buffer, int count, int vertices, Matrix4f transform, Vector4f color) {
         GpuBufferSlice slice = RenderSystem.getDynamicUniforms().writeTransform(transform, color);
         pass.setUniform("DynamicTransforms", slice);
@@ -301,10 +207,7 @@ public final class SkyExtras {
     }
 
     private static void build() {
-        bandUp = band(true, false);
         bandDown = band(false, false);
-        sideUp = band(true, true);
-        sideDown = band(false, true);
         bowl = bowl();
     }
 
@@ -362,30 +265,4 @@ public final class SkyExtras {
         }
     }
 
-    /** Reads the haze files again when the list of loaded resource packs is not the one it was read from. */
-    private static void reloadIfPacksChanged() {
-        long now = System.currentTimeMillis();
-        if (now - packsCheckedAt < PACKS_MS) return;
-        packsCheckedAt = now;
-        ResourceManager resources = Minecraft.getInstance().getResourceManager();
-        int key = resources.listPacks().mapToInt(System::identityHashCode).reduce(17, (a, b) -> a * 31 + b);
-        if (key == packsKey) return;
-        packsKey = key;
-        HazeSettings read = new HazeSettings();
-        List<Resource> files = resources.getResourceStack(Identifier.fromNamespaceAndPath("sky-fade", "haze.json"));
-        for (Resource file : files) {
-            try (BufferedReader reader = file.openAsReader()) {
-                read.add(reader, file.sourcePackId());
-            } catch (IOException e) {
-                SkyFade.LOGGER.warn("Sky Fade: could not open haze.json from {} ({})", file.sourcePackId(), e.toString());
-            }
-        }
-        settings = read;
-        if (read.isEmpty()) {
-            SkyFade.LOGGER.info("Sky Fade: no resource pack has assets/sky-fade/haze.json; no haze ring");
-        } else {
-            SkyFade.LOGGER.info("Sky Fade: haze ring settings for {} biomes from {} resource pack file(s)",
-                    read.biomeCount(), files.size());
-        }
-    }
 }

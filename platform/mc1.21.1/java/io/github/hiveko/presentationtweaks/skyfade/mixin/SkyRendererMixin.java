@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Draws Sky Fade's horizon cover and haze ring into the Overworld sky, right after the game's sun, moon and
+ * Draws Sky Fade's horizon cover into the Overworld sky, right after the game's sun, moon and
  * stars (so the cover can hide them below the horizon). Minecraft 1.21.1 draws the whole sky in
  * LevelRenderer.renderSky; this runs where the stars are finished and blending is about to be switched off
  * (the first disableBlend call, which the End and the no-sky dimensions never reach).

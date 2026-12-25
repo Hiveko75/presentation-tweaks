@@ -4,6 +4,12 @@
 
 First version (20 Dec 2026).
 
+- **Moved to the mod Atmosphere** (25 Dec; in a test build only, not in the released files yet): the haze ring of
+  the sky fade, "Sun and moon in the rain" and "Black rain". They are gone from every Minecraft version here;
+  Atmosphere has them for Minecraft 26.4.1 only so far, so on the other versions they are gone for now. The
+  settings `sun_in_rain`, `black_rain`, `sky_fade_haze_ring` and `sky_fade_dh_fog_follows_ring` are no longer
+  read, and with Distant Horizons the fog no longer takes the ring's colour. The sky fade keeps the terrain fade,
+  the horizon cover and its other parts.
 - **Glowing armor trims** (`glowing_trims`, on at first): armor trims are drawn at full brightness, so they stay
   bright in the dark. For all worn armor: players, mobs and armor stands. Left out while Glowing Trims
   (MinionDude19) or Glowing Trims Mod (terex-mint) is installed.
@@ -19,16 +25,9 @@ First version (20 Dec 2026).
   With a Sodium build the hook does not fit, fire in chunks and its frame keep the game's height, and the game
   starts as usual.
   Left out while Tightfire is installed.
-- **Sun and moon in the rain** (`sun_in_rain`, on at first): in rain the sun stays faintly visible instead of
-  disappearing (23 Dec), and so does the moon (25 Dec, not tried in the game yet). In a thunderstorm both go out as in
-  the game. Off while an Iris shader pack is in use.
-- **Black rain** (`black_rain`, on at first; 23 Dec, not tried in the game yet): in the pale garden the rain
-  and its splashes on the ground are a very dark grey, with a soft change of about eight blocks at the edge of the biome.
-  Needs no resource pack. Not on Minecraft 1.21.1, which has no pale garden: the button is greyed out there.
 - **Sky fade** (`sky_fade`, on at first; 23 Dec, not tried in the game yet): the separate mod Sky Fade 1.1.0 is
-  part of this mod now. The terrain at the edge of the render distance fades into the sky behind it, and resource packs
-  can add a band of haze at the horizon (`assets/sky-fade/haze.json`, as before). Its settings screen opens from the
-  button beside the switch, and the values set for Sky Fade are taken over once. With Atmospherics it only fades the
+  part of this mod now. The terrain at the edge of the render distance fades into the sky behind it. Its settings screen
+  opens from the button beside the switch, and the values set for Sky Fade are taken over once. With Atmospherics it only fades the
   terrain, and it pauses while Voxy draws. Needs Sodium. Left out while Sky Fade itself is installed.
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.

@@ -1,6 +1,5 @@
 package io.github.hiveko.presentationtweaks.skyfade.compat;
 
-import java.awt.Color;
 
 import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.enums.rendering.EDhApiFogFalloff;
@@ -12,14 +11,8 @@ import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 
 /**
- * Distant Horizons: its far terrain fades into one flat fog colour. While Sky Fade draws a haze ring,
- * that colour is replaced by the ring's colour at the horizon (the ring over the game's fog colour,
- * as strong as the ring is), so the farthest terrain ends in the colour of the haze behind it instead
- * of standing as a band of another colour. Uses Distant Horizons' own "before fog render" event; only
- * the colour is changed. One colour for the whole view, so it matches the ring, not the sky above it.
- *
- * <p>With "biome fog with Distant Horizons" on, the same event also gives Distant Horizons the game's
- * normal fog distances ({@link #biomeFog}).
+ * Distant Horizons: with "biome fog with Distant Horizons" on, its far terrain gets the game's normal fog distances
+ * ({@link #biomeFog}), through Distant Horizons' own "before fog render" event.
  */
 public final class DhFog extends DhApiBeforeFogRenderEvent {
     private DhFog() {}
@@ -27,19 +20,12 @@ public final class DhFog extends DhApiBeforeFogRenderEvent {
     /** Called once at start when Distant Horizons is installed. */
     public static void register() {
         DhApi.events.bind(DhApiBeforeFogRenderEvent.class, new DhFog());
-        SkyFade.LOGGER.info("Sky Fade: hooked Distant Horizons' fog (settings sky_fade_dh_fog_follows_ring, sky_fade_dh_biome_fog)");
+        SkyFade.LOGGER.info("Sky Fade: hooked Distant Horizons' fog (setting sky_fade_dh_biome_fog)");
     }
 
     @Override
     public void beforeRender(DhApiCancelableEventParam<DhApiBeforeFogRenderEvent.EventParam> event) {
         biomeFog(event);
-        if (!SkyFadeConfig.dhFogFollowsRing()) return;
-        float[] rgb = SkyExtras.horizonColor();
-        if (rgb == null) return;
-        Color before = event.value.getFogRenderParam().getFogColor();
-        int alpha = before == null ? 255 : before.getAlpha();
-        event.value.getFogRenderParam().setFogColor(new Color(
-                Math.round(clamp(rgb[0]) * 255f), Math.round(clamp(rgb[1]) * 255f), Math.round(clamp(rgb[2]) * 255f), alpha));
     }
 
     /**
@@ -59,9 +45,5 @@ public final class DhFog extends DhApiBeforeFogRenderEvent {
         far.setFarFogEndPercent(fog[1] / blocks);
         far.setFarFogMinThickness(0f);
         far.setFarFogMaxThickness(SkyFadeConfig.dhBiomeFogMax());
-    }
-
-    private static float clamp(float v) {
-        return v < 0f ? 0f : Math.min(v, 1f);
     }
 }

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Draws Sky Fade's horizon cover and haze ring into the Overworld sky, right after the game's sun, moon
+ * Draws Sky Fade's horizon cover into the Overworld sky, right after the game's sun, moon
  * and stars (so the cover can hide them below the horizon). On 26.2 each part of the sky has its own render
  * pass on the sky renderer's target; Sky Fade adds one more there.
  */

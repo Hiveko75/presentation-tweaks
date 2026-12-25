@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
  * The sky fade's settings screen (the button beside its switch on the Presentation Tweaks screen), made of Minecraft's own widgets: the fade
  * width slider and Done. When the width changed, Done saves it and reloads resources, so Sodium's terrain
  * shader is made again with the new width. In the jars that draw into the sky there are also two
- * buttons for the horizon cover and the haze ring, saved and counting at once, and one for the thick fog
+ * a button for the horizon cover, saved and counting at once, and one for the thick fog
  * blend, which is part of the terrain shader and so also needs the reload on Done. With Voxy installed there
  * is one more row: whether the terrain fade pauses with Voxy.
  */
@@ -65,33 +65,30 @@ public class SkyFadeScreen extends Screen {
         if (VANILLA_FOG) {
             // Minecraft 26.4: the game fades the terrain, covers the horizon and blends thick fog by itself.
             int by = this.height - 64;
-            addRingButton(x, by, w);
             addRenderableWidget(Button.builder(cloudLabel(), b -> {
                 SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
                 b.setMessage(cloudLabel());
-            }).bounds(x, by - 24, w, 20).build()).setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+            }).bounds(x, by, w, 20).build()).setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                     tr("tooltip.clouds_improved_fog", "With Improved Transparency on, the game already shows the clouds "
                             + "in the fade, and this changes nothing.")));
-            addOcclusionButton(x, by - 48, w);
-            if (VOXY) addPauseButton(x, by - 72, w);
-            showWidthHelp(slider, help, widthHelp, by - (VOXY ? 72 : 48));
+            addOcclusionButton(x, by - 24, w);
+            if (VOXY) addPauseButton(x, by - 48, w);
+            showWidthHelp(slider, help, widthHelp, by - (VOXY ? 48 : 24));
             addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                     .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
             return;
         }
-        // Rows from the bottom: horizon cover and haze ring (jars with SkyExtras), then the thick fog blend
+        // Rows from the bottom: horizon cover (jars with SkyExtras), then the thick fog blend
         // (jars with DhFog), then Sodium fog occlusion (with Voxy in jars with DhFog), clouds through the fade
         // (jars with SkyExtras) and the DH row (jars with DhFog).
         boolean sky = io.github.hiveko.presentationtweaks.skyfade.SkyFade.skyExtras();
         boolean extras = io.github.hiveko.presentationtweaks.skyfade.SkyFade.fullExtras();
         if (sky) {
-            int half = (w - 6) / 2;
             int by = this.height - 64;
             addRenderableWidget(Button.builder(coverLabel(), b -> {
                 SkyFadeConfig.setHorizonCover(!SkyFadeConfig.horizonCover());
                 b.setMessage(coverLabel());
-            }).bounds(x, by, half, 20).build());
-            addRingButton(x + half + 6, by, half);
+            }).bounds(x, by, w, 20).build());
             if (extras) {
                 addRenderableWidget(Button.builder(blendLabel(), b -> {
                     SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
@@ -198,7 +195,7 @@ public class SkyFadeScreen extends Screen {
     /** Minecraft 26.4: Sky Fade as an add-on to the game's Improved Fog. */
     private static final boolean VANILLA_FOG = io.github.hiveko.presentationtweaks.skyfade.SkyFade.vanillaFog();
 
-    /** The Voxy hook is omitted when Atmospherics is installed. The haze ring follows its live master switch. */
+    /** The Voxy hook is omitted when Atmospherics is installed. */
     private static final boolean ATMOSPHERICS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("atmospherics");
 
     /** Jars that can mix the clouds into the fade (26.3): the clouds row has three values there. */
@@ -214,25 +211,6 @@ public class SkyFadeScreen extends Screen {
                 mode == SkyFadeConfig.VOXY_PAUSE_ALWAYS ? tr("value.voxy_pause_always", "Always paused")
                         : mode == SkyFadeConfig.VOXY_PAUSE_NEVER ? tr("value.voxy_pause_never", "Never paused")
                         : tr("value.voxy_pause_auto", "Paused while Voxy draws"));
-    }
-
-    private void addRingButton(int x, int y, int width) {
-        Button ring = addRenderableWidget(Button.builder(ringLabel(), b -> {
-            SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
-            b.setMessage(ringLabel());
-        }).bounds(x, y, width, 20).build());
-        if (SkyFade.atmospherics()) {
-            ring.active = false;
-            ring.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("tooltip.haze_ring_atmospherics",
-                    "Atmospherics draws its own haze ring. The ring of Presentation Tweaks is used when Atmospherics is switched off.")));
-        }
-    }
-
-    /** The haze band around the horizon, from resource packs. */
-    private static Component ringLabel() {
-        Component name = tr("option.haze_ring", "Haze ring");
-        if (SkyFade.atmospherics()) return CommonComponents.optionNameValue(name, Component.literal("Atmospherics"));
-        return CommonComponents.optionStatus(name, SkyFadeConfig.hazeRing());
     }
 
     /** The last tenth of thick normal fog fades into the sky; only with the horizon cover. */

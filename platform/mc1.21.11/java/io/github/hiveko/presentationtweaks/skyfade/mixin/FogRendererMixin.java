@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Tells Sky Fade the fog colour of this frame and where the camera is (biome, under water, below the world),
- * for the horizon cover and the haze ring. Minecraft 1.21.11 keeps the fog distances in a local FogData and
+ * Tells Sky Fade the fog colour of this frame and where the camera is (under water, below the world),
+ * for the horizon cover. Minecraft 1.21.11 keeps the fog distances in a local FogData and
  * returns only the colour, so this runs after the fog environments have filled the distances and before they
  * are written into the fog buffer; the biome fog that Distant Horizons removed can be put back there
  * ({@link SkyExtras#fog}).

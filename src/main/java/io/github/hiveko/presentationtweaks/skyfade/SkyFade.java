@@ -27,20 +27,18 @@ import org.slf4j.LoggerFactory;
  * <p>The fade is paused ({@link #active()}) while an Iris shader pack is in use and while Voxy is
  * rendering; the terrain shader then does exactly what Sodium's does.
  *
- * <p>On Minecraft 26.3, 26.2 and 26.1.2 the mod also draws two things into the sky itself (class SkyExtras): a cover
- * below the horizon in the fog colour, which hides sun, moon and stars there, and a haze ring around
- * the horizon whose colour, strength and height per biome come from resource packs. Those stay on
- * with Voxy and are off with a shader pack.
+ * <p>On Minecraft 26.3, 26.2 and 26.1.2 the mod also draws a cover below the horizon into the sky itself (class
+ * SkyExtras), in the fog colour, which hides sun, moon and stars there. It stays on with Voxy and is off with a
+ * shader pack.
  *
  * <p>With Atmospherics switched on ({@link #atmospherics()}) Sky Fade works like its older versions: it
  * only fades the terrain into the sky, and only while Voxy is off. The horizon cover goes with the fade
- * (it is what the edge fades into below the horizon), the haze ring is left to Atmospherics, which draws
- * its own, and so is Voxy's distant terrain.
+ * (it is what the edge fades into below the horizon), and Voxy's distant terrain is left to Atmospherics.
  *
  * <p>This was the separate mod Sky Fade until 23 Dec 2026 and came over with its settings
- * ({@link SkyFadeConfig}). Resource packs still describe the haze ring
- * in {@code assets/sky-fade/haze.json}, so packs made for that mod keep working. With the switch off nothing is drawn
- * and Sodium's terrain shader does what it does by itself.
+ * ({@link SkyFadeConfig}). The haze ring that resource packs describe in {@code assets/sky-fade/haze.json} was part
+ * of it until 25 Dec 2026; the mod Atmosphere draws it since. With the switch off nothing is drawn and Sodium's
+ * terrain shader does what it does by itself.
  */
 public final class SkyFade {
     public static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
@@ -73,10 +71,10 @@ public final class SkyFade {
         if (vanillaFog()) {
             // Minecraft 26.4: an add-on to the game's Improved Fog (class VanillaFogAddon)
             if (SodiumCheck.matches()) {
-                LOGGER.info("Sky Fade for Minecraft 26.4 ready (Sodium {}): fade width, haze ring, sky without stars and "
+                LOGGER.info("Sky Fade for Minecraft 26.4 ready (Sodium {}): fade width, sky without stars and "
                         + "clouds through the fade on top of the game's Improved Fog", SodiumCheck.installed());
             } else {
-                LOGGER.warn("Sky Fade for Minecraft 26.4: fade width and haze ring active; the change to Sodium's terrain "
+                LOGGER.warn("Sky Fade for Minecraft 26.4: fade width active; the change to Sodium's terrain "
                         + "shader (sky without stars, clouds through the fade) is off: made for Sodium {}, found {}",
                         SodiumCheck.expected(), SodiumCheck.installed());
             }
@@ -90,9 +88,9 @@ public final class SkyFade {
         }
         if (FabricLoader.getInstance().isModLoaded("atmospherics")) {
             LOGGER.info("Atmospherics found: while it is on, Sky Fade only fades the terrain into the sky (with the "
-                    + "horizon cover) while Voxy is off, and leaves the haze ring and Voxy to Atmospherics");
+                    + "horizon cover) while Voxy is off, and leaves Voxy to Atmospherics");
         }
-        // Distant Horizons (jars with the haze ring): its fog colour follows the ring. The class is only
+        // Distant Horizons: its far terrain can get the game's fog distances. The class is only
         // touched when Distant Horizons is installed, because it extends one of its classes.
         if (fullExtras() && FabricLoader.getInstance().isModLoaded("distanthorizons")) {
             try {
@@ -119,7 +117,7 @@ public final class SkyFade {
     private static Boolean skyExtras;
 
     /**
-     * True in the jars that also draw into the sky: the horizon cover and the haze ring
+     * True in the jars that also draw into the sky: the horizon cover
      * (the class SkyExtras: Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1).
      */
     public static boolean skyExtras() {
@@ -146,7 +144,7 @@ public final class SkyFade {
 
     /**
      * True in the Minecraft 26.4 jar: the game fades the terrain into the sky by itself there (Improved Fog), and
-     * Sky Fade only adds the fade width, the haze ring, the sky without stars and the clouds through the fade
+     * Sky Fade only adds the fade width, the sky without stars and the clouds through the fade
      * (the class VanillaFogAddon).
      */
     public static boolean vanillaFog() {
@@ -182,8 +180,8 @@ public final class SkyFade {
     }
 
     /**
-     * True while Atmospherics is installed and switched on (its master switch). It draws its own haze ring
-     * and sky and takes care of Voxy's distant terrain, so Sky Fade then keeps to the terrain fade and the
+     * True while Atmospherics is installed and switched on (its master switch). It draws its own sky
+     * and takes care of Voxy's distant terrain, so Sky Fade then keeps to the terrain fade and the
      * horizon cover, and only while Voxy is off. Read from Atmospherics' settings object through its public
      * {@code getConfig()}; if that cannot be read, an installed Atmospherics counts as on.
      */

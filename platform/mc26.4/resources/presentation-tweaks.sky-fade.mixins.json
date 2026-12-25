@@ -8,8 +8,7 @@
     "FogOcclusionMixin",
     "TerrainPipelineMixin",
     "FogRendererMixin",
-    "ShaderManagerConfigsMixin",
-    "SkyRendererMixin"
+    "ShaderManagerConfigsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

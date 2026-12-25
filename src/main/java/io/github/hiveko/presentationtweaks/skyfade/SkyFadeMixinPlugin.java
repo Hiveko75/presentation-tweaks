@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /**
  * For the sky fade's own mixin list (presentation-tweaks.sky-fade.mixins.json). Nothing is applied while the separate
  * Sky Fade mod is installed ({@link Overlaps}) or without Sodium. Only the terrain shader hooks depend on the
- * Sodium version list ({@link SodiumCheck}). The sky mixins (horizon cover and haze ring) do not touch Sodium. The Voxy hook
+ * Sodium version list ({@link SodiumCheck}). The sky mixins (horizon cover) do not touch Sodium. The Voxy hook
  * applies unless Atmospherics is installed.
  */
 public class SkyFadeMixinPlugin implements IMixinConfigPlugin {

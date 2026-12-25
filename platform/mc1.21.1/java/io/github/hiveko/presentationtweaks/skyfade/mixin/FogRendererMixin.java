@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Tells Sky Fade the fog colour of this frame and where the camera is (biome, under water, below the world),
- * for the horizon cover and the haze ring. Minecraft 1.21.1 works the colour out once per frame in
+ * Tells Sky Fade the fog colour of this frame and where the camera is (under water, below the world),
+ * for the horizon cover. Minecraft 1.21.1 works the colour out once per frame in
  * FogRenderer.setupColor and keeps it in three static fields; this reads them when it has finished.
  */
 @Mixin(value = FogRenderer.class, priority = 900)

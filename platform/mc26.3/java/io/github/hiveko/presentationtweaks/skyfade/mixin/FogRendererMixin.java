@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Tells Sky Fade the fog colour of this frame and where the camera is (biome, under water, below the world).
+ * Tells Sky Fade the fog colour of this frame and where the camera is (under water, below the world).
  * Runs before Sodium's own note of the fog (lower priority number), because it can also put the biome fog
  * back that Distant Horizons removed ({@link SkyExtras#fog}).
  */

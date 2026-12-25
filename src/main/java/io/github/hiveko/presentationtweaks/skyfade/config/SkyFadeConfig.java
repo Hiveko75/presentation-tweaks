@@ -19,9 +19,8 @@ import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
  * shaders are made again (a resource reload, done by the settings screen).
  *
  * <p>{@code sky_fade_horizon_cover} (true/false): the sky below the horizon is covered in the fog colour, so sun,
- * moon and stars do not show there. {@code sky_fade_haze_ring} (true/false): the band of haze around the horizon
- * that resource packs describe per biome. Both only in the jars that draw into the sky
- * ({@link io.github.hiveko.presentationtweaks.skyfade.SkyFade#skyExtras()}); they count at once.
+ * moon and stars do not show there. Only in the jars that draw into the sky
+ * ({@link io.github.hiveko.presentationtweaks.skyfade.SkyFade#skyExtras()}); it counts at once.
  *
  * <p>{@code sky_fade_thick_fog_blend} (true/false): where the normal fog (rain, a foggy biome, water, another
  * mod's fog) hides terrain almost completely, its last tenth fades into the sky instead of the flat
@@ -43,18 +42,16 @@ public final class SkyFadeConfig {
     private static final String PREFIX = "sky_fade_";
     private static final String WIDTH = "sky_fade_width";
     private static final String COVER = "sky_fade_horizon_cover";
-    private static final String RING = "sky_fade_haze_ring";
     private static final String THICK_FOG = "sky_fade_thick_fog_blend";
     private static final String CLOUDS = "sky_fade_clouds_through_fade";
     private static final String OCCLUSION = "sky_fade_sodium_fog_occlusion_off";
     private static final String VOXY_TERRAIN = "sky_fade_voxy_keep_distant_terrain";
     private static final String VOXY_PAUSE = "sky_fade_voxy_pause";
-    private static final String DH_RING = "sky_fade_dh_fog_follows_ring";
     private static final String DH_FOG = "sky_fade_dh_biome_fog";
     private static final String DH_FOG_MAX = "sky_fade_dh_biome_fog_max";
     /** The settings in the order they are written to the file. */
-    public static final List<String> KEYS = List.of(WIDTH, COVER, RING, THICK_FOG, CLOUDS, OCCLUSION, VOXY_TERRAIN,
-            VOXY_PAUSE, DH_RING, DH_FOG, DH_FOG_MAX);
+    public static final List<String> KEYS = List.of(WIDTH, COVER, THICK_FOG, CLOUDS, OCCLUSION, VOXY_TERRAIN,
+            VOXY_PAUSE, DH_FOG, DH_FOG_MAX);
     /** What a setting starts with where that is not {@code true}. */
     private static final Map<String, String> DEFAULTS = Map.of(WIDTH, "0", CLOUDS, "smooth", VOXY_PAUSE, "auto",
             DH_FOG, "false", DH_FOG_MAX, "1");
@@ -62,7 +59,6 @@ public final class SkyFadeConfig {
     /** -1 until the settings were read. */
     private static volatile int fadeWidth = -1;
     private static boolean horizonCover = true;
-    private static boolean hazeRing = true;
     private static boolean thickFogBlend = true;
     private static boolean voxyKeepTerrain = true;
     /** {@link #VOXY_PAUSE_AUTO}, {@link #VOXY_PAUSE_ALWAYS} or {@link #VOXY_PAUSE_NEVER}. */
@@ -72,7 +68,6 @@ public final class SkyFadeConfig {
     public static final int VOXY_PAUSE_NEVER = 2;
     private static final String[] VOXY_PAUSE_NAMES = {"auto", "always", "never"};
     private static boolean sodiumFogOcclusionOff = true;
-    private static boolean dhFogFollowsRing = true;
     private static boolean dhBiomeFog = false;
     private static float dhBiomeFogMax = 1f;
     /** {@link #CLOUDS_OFF}, {@link #CLOUDS_PATTERN} or {@link #CLOUDS_SMOOTH}. */
@@ -100,21 +95,10 @@ public final class SkyFadeConfig {
         return horizonCover;
     }
 
-    public static boolean hazeRing() {
-        if (fadeWidth < 0) Tweaks.reload();
-        return hazeRing;
-    }
-
     public static void setHorizonCover(boolean on) {
         if (fadeWidth < 0) Tweaks.reload();
         horizonCover = on;
         TweaksSettings.set(COVER, Boolean.toString(on));
-    }
-
-    public static void setHazeRing(boolean on) {
-        if (fadeWidth < 0) Tweaks.reload();
-        hazeRing = on;
-        TweaksSettings.set(RING, Boolean.toString(on));
     }
 
     public static boolean thickFogBlend() {
@@ -169,12 +153,6 @@ public final class SkyFadeConfig {
         if (fadeWidth < 0) Tweaks.reload();
         sodiumFogOcclusionOff = on;
         TweaksSettings.set(OCCLUSION, Boolean.toString(on));
-    }
-
-    /** Distant Horizons' fog colour follows the haze ring (jars with the ring); file setting only. */
-    public static boolean dhFogFollowsRing() {
-        if (fadeWidth < 0) Tweaks.reload();
-        return dhFogFollowsRing;
     }
 
     /**
@@ -257,14 +235,12 @@ public final class SkyFadeConfig {
     /** Takes the settings from the settings file as it was last read. Called by {@link Tweaks#reload}. */
     public static void read() {
         horizonCover = !"false".equalsIgnoreCase(value(COVER));
-        hazeRing = !"false".equalsIgnoreCase(value(RING));
         thickFogBlend = !"false".equalsIgnoreCase(value(THICK_FOG));
         voxyKeepTerrain = !"false".equalsIgnoreCase(value(VOXY_TERRAIN));
         String pause = value(VOXY_PAUSE);
         voxyPause = "always".equalsIgnoreCase(pause) ? VOXY_PAUSE_ALWAYS
                 : "never".equalsIgnoreCase(pause) ? VOXY_PAUSE_NEVER : VOXY_PAUSE_AUTO;
         sodiumFogOcclusionOff = !"false".equalsIgnoreCase(value(OCCLUSION));
-        dhFogFollowsRing = !"false".equalsIgnoreCase(value(DH_RING));
         dhBiomeFog = "true".equalsIgnoreCase(value(DH_FOG));
         // "true" (files of Sky Fade up to the first 1.1.0 build) counts as smooth
         String clouds = value(CLOUDS);

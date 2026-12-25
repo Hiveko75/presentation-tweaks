@@ -20,8 +20,7 @@ import net.minecraft.client.renderer.fog.FogData;
  * and for everything the render distance fog is on;</li>
  * <li>the sky without its stars ({@link #patch}): faded terrain does not show the stars of the sky behind it;</li>
  * <li>clouds through the fade without Improved Transparency ({@link #patch}): pixels in the far half of the fade are
- * left out in a fine fixed pattern, so the clouds the game draws after the terrain fill them;</li>
- * <li>the haze ring ({@link SkyExtras}), drawn into the sky picture, so the terrain fades into it too.</li>
+ * left out in a fine fixed pattern, so the clouds the game draws after the terrain fill them.</li>
  * </ul>
  *
  * <p>Not here on 26.4: Sky Fade's own sky copy and terrain fade, the horizon cover, the thick fog blend (the game

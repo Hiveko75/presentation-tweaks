@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Tells Sky Fade the fog colour of this frame and where the camera is (biome, under water, below the world),
- * for the horizon cover and the haze ring.
+ * Tells Sky Fade the fog colour of this frame and where the camera is (under water, below the world),
+ * for the horizon cover.
  */
 @Mixin(value = FogRenderer.class, priority = 900)
 public abstract class FogRendererMixin {
