@@ -210,6 +210,14 @@ as a release, not tried in the game.
      marker range again (-24 to -16), and `energy()` multiplies lava's glow by (1, 0.62, 0.40). Lava then brightens
      through its own glow, with the slider, and stays orange.
 
+10. **Torches are marked by block, not by texture name** (Hiveko on the sixth test build: Weskerson's torches do not
+    glow, only standard ones). Weskerson's Torches gives the torch models textures of its own (`block/torch_hand`,
+    `block/soul_torch_hand`, `block/copper_torch_hand`, `block/redstone_torch_hand`), and Better Torches does too
+    (`block/torch/torch`, `block/torch/normal_flame`); none is on the list of vanilla names. `BloomQuadMixin` now marks
+    every quad of a light-emitting `BaseTorchBlock` with 0x40. All eight torch blocks are built from a subclass of it
+    in 26.3 and 26.4.1 (read in the game's jars). The shader's brightness rule still decides which texels glow. The
+    flame above a torch is a particle and stays unmarked, as with the vanilla torch.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

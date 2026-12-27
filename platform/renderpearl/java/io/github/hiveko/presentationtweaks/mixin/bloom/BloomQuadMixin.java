@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,6 +26,9 @@ import java.util.Set;
 public abstract class BloomQuadMixin {
     @Unique private boolean pt$emittingBlock;
     @Unique private boolean pt$tagBlock;
+    /** A lit torch of any kind (standing or on a wall; plain, soul, copper, redstone): marked whatever its textures are
+     * called, because resource packs give torches textures of their own (Weskerson's Torches, Better Torches). */
+    @Unique private boolean pt$torch;
     @Unique private static final Set<String> pt$nativeSprites = Set.of(
             "block/torch", "block/soul_torch", "block/redstone_torch", "block/copper_torch",
             "block/lantern", "block/soul_lantern", "block/copper_lantern", "block/exposed_copper_lantern",
@@ -41,6 +45,7 @@ public abstract class BloomQuadMixin {
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
         pt$tagBlock = BloomPass.meshTagging();
         pt$emittingBlock = pt$tagBlock && state.getLightEmission() > 0;
+        pt$torch = pt$emittingBlock && state.getBlock() instanceof BaseTorchBlock;
     }
 
     @ModifyExpressionValue(method = "bufferQuad", at = @At(value = "INVOKE",
@@ -49,6 +54,7 @@ public abstract class BloomQuadMixin {
                                @Local(argsOnly = true) Material material, @Local TextureAtlasSprite sprite) {
         if (pt$tagBlock && !material.isTranslucent()) {
             if (quad.emissive()) bits |= 0x80;
+            else if (pt$torch) bits |= 0x40;
             else if (pt$emittingBlock && sprite != null) {
                 Identifier name = sprite.contents().name();
                 if (name.getNamespace().equals("minecraft") && pt$nativeSprites.contains(name.getPath())) bits |= 0x40;
