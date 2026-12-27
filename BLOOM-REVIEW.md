@@ -196,6 +196,20 @@ as a release, not tried in the game.
    - Not done: composing the glow before FXAA, as Hiveko suggested. It needs one more full-screen pass and target.
      If the outlines are still rough after this change, that is the next step.
 
+9. **One glow rule for every pixel; lava glows deeper orange and its picture is left alone** (Hiveko on the fifth
+   test build: dark pixels along a lamp's edge at 100%, the glow around a lantern lighter than the lantern, lava
+   much more yellow than at Off even at 1%).
+   - The rule that kept most of the glow off a light's own pixels is gone. It was decided per pixel, after FXAA, so
+     the mixed pixels of an edge got less glow than their neighbours outside (the dark line), and a light's darker
+     texels ended up below the glow beside them (the lantern). Now `out = base + glow * (1 - base)` for all pixels.
+     That is a straight-line change of the sharp colour with a glow that is the same for neighbouring pixels, so
+     FXAA before or after the glow gives the same result; no extra pass was added.
+   - Burning out is held back differently: the glow levels off at 0.75 on its strongest channel, with the other
+     channels scaled along (`0.75 * (1 - e^(-top/0.75)) / top`). The glow keeps its light's colour.
+   - Lava: the terrain shader no longer changes lava's colour (point 8), so 0% and 1% look alike. Lava has its own
+     marker range again (-24 to -16), and `energy()` multiplies lava's glow by (1, 0.62, 0.40). Lava then brightens
+     through its own glow, with the slider, and stays orange.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

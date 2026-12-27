@@ -17,7 +17,7 @@ public final class BloomShaderSource {
 
     public static String fragment(String source) {
         if (source == null || !source.contains(FRAG) || !source.contains(OUTPUT)) return source;
-        // Exact alpha mask, not a brightness threshold. RGB is left as it is, except for lava (see below).
+        // Exact alpha mask, not a brightness threshold. RGB is left as it is.
         // Negative alpha is an experimental payload only in the CBBG float world target.
         // Keep it out of all translucent/OIT passes. The later resolve restores alpha to 1.
         String fade = source.contains("float v_fadeFactor;") ? "v_fadeFactor" : "fadeFactor";
@@ -33,16 +33,9 @@ public final class BloomShaderSource {
                     if ((pt_Emission & 128u) == 0u)
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
                     visible *= clamp(color.a, 0.0, 1.0);
-                    if (visible > 0.002) fragColor.a = -8.0 * visible;
-                    // Lava (both bits set) glows by itself. Its colour is lifted here in the picture, so that FXAA
-                    // smooths its edges like any other: dark parts gain most and nothing passes full brightness
-                    // (c*5 / (1 + c*4)), then green and blue are taken back a little, which keeps it orange and not
-                    // pale yellow. Fog takes the change back with distance.
-                    if (pt_Emission == 192u) {
-                        vec3 lava = clamp(fragColor.rgb, 0.0, 1.0);
-                        lava = lava * 5.0 / (1.0 + lava * 4.0) * vec3(1.0, 0.90, 0.60);
-                        fragColor.rgb = mix(fragColor.rgb, lava, visible);
-                    }
+                    // Lava (both bits set) is told apart further down the line by a second step in the marker:
+                    // other lights use -8 to 0, lava -24 to -16. Its colour is not changed here.
+                    if (visible > 0.002) fragColor.a = -8.0 * visible - (pt_Emission == 192u ? 16.0 : 0.0);
                 }
                 #endif
                 """.formatted(fade);

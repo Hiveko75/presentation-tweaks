@@ -76,8 +76,6 @@ uniform sampler2D WidestSampler;
 vec3 ptFarHalo;
 // How much this pixel itself is brightened as a far light: 0 = not at all, 1 = twice as bright (one stop).
 float ptFarSelf;
-// How much of a light this pixel itself is, 0 to 1 (the terrain marker's weight).
-float ptSelf;
 
 // Only pixels with the terrain marker count, and only for those is the depth read.
 vec3 farEnergy(vec4 src, ivec2 p, ivec2 size) {
@@ -113,17 +111,16 @@ vec3 withBloom(vec3 sharp) {
         }
     }
     glow *= BloomParams.x;
-    // Against burning out, three things. A strong glow levels off instead of clipping (1 - e^-x is x for small x
-    // and never passes 1). The light itself keeps its own look: most of the glow is left off the bright pixels of
-    // the light. And the glow is laid over the picture the way two slides are projected on one screen, so a bright
-    // spot takes little of it and nothing goes past white.
-    glow = 1.0 - exp(-glow);
+    // Against burning out, two things. A strong glow levels off instead of clipping, at three quarters of full
+    // brightness, and it does so on its strongest channel, so the glow keeps the colour of its light and does not
+    // turn white. And it is laid over the picture the way two slides are projected on one screen: a bright spot
+    // takes little of it and nothing goes past white.
+    // Every pixel takes the glow the same way, a light's own pixels too. With one rule for all, a light can never
+    // be darker than the glow beside it, and smoothing the edges before or after the glow gives the same picture
+    // (the sum is a straight-line change of the sharp colour, and the glow is the same for neighbouring pixels).
+    float top = max(glow.r, max(glow.g, glow.b));
+    if (top > 1e-5) glow *= 0.75 * (1.0 - exp(-top / 0.75)) / top;
     vec3 base = sharp * (1.0 + ptFarSelf);
-    // Only the bright pixels of a light are spared. A light's darker pixels, and the ones FXAA has mixed with
-    // their surroundings along its outline, take the glow like everything around them; sparing them too left a
-    // dark line around the light.
-    float bright = max(base.r, max(base.g, base.b));
-    glow *= 1.0 - 0.8 * ptSelf * smoothstep(0.3, 0.8, bright);
     return base + glow * (1.0 - clamp(base, 0.0, 1.0));
 }
 #endif
@@ -210,7 +207,6 @@ void main() {
     // The pixel's own texel was read above for FXAA (a sample at the pixel centre), so this costs one depth read,
     // and only where the pixel is a tagged light.
     ptFarSelf = farSelf(colorM, p, size);
-    ptSelf = colorM.a < -0.015625 ? sourceWeight(colorM) : 0.0;
     if (BloomParams.y < 0.5) {
         fragColor = roundToEightBits(colorM);
         return;
