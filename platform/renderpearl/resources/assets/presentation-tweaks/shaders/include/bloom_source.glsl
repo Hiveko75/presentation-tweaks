@@ -11,14 +11,9 @@ layout(std140) uniform BloomConfig {
 
 // Only the negative alpha written by the dedicated opaque terrain pipeline emits.
 // Normal bright materials, UI, sky and ordinary fullbright lighting do not qualify.
-// The marker is -8 times how visible the light is (fog, cut-out). Lava has 16 more taken off, so it sits in
-// -24 to -16 and the other lights in -8 to 0.
-bool isLava(vec4 c) {
-    return c.a < -12.0;
-}
+// The marker is -8 times how visible the light is (fog, cut-out).
 float sourceWeight(vec4 c) {
-    float a = c.a < -12.0 ? c.a + 16.0 : c.a;
-    return clamp(-a * 0.125, 0.0, 1.0);
+    return clamp(-c.a * 0.125, 0.0, 1.0);
 }
 // How far the surface at a pixel is from the camera, in blocks.
 float viewDistance(ivec2 p, ivec2 size) {

@@ -17,7 +17,7 @@ public final class BloomShaderSource {
 
     public static String fragment(String source) {
         if (source == null || !source.contains(FRAG) || !source.contains(OUTPUT)) return source;
-        // Exact alpha mask, not a brightness threshold. Preserve RGB (including fog) bit-for-bit.
+        // Exact alpha mask, not a brightness threshold. RGB is left as it is, except for lava (see below).
         // Negative alpha is an experimental payload only in the CBBG float world target.
         // Keep it out of all translucent/OIT passes. The later resolve restores alpha to 1.
         String fade = source.contains("float v_fadeFactor;") ? "v_fadeFactor" : "fadeFactor";
@@ -33,9 +33,18 @@ public final class BloomShaderSource {
                     if ((pt_Emission & 128u) == 0u)
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
                     visible *= clamp(color.a, 0.0, 1.0);
-                    // Lava (both bits set) is told apart further down the line by a second step in the marker:
-                    // other lights use -8 to 0, lava -24 to -16.
-                    if (visible > 0.002) fragColor.a = -8.0 * visible - (pt_Emission == 192u ? 16.0 : 0.0);
+                    if (visible > 0.002) fragColor.a = -8.0 * visible;
+                    // Lava (both bits set) glows by itself: its colour is raised to full brightness and turned a
+                    // little towards orange, here in the picture, so that FXAA smooths its edges like any other.
+                    // The texture's pattern stays as a change of hue. Fog takes the change back with distance.
+                    if (pt_Emission == 192u) {
+                        vec3 lava = max(fragColor.rgb, vec3(0.0));
+                        float top = max(lava.r, max(lava.g, lava.b));
+                        if (top > 0.02) {
+                            lava = lava / top * vec3(1.0, 0.86, 0.70);
+                            fragColor.rgb = mix(fragColor.rgb, lava, visible);
+                        }
+                    }
                 }
                 #endif
                 """.formatted(fade);

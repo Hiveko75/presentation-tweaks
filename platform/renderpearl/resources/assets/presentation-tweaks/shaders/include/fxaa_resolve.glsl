@@ -78,8 +78,6 @@ vec3 ptFarHalo;
 float ptFarSelf;
 // How much of a light this pixel itself is, 0 to 1 (the terrain marker's weight).
 float ptSelf;
-// The same for lava alone: lava's own texture is made brighter, the other lights keep theirs.
-float ptLava;
 
 // Only pixels with the terrain marker count, and only for those is the depth read.
 vec3 farEnergy(vec4 src, ivec2 p, ivec2 size) {
@@ -116,19 +114,16 @@ vec3 withBloom(vec3 sharp) {
     }
     glow *= BloomParams.x;
     // Against burning out, three things. A strong glow levels off instead of clipping (1 - e^-x is x for small x
-    // and never passes 1). The light itself keeps its own look: most of the glow is left off the pixels that are
+    // and never passes 1). The light itself keeps its own look: most of the glow is left off the bright pixels of
     // the light. And the glow is laid over the picture the way two slides are projected on one screen, so a bright
     // spot takes little of it and nothing goes past white.
     glow = 1.0 - exp(-glow);
-    glow *= 1.0 - 0.8 * ptSelf;
     vec3 base = sharp * (1.0 + ptFarSelf);
-    if (ptLava > 0.0) {
-        // Lava glows by itself: up to three times as bright where it is dark, bending off towards white so that
-        // the texture's pattern stays (c*g / (1 + c*(g-1)) is c for g = 1 and never passes 1).
-        float g = 1.0 + 2.0 * ptLava * BloomParams.x;
-        base = clamp(base, 0.0, 1.0);
-        base = base * g / (1.0 + base * (g - 1.0));
-    }
+    // Only the bright pixels of a light are spared. A light's darker pixels, and the ones FXAA has mixed with
+    // their surroundings along its outline, take the glow like everything around them; sparing them too left a
+    // dark line around the light.
+    float bright = max(base.r, max(base.g, base.b));
+    glow *= 1.0 - 0.8 * ptSelf * smoothstep(0.3, 0.8, bright);
     return base + glow * (1.0 - clamp(base, 0.0, 1.0));
 }
 #endif
@@ -216,7 +211,6 @@ void main() {
     // and only where the pixel is a tagged light.
     ptFarSelf = farSelf(colorM, p, size);
     ptSelf = colorM.a < -0.015625 ? sourceWeight(colorM) : 0.0;
-    ptLava = isLava(colorM) ? ptSelf : 0.0;
     if (BloomParams.y < 0.5) {
         fragColor = roundToEightBits(colorM);
         return;

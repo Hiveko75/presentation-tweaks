@@ -181,6 +181,19 @@ as a release, not tried in the game.
    parts gain most, nothing passes white. The glow around lava is unchanged, since the extract still reads the
    original colour.
 
+8. **Lava at full brightness and more orange; no dark line around a light** (Hiveko on the fourth test build).
+   - Lava is no longer brightened in the resolve (point 7's marker range and `isLava` are gone). The terrain shader
+     does it, for quads with both tag bits: the colour is scaled so that its strongest channel is 1 and multiplied by
+     (1, 0.86, 0.70), mixed in by how visible the lava is through fog. So FXAA sees the bright lava and smooths its
+     edges, and the pattern of the texture stays as a change of hue. It is on whenever bloom is on, at any slider
+     value, because the terrain shader does not know the slider. The glow around lava reads the brighter colour, so
+     it grows with it.
+   - The glow was kept off every pixel of a light, by the pixel's own tag. That ended hard at the light's outline and
+     left its darker pixels, and the ones FXAA had mixed along the outline, dark beside a lit surround. Now only the
+     bright pixels of a light are spared (`0.8 * ptSelf * smoothstep(0.3, 0.8, brightest channel)`).
+   - Not done: composing the glow before FXAA, as Hiveko suggested. It needs one more full-screen pass and target.
+     If the outlines are still rough after this change, that is the next step.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

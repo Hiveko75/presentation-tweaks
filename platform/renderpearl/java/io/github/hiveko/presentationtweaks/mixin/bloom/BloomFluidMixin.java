@@ -34,7 +34,7 @@ public abstract class BloomFluidMixin {
             target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/builder/ChunkMeshBufferBuilder;push([Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;)V"))
     private void pt$markLava(ChunkMeshBufferBuilder buffer, ChunkVertexEncoder.Vertex[] vertices, Material material,
                              Operation<Void> original) {
-        // both bits: a glowing quad (0x80) that is lava (with 0x40), which the resolve also brightens itself
+        // both bits: a glowing quad (0x80) that is lava (with 0x40), which the terrain shader also brightens itself
         if (pt$lava && !material.isTranslucent()) buffer.push(vertices, material.bits() | 0xC0);
         else original.call(buffer, vertices, material);
     }
