@@ -126,7 +126,7 @@ or introduce a world scan to make the numbers look good.
 
 ## Changes after Claude's review (27 December)
 
-Two fixes on top of the patch above, on the branch `experimental/bloom`. Compiled for all six game versions; not built
+Fixes on top of the patch above, on the branch `experimental/bloom`. Compiled for all six game versions; not built
 as a release, not tried in the game.
 
 1. **Improved Transparency.** The guard tested for a define named `OIT`, which Sodium does not have (both Sodium
@@ -139,6 +139,13 @@ as a release, not tried in the game.
    a resource reload, because the game requests a post effect `end_of_frame` there until it has failed once. The flag
    is now written in one place and follows settings only: a supported set-up and no shader pack. The strength is still
    asked at tagging time, so switching bloom on tags from the next mesh on.
+
+3. **Lava** (after the first test build, on Hiveko's report that lava does not glow). Fluids are meshed by Sodium's
+   `DefaultFluidRenderer`, not by `BlockRenderer`, and have no model a resource pack could mark emissive. A third
+   mixin, `BloomFluidMixin`, notes at the head of `render` whether the fluid is lava and, in `writeQuad`, hands
+   lava's quads to the buffer with bit 0x80 set (`push(vertices, material.bits() | 0x80)` in place of
+   `push(vertices, material)`, which does the same without the bit). `block/lava_still` joins the sprite list for the
+   lava cauldron, whose lava is part of a block model.
 
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this

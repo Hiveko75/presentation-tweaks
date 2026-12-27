@@ -33,7 +33,9 @@ public abstract class BloomQuadMixin {
             "block/ochre_froglight_side", "block/ochre_froglight_top",
             "block/verdant_froglight_side", "block/verdant_froglight_top",
             "block/pearlescent_froglight_side", "block/pearlescent_froglight_top",
-            "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire");
+            "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire",
+            // the lava in a lava cauldron is part of a block model
+            "block/lava_still");
 
     @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
