@@ -183,8 +183,10 @@ as a release, not tried in the game.
 
 8. **Lava at full brightness and more orange; no dark line around a light** (Hiveko on the fourth test build).
    - Lava is no longer brightened in the resolve (point 7's marker range and `isLava` are gone). The terrain shader
-     does it, for quads with both tag bits: the colour is scaled so that its strongest channel is 1 and multiplied by
-     (1, 0.86, 0.70), mixed in by how visible the lava is through fog. So FXAA sees the bright lava and smooths its
+     does it, for quads with both tag bits: the colour goes through `c*5 / (1 + c*4)` (dark parts gain most, nothing
+     passes 1) and is multiplied by (1, 0.90, 0.60), mixed in by how visible the lava is through fog. (A first
+     version only scaled the strongest channel to 1; vanilla lava's red is already near 1, so that would have left it
+     as dark as without bloom.) So FXAA sees the bright lava and smooths its
      edges, and the pattern of the texture stays as a change of hue. It is on whenever bloom is on, at any slider
      value, because the terrain shader does not know the slider. The glow around lava reads the brighter colour, so
      it grows with it.

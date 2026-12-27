@@ -34,16 +34,14 @@ public final class BloomShaderSource {
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
                     visible *= clamp(color.a, 0.0, 1.0);
                     if (visible > 0.002) fragColor.a = -8.0 * visible;
-                    // Lava (both bits set) glows by itself: its colour is raised to full brightness and turned a
-                    // little towards orange, here in the picture, so that FXAA smooths its edges like any other.
-                    // The texture's pattern stays as a change of hue. Fog takes the change back with distance.
+                    // Lava (both bits set) glows by itself. Its colour is lifted here in the picture, so that FXAA
+                    // smooths its edges like any other: dark parts gain most and nothing passes full brightness
+                    // (c*5 / (1 + c*4)), then green and blue are taken back a little, which keeps it orange and not
+                    // pale yellow. Fog takes the change back with distance.
                     if (pt_Emission == 192u) {
-                        vec3 lava = max(fragColor.rgb, vec3(0.0));
-                        float top = max(lava.r, max(lava.g, lava.b));
-                        if (top > 0.02) {
-                            lava = lava / top * vec3(1.0, 0.86, 0.70);
-                            fragColor.rgb = mix(fragColor.rgb, lava, visible);
-                        }
+                        vec3 lava = clamp(fragColor.rgb, 0.0, 1.0);
+                        lava = lava * 5.0 / (1.0 + lava * 4.0) * vec3(1.0, 0.90, 0.60);
+                        fragColor.rgb = mix(fragColor.rgb, lava, visible);
                     }
                 }
                 #endif
