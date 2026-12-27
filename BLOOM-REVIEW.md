@@ -174,6 +174,13 @@ as a release, not tried in the game.
    - Checked: the three shaders pass glslangValidator, and both post chain files parse with the game's own codec (6
      passes, 7 external targets, the set `BloomPass` names). Not tried in the game.
 
+7. **Lava's own texture brighter** (Hiveko on the third test build: much better, but lava should be much brighter; the
+   other emissive textures are fine). Lava's quads carry both tag bits (0xC0), and the terrain shader takes 16 more
+   off their marker, so lava sits in -24 to -16 and the other lights in -8 to 0 (`isLava`, `sourceWeight` decode it).
+   In the resolve a lava pixel is brightened with `c*g / (1 + c*(g-1))`, g up to 3 with the brightness setting: dark
+   parts gain most, nothing passes white. The glow around lava is unchanged, since the extract still reads the
+   original colour.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

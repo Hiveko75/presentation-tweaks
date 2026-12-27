@@ -78,6 +78,8 @@ vec3 ptFarHalo;
 float ptFarSelf;
 // How much of a light this pixel itself is, 0 to 1 (the terrain marker's weight).
 float ptSelf;
+// The same for lava alone: lava's own texture is made brighter, the other lights keep theirs.
+float ptLava;
 
 // Only pixels with the terrain marker count, and only for those is the depth read.
 vec3 farEnergy(vec4 src, ivec2 p, ivec2 size) {
@@ -120,6 +122,13 @@ vec3 withBloom(vec3 sharp) {
     glow = 1.0 - exp(-glow);
     glow *= 1.0 - 0.8 * ptSelf;
     vec3 base = sharp * (1.0 + ptFarSelf);
+    if (ptLava > 0.0) {
+        // Lava glows by itself: up to three times as bright where it is dark, bending off towards white so that
+        // the texture's pattern stays (c*g / (1 + c*(g-1)) is c for g = 1 and never passes 1).
+        float g = 1.0 + 2.0 * ptLava * BloomParams.x;
+        base = clamp(base, 0.0, 1.0);
+        base = base * g / (1.0 + base * (g - 1.0));
+    }
     return base + glow * (1.0 - clamp(base, 0.0, 1.0));
 }
 #endif
@@ -207,6 +216,7 @@ void main() {
     // and only where the pixel is a tagged light.
     ptFarSelf = farSelf(colorM, p, size);
     ptSelf = colorM.a < -0.015625 ? sourceWeight(colorM) : 0.0;
+    ptLava = isLava(colorM) ? ptSelf : 0.0;
     if (BloomParams.y < 0.5) {
         fragColor = roundToEightBits(colorM);
         return;

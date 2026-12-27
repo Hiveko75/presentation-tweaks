@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Lava. Fluids are not meshed by Sodium's BlockRenderer but by its fluid renderer, and they have no model a resource
- * pack could mark emissive, so {@link BloomQuadMixin} never sees them. Lava's quads get the same "whole quad glows" bit
- * (0x80) here. The fluid renderer hands its quads to the buffer with the material itself; for lava the buffer's other
+ * pack could mark emissive, so {@link BloomQuadMixin} never sees them. Lava's quads get the "whole quad glows" bit
+ * (0x80) here, and the other bit with it (0xC0 together), which no block quad has: that pair means lava. The fluid renderer hands its quads to the buffer with the material itself; for lava the buffer's other
  * method is called, the one that takes the material's bits as a number, which is all the first one does.
  */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer", remap = false)
@@ -34,7 +34,8 @@ public abstract class BloomFluidMixin {
             target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/builder/ChunkMeshBufferBuilder;push([Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;)V"))
     private void pt$markLava(ChunkMeshBufferBuilder buffer, ChunkVertexEncoder.Vertex[] vertices, Material material,
                              Operation<Void> original) {
-        if (pt$lava && !material.isTranslucent()) buffer.push(vertices, material.bits() | 0x80);
+        // both bits: a glowing quad (0x80) that is lava (with 0x40), which the resolve also brightens itself
+        if (pt$lava && !material.isTranslucent()) buffer.push(vertices, material.bits() | 0xC0);
         else original.call(buffer, vertices, material);
     }
 }

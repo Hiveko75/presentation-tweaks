@@ -33,7 +33,9 @@ public final class BloomShaderSource {
                     if ((pt_Emission & 128u) == 0u)
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
                     visible *= clamp(color.a, 0.0, 1.0);
-                    if (visible > 0.002) fragColor.a = -8.0 * visible;
+                    // Lava (both bits set) is told apart further down the line by a second step in the marker:
+                    // other lights use -8 to 0, lava -24 to -16.
+                    if (visible > 0.002) fragColor.a = -8.0 * visible - (pt_Emission == 192u ? 16.0 : 0.0);
                 }
                 #endif
                 """.formatted(fade);
