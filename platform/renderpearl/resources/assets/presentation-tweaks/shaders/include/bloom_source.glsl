@@ -2,7 +2,7 @@
 #define PT_BLOOM_SOURCE
 uniform sampler2D DepthSampler;
 layout(std140) uniform BloomConfig {
-    vec4 BloomParams; // strength, FXAA enabled, device depth is zero-to-one, reserved
+    vec4 BloomParams; // strength, FXAA enabled, device depth is zero-to-one, far light boost (0 to 1 = up to one stop)
     vec4 InvProjection0;
     vec4 InvProjection1;
     vec4 InvProjection2;
@@ -14,15 +14,26 @@ layout(std140) uniform BloomConfig {
 float sourceWeight(vec4 c) {
     return clamp(-c.a * 0.125, 0.0, 1.0);
 }
-float nearWeight(ivec2 p, ivec2 size) {
+// How far the surface at a pixel is from the camera, in blocks.
+float viewDistance(ivec2 p, ivec2 size) {
     float z = texelFetch(DepthSampler, p, 0).r;
     vec2 ndc = (vec2(p) + vec2(0.5)) / vec2(size) * 2.0 - 1.0;
     vec4 clip = vec4(ndc, mix(z * 2.0 - 1.0, z, BloomParams.z), 1.0);
     vec3 v = vec3(dot(InvProjection0, clip), dot(InvProjection1, clip), dot(InvProjection2, clip));
     float w = dot(InvProjection3, clip);
-    float d = length(v) / max(abs(w), 1e-8);
-    // Keep full glow until 56 blocks, smoothly exchange it for bokeh over the next 16.
+    return length(v) / max(abs(w), 1e-8);
+}
+// Keep full glow until 56 blocks, smoothly exchange it for bokeh over the next 16.
+float nearWeightAt(float d) {
     return 1.0 - smoothstep(56.0, 72.0, d);
+}
+float nearWeight(ivec2 p, ivec2 size) {
+    return nearWeightAt(viewDistance(p, size));
+}
+// Far lights grow brighter with distance, so that a light a few pixels wide stays a clear dot:
+// nothing up to 72 blocks, the full boost from 260 blocks on.
+float farRamp(float d) {
+    return clamp((d - 72.0) / 188.0, 0.0, 1.0);
 }
 vec3 energy(vec4 c) {
     // All operations are in the float world image's own RGB color space.

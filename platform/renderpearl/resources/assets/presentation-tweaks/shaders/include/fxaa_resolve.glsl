@@ -72,10 +72,18 @@ uniform sampler2D WideSampler;
 #include <presentation-tweaks:bloom_source.glsl>
 
 vec3 ptFarHalo;
+// How much this pixel itself is brightened as a far light: 0 = not at all, 1 = twice as bright (one stop).
+float ptFarSelf;
 
+// Only pixels with the terrain marker count, and only for those is the depth read.
 vec3 farEnergy(vec4 src, ivec2 p, ivec2 size) {
     if (src.a >= -0.015625) return vec3(0.0);
-    return energy(src) * (1.0 - nearWeight(p, size));
+    float d = viewDistance(p, size);
+    return energy(src) * (1.0 - nearWeightAt(d)) * (1.0 + farRamp(d) * BloomParams.w);
+}
+float farSelf(vec4 src, ivec2 p, ivec2 size) {
+    if (src.a >= -0.015625) return 0.0;
+    return sourceWeight(src) * farRamp(viewDistance(p, size)) * BloomParams.w;
 }
 vec3 withBloom(vec3 sharp) {
     // The full-resolution compact cross is already collected from FXAA's cardinal taps.
@@ -83,7 +91,7 @@ vec3 withBloom(vec3 sharp) {
     vec3 nearGlow = textureLod(NearSampler, texCoord, 0.0).rgb;
     vec3 wideGlow = textureLod(WideSampler, texCoord, 0.0).rgb;
     vec3 glow = nearGlow * 0.65 + wideGlow * 0.65 + ptFarHalo * 0.15;
-    return sharp + glow * BloomParams.x;
+    return sharp * (1.0 + ptFarSelf) + glow * BloomParams.x;
 }
 #endif
 
@@ -166,6 +174,9 @@ void main() {
     vec4 ce = texelFetch(InSampler, pe, 0);
     ptFarHalo = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)
               + farEnergy(cw, pw, size) + farEnergy(ce, pe, size);
+    // The pixel's own texel was read above for FXAA (a sample at the pixel centre), so this costs one depth read,
+    // and only where the pixel is a tagged light.
+    ptFarSelf = farSelf(colorM, p, size);
     if (BloomParams.y < 0.5) {
         fragColor = roundToEightBits(colorM);
         return;

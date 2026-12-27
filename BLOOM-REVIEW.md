@@ -154,6 +154,14 @@ as a release, not tried in the game.
    2%. The value is used while the slider moves and written when the screen closes, or when another switch on the
    screen is clicked. The shaders are unchanged, so the far halo grows by the same factor.
 
+5. **Far lights grow brighter** (Hiveko, after reading how Complementary's Distant Light Bokeh works: from 72 up to
+   260 blocks, one stop brighter, only tagged light pixels). The idea is Complementary's; no code of it was used. In
+   the resolve shader a tagged pixel is multiplied by `1 + farRamp(d) * boost`: `farRamp` is 0 up to 72 blocks and 1
+   from 260 on, and `boost` is the slider's value (0 to 1, in `BloomParams.w`), so at the slider's top a light at 260
+   blocks or more is twice as bright. The one-pixel halo spreads the brightened light. Cost: one depth read for a
+   pixel that is a tagged light; the neighbours' texels were already read for FXAA. Both shaders pass
+   glslangValidator; not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

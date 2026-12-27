@@ -130,7 +130,9 @@ public final class BloomPass {
         if (!inv.isFinite()) throw new IllegalStateException("Invalid camera projection");
         float[] values = {
                 BloomSettings.strength(), fxaaLevel == Fxaa.OFF ? 0f : 1f,
-                RenderSystem.getDevice().getDeviceInfo().isZZeroToOne() ? 1f : 0f, 0f,
+                RenderSystem.getDevice().getDeviceInfo().isZZeroToOne() ? 1f : 0f,
+                // far lights: brighter by up to one stop at the slider's top, in step with the slider
+                BloomSettings.percent() / 100f,
                 inv.m00(), inv.m10(), inv.m20(), inv.m30(),
                 inv.m01(), inv.m11(), inv.m21(), inv.m31(),
                 inv.m02(), inv.m12(), inv.m22(), inv.m32(),
