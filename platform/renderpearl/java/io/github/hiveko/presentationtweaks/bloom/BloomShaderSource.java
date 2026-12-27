@@ -22,7 +22,7 @@ public final class BloomShaderSource {
         // Keep it out of all translucent/OIT passes. The later resolve restores alpha to 1.
         String fade = source.contains("float v_fadeFactor;") ? "v_fadeFactor" : "fadeFactor";
         String payload = """
-                #if defined(PT_BLOOM) && !defined(OIT)
+                #if defined(PT_BLOOM) && !defined(OIT_ACCUMULATE) && !defined(OIT_ALPHA_ONLY)
                 if (pt_Emission != 0u) {
                     float visible = 1.0;
                 #if defined(USE_FOG) || defined(PT_BLOOM_ALWAYS_FOG)

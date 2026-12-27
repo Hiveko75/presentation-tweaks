@@ -123,3 +123,23 @@ including opaque tagging/varying, source extraction, blur, bokeh and final compo
 If bandwidth on the 660M is limiting, evaluate an alpha-gather early-out in the extractor
 and a lower wide-blur resolution with visual parity; don't reduce visible near range
 or introduce a world scan to make the numbers look good.
+
+## Changes after Claude's review (27 December)
+
+Two fixes on top of the patch above, on the branch `experimental/bloom`. Compiled for all six game versions; not built
+as a release, not tried in the game.
+
+1. **Improved Transparency.** The guard tested for a define named `OIT`, which Sodium does not have (both Sodium
+   builds name them `OIT_ACCUMULATE` and `OIT_ALPHA_ONLY`). The shader guard now names those two, the pipeline guard
+   refuses any define that starts with `OIT`, and `BloomPass.beginFrame` leaves bloom off while Improved Transparency
+   is on (the option or the renderer's own state), with one log line.
+2. **Tags no longer depend on a single frame.** `meshTagging` was switched off in every frame that drew without
+   bloom, and by `release()`, `fail()` and `terrainFailed()`. Meshes are built on other threads at any moment, so
+   chunks built in such a window kept no tags until rebuilt. This always happened in the first frame after a start or
+   a resource reload, because the game requests a post effect `end_of_frame` there until it has failed once. The flag
+   is now written in one place and follows settings only: a supported set-up and no shader pack. The strength is still
+   asked at tagging time, so switching bloom on tags from the next mesh on.
+
+Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
+bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
+changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

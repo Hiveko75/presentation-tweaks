@@ -22,11 +22,21 @@ public final class BloomTerrainPipeline extends RenderPipeline {
                 base.pushConstantSize());
     }
 
+    /**
+     * A pipeline of an Improved Transparency stage. Sodium names its defines for them OIT_ACCUMULATE and
+     * OIT_ALPHA_ONLY (0.9.4); any define that starts with OIT counts, as a flag or with a value.
+     */
+    private static boolean transparency(ShaderDefines defines) {
+        for (String name : defines.flags()) if (name.startsWith("OIT")) return true;
+        for (String name : defines.values().keySet()) if (name.startsWith("OIT")) return true;
+        return false;
+    }
+
     public static RenderPipeline select(RenderPipeline base) {
         if (!BloomPass.marking() || base == null || base.getColorTargetStates().size() != 1
                 || base.getColorTargetStates().getFirst().blendFunction().isPresent()
                 || !base.getColorTargetStates().getFirst().writeAlpha()
-                || base.getShaderDefines().flags().contains("OIT")) return base;
+                || transparency(base.getShaderDefines())) return base;
         var id = base.getShaders().get(ShaderType.FRAGMENT);
         if (id == null || !id.getNamespace().equals("sodium") || !id.getPath().endsWith("block_layer_opaque")) return base;
         return VARIANTS.computeIfAbsent(base, BloomTerrainPipeline::new);

@@ -27,7 +27,15 @@ public final class BloomPass {
     private static final Identifier EXTRACT = id("bloom_extract"), NEAR = id("bloom_near"), WIDE = id("bloom_wide");
     private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, id("fxaa_result"), EXTRACT, NEAR, WIDE);
     private static boolean marking, terrainFailure;
+    /**
+     * Whether chunk meshes get their light quads tagged. Decided by settings alone (supported set-up, no shader pack)
+     * and written in one place, {@link #beginFrame}: meshes are built on other threads at any moment, so a frame that
+     * draws without bloom (the first one after a start or a resource reload, one with another post effect, a failed
+     * pass) must not leave chunks without tags until they are rebuilt. Tags nobody reads cost nothing: Sodium's own
+     * shader masks the two bits out.
+     */
     private static volatile boolean meshTagging;
+    private static boolean transparencyLogged;
     private static GpuFormat format;
     private PostChain chain;
     private TextureTarget extract, near, wide;
@@ -40,7 +48,6 @@ public final class BloomPass {
     public static GpuFormat format() { return format; }
     public static void terrainFailed(RuntimeException error) {
         marking = false;
-        meshTagging = false;
         if (!terrainFailure) LOG.error("Bloom terrain pipeline failed; original Sodium pipeline restored", error);
         terrainFailure = true;
     }
@@ -53,18 +60,30 @@ public final class BloomPass {
     void beginFrame() {
         marking = false;
         chain = null;
-        if (failed || terrainFailure || !BloomSettings.available() || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) {
-            meshTagging = false;
+        boolean supported = BloomSettings.available() && !ShaderPacks.inUse();
+        meshTagging = supported;
+        if (!supported || failed || terrainFailure || BloomSettings.strength() <= 0f) {
             releaseTargets();
             return;
         }
         var mc = Minecraft.getInstance();
-        if (mc.level == null || mc.gameRenderer == null) { meshTagging = false; releaseTargets(); return; }
-        if (!mc.gameRenderer.gameRenderState().requestedPostEffects.isEmpty()) { meshTagging = false; releaseTargets(); return; }
+        if (mc.level == null || mc.gameRenderer == null) { releaseTargets(); return; }
+        // Improved Transparency draws the world through other targets and its own compositing pass, which this mask
+        // was not made for. Until that is worked out and tested, bloom stays off with it.
+        if (mc.options.improvedTransparency().get() || mc.gameRenderer.useImprovedTransparency()) {
+            if (!transparencyLogged) {
+                transparencyLogged = true;
+                LOG.info("Bloom is off while Improved Transparency is on");
+            }
+            releaseTargets();
+            return;
+        }
+        transparencyLogged = false;
+        if (!mc.gameRenderer.gameRenderState().requestedPostEffects.isEmpty()) { releaseTargets(); return; }
         var main = FxaaGame.mainTarget(mc.gameRenderer);
-        if (!main.hasDepth() || main.getColorTexture() == null) { meshTagging = false; releaseTargets(); return; }
+        if (!main.hasDepth() || main.getColorTexture() == null) { releaseTargets(); return; }
         format = main.getColorTexture().getFormat();
-        if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) { meshTagging = false; releaseTargets(); return; }
+        if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) { releaseTargets(); return; }
         try {
             chain = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
             if (chain == null) throw new IllegalStateException("Missing bloom post chain");
@@ -74,7 +93,6 @@ public final class BloomPass {
                     !((PostPassAccessor) passes.getLast()).presentationTweaks$customUniforms().containsKey("BloomConfig"))
                 throw new IllegalStateException("Unexpected bloom post chain");
             prepare(main);
-            meshTagging = true;
             marking = true;
             if (!announced) {
                 announced = true;
@@ -127,11 +145,10 @@ public final class BloomPass {
     void fail(RuntimeException error) {
         LOG.error("Bloom disabled until setting changes or resources reload; ordinary FXAA remains available", error);
         failed = true;
-        meshTagging = false;
         finish();
         releaseTargets();
     }
-    void release() { meshTagging = false; finish(); releaseTargets(); }
+    void release() { finish(); releaseTargets(); }
     private void releaseTargets() {
         if (extract != null) extract.destroyBuffers();
         if (near != null) near.destroyBuffers();
