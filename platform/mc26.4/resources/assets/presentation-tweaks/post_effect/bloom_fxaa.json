@@ -159,6 +159,87 @@
     },
     {
       "vertex_shader": "minecraft:core/screentriangle",
+      "fragment_shader": "presentation-tweaks:post/bloom_combine",
+      "inputs": [
+        {
+          "sampler_name": "Near",
+          "target": "presentation-tweaks:bloom_near",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Wide",
+          "target": "presentation-tweaks:bloom_wide",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Wider",
+          "target": "presentation-tweaks:bloom_wider",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Widest",
+          "target": "presentation-tweaks:bloom_widest",
+          "bilinear": true
+        }
+      ],
+      "output": "presentation-tweaks:bloom_extract",
+      "uniforms": {
+        "BloomConfig": [
+          {
+            "name": "BloomParams",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection0",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection1",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection2",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection3",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screentriangle",
       "fragment_shader": "presentation-tweaks:post/bloom_fxaa",
       "inputs": [
         {
@@ -172,13 +253,8 @@
           "bilinear": true
         },
         {
-          "sampler_name": "Near",
-          "target": "presentation-tweaks:bloom_near",
-          "bilinear": true
-        },
-        {
-          "sampler_name": "Wide",
-          "target": "presentation-tweaks:bloom_wide",
+          "sampler_name": "Glow",
+          "target": "presentation-tweaks:bloom_extract",
           "bilinear": true
         },
         {
@@ -186,16 +262,6 @@
           "target": "minecraft:main",
           "bilinear": false,
           "use_depth_buffer": true
-        },
-        {
-          "sampler_name": "Wider",
-          "target": "presentation-tweaks:bloom_wider",
-          "bilinear": true
-        },
-        {
-          "sampler_name": "Widest",
-          "target": "presentation-tweaks:bloom_widest",
-          "bilinear": true
         }
       ],
       "output": "presentation-tweaks:fxaa_result",

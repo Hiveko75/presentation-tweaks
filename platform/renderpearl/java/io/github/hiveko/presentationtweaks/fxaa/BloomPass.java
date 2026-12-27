@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Set;
 
 /** Render-thread only. Uses CBBG's float alpha as an opt-in experimental mask. No full-size auxiliary target.
+ * Seven passes: extract, four blurs, the combine at quarter size (into the extract's picture), the resolve.
  * The sharp scene is not changed on the terrain pass; the existing FXAA presentation target consumes the mask.
  */
 public final class BloomPass {
@@ -90,7 +91,7 @@ public final class BloomPass {
             chain = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
             if (chain == null) throw new IllegalStateException("Missing bloom post chain");
             var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
-            if (passes.size() != 6 ||
+            if (passes.size() != 7 ||
                     !((PostPassAccessor) passes.getFirst()).presentationTweaks$customUniforms().containsKey("BloomConfig") ||
                     !((PostPassAccessor) passes.getLast()).presentationTweaks$customUniforms().containsKey("BloomConfig"))
                 throw new IllegalStateException("Unexpected bloom post chain");

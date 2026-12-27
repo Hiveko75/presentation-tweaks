@@ -11,14 +11,22 @@ layout(std140) uniform BloomConfig {
 
 // Only the negative alpha written by the dedicated opaque terrain pipeline emits.
 // Normal bright materials, UI, sky and ordinary fullbright lighting do not qualify.
-// The marker is -8 times how visible the light is (fog, cut-out). Lava has 16 more taken off, so it sits in
-// -24 to -16 and the other lights in -8 to 0.
+// The marker of a light is -8 times how visible it is (fog, cut-out): -8 to 0. Lava's is on the other side of
+// the ordinary alpha values: 16 + 240 times how visible it is, so 16 to 256.
+// Why two sides: a see-through draw over the opaque picture (water, glass, particles) mixes the stored alpha with
+// its own, alpha = own + stored * (1 - own). A mark on either side is pulled towards the ordinary range 0 to 1 and
+// fades out there, in step with how much the foreground covers; it can never cross over into the other mark's
+// range. (Both marks on the negative side did: lava behind half-opaque glass read as an ordinary light at full
+// strength.) The gap from 1 to 16 keeps stacked additive draws, which push alpha up by at most 1 each, from
+// reading as lava.
 bool isLava(vec4 c) {
-    return c.a < -12.0;
+    return c.a > 16.0;
+}
+bool isSource(vec4 c) {
+    return c.a < -0.015625 || c.a > 16.0;
 }
 float sourceWeight(vec4 c) {
-    float a = c.a < -12.0 ? c.a + 16.0 : c.a;
-    return clamp(-a * 0.125, 0.0, 1.0);
+    return c.a > 16.0 ? clamp((c.a - 16.0) / 240.0, 0.0, 1.0) : clamp(-c.a * 0.125, 0.0, 1.0);
 }
 // How far the surface at a pixel is from the camera, in blocks.
 float viewDistance(ivec2 p, ivec2 size) {

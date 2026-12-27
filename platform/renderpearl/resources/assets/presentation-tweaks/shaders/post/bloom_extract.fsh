@@ -19,7 +19,7 @@ void main() {
         for (int x = start.x; x < end.x; ++x) {
             ivec2 p = ivec2(x, y);
             vec4 source = texelFetch(InSampler, p, 0);
-            if (source.a < -0.015625) sum += energy(source) * nearWeight(p, size);
+            if (isSource(source)) sum += energy(source) * nearWeight(p, size);
         }
     }
     fragColor = vec4(sum / float(max(1, (end.x-start.x)*(end.y-start.y))), 1.0);

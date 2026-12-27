@@ -229,6 +229,23 @@ as a release, not tried in the game.
     Not covered: a torch held in the hand. Held items are drawn by the item pipeline, not as terrain, so nothing in
     this design marks them, with any pack.
 
+12. **The resolve reads the glow once** (Dot's review of 77058ef through Codex, finding 1). At the top of the slider
+    the full-size resolve read the four blur levels ten times per pixel. A new pass, `bloom_combine.fsh`, adds the
+    levels up at quarter size with the same factors and the same four-tap read of the two coarse levels; it writes
+    into the extract's picture, whose only reader was the first blur. The resolve reads that picture once. The chain
+    has seven passes and the same seven targets. Old against new, simulated with the chain's own sampling on three
+    test scenes at two screen sizes and four slider values: the final picture differs by at most 3.1 of 255 steps,
+    on at most 1.8% of the pixels by more than one step, 0.17 steps on average at worst. The differences sit where
+    the 1/8 level is stretched twice.
+13. **Lava's mark is on the positive side** (the same review, finding 2). With both marks negative, a see-through draw
+    over lava (`alpha = own + stored * (1 - own)`, the game's TRANSLUCENT blend) pushed −24 through the gap into the
+    other lights' range: no glow behind 35 to 45% glass, full glow as an ordinary light at 50%. Lava now writes
+    16 + 240 × visibility; the other lights keep −8 × visibility. Either mark is pulled towards 0 to 1 and fades out
+    there, close to (1 − foreground alpha), and cannot reach the other range. `isSource` replaces the three
+    negative-alpha tests; the resolve resets any alpha outside 0 to 1. Known limit: more than 15 stacked additive
+    draws on one pixel would read as faint lava.
+    Finding 3 (keep FXAA before the glow) needs no change.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
