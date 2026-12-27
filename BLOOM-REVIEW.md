@@ -218,6 +218,17 @@ as a release, not tried in the game.
     in 26.3 and 26.4.1 (read in the game's jars). The shader's brightness rule still decides which texels glow. The
     flame above a torch is a particle and stays unmarked, as with the vanilla torch.
 
+11. **A torch face that is translucent only by a hair is drawn in the cut-out layer** (Hiveko on the seventh test
+    build: Weskerson's torches still do not glow). Marking by block (point 10) could not work for that pack: its torch
+    textures give the burning head an alpha of 252, the game puts a face into the translucent layer as soon as one
+    texel has an alpha between 1 and 254 (`ChunkSectionLayer.byTransparency`, 26.3 and 26.4.1), and the mark is never
+    written in the blended layer. `BloomQuadMixin` now swaps the material of such a torch face to cut-out at the head
+    of `bufferQuad`, when every texel of its texture is fully clear or at least 240 of 255 (`BloomSprites`, read once
+    per texture through `BloomSpriteImageAccessor` on `SpriteContents.originalImage`). A torch face with really soft
+    texels keeps its layer and does not glow.
+    Not covered: a torch held in the hand. Held items are drawn by the item pipeline, not as terrain, so nothing in
+    this design marks them, with any pack.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

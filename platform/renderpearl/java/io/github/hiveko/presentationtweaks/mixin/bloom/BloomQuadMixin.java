@@ -1,10 +1,14 @@
 package io.github.hiveko.presentationtweaks.mixin.bloom;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.DefaultMaterials;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
+import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
+import io.github.hiveko.presentationtweaks.bloom.BloomSprites;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -14,6 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -46,6 +51,23 @@ public abstract class BloomQuadMixin {
         pt$tagBlock = BloomPass.meshTagging();
         pt$emittingBlock = pt$tagBlock && state.getLightEmission() > 0;
         pt$torch = pt$emittingBlock && state.getBlock() instanceof BaseTorchBlock;
+    }
+
+    /**
+     * A torch face that is translucent only by a hair goes into the cut-out layer. The game puts a face into the
+     * translucent layer when any texel of it has an alpha between 1 and 254, and a pack can use an alpha just under
+     * 255 as a signal for its own shaders (Weskerson's Torches gives the burning head 252). The translucent layer is
+     * blended, so the bloom mark cannot be written there. In the cut-out layer the face looks the same and can glow.
+     * A torch face with really soft texels keeps its layer.
+     */
+    @ModifyVariable(method = "bufferQuad", at = @At("HEAD"), argsOnly = true, require = 1)
+    private Material pt$torchLayer(Material material, @Local(argsOnly = true) MutableQuadViewImpl quad) {
+        if (pt$torch && material.isTranslucent()) {
+            TextureAtlasSprite sprite = quad.sprite(SpriteFinderCache.forBlockAtlas());
+            if (sprite != null && BloomSprites.nearlyOpaque(sprite.contents()))
+                return DefaultMaterials.forChunkLayer(ChunkSectionLayer.CUTOUT);
+        }
+        return material;
     }
 
     @ModifyExpressionValue(method = "bufferQuad", at = @At(value = "INVOKE",
