@@ -162,6 +162,18 @@ as a release, not tried in the game.
    pixel that is a tagged light; the neighbours' texels were already read for FXAA. Both shaders pass
    glslangValidator; not tried in the game.
 
+6. **A wider glow, not a brighter one** (Hiveko on the second test build: the top was burnt out; a bigger number
+   should mean a bigger halo). This replaces the strength mapping of point 4.
+   - The slider's first quarter raises the brightness from nothing to the first build's 100% (`BloomParams.x`, 0 to 1).
+     Above 25% the brightness stays and the width grows (`BloomParams.w`, 0 to 1). The far boost of point 5 follows the
+     brightness, so it reaches its full stop at 25%.
+   - Two more blur levels, at 1/16 and 1/32 of the screen (`bloom_wider`, `bloom_widest`; the same blur shader, two more
+     passes, six in all). The resolve adds them as the width rises, each read with four taps half a texel apart.
+   - Against burning out: the summed glow levels off (`1 - exp(-glow)`), four fifths of it are left off the pixels
+     that are the light itself, and it is laid over the picture as a screen blend, so nothing passes white.
+   - Checked: the three shaders pass glslangValidator, and both post chain files parse with the game's own codec (6
+     passes, 7 external targets, the set `BloomPass` names). Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

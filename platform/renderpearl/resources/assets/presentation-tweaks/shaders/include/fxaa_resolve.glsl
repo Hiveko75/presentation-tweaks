@@ -69,29 +69,58 @@ layout(location = 0) out vec4 fragColor;
 #ifdef PT_BLOOM
 uniform sampler2D NearSampler;
 uniform sampler2D WideSampler;
+uniform sampler2D WiderSampler;
+uniform sampler2D WidestSampler;
 #include <presentation-tweaks:bloom_source.glsl>
 
 vec3 ptFarHalo;
 // How much this pixel itself is brightened as a far light: 0 = not at all, 1 = twice as bright (one stop).
 float ptFarSelf;
+// How much of a light this pixel itself is, 0 to 1 (the terrain marker's weight).
+float ptSelf;
 
 // Only pixels with the terrain marker count, and only for those is the depth read.
 vec3 farEnergy(vec4 src, ivec2 p, ivec2 size) {
     if (src.a >= -0.015625) return vec3(0.0);
     float d = viewDistance(p, size);
-    return energy(src) * (1.0 - nearWeightAt(d)) * (1.0 + farRamp(d) * BloomParams.w);
+    return energy(src) * (1.0 - nearWeightAt(d)) * (1.0 + farRamp(d) * BloomParams.x);
 }
 float farSelf(vec4 src, ivec2 p, ivec2 size) {
     if (src.a >= -0.015625) return 0.0;
-    return sourceWeight(src) * farRamp(viewDistance(p, size)) * BloomParams.w;
+    return sourceWeight(src) * farRamp(viewDistance(p, size)) * BloomParams.x;
 }
+// A coarse glow level read with four taps half a texel apart: a smooth blob in place of the squares a single
+// tap would show when a picture this small is stretched over the screen. A macro, so that no sampler is handed
+// to a function (h = half a texel of that level).
+#define PT_COARSE(level, h) (0.25 * (textureLod(level, texCoord + vec2( h.x,  h.y), 0.0).rgb \
+                                   + textureLod(level, texCoord + vec2(-h.x,  h.y), 0.0).rgb \
+                                   + textureLod(level, texCoord + vec2( h.x, -h.y), 0.0).rgb \
+                                   + textureLod(level, texCoord + vec2(-h.x, -h.y), 0.0).rgb))
 vec3 withBloom(vec3 sharp) {
     // The full-resolution compact cross is already collected from FXAA's cardinal taps.
     // We never darken the sharp picture. Radius does not grow with render distance.
-    vec3 nearGlow = textureLod(NearSampler, texCoord, 0.0).rgb;
-    vec3 wideGlow = textureLod(WideSampler, texCoord, 0.0).rgb;
-    vec3 glow = nearGlow * 0.65 + wideGlow * 0.65 + ptFarHalo * 0.15;
-    return sharp * (1.0 + ptFarSelf) + glow * BloomParams.x;
+    vec3 glow = textureLod(NearSampler, texCoord, 0.0).rgb * 0.65 + textureLod(WideSampler, texCoord, 0.0).rgb * 0.65
+              + ptFarHalo * 0.15;
+    // A wider glow, not a brighter one: the two coarse levels (1/16 and 1/32 of the screen) come in one after the
+    // other as the width setting rises. A small light is faint when spread that far, hence their larger factors.
+    float width = BloomParams.w;
+    if (width > 0.0) {
+        vec2 h16 = 0.5 / vec2(textureSize(WiderSampler, 0));
+        glow += PT_COARSE(WiderSampler, h16) * (1.3 * smoothstep(0.0, 0.6, width));
+        if (width > 0.4) {
+            vec2 h32 = 0.5 / vec2(textureSize(WidestSampler, 0));
+            glow += PT_COARSE(WidestSampler, h32) * (2.0 * smoothstep(0.4, 1.0, width));
+        }
+    }
+    glow *= BloomParams.x;
+    // Against burning out, three things. A strong glow levels off instead of clipping (1 - e^-x is x for small x
+    // and never passes 1). The light itself keeps its own look: most of the glow is left off the pixels that are
+    // the light. And the glow is laid over the picture the way two slides are projected on one screen, so a bright
+    // spot takes little of it and nothing goes past white.
+    glow = 1.0 - exp(-glow);
+    glow *= 1.0 - 0.8 * ptSelf;
+    vec3 base = sharp * (1.0 + ptFarSelf);
+    return base + glow * (1.0 - clamp(base, 0.0, 1.0));
 }
 #endif
 
@@ -177,6 +206,7 @@ void main() {
     // The pixel's own texel was read above for FXAA (a sample at the pixel centre), so this costs one depth read,
     // and only where the pixel is a tagged light.
     ptFarSelf = farSelf(colorM, p, size);
+    ptSelf = colorM.a < -0.015625 ? sourceWeight(colorM) : 0.0;
     if (BloomParams.y < 0.5) {
         fragColor = roundToEightBits(colorM);
         return;

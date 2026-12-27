@@ -2,7 +2,7 @@
 #define PT_BLOOM_SOURCE
 uniform sampler2D DepthSampler;
 layout(std140) uniform BloomConfig {
-    vec4 BloomParams; // strength, FXAA enabled, device depth is zero-to-one, far light boost (0 to 1 = up to one stop)
+    vec4 BloomParams; // brightness (0 to 1), FXAA enabled, device depth is zero-to-one, width of the glow (0 to 1)
     vec4 InvProjection0;
     vec4 InvProjection1;
     vec4 InvProjection2;

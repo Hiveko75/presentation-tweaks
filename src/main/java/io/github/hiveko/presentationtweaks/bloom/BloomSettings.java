@@ -7,10 +7,10 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class BloomSettings {
     public static final String KEY = "bloom_strength";
     /**
-     * How strong the slider's 100% is, as a multiple of the glow the shaders add at strength 1. The first test build
-     * had a button from 25% to 200% of that; the slider's top is one and a half times that old top.
+     * Up to this value the slider raises the glow's brightness, from nothing to full. Above it the brightness stays
+     * and the glow reaches wider. (Hiveko, 27 Dec: a bigger number should mean a bigger halo, not a burnt-out one.)
      */
-    private static final float FULL = 3f;
+    private static final int FULL_BRIGHTNESS_AT = 25;
     /** The setting as the slider shows it, 0 (off) to 100. The settings file holds this number. */
     private static volatile int percent;
     /** The slider moved and the file does not have the value yet. */
@@ -27,8 +27,12 @@ public final class BloomSettings {
                 || ((mc.equals("26.4") || mc.equals("26.4.1")) && sodium.equals("0.9.4+mc26.4")));
     }
     public static boolean available() { return SUPPORTED; }
-    /** The factor the resolve shader multiplies the glow with. 0 = off. */
-    public static float strength() { return percent / 100f * FULL; }
+    /** How bright the glow is, 0 (off) to 1: the factor the resolve shader multiplies it with. */
+    public static float strength() { return Math.min(1f, percent / (float) FULL_BRIGHTNESS_AT); }
+    /** How wide the glow reaches, 0 (as the first test build) to 1 (the two widest levels fully in). */
+    public static float size() {
+        return Math.max(0f, Math.min(1f, (percent - FULL_BRIGHTNESS_AT) / (float) (100 - FULL_BRIGHTNESS_AT)));
+    }
     public static int percent() { return percent; }
     /**
      * Reads the value from the settings file. Another switch on the same screen reads all settings again when it is

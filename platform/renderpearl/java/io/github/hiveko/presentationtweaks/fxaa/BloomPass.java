@@ -24,8 +24,10 @@ import java.util.Set;
 public final class BloomPass {
     private static final Logger LOG = LoggerFactory.getLogger("Presentation Tweaks / Bloom");
     private static final Identifier CHAIN = id("bloom_fxaa");
-    private static final Identifier EXTRACT = id("bloom_extract"), NEAR = id("bloom_near"), WIDE = id("bloom_wide");
-    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, id("fxaa_result"), EXTRACT, NEAR, WIDE);
+    private static final Identifier EXTRACT = id("bloom_extract"), NEAR = id("bloom_near"), WIDE = id("bloom_wide"),
+            WIDER = id("bloom_wider"), WIDEST = id("bloom_widest");
+    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, id("fxaa_result"), EXTRACT, NEAR, WIDE,
+            WIDER, WIDEST);
     private static boolean marking, terrainFailure;
     /**
      * Whether chunk meshes get their light quads tagged. Decided by settings alone (supported set-up, no shader pack)
@@ -38,7 +40,7 @@ public final class BloomPass {
     private static boolean transparencyLogged;
     private static GpuFormat format;
     private PostChain chain;
-    private TextureTarget extract, near, wide;
+    private TextureTarget extract, near, wide, wider, widest;
     private boolean failed;
     private boolean announced;
 
@@ -88,7 +90,7 @@ public final class BloomPass {
             chain = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
             if (chain == null) throw new IllegalStateException("Missing bloom post chain");
             var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
-            if (passes.size() != 4 ||
+            if (passes.size() != 6 ||
                     !((PostPassAccessor) passes.getFirst()).presentationTweaks$customUniforms().containsKey("BloomConfig") ||
                     !((PostPassAccessor) passes.getLast()).presentationTweaks$customUniforms().containsKey("BloomConfig"))
                 throw new IllegalStateException("Unexpected bloom post chain");
@@ -104,15 +106,21 @@ public final class BloomPass {
         }
     }
 
+    /** Quarter size for the extract and the near glow, then half of the size before for each wider level. */
     private void prepare(RenderTarget main) {
-        int x = Math.max(1, (main.width + 3) / 4), y = Math.max(1, (main.height + 3) / 4);
-        int wx = Math.max(1, (main.width + 7) / 8), wy = Math.max(1, (main.height + 7) / 8);
-        if (extract == null || extract.width != x || extract.height != y || wide.width != wx || wide.height != wy) {
+        int x = part(main.width, 4), y = part(main.height, 4);
+        if (extract == null || extract.width != x || extract.height != y) {
             releaseTargets();
             extract = new TextureTarget("PT Bloom extract", x, y, GpuFormat.RGBA16_FLOAT, null);
             near = new TextureTarget("PT Bloom near", x, y, GpuFormat.RGBA16_FLOAT, null);
-            wide = new TextureTarget("PT Bloom wide", wx, wy, GpuFormat.RGBA16_FLOAT, null);
+            wide = new TextureTarget("PT Bloom wide", part(main.width, 8), part(main.height, 8), GpuFormat.RGBA16_FLOAT, null);
+            wider = new TextureTarget("PT Bloom wider", part(main.width, 16), part(main.height, 16), GpuFormat.RGBA16_FLOAT, null);
+            widest = new TextureTarget("PT Bloom widest", part(main.width, 32), part(main.height, 32), GpuFormat.RGBA16_FLOAT, null);
         }
+    }
+
+    private static int part(int size, int divisor) {
+        return Math.max(1, (size + divisor - 1) / divisor);
     }
 
     void importTargets(FrameGraphBuilder frame, PostChain.TargetBundle bundle) {
@@ -120,6 +128,8 @@ public final class BloomPass {
         bundle.replace(EXTRACT, frame.importExternal("bloom extract", extract));
         bundle.replace(NEAR, frame.importExternal("bloom near", near));
         bundle.replace(WIDE, frame.importExternal("bloom wide", wide));
+        bundle.replace(WIDER, frame.importExternal("bloom wider", wider));
+        bundle.replace(WIDEST, frame.importExternal("bloom widest", widest));
     }
 
     /** Inverse CAMERA projection for depth reconstruction. Supports both device clip-depth conventions. */
@@ -129,10 +139,11 @@ public final class BloomPass {
         Matrix4f inv = new Matrix4f(camera.projectionMatrix).invert();
         if (!inv.isFinite()) throw new IllegalStateException("Invalid camera projection");
         float[] values = {
+                // brightness (0 to 1; far lights are brighter by up to one stop in step with it), then
+                // FXAA on, depth range, and how wide the glow reaches (0 to 1)
                 BloomSettings.strength(), fxaaLevel == Fxaa.OFF ? 0f : 1f,
                 RenderSystem.getDevice().getDeviceInfo().isZZeroToOne() ? 1f : 0f,
-                // far lights: brighter by up to one stop at the slider's top, in step with the slider
-                BloomSettings.percent() / 100f,
+                BloomSettings.size(),
                 inv.m00(), inv.m10(), inv.m20(), inv.m30(),
                 inv.m01(), inv.m11(), inv.m21(), inv.m31(),
                 inv.m02(), inv.m12(), inv.m22(), inv.m32(),
@@ -155,6 +166,8 @@ public final class BloomPass {
         if (extract != null) extract.destroyBuffers();
         if (near != null) near.destroyBuffers();
         if (wide != null) wide.destroyBuffers();
-        extract = near = wide = null;
+        if (wider != null) wider.destroyBuffers();
+        if (widest != null) widest.destroyBuffers();
+        extract = near = wide = wider = widest = null;
     }
 }
