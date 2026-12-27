@@ -1,0 +1,235 @@
+{
+  "targets": {},
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "presentation-tweaks:post/bloom_extract",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": false
+        },
+        {
+          "sampler_name": "Depth",
+          "target": "minecraft:main",
+          "bilinear": false,
+          "use_depth_buffer": true
+        }
+      ],
+      "output": "presentation-tweaks:bloom_extract",
+      "uniforms": {
+        "BloomConfig": [
+          {
+            "name": "BloomParams",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection0",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection1",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection2",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection3",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "presentation-tweaks:post/bloom_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "presentation-tweaks:bloom_extract",
+          "bilinear": true
+        }
+      ],
+      "output": "presentation-tweaks:bloom_near",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "presentation-tweaks:post/bloom_blur",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "presentation-tweaks:bloom_near",
+          "bilinear": true
+        }
+      ],
+      "output": "presentation-tweaks:bloom_wide",
+      "uniforms": {
+        "BlurConfig": [
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 2.25
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "presentation-tweaks:post/bloom_fxaa",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Vignette",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Near",
+          "target": "presentation-tweaks:bloom_near",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Wide",
+          "target": "presentation-tweaks:bloom_wide",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Depth",
+          "target": "minecraft:main",
+          "bilinear": false,
+          "use_depth_buffer": true
+        }
+      ],
+      "output": "presentation-tweaks:fxaa_result",
+      "uniforms": {
+        "FxaaConfig": [
+          {
+            "name": "SubpixelBlend",
+            "type": "float",
+            "value": 0.5
+          },
+          {
+            "name": "EdgeThreshold",
+            "type": "float",
+            "value": 0.125
+          },
+          {
+            "name": "EdgeThresholdMin",
+            "type": "float",
+            "value": 0.0312
+          }
+        ],
+        "FxaaVignette": [
+          {
+            "name": "VignetteTint",
+            "type": "vec4",
+            "value": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "BloomConfig": [
+          {
+            "name": "BloomParams",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection0",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection1",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection2",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection3",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

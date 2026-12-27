@@ -1,0 +1,125 @@
+# Experimental native bloom for Claude review
+
+Base: Presentation Tweaks main `f32cb9efa35a46198995bfc5a372d471bc9cbb5b`.
+No commits, pushes, releases or Creative-profile changes. This is a review candidate, **off by default**.
+It targets the pinned Sodium 0.9.3-beta.1+mc26.3 / 0.9.4+mc26.4 and Continuity 3.0.1+26.3
+in Vanilla Finest. The real main color target must be RGBA16_FLOAT or RGBA32_FLOAT, normally
+provided by CBBG. Iris shader packs, 8-bit targets, other Sodium builds and older Minecraft
+versions are not enabled by this trial. Existing ordinary FXAA shader and resource chain remain unchanged.
+
+## Usage
+
+Mod Menu -> Presentation Tweaks -> Bloom (experimental), 0–200% in steps of 25%.
+Alternatively set `bloom_strength=1.0` in config/presentation-tweaks.properties before starting.
+Strength zero is off. Start at 0.5 or 1.0. A normal chunk redraw is requested when crossing
+off/on in the menu; changes between nonzero strengths do not rebuild. If initial chunks
+were built before the float render path became active, press F3+A once after joining.
+Rejoin after changing shader packs, CBBG format, or resource packs for the first tests.
+The first bloom frame allocates the small targets and compiles extra pipelines: exclude
+warm-up/rebuild from steady-state measurements.
+
+## Approach
+
+* At the existing Sodium block mesh build, inspect the quad's emissive flag, already set by
+  Continuity on its emitted overlay. The released JAR's flag call was checked. On vanilla
+  emitting blocks only, a small curated sprite allowlist covers torches, lanterns,
+  glowstone, sea lanterns, shroomlight, lit lamps, froglights, end rods and campfire fire.
+  Native sprite masks have a brightness curve to avoid strong glow on their dark pieces.
+  No extra block traversal, model draws, atlas texture lookups, vertex bytes, or per-frame CPU
+  entity/position lists. Two unused high bits of Sodium's existing material byte carry the tag.
+  While the effect is inactive, new meshes are not tagged. Do not widen these exact version
+  gates without checking the material packing and mixin sites again.
+* Dedicated opaque/cutout Sodium shader variants pass the two material bits as a flat varying.
+  RGB stays unchanged. **Experimental:** the float world's otherwise normally nonnegative alpha
+  temporarily carries negative emissive weight (-8 to 0). Only those tagged pixels feed bloom;
+  ordinary lightmap full-bright pixels and white snow do not. This avoids an extra full-size MRT.
+  Variant selection happens at the real pipeline compile call, with fallback to the incoming
+  pipeline for runtime compilation failures. The 26.3 variant selects the actual float format;
+  26.4 uses the actual render subpass. No vanilla shared shader is replaced.
+* The world color/depth are sampled as textures. A 4x4 box extracts only near masked pixels into
+  a quarter-width/quarter-height RGBA16F target, handling odd dimensions. The reconstructed
+  spherical source distance is based on the camera projection inverse and device clip-depth
+  convention. Full bloom until 56 blocks, smooth exchange with distant bokeh to 72 blocks
+  (50/50 at 64).
+* Two 4-tap bilinear blur passes: quarter-resolution and eighth-resolution. Three small
+  targets total; 2.59 MB at 1920x1200 (exactly 2,592,000 bytes), 9.33 MB at 3840x2160
+  (9,331,200 bytes), not counting driver alignment or existing buffers. No extra full-size
+  scene copy. RGB values and glow stay float until presentation.
+* Distance bokeh is a one-pixel cross, reusing the normal FXAA cardinal taps and reading
+  depth only for marked source pixels. The sharp world uses the standard AA algorithm;
+  the glow is combined in that same resolve before vignette, dithering and the HUD.
+  If FXAA is off, the bloom resolve skips AA but still performs the existing single 8-bit
+  presentation/dither step. CBBG's 26.3 final-step hook and 26.4 Hiveko fork are expected to
+  skip a second dither as with the existing FXAA output. No actual GPU verification of this.
+* Each low-res target is recreated only when needed. A failing post effect is disabled
+  until retry/settings/reload, without permanently disabling ordinary FXAA. Terrain source
+  changes are guarded by a unique define so unrelated shaders compile unchanged.
+
+## Validation done
+
+* Checked the **actual pinned** Sodium and Continuity JAR SHA-512 digests against the source packs;
+  audited `MaterialParameters.pack`, `CompactChunkVertex.packLightAndData`, the
+  `BlockRenderer.bufferQuad -> Material.bits()` expression and the render-time
+  `RenderSystem.getCompiledPipeline` invocation in both Sodium builds. Continuity's
+  real emitted overlay invokes `QuadEmitter.emissive(true)`.
+* Full source-set javac compilation with JDK 25 against Minecraft 26.3, 26.4, and 26.4.1
+  game archives, loader, optional compile libraries and the pinned Sodium JARs. This is not
+  Loom/Gradle CI, an injected-mixin runtime test, or a built/released JAR.
+* Minecraft's actual 26.3 and 26.4.1 GLSL compilers: 44 shader stages per version
+  (88 total), both depth conventions, original FXAA, bloom extraction/blur/resolve,
+  tagged and untagged terrain with fog/cutout switches, and the existing Sky Fade
+  transformation applied in both orders. Stages compiled individually, not a live pipeline draw.
+* Game's PostChainConfig JSON codec accepted all four passes and five declared external targets.
+* Offscreen software OpenGL (Mesa llvmpipe), actual post shader bodies with synthetic float color
+  and depth: bright unmarked white patch stays unchanged, near marked light produces a broad halo,
+  far marked light spreads one pixel (no diagonal/two-pixel spread), odd-sized buffer's last texel
+  contributes, strength increases output, final alpha marker is removed. No hardware timings.
+  Test inputs are synthetic, not a Minecraft screenshot.
+
+## Remaining correctness risks — review before enabling widely
+
+1. **Alpha transport is the big experiment.** Negative alpha must survive the actual CBBG world
+   path and later opaque draws must overwrite it. Water, glass, OIT, entities, clouds, particles,
+   overlays, screenshot/presentation, and other mods may clamp, replace or consume alpha. RGB may
+   then be affected or the marker can disappear. The prototype deliberately tags only opaque /
+   cutout terrain, is off by default, restores marked alpha on successful resolve, and is not
+   proposed as production-ready. A failure during resolve can leave a marker in that single
+   failed frame; the following frames are untagged. Test all paths. If alpha semantics fail,
+   use a proper dedicated low-overhead emissive attachment rather than accepting artifacts.
+2. The post pass reads final world depth. Translucent depth can represent foreground glass/water
+   rather than the emitting surface, changing the near/far split; test the transition through glass.
+   Bloom visibility follows existing geometry and mipmapping; if a tiny light vanishes from the
+   atlas mip, this cannot recover it. The bokeh does not boost source material independently.
+3. No glow for translucent terrain, fluids/lava's separate mesher, entities/ETF, particles,
+   emissive items, or separate LOD renderers in this version. No colored cave fog in this patch.
+   Continuity emissive cutout overlays are the primary supported sources. The vanilla list is
+   deliberately limited. Resource packs may change native sprite artwork.
+4. Actual MixinExtras local capture/injection, game pipeline format binding, resource reload,
+   shader switch, world switch, resize, CBBG bypass, screenshot, and FXAA Off need live testing.
+   No older-version port or fullpack runtime test. English/Hungarian strings only; other languages
+   use English fallback. Do not release until these controls pass.
+
+## Acceptance and test plan
+
+On a copy of the Creative or Standard profile, keep the same renderer/pack, CBBG float, ordinary
+FXAA setting, camera/FOV/time/weather/distance and resolution across A/Bs. Use a dark cave with
+torches and soul lanterns, Continuity glowing ores, bright white ordinary blocks, lights behind
+opaque walls, lights behind glass/water, a nearby light at 32 blocks, and lights at 56, 64, 72,
+100 and 200 blocks. Travel across the transition, reload packs, resize, change dimensions,
+switch Iris shaders on/off, and test with FXAA off. Confirm the log reports RGBA16_FLOAT.
+Test an otherwise unmodified frame with bloom off, vs on with **no** emitting pixels,
+and scenes with many emissive pixels. Compare repeated warmed GPU frame-time and p95/p99;
+also compare chunk build costs separately, and do not include recording in benchmarks.
+
+Targets specified by Hiveko:
+* M5 MacBook at normal playing resolution: total added GPU frame time <1 ms.
+* Lenovo IdeaPad Slim 5 13ARP10, Ryzen 5 7535HS / Radeon 660M, 1920x1200: <1 ms; full
+  Vanilla Finest performance baseline also important.
+* RTX 5090 at 3840x2160: <1 ms.
+* RTX 5070 at 1440p is only a suggested comparison, not owned hardware.
+
+These are unverified targets, not performance results. Measure entire added workload,
+including opaque tagging/varying, source extraction, blur, bokeh and final composition.
+If bandwidth on the 660M is limiting, evaluate an alpha-gather early-out in the extractor
+and a lower wide-blur resolution with visual parity; don't reduce visible near range
+or introduce a world scan to make the numbers look good.

@@ -1,0 +1,57 @@
+package io.github.hiveko.presentationtweaks.mixin.bloom;
+
+import com.llamalad7.mixinextras.sugar.Local;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
+import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Set;
+
+/** Piggyback on the existing chunk mesh build. Continuity marks its exact overlay quads emissive(true).
+ * Bits 6/7 of the compact 20-byte vertex material byte are unused in the two pinned Sodium builds.
+ * Only tag while an eligible world is rendering. No extra vertex fields, texture lookup or world traversal. */
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
+public abstract class BloomQuadMixin {
+    @Unique private boolean pt$emittingBlock;
+    @Unique private boolean pt$tagBlock;
+    @Unique private static final Set<String> pt$nativeSprites = Set.of(
+            "block/torch", "block/soul_torch", "block/redstone_torch", "block/copper_torch",
+            "block/lantern", "block/soul_lantern", "block/copper_lantern", "block/exposed_copper_lantern",
+            "block/weathered_copper_lantern", "block/oxidized_copper_lantern",
+            "block/glowstone", "block/sea_lantern", "block/shroomlight", "block/redstone_lamp_on",
+            "block/ochre_froglight_side", "block/ochre_froglight_top",
+            "block/verdant_froglight_side", "block/verdant_froglight_top",
+            "block/pearlescent_froglight_side", "block/pearlescent_froglight_top",
+            "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire");
+
+    @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
+    private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
+        pt$tagBlock = BloomPass.meshTagging();
+        pt$emittingBlock = pt$tagBlock && state.getLightEmission() > 0;
+    }
+
+    @ModifyExpressionValue(method = "bufferQuad", at = @At(value = "INVOKE",
+            target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;bits()I"), require = 1)
+    private int pt$markEmission(int bits, @Local(argsOnly = true) MutableQuadViewImpl quad,
+                               @Local(argsOnly = true) Material material, @Local TextureAtlasSprite sprite) {
+        if (pt$tagBlock && !material.isTranslucent()) {
+            if (quad.emissive()) bits |= 0x80;
+            else if (pt$emittingBlock && sprite != null) {
+                Identifier name = sprite.contents().name();
+                if (name.getNamespace().equals("minecraft") && pt$nativeSprites.contains(name.getPath())) bits |= 0x40;
+            }
+        }
+        return bits;
+    }
+}

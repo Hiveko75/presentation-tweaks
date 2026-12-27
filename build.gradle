@@ -38,6 +38,7 @@ dependencies {
     compileOnly(v.modmenu) { transitive = false }
     // Distant Horizons' API, only to compile the sky fade's fog hook. Sodium and Voxy are hooked by name.
     if (v.distanthorizons) compileOnly(v.distanthorizons) { transitive = false }
+    if (v.sodium_bloom) compileOnly(v.sodium_bloom) { transitive = false }
 }
 
 processResources {

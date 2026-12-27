@@ -38,7 +38,7 @@ public final class FxaaCompat {
     /** After the world is drawn and before the HUD. */
     public static void afterWorld(GameRenderer renderer) {
         int level = Fxaa.levelToDraw();
-        if (level == Fxaa.OFF) {
+        if (level == Fxaa.OFF && !EFFECT.bloomActive()) {
             EFFECT.releaseResources();
             return;
         }

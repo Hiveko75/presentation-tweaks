@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import io.github.hiveko.presentationtweaks.fire.TightFire;
+import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
@@ -50,7 +51,7 @@ public final class Tweaks {
 
     /** All switches, in the order they are shown on the settings screen. */
     public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
-            TIGHT_FIRE, SKY_FADE, FXAA);
+            TIGHT_FIRE, SKY_FADE, FXAA, BloomSettings.KEY);
 
     /** Everything the settings file holds, in the order it is written: the switches, then the sky fade's settings. */
     public static final List<String> FILE_KEYS = Stream.concat(KEYS.stream(), SkyFadeConfig.KEYS.stream()).toList();
@@ -132,6 +133,7 @@ public final class Tweaks {
      * to this mod's own file, so the other file is asked only once per switch.
      */
     public static String defaultValue(String key) {
+        if (BloomSettings.KEY.equals(key)) return "0";
         if (FXAA.equals(key)) return Fxaa.VALUES.get(Fxaa.HIGH);
         if (SkyFadeConfig.KEYS.contains(key)) return SkyFadeConfig.defaultValue(key);
         if (FROM_CONVENIENCE_TWEAKS.contains(key)) {
@@ -148,6 +150,9 @@ public final class Tweaks {
     public static Component unavailable(String key) {
         String other = Overlaps.installedName(key);
         if (other != null) return Component.translatable("presentation-tweaks.unavailable.other_mod", other);
+        if (BloomSettings.KEY.equals(key) && (!BloomSettings.available() || Overlaps.installed(Overlaps.FXAA) != null)) {
+            return Component.translatable("presentation-tweaks.option.bloom_strength.unavailable");
+        }
         if (FXAA.equals(key) && !FxaaCompat.AVAILABLE) {
             return Component.translatable("presentation-tweaks.unavailable.version");
         }
@@ -186,6 +191,7 @@ public final class Tweaks {
         skyFade = read(SKY_FADE);
         SkyFadeConfig.read();
         fxaaLevel = readFxaa();
+        BloomSettings.reload();
         loaded = true;
     }
 

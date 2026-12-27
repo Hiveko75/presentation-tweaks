@@ -43,6 +43,7 @@ final class FxaaPostEffect {
 
     private final CrossFrameResourcePool resourcePool = new CrossFrameResourcePool(3);
     private final ResolvedScene result = new ResolvedScene();
+    private final BloomPass bloom = new BloomPass();
     private final FxaaVignette vignette = new FxaaVignette();
     private boolean disabledAfterFailure;
     private boolean announced;
@@ -51,9 +52,13 @@ final class FxaaPostEffect {
     void retry() {
         disabledAfterFailure = false;
         warnedAboutReplacedEffect = false;
+        bloom.retry();
     }
 
+    boolean bloomActive() { return bloom.active(); }
+
     void releaseResources() {
+        bloom.release();
         result.close();
         resourcePool.clear();
     }
@@ -62,6 +67,7 @@ final class FxaaPostEffect {
     void beginFrame() {
         result.restore();
         vignette.beginFrame();
+        if (!disabledAfterFailure) bloom.beginFrame();
     }
 
     boolean resultShown() {
@@ -77,21 +83,24 @@ final class FxaaPostEffect {
     }
 
     void apply(GameRenderer gameRenderer, int level) {
-        if (disabledAfterFailure) return;
+        if (disabledAfterFailure) { bloom.finish(); return; }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             // No world: the result picture is not needed until the next one is entered.
             result.close();
+            bloom.release();
             return;
         }
         if (!FxaaGame.worldDrawn(gameRenderer)) {
             // A world exists but this frame does not draw it (loading); there is no scene to smooth.
+            bloom.finish();
             return;
         }
         RenderTarget mainTarget = FxaaGame.mainTarget(gameRenderer);
         boolean drawn = false;
+        boolean withBloom = bloom.active();
         try {
-            PostChain postChain = minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS);
+            PostChain postChain = withBloom ? bloom.chain() : minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS);
             if (postChain == null) {
                 throw new IllegalStateException("Shader unavailable: " + FXAA_EFFECT);
             }
@@ -100,6 +109,7 @@ final class FxaaPostEffect {
                 LOGGER.info("FXAA runs through the game's post chain");
             }
             FxaaUniforms.update(postChain, Fxaa.SUBPIXEL, Fxaa.edgeThreshold(level), Fxaa.minContrast(level));
+            if (withBloom) bloom.configure(gameRenderer, level);
             vignette.prepare(postChain, gameRenderer);
             RenderTarget resultTarget = result.prepare(mainTarget);
             FrameGraphBuilder frame = new FrameGraphBuilder();
@@ -108,6 +118,7 @@ final class FxaaPostEffect {
             ResourceHandle<RenderTarget> resultBefore =
                     frame.importExternal("presentation-tweaks fxaa result", resultTarget);
             targets.replace(RESULT_TARGET, resultBefore);
+            if (withBloom) bloom.importTargets(frame, targets);
             postChain.addToFrame(frame, mainTarget.width, mainTarget.height, targets);
             // A pass that writes a target gives it a new handle. The same handle means the post effect in use
             // does not write the result (a resource pack replaces fxaa.json): then the main picture is left as
@@ -123,12 +134,14 @@ final class FxaaPostEffect {
                         + " pack?); the main picture stays as that effect leaves it", RESULT_TARGET);
             }
         } catch (RuntimeException exception) {
-            disabledAfterFailure = true;
+            if (withBloom) bloom.fail(exception);
+            else disabledAfterFailure = true;
             result.close();
             resourcePool.clear();
-            LOGGER.error("FXAA switched off after a rendering failure; it is tried again when the setting"
+            if (!withBloom) LOGGER.error("FXAA switched off after a rendering failure; it is tried again when the setting"
                     + " changes or the resources are loaded again", exception);
         } finally {
+            bloom.finish();
             vignette.finish(drawn);
             resourcePool.endFrame();
         }

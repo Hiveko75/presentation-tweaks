@@ -1,0 +1,141 @@
+package io.github.hiveko.presentationtweaks.fxaa;
+
+import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
+import io.github.hiveko.presentationtweaks.mixin.fxaa.PostChainAccessor;
+import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.PostChain;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Set;
+
+/** Render-thread only. Uses CBBG's float alpha as an opt-in experimental mask. No full-size auxiliary target.
+ * The sharp scene is not changed on the terrain pass; the existing FXAA presentation target consumes the mask.
+ */
+public final class BloomPass {
+    private static final Logger LOG = LoggerFactory.getLogger("Presentation Tweaks / Bloom");
+    private static final Identifier CHAIN = id("bloom_fxaa");
+    private static final Identifier EXTRACT = id("bloom_extract"), NEAR = id("bloom_near"), WIDE = id("bloom_wide");
+    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, id("fxaa_result"), EXTRACT, NEAR, WIDE);
+    private static boolean marking, terrainFailure;
+    private static volatile boolean meshTagging;
+    private static GpuFormat format;
+    private PostChain chain;
+    private TextureTarget extract, near, wide;
+    private boolean failed;
+    private boolean announced;
+
+    private static Identifier id(String path) { return Identifier.fromNamespaceAndPath("presentation-tweaks", path); }
+    public static boolean marking() { return marking; }
+    public static boolean meshTagging() { return meshTagging && BloomSettings.strength() > 0f; }
+    public static GpuFormat format() { return format; }
+    public static void terrainFailed(RuntimeException error) {
+        marking = false;
+        meshTagging = false;
+        if (!terrainFailure) LOG.error("Bloom terrain pipeline failed; original Sodium pipeline restored", error);
+        terrainFailure = true;
+    }
+
+    void retry() { failed = false; terrainFailure = false; announced = false; }
+    boolean active() { return chain != null; }
+    PostChain chain() { return chain; }
+
+    /** After FXAA has returned the main target's own texture, before any terrain draw. */
+    void beginFrame() {
+        marking = false;
+        chain = null;
+        if (failed || terrainFailure || !BloomSettings.available() || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) {
+            meshTagging = false;
+            releaseTargets();
+            return;
+        }
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.gameRenderer == null) { meshTagging = false; releaseTargets(); return; }
+        if (!mc.gameRenderer.gameRenderState().requestedPostEffects.isEmpty()) { meshTagging = false; releaseTargets(); return; }
+        var main = FxaaGame.mainTarget(mc.gameRenderer);
+        if (!main.hasDepth() || main.getColorTexture() == null) { meshTagging = false; releaseTargets(); return; }
+        format = main.getColorTexture().getFormat();
+        if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) { meshTagging = false; releaseTargets(); return; }
+        try {
+            chain = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
+            if (chain == null) throw new IllegalStateException("Missing bloom post chain");
+            var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
+            if (passes.size() != 4 ||
+                    !((PostPassAccessor) passes.getFirst()).presentationTweaks$customUniforms().containsKey("BloomConfig") ||
+                    !((PostPassAccessor) passes.getLast()).presentationTweaks$customUniforms().containsKey("BloomConfig"))
+                throw new IllegalStateException("Unexpected bloom post chain");
+            prepare(main);
+            meshTagging = true;
+            marking = true;
+            if (!announced) {
+                announced = true;
+                LOG.info("Experimental bloom active: {}, world {}x{}, near buffer {}x{}; strength {}",
+                        format, main.width, main.height, extract.width, extract.height, BloomSettings.strength());
+            }
+        } catch (RuntimeException error) {
+            fail(error);
+        }
+    }
+
+    private void prepare(RenderTarget main) {
+        int x = Math.max(1, (main.width + 3) / 4), y = Math.max(1, (main.height + 3) / 4);
+        int wx = Math.max(1, (main.width + 7) / 8), wy = Math.max(1, (main.height + 7) / 8);
+        if (extract == null || extract.width != x || extract.height != y || wide.width != wx || wide.height != wy) {
+            releaseTargets();
+            extract = new TextureTarget("PT Bloom extract", x, y, GpuFormat.RGBA16_FLOAT, null);
+            near = new TextureTarget("PT Bloom near", x, y, GpuFormat.RGBA16_FLOAT, null);
+            wide = new TextureTarget("PT Bloom wide", wx, wy, GpuFormat.RGBA16_FLOAT, null);
+        }
+    }
+
+    void importTargets(FrameGraphBuilder frame, PostChain.TargetBundle bundle) {
+        if (!active()) return;
+        bundle.replace(EXTRACT, frame.importExternal("bloom extract", extract));
+        bundle.replace(NEAR, frame.importExternal("bloom near", near));
+        bundle.replace(WIDE, frame.importExternal("bloom wide", wide));
+    }
+
+    /** Inverse CAMERA projection for depth reconstruction. Supports both device clip-depth conventions. */
+    void configure(GameRenderer renderer, int fxaaLevel) {
+        var camera = renderer.gameRenderState().levelRenderState.cameraRenderState;
+        if (camera == null || camera.projectionMatrix == null) throw new IllegalStateException("No camera projection");
+        Matrix4f inv = new Matrix4f(camera.projectionMatrix).invert();
+        if (!inv.isFinite()) throw new IllegalStateException("Invalid camera projection");
+        float[] values = {
+                BloomSettings.strength(), fxaaLevel == Fxaa.OFF ? 0f : 1f,
+                RenderSystem.getDevice().getDeviceInfo().isZZeroToOne() ? 1f : 0f, 0f,
+                inv.m00(), inv.m10(), inv.m20(), inv.m30(),
+                inv.m01(), inv.m11(), inv.m21(), inv.m31(),
+                inv.m02(), inv.m12(), inv.m22(), inv.m32(),
+                inv.m03(), inv.m13(), inv.m23(), inv.m33()
+        };
+        for (var pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
+            FxaaUniforms.write(((PostPassAccessor) pass).presentationTweaks$customUniforms(), "BloomConfig", values);
+        }
+    }
+
+    void finish() { marking = false; chain = null; }
+    void fail(RuntimeException error) {
+        LOG.error("Bloom disabled until setting changes or resources reload; ordinary FXAA remains available", error);
+        failed = true;
+        meshTagging = false;
+        finish();
+        releaseTargets();
+    }
+    void release() { meshTagging = false; finish(); releaseTargets(); }
+    private void releaseTargets() {
+        if (extract != null) extract.destroyBuffers();
+        if (near != null) near.destroyBuffers();
+        if (wide != null) wide.destroyBuffers();
+        extract = near = wide = null;
+    }
+}

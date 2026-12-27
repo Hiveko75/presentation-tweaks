@@ -3,6 +3,8 @@ package io.github.hiveko.presentationtweaks.screen;
 import java.util.List;
 
 import io.github.hiveko.presentationtweaks.Tweaks;
+import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
+import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeScreen;
@@ -58,7 +60,14 @@ public class TweaksScreen extends OptionsSubScreen {
         Component why = Tweaks.unavailable(key);
         Button button = Button.builder(label(key), b -> {
             // anti-aliasing steps through its three values; every other button is a switch
-            if (Tweaks.FXAA.equals(key)) Tweaks.cycleFxaa();
+            if (BloomSettings.KEY.equals(key)) {
+                boolean before = BloomSettings.strength() > 0;
+                BloomSettings.cycle();
+                FxaaCompat.retry();
+                Minecraft mc = Minecraft.getInstance();
+                if (before != (BloomSettings.strength() > 0) && mc.level != null) io.github.hiveko.presentationtweaks.fire.FireCompat.redrawWorld(mc);
+            }
+            else if (Tweaks.FXAA.equals(key)) Tweaks.cycleFxaa();
             else Tweaks.set(key, !Tweaks.isOn(key));
             b.setMessage(label(key));
             changed.run();
@@ -69,6 +78,10 @@ public class TweaksScreen extends OptionsSubScreen {
 
     private static Component label(String key) {
         Component name = Component.translatable("presentation-tweaks.option." + key);
+        if (BloomSettings.KEY.equals(key)) {
+            int pct = Math.round(BloomSettings.strength() * 100);
+            return CommonComponents.optionNameValue(name, pct == 0 ? CommonComponents.OPTION_OFF : Component.literal(pct + "%"));
+        }
         if (Tweaks.FXAA.equals(key)) {
             int level = Tweaks.fxaaLevel();
             Component shown = level == Fxaa.OFF ? CommonComponents.OPTION_OFF

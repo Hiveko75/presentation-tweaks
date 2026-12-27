@@ -48,5 +48,8 @@
   "presentation-tweaks.sky_fade.tooltip.clouds_improved_fog": "Bekapcsolt Javított átlátszóság mellett a játék maga is mutatja a felhőket a halványításban, ilyenkor ez a beállítás nem változtat semmin.",
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Sima",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Mintás",
-  "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Sima: a halványuló táj mögötti felhők belekeverednek a halványításba, ahogy a Minecraft 26.4 csinálja. Ehhez a játék felhőit még egyszer kirajzolja, és a mintára vált, amíg más mod rajzolja a felhőket. Mintás: a táj pixeleinek egy része kimarad, így a felhők közöttük látszanak."
+  "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Sima: a halványuló táj mögötti felhők belekeverednek a halványításba, ahogy a Minecraft 26.4 csinálja. Ehhez a játék felhőit még egyszer kirajzolja, és a mintára vált, amíg más mod rajzolja a felhőket. Mintás: a táj pixeleinek egy része kimarad, így a felhők közöttük látszanak.",
+  "presentation-tweaks.option.bloom_strength": "Ragyogás (kísérleti)",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Közeli emisszív felületek ragyogása és távoli fényudvarok. CBBG lebegőpontos képpuffer, támogatott Sodium és Continuity szükséges. Iris shadercsomag mellett kikapcsol.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "A tesztelt Sodium, Continuity és CBBG összeállítás szükséges."
 }

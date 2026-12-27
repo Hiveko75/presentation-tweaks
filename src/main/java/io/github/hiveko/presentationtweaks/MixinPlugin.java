@@ -26,6 +26,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.contains(".mixin.bloom.")) return io.github.hiveko.presentationtweaks.bloom.BloomSettings.available() && Overlaps.installed(Overlaps.FXAA) == null;
         if (mixinClassName.contains(".mixin.trims.")) return Overlaps.installed(Overlaps.GLOWING_TRIMS) == null;
         if (mixinClassName.endsWith(".SodiumFireOffsetMixin") && !FabricLoader.getInstance().isModLoaded("sodium")) {
             return false;
