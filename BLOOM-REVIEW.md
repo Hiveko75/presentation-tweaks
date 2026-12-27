@@ -147,6 +147,13 @@ as a release, not tried in the game.
    `push(vertices, material)`, which does the same without the bit). `block/lava_still` joins the sprite list for the
    lava cauldron, whose lava is part of a block model.
 
+4. **Slider and a stronger top** (Hiveko: "a stronger bloom, and a slider instead of a switch", from off to one and
+   a half times the old top, called 100%). The button that stepped from 25% to 200% is a slider from Off to 100% on
+   the settings screen. The file holds the percent (`bloom_strength=0` to `100`); 100% is a strength of 3 in the
+   resolve shader, where the old 200% was 2. A value left by the first test build (0.25 to 2) now reads as at most
+   2%. The value is used while the slider moves and written when the screen closes, or when another switch on the
+   screen is clicked. The shaders are unchanged, so the far halo grows by the same factor.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

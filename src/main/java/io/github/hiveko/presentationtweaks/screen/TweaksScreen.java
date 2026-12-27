@@ -9,6 +9,7 @@ import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -21,7 +22,7 @@ import net.minecraft.network.chat.MutableComponent;
 /**
  * The settings screen, built on the game's own options screen (the one Video Settings uses): a title, one wide
  * button per switch in a list that scrolls when the window is short, and Done. Each button's tooltip says what the
- * switch does. The sky fade shares its row with a button that opens its own settings. The anti-aliasing button steps through Off, Medium and High. A button that names what its
+ * switch does. The sky fade shares its row with a button that opens its own settings. The anti-aliasing button steps through Off, Medium and High, and the bloom has a slider. A button that names what its
  * tweak takes away shows OFF while the tweak is on ({@link Tweaks#SHOWN_INVERTED}). A change is written to the
  * settings file and used at once. A switch whose tweak cannot work here is greyed out with the reason
  * ({@link Tweaks#unavailable}). Opened from Mod Menu's Configure button ({@link ModMenuEntry}). Only the game's
@@ -43,7 +44,9 @@ public class TweaksScreen extends OptionsSubScreen {
     protected void addOptions() {
         // one button per row: a row of the game's list holds up to two widgets, and a single wide one fills it
         for (String key : Tweaks.KEYS) {
-            list.addSmall(Tweaks.SKY_FADE.equals(key) ? skyFadeRow() : List.<AbstractWidget>of(button(key, BUTTON_WIDTH, () -> {})));
+            list.addSmall(Tweaks.SKY_FADE.equals(key) ? skyFadeRow()
+                    : BloomSettings.KEY.equals(key) ? List.<AbstractWidget>of(new BloomSlider(BUTTON_WIDTH))
+                    : List.<AbstractWidget>of(button(key, BUTTON_WIDTH, () -> {})));
         }
     }
 
@@ -56,18 +59,50 @@ public class TweaksScreen extends OptionsSubScreen {
         return List.of(button(Tweaks.SKY_FADE, HALF_WIDTH, update), settings);
     }
 
+    /**
+     * The bloom's strength, from Off to 100%. The value is used while the slider is dragged and written to the
+     * settings file when the screen closes ({@link #removed}). Crossing between Off and on redraws the world, because
+     * the lights are marked when a chunk is built.
+     */
+    private static class BloomSlider extends AbstractSliderButton {
+        BloomSlider(int width) {
+            super(0, 0, width, 20, label(BloomSettings.KEY), BloomSettings.percent() / 100.0);
+            Component why = Tweaks.unavailable(BloomSettings.KEY);
+            setTooltip(Tooltip.create(tooltip(BloomSettings.KEY, why)));
+            active = why == null;
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(label(BloomSettings.KEY));
+        }
+
+        @Override
+        protected void applyValue() {
+            int before = BloomSettings.percent();
+            int now = (int) Math.round(value * 100);
+            if (now == before) return;
+            BloomSettings.set(now);
+            if ((before > 0) != (now > 0)) {
+                // a pass that failed earlier is tried again when the bloom is switched on
+                FxaaCompat.retry();
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) io.github.hiveko.presentationtweaks.fire.FireCompat.redrawWorld(mc);
+            }
+        }
+    }
+
+    @Override
+    public void removed() {
+        BloomSettings.save();
+        super.removed();
+    }
+
     private static Button button(String key, int width, Runnable changed) {
         Component why = Tweaks.unavailable(key);
         Button button = Button.builder(label(key), b -> {
             // anti-aliasing steps through its three values; every other button is a switch
-            if (BloomSettings.KEY.equals(key)) {
-                boolean before = BloomSettings.strength() > 0;
-                BloomSettings.cycle();
-                FxaaCompat.retry();
-                Minecraft mc = Minecraft.getInstance();
-                if (before != (BloomSettings.strength() > 0) && mc.level != null) io.github.hiveko.presentationtweaks.fire.FireCompat.redrawWorld(mc);
-            }
-            else if (Tweaks.FXAA.equals(key)) Tweaks.cycleFxaa();
+            if (Tweaks.FXAA.equals(key)) Tweaks.cycleFxaa();
             else Tweaks.set(key, !Tweaks.isOn(key));
             b.setMessage(label(key));
             changed.run();
@@ -79,7 +114,7 @@ public class TweaksScreen extends OptionsSubScreen {
     private static Component label(String key) {
         Component name = Component.translatable("presentation-tweaks.option." + key);
         if (BloomSettings.KEY.equals(key)) {
-            int pct = Math.round(BloomSettings.strength() * 100);
+            int pct = BloomSettings.percent();
             return CommonComponents.optionNameValue(name, pct == 0 ? CommonComponents.OPTION_OFF : Component.literal(pct + "%"));
         }
         if (Tweaks.FXAA.equals(key)) {
