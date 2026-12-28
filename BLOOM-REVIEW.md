@@ -305,6 +305,12 @@ as a release, not tried in the game.
     26.4.1): of 768 texels 288 get the full weight (the cracks), 390 a part of it (the crust, about half on
     average) and 90 none.
 
+18. **Sea pickle** (Hiveko, 28 December: "add see pickle as well"). `block/sea_pickle` is on the list. Only a sea
+    pickle in water gives light (`SeaPickleBlock.isDead` is "not waterlogged"; the dry one is another state and
+    model), and the list counts only blocks that give light, so the dry one does not glow. Measured on the game's
+    texture and its four underwater models (same in 26.3 and 26.4.1): the 12 tip texels get the full weight, the
+    rest of the pickle a little under half on average.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
