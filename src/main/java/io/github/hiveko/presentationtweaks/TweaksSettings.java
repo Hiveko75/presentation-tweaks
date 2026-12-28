@@ -4,8 +4,10 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Properties;
 
@@ -51,6 +53,12 @@ public final class TweaksSettings {
     public static synchronized boolean set(String key, String value) {
         Properties p = load();
         p.setProperty(key, value == null ? "" : value);
+        if (unreadable) {
+            // The file is there but could not be read. Writing now would replace all of it with this one line, so
+            // the value is used from memory only.
+            LOGGER.warn("{} was left as it is, because it could not be read; {} is kept for this session only", file(), key);
+            return false;
+        }
         return write(p);
     }
 
@@ -107,7 +115,9 @@ public final class TweaksSettings {
         Path file = file();
         try {
             Files.createDirectories(file.getParent());
-            try (BufferedWriter w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            // Written beside the file and moved over it, so a write that stops half way leaves the old file whole.
+            Path fresh = file.resolveSibling(file.getFileName() + ".tmp");
+            try (BufferedWriter w = Files.newBufferedWriter(fresh, StandardCharsets.UTF_8)) {
                 w.write("# Presentation Tweaks: true = on, false = off. Read when the game starts.\n");
                 for (String k : Tweaks.FILE_KEYS) {
                     if (p.containsKey(k)) w.write(line(k, p.getProperty(k)));
@@ -116,9 +126,19 @@ public final class TweaksSettings {
                     if (!Tweaks.FILE_KEYS.contains(k)) w.write(line(k, p.getProperty(k)));
                 }
             }
+            try {
+                Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException plain) {
+                Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
+            }
             return true;
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", file, e);
+            try {
+                Files.deleteIfExists(file.resolveSibling(file.getFileName() + ".tmp"));
+            } catch (IOException ignored) {
+                // nothing more to do; the next write replaces it
+            }
             return false;
         }
     }

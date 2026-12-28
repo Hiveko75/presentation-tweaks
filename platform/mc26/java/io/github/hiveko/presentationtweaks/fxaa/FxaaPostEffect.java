@@ -119,12 +119,20 @@ final class FxaaPostEffect {
         // A frame that was marked for bloom and whose bloom pass fails is still smoothed by the ordinary pass, when
         // FXAA is on: the picture then goes through the 8-bit result like every other frame, and no mark outside
         // the ordinary alpha range is left in it. With FXAA off that one frame is shown as it is.
-        if (bloom.active() && pass(gameRenderer, minecraft, level, true)) return;
-        if (level != Fxaa.OFF) pass(gameRenderer, minecraft, level, false);
+        boolean marked = bloom.active();
+        if (marked && pass(gameRenderer, minecraft, level, true, false)) return;
+        if (level != Fxaa.OFF) pass(gameRenderer, minecraft, level, false, false);
+        // FXAA is off and the bloom pass of a marked frame failed: the ordinary chain runs once all the same, with
+        // limits no edge reaches. It smooths nothing; it puts the alpha of the marked pixels right and rounds the
+        // picture, so this frame leaves like every other one.
+        else if (marked) pass(gameRenderer, minecraft, level, false, true);
     }
 
-    /** One try with the bloom chain or with the ordinary one. False when it failed. */
-    private boolean pass(GameRenderer gameRenderer, Minecraft minecraft, int level, boolean withBloom) {
+    /**
+     * One try with the bloom chain or with the ordinary one. False when it failed. {@code roundOnly}: the ordinary
+     * chain with limits that no edge reaches (see apply).
+     */
+    private boolean pass(GameRenderer gameRenderer, Minecraft minecraft, int level, boolean withBloom, boolean roundOnly) {
         RenderTarget mainTarget = FxaaGame.mainTarget(gameRenderer);
         boolean drawn = false;
         boolean shown = false;
@@ -133,11 +141,12 @@ final class FxaaPostEffect {
             if (postChain == null) {
                 throw new IllegalStateException("Shader unavailable: " + FXAA_EFFECT);
             }
-            if (!announced) {
+            if (!announced && !roundOnly) {
                 announced = true;
                 LOGGER.info("FXAA runs through the game's post chain");
             }
-            FxaaUniforms.update(postChain, Fxaa.SUBPIXEL, Fxaa.edgeThreshold(level), Fxaa.minContrast(level));
+            if (roundOnly) FxaaUniforms.update(postChain, 0f, 1.0e9f, 1.0e9f);
+            else FxaaUniforms.update(postChain, Fxaa.SUBPIXEL, Fxaa.edgeThreshold(level), Fxaa.minContrast(level));
             if (withBloom) bloom.configure(gameRenderer, level);
             vignette.prepare(postChain, gameRenderer);
             RenderTarget resultTarget = result.prepare(mainTarget);
@@ -160,7 +169,8 @@ final class FxaaPostEffect {
             drawn = true;
             if (wroteResult) {
                 result.showOn(mainTarget);
-                shown = true;
+                // asked, not assumed: showOn leaves quietly when it has no picture to show
+                shown = result.shown();
             } else if (!warnedAboutReplacedEffect) {
                 warnedAboutReplacedEffect = true;
                 LOGGER.warn("The FXAA post effect in use does not write {} (is fxaa.json replaced by a resource"
@@ -179,7 +189,8 @@ final class FxaaPostEffect {
             vignette.finish(shown);
             resourcePool.endFrame();
         }
-        return drawn;
+        // A bloom pass counts only when its result is the picture now; otherwise the ordinary pass takes the frame.
+        return withBloom ? shown : drawn;
     }
 
     /** The two targets the FXAA post chain uses: the main picture (read) and the FXAA result (written). */

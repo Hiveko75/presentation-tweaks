@@ -32,7 +32,7 @@ public abstract class BloomSpriteContentsMixin implements BloomSprites.Info {
         presentationTweaks$scanned = true;
         try {
             if (transparency != null && transparency.hasTranslucent() && originalImage != null)
-                presentationTweaks$nearlyOpaque = BloomSprites.nearlyOpaque(originalImage.getPixels());
+                presentationTweaks$nearlyOpaque = BloomSprites.nearlyOpaque(originalImage.getPixelsABGR());
         } catch (RuntimeException unreadable) {
             presentationTweaks$nearlyOpaque = false;
         }

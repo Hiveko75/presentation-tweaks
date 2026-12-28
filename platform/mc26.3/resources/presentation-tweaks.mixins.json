@@ -20,6 +20,7 @@
     "fxaa.FxaaPreloadMixin",
     "fxaa.FxaaReloadMixin",
     "fxaa.FxaaRenderTargetMixin",
+    "fxaa.FxaaShaderRecoveryMixin",
     "fxaa.PostChainAccessor",
     "fxaa.PostPassAccessor",
     "fxaa.RenderTargetAccessor",

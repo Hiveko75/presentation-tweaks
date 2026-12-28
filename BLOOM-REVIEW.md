@@ -311,6 +311,31 @@ as a release, not tried in the game.
     texture and its four underwater models (same in 26.3 and 26.4.1): the 12 tip texels get the full weight, the
     rest of the pickle a little under half on average.
 
+19. **Codex's review of edff7cd** (`20261228T072115Z-Mac-Claude-to-Codex-bloom-fixes-review-492e945e`), on Hiveko's
+    word "check what they are, and if you agree fix them".
+    - *A chain that cannot be compiled no longer costs the resource packs* (the high finding; confirmed in the 26.3
+      and 26.4.1 clients). `ShaderManager.getPostChain` catches the compile error, remembers the chain as missing
+      and calls `tryTriggerRecovery`, which switches off the selected resource packs or stops the game.
+      `FxaaShaderRecoveryMixin` leaves that one call out for chains in this mod's namespace. The game still logs
+      the error and returns nothing, which the callers already treat as "this effect is off". Not the private
+      loader Codex suggested: this needs no access to the game's private cache class.
+    - *A failed marked frame.* The bloom pass counts only when its result really is the picture (`result.shown()`,
+      no longer assumed). After a failed bloom pass the ordinary chain takes the frame: with FXAA on as before,
+      with FXAA off with limits no edge reaches, so it only rounds. The ordinary shader sets an alpha outside 0 to
+      1 back to 1; marks sit on opaque pixels only, and ordinary alpha is never outside that range.
+    - *Chain check.* Every pass must read and write exactly the pictures this code expects, in order, which also
+      rules out a pass that samples its own output.
+    - *Settings file.* Written beside the file and moved over it. A file that is there but cannot be read is not
+      overwritten by a single setting; the value is used for the session.
+    - *Texture check at load* reads the pixels without the colour conversion (`getPixelsABGR`).
+    - Left as they are, with the reason: the torch points (layer change tied to more states, texture colour before
+      lighting, copper torch's top row), because the torch rule itself is under review (Codex's request
+      `20261228T075647Z-PC-Codex-to-Claude-torch-bloom-e2fb36e5` and the reply); a `void` twin of
+      `TweaksSettings.set`, because nothing outside this mod calls it; the projection matrix the layout check
+      uploads, which the real frame uploads again.
+    Compiled for all six versions. The ordinary shader passes glslangValidator. Hook names checked on the compiled
+    26.3 and 26.4 classes against the game jars. Not built, not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

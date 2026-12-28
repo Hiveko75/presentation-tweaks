@@ -13,12 +13,15 @@ import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
+import net.minecraft.client.renderer.PostPass;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -150,6 +153,22 @@ public final class BloomPass {
             var block = ((PostPassAccessor) passes.get(index)).presentationTweaks$customUniforms().get("BloomConfig");
             if (block == null || block.size() < CONFIG_BYTES)
                 throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " has no full BloomConfig");
+        }
+        // Every pass must read and write exactly what this code expects, in this order. That also rules out a pass
+        // that samples the picture it writes, which the layout check below cannot see.
+        Identifier[] writes = {EXTRACT, NEAR, WIDE, WIDER, WIDEST, EXTRACT, RESULT};
+        List<Set<Identifier>> reads = List.of(Set.of(PostChain.MAIN_TARGET_ID), Set.of(EXTRACT), Set.of(NEAR), Set.of(WIDE),
+                Set.of(WIDER), Set.of(NEAR, WIDE, WIDER, WIDEST), Set.of(PostChain.MAIN_TARGET_ID, EXTRACT));
+        for (int index = 0; index < writes.length; index++) {
+            PostPassAccessor pass = (PostPassAccessor) passes.get(index);
+            Set<Identifier> read = new HashSet<>();
+            for (PostPass.Input input : pass.presentationTweaks$inputs()) {
+                if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
+            }
+            Identifier written = pass.presentationTweaks$outputTargetId();
+            if (!writes[index].equals(written) || !read.equals(reads.get(index)))
+                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " reads " + read
+                        + " and writes " + written);
         }
         FrameGraphBuilder frame = new FrameGraphBuilder();
         Map<Identifier, ResourceHandle<RenderTarget>> handles = new HashMap<>();
