@@ -154,4 +154,65 @@ public final class BloomShaderSource {
                     }
                 #endif""");
     }
+
+    // ---- The game's particle shader (core/particle). See BloomParticles.
+
+    private static final String PARTICLE_OUT = "layout(location = 3) out vec4 vertexColor;";
+    private static final String PARTICLE_LIGHT = "vertexColor = Color * sample_lightmap(Sampler2, UV2);";
+    private static final String PARTICLE_IN = "layout(location = 3) in vec4 vertexColor;";
+    private static final String PARTICLE_OUTPUT = "fragColor = calculateFinalColor(color);";
+
+    public static String particleVertex(String source) {
+        if (source == null || !source.contains(PARTICLE_OUT) || !source.contains(PARTICLE_LIGHT)) return source;
+        BloomParticles.reloaded();
+        return source.replace(PARTICLE_OUT, PARTICLE_OUT + """
+
+                #if defined(PT_BLOOM_PARTICLE) && defined(PT_BLOOM_DARK)
+                layout(location = 4) out float pt_ParticleAmbient;
+                #endif""")
+                .replace(PARTICLE_LIGHT, PARTICLE_LIGHT + """
+
+                #if defined(PT_BLOOM_PARTICLE) && defined(PT_BLOOM_DARK)
+                    vec4 pt_sky = sample_lightmap(Sampler2, ivec2(0, UV2.y));
+                    pt_ParticleAmbient = max(pt_sky.r, max(pt_sky.g, pt_sky.b));
+                #endif""");
+    }
+
+    /**
+     * Solid layer (no blending): a particle tagged with a vertex alpha of 254/255 gets the mark where the alpha
+     * goes; every other particle is written as the game writes it. Glow layer (PT_BLOOM_PARTICLE_ADD, blend ONE, ONE
+     * for colour and for alpha): the light is added to the picture, and the mark is added to the picture's alpha.
+     * An opaque picture holds 1 there, so the mark is written as "mark minus 1"; a pixel too faint to glow adds 0
+     * and leaves the alpha, and a mark that is already there, as it is.
+     */
+    public static String particleFragment(String source) {
+        if (source == null || !source.contains(PARTICLE_IN) || !source.contains(PARTICLE_OUTPUT)) return source;
+        return source.replace(PARTICLE_IN, PARTICLE_IN + """
+
+                #if defined(PT_BLOOM_PARTICLE) && defined(PT_BLOOM_DARK)
+                layout(location = 4) in float pt_ParticleAmbient;
+                #endif""")
+                .replace(PARTICLE_OUTPUT, PARTICLE_OUTPUT + """
+
+                #if defined(PT_BLOOM_PARTICLE) && !defined(OIT_ALPHA_ONLY) && !defined(OIT_ACCUMULATE)
+                    {
+                        float pt_clear = 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance,
+                                FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
+                        float pt_dark = 1.0;
+                    #ifdef PT_BLOOM_DARK
+                        pt_dark = 1.0 - smoothstep(0.60, 0.92, pt_ParticleAmbient);
+                    #endif
+                    #ifdef PT_BLOOM_PARTICLE_ADD
+                        vec3 pt_added = color.rgb * color.a * pt_clear;
+                        float pt_weight = pt_dark * smoothstep(0.18, 0.60, max(pt_added.r, max(pt_added.g, pt_added.b)));
+                        fragColor = vec4(pt_added, pt_weight > 0.002 ? -8.0 * pt_weight - 1.0 : 0.0);
+                    #else
+                        if (abs(vertexColor.a * 255.0 - 254.0) < 0.5) {
+                            float pt_weight = pt_clear * pt_dark * smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
+                            if (pt_weight > 0.002) fragColor.a = -8.0 * pt_weight;
+                        }
+                    #endif
+                    }
+                #endif""");
+    }
 }

@@ -491,6 +491,36 @@ as a release, not tried in the game.
     - Checked: 26.4 and 26.3 compile; the patched `core/item` of both game versions passes glslangValidator with
       and without the defines; texts pass check_terms. Not tried in the game.
 
+34. **Glowing particles, step 1 and step 2A of the plan** (Hiveko, 28 December: "the particle code with step 1 and
+    step 2A"; plan in the project doc `bloom-particle-glow-investigation-28-dec-13h02`). No switch of its own.
+    - **Step 1, solid particles** (the game's OPAQUE layer, no blending): flames of every kind, lava sparks, glow
+      particles and portal particles. They are tagged once, in their constructor, with an alpha of 254.5/255 in
+      place of 1 (`BloomParticleTagMixin`; only while the bloom slider is above 0). The game's shader draws that the
+      same. A variant of the solid particle pipeline switches on code in `core/particle` that writes the mark for
+      tagged pixels (`abs(vertexColor.a * 255 - 254) < 0.5`). Not in: dripping lava, enchanting glyphs, trial
+      spawner and trail particles.
+    - **Step 2A, see-through particles**: fireflies, end rod particles and firework sparks move to a layer of this
+      mod while the bloom marks (`getLayer` of `FireflyParticle` and `SimpleAnimatedParticle`, kind by class name).
+      Its pipeline is the game's see-through one with blend ONE, ONE for colour and alpha: the light is added to the
+      picture and the mark is added to the picture's alpha, written as "mark minus 1" because an opaque picture
+      holds 1 there. A pixel too faint to glow adds 0, so a mark behind it survives. The look changes slightly:
+      these particles are added to the picture, not laid over it.
+    - **Where the pipeline is swapped in**: 26.4.1 `RenderPipelines.particle` (solid variant, no transparency
+      stage) and the glow layer's own provider; 26.3 the record accessor `SingleQuadParticle.Layer.pipeline()`.
+      Both are what the game's draw and AsyncParticles ask at every draw (AsyncParticles 26.4.5.1-alpha.2 and
+      26.3.5.1-alpha.1, read earlier today; its GPU copy keeps shaders, defines and blend). No AsyncParticles class
+      is touched. With Improved Transparency the layer and the solid variant give the game's pipelines.
+    - **Guard**: each variant is compiled once, guarded, before it is first handed out (26.4.1 against the game's
+      plain colour and depth layout); if that fails, particles keep the game's pipelines until the shaders are
+      loaded again. Handed out only on the render thread.
+    - "Only in the dark" applies, from the particle's own light coordinates. Particles the game draws at full
+      brightness (end rod, firework sparks) carry sky light 15, so they count as "in daylight" by day even in a cave.
+    - Known limit, as in the plan: see-through particles write no depth, so the bloom takes their distance from
+      what is behind them; in front of terrain farther than about 60 blocks they are treated as far lights.
+    - Checked: all six versions compile; the hook checker finds every new target in the 26.3, 26.4 and 26.4.1
+      clients; the patched `core/particle` passes glslangValidator on both versions with every define set. Not
+      tried in the game, with or without AsyncParticles.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

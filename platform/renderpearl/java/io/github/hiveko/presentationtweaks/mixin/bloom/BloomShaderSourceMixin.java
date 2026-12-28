@@ -19,6 +19,11 @@ public abstract class BloomShaderSourceMixin {
             return type == ShaderType.VERTEX ? BloomShaderSource.itemVertex(source)
                     : type == ShaderType.FRAGMENT ? BloomShaderSource.itemFragment(source) : source;
         }
+        // the game's particle shader, the same way (BloomParticles)
+        if ("minecraft".equals(id.getNamespace()) && id.getPath().equals("core/particle")) {
+            return type == ShaderType.VERTEX ? BloomShaderSource.particleVertex(source)
+                    : type == ShaderType.FRAGMENT ? BloomShaderSource.particleFragment(source) : source;
+        }
         if (!"sodium".equals(id.getNamespace()) || !id.getPath().endsWith("block_layer_opaque")) return source;
         return type == ShaderType.VERTEX ? BloomShaderSource.vertex(source)
                 : type == ShaderType.FRAGMENT ? BloomShaderSource.fragment(source) : source;
