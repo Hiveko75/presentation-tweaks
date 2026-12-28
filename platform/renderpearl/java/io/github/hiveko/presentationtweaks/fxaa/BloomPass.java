@@ -41,8 +41,9 @@ public final class BloomPass {
     private static final int CONFIG_BYTES = 5 * 4 * Float.BYTES;
     private static boolean marking, terrainFailure;
     /**
-     * Whether chunk meshes get their light quads tagged. Decided by lasting settings alone (supported set-up, no
-     * shader pack, Improved Transparency off) and written in one place, {@link #beginFrame}: meshes are built on other
+     * Whether chunk meshes get their light quads tagged. Decided by lasting states alone (supported set-up, no
+     * shader pack, Improved Transparency off, a high-precision world picture, no bloom pass or terrain shader that
+     * failed) and written in one place, {@link #beginFrame}: meshes are built on other
      * threads at any moment, so a frame that draws without bloom (the first one after a start or a resource reload,
      * one with another post effect) must not leave chunks without tags until they are rebuilt. Tags nobody reads cost
      * nothing: Sodium's own shader masks the three bits out. When one of the lasting settings changes while a world
@@ -54,6 +55,8 @@ public final class BloomPass {
     private PostChain checked;
     private static boolean transparencyLogged;
     private static GpuFormat format;
+    /** Whether the world's picture was a high-precision one when a world was last drawn. */
+    private static boolean floatMain = true;
     private PostChain chain;
     private TextureTarget extract, near, wide, wider, widest;
     private boolean failed;
@@ -94,7 +97,16 @@ public final class BloomPass {
         // was not made for. Until that is worked out and tested, bloom stays off with it.
         boolean transparency = supported && mc.options != null && (mc.options.improvedTransparency().get()
                 || (mc.gameRenderer != null && mc.gameRenderer.useImprovedTransparency()));
-        boolean tagging = supported && !transparency;
+        // The world's picture: marks need its high-precision form (cbbg switched on). Only known while a world is
+        // drawn; in between the last answer stands, so leaving a world and coming back rebuilds nothing.
+        if (supported && mc.level != null && mc.gameRenderer != null) {
+            var target = FxaaGame.mainTarget(mc.gameRenderer);
+            if (target != null && target.getColorTexture() != null) {
+                GpuFormat now = target.getColorTexture().getFormat();
+                floatMain = now == GpuFormat.RGBA16_FLOAT || now == GpuFormat.RGBA32_FLOAT;
+            }
+        }
+        boolean tagging = supported && !transparency && !failed && !terrainFailure && floatMain;
         if (tagging != meshTagging) {
             meshTagging = tagging;
             // Meshes built under the other policy are rebuilt once. Nothing to do without a world or with the

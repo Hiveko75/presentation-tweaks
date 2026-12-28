@@ -336,6 +336,13 @@ as a release, not tried in the game.
     Compiled for all six versions. The ordinary shader passes glslangValidator. Hook names checked on the compiled
     26.3 and 26.4 classes against the game jars. Not built, not tried in the game.
 
+20. **The torch layer change stays, and follows more states** (Hiveko, 28 December, asked whether Weskerson's torches
+    should keep the layer change so they can glow: "yes"). With that decided, Codex's point from the review of
+    edff7cd is done: meshes are tagged, and a nearly opaque torch face moved to the cut-out layer, only while bloom
+    can really run. Besides the settings, that now needs a high-precision world picture (cbbg on) and no bloom pass
+    or terrain shader that failed. A change of any of these redraws the world once. A single frame with another post
+    effect changes nothing, as before.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
