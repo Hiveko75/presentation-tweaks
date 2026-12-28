@@ -14,6 +14,25 @@ void main() {
     ivec2 start = clamp(ivec2(texCoord * OutSize), ivec2(0), ivec2(OutSize)-1) * 4;
     ivec2 end = min(start + 4, size);
     vec3 sum = vec3(0.0);
+    if ((texCoord.x < 0.5 ? BloomMore.y : BloomMore.z) > 5.5) {
+        // Test chain 6: each texel collects 8 x 8 pixels around its own 4 x 4, weighted 1,3,5,7,7,5,3,1 per axis, so
+        // that a light sliding from one texel to the next passes over smoothly instead of all at once. Every pixel
+        // still counts once in all (its weights over the texels that read it add up to the same as before).
+        const float W[8] = float[8](1.0, 3.0, 5.0, 7.0, 7.0, 5.0, 3.0, 1.0);
+        for (int j = 0; j < 8; ++j) {
+            int y = start.y - 2 + j;
+            if (y < 0 || y >= size.y) continue;
+            for (int i = 0; i < 8; ++i) {
+                int x = start.x - 2 + i;
+                if (x < 0 || x >= size.x) continue;
+                ivec2 p = ivec2(x, y);
+                vec4 source = texelFetch(InSampler, p, 0);
+                if (isSource(source)) sum += energy(source) * nearWeight(p, size) * (W[i] * W[j]);
+            }
+        }
+        fragColor = vec4(sum / 1024.0, 1.0);
+        return;
+    }
     // Read each source pixel exactly once. Never bilinearly average the marker with ordinary opaque pixels.
     for (int y = start.y; y < end.y; ++y) {
         for (int x = start.x; x < end.x; ++x) {

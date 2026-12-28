@@ -332,9 +332,10 @@ public final class BloomPass {
                 inv.m01(), inv.m11(), inv.m21(), inv.m31(),
                 inv.m02(), inv.m12(), inv.m22(), inv.m32(),
                 inv.m03(), inv.m13(), inv.m23(), inv.m33(),
-                // the dots of far lights on or off; the blur chain under test (read by the blur and combine
-                // passes); two values to spare
-                BloomSettings.distantLights() ? 1f : 0f, BloomSettings.filterTest(), 0f, 0f
+                // the dots of far lights on or off; the blur chain under test in the left and in the right half of
+                // the screen (read by every glow pass); whether the two differ, for the line between them
+                BloomSettings.distantLights() ? 1f : 0f, BloomSettings.filterLeft(), BloomSettings.filterRight(),
+                BloomSettings.filterSplit() ? 1f : 0f
         };
         for (var pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
             FxaaUniforms.write(((PostPassAccessor) pass).presentationTweaks$customUniforms(), "BloomConfig", values);

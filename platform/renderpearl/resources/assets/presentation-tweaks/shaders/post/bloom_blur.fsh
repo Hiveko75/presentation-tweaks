@@ -9,7 +9,7 @@ layout(std140) uniform BloomConfig {
     vec4 InvProjection1;
     vec4 InvProjection2;
     vec4 InvProjection3;
-    vec4 BloomMore; // y: which blur chain is used (the test setting bloom_filter_test, see BloomSettings)
+    vec4 BloomMore; // y, z: which blur chain is used left and right (bloom_filter_test, see BloomSettings)
 };
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
@@ -18,9 +18,9 @@ vec3 tap(vec2 offset) { return textureLod(InSampler, texCoord + offset / InSize,
 
 void main() {
     // 0: the chain as it was. 1: the halving passes without a gap. 2: also the wide level read softly in the
-    // combine. 3: also the softer first blur. 9: left half of the screen 0, right half 3, to compare.
-    float mode = BloomMore.y;
-    if (mode > 8.5) mode = texCoord.x < 0.5 ? 0.0 : 3.0;
+    // combine. 3: also the softer first blur. 4: the coarse levels read with a curve in the combine. 5: also a
+    // bell-shaped first blur. 6: also a wider collecting step and a curved final read.
+    float mode = texCoord.x < 0.5 ? BloomMore.y : BloomMore.z;
     bool halving = InSize.x > OutSize.x * 1.5;
     vec3 c = vec3(0.0);
     if (halving && mode > 0.5) {
@@ -33,6 +33,15 @@ void main() {
         const float WEIGHT[4] = float[4](9.0 / 32.0, 7.0 / 32.0, 7.0 / 32.0, 9.0 / 32.0);
         for (int y = 0; y < 4; ++y) {
             for (int x = 0; x < 4; ++x) c += tap(vec2(OFFSET[x], OFFSET[y])) * (WEIGHT[x] * WEIGHT[y]);
+        }
+    } else if (!halving && mode > 4.5) {
+        // The first blur as a bell: an axis weighs 1, 8, 28, 56, 70, 56, 28, 8, 1 (of 256), read with five bilinear
+        // taps. As wide as the nine taps below (variance 2.0 against 2.15) but highest in the middle and falling
+        // off evenly, where those are flat with heavier ends; a small light's glow then moves with it more evenly.
+        const float OFFSET[5] = float[5](-28.0 / 9.0, -4.0 / 3.0, 0.0, 4.0 / 3.0, 28.0 / 9.0);
+        const float WEIGHT[5] = float[5](9.0 / 256.0, 84.0 / 256.0, 70.0 / 256.0, 84.0 / 256.0, 9.0 / 256.0);
+        for (int y = 0; y < 5; ++y) {
+            for (int x = 0; x < 5; ++x) c += tap(vec2(OFFSET[x], OFFSET[y])) * (WEIGHT[x] * WEIGHT[y]);
         }
     } else if (!halving && mode > 2.5) {
         // The first blur, at the size of its input. Nine taps that weigh an axis 0.225, 0.175, 0.2, 0.175, 0.225 in

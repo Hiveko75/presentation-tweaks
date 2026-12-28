@@ -69,17 +69,33 @@ public final class BloomSettings {
      * A test setting, not on the settings screen: which blur chain builds the glow. It is read from a line added to
      * the settings file by hand, {@code bloom_filter_test=...}. 0: the chain as it was. 1: the halving passes
      * without the gap that made the glow lean with a light's position. 2: also the wide level read softly in the
-     * combine. 3 (when the line is missing): also the softer first blur. 9: the left half of the screen as 0 and the
-     * right half as 3, to compare both in one view. See bloom_blur.fsh and BLOOM-REVIEW.md point 44.
+     * combine. 3: also the softer first blur. 4: the three coarse levels read with a curve in the combine. 5: also
+     * a bell-shaped first blur. 6 (when the line is missing): also a wider collecting step and a curved final read.
+     * Two values with a comma, like {@code 0,6}, show the first in the left half of the screen and the second in the
+     * right half, with a line between them; 9 is short for 0,6. See bloom_blur.fsh and BLOOM-REVIEW.md points 44, 45.
      */
     public static final String FILTER_KEY = "bloom_filter_test";
-    private static volatile int filterTest = 3;
-    public static float filterTest() { return filterTest; }
-    static int parseFilter(String raw) {
-        try {
-            int v = Integer.parseInt(raw.trim());
-            return v == 9 || (v >= 0 && v <= 3) ? v : 3;
-        } catch (RuntimeException ignored) { return 3; }
+    static final int NEWEST_FILTER = 6;
+    private static volatile int filterLeft = NEWEST_FILTER;
+    private static volatile int filterRight = NEWEST_FILTER;
+    public static float filterLeft() { return filterLeft; }
+    public static float filterRight() { return filterRight; }
+    public static boolean filterSplit() { return filterLeft != filterRight; }
+    /** The chains of the left and of the right half; anything that is not understood counts as the newest chain. */
+    static int[] parseFilter(String raw) {
+        String text = raw == null ? "" : raw.trim();
+        if (text.equals("9")) return new int[] {0, NEWEST_FILTER};
+        String[] parts = text.split(",", -1);
+        if (parts.length > 2) return new int[] {NEWEST_FILTER, NEWEST_FILTER};
+        int[] out = new int[2];
+        for (int k = 0; k < 2; k++) {
+            int v;
+            try {
+                v = Integer.parseInt(parts[Math.min(k, parts.length - 1)].trim());
+            } catch (RuntimeException ignored) { v = NEWEST_FILTER; }
+            out[k] = v >= 0 && v <= NEWEST_FILTER ? v : NEWEST_FILTER;
+        }
+        return out;
     }
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
@@ -115,7 +131,9 @@ public final class BloomSettings {
         items = !"false".equalsIgnoreCase(TweaksSettings.get(ITEMS_KEY, "true").trim());
         particles = !"false".equalsIgnoreCase(TweaksSettings.get(PARTICLES_KEY, "true").trim());
         packTextures = !"false".equalsIgnoreCase(TweaksSettings.get(PACK_KEY, "true").trim());
-        filterTest = parseFilter(TweaksSettings.get(FILTER_KEY, "3"));
+        int[] filter = parseFilter(TweaksSettings.get(FILTER_KEY, Integer.toString(NEWEST_FILTER)));
+        filterLeft = filter[0];
+        filterRight = filter[1];
         if (unsaved) save();
         else percent = parse(TweaksSettings.get(KEY, "0"));
     }

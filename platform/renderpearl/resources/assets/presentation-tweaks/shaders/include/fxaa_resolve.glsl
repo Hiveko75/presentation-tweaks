@@ -72,6 +72,30 @@ uniform sampler2D GlowSampler;
 #include <presentation-tweaks:bloom_source.glsl>
 
 vec3 ptFarHalo;
+// A cubic B-spline read of a small picture with four bilinear taps: where a straight-line (bilinear) read shows the
+// picture's grid as kinks that move when a light moves, this curve has none. Returns the four tap positions (off: x
+// of the left and right pair, y of the two rows) and the share of the left pair and of the first row (part).
+vec4 ptCubicWeights(float f) {
+    vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - f;
+    vec4 s = n * n * n;
+    float x = s.x;
+    float y = s.y - 4.0 * s.x;
+    float z = s.z - 4.0 * s.y + 6.0 * s.x;
+    return vec4(x, y, z, 6.0 - x - y - z) / 6.0;
+}
+void ptCubicTaps(vec2 uv, vec2 size, out vec4 off, out vec2 part) {
+    vec2 st = uv * size - 0.5;
+    vec2 f = fract(st);
+    st -= f;
+    vec4 xw = ptCubicWeights(f.x);
+    vec4 yw = ptCubicWeights(f.y);
+    vec4 sums = vec4(xw.x + xw.y, xw.z + xw.w, yw.x + yw.y, yw.z + yw.w);
+    off = (st.xxyy + vec4(-0.5, 1.5, -0.5, 1.5) + vec4(xw.y, xw.w, yw.y, yw.w) / sums) / size.xxyy;
+    part = vec2(sums.x, sums.z);
+}
+// A macro, so that no sampler is handed to a function.
+#define PT_CUBIC(level, off, part) mix(mix(textureLod(level, off.yw, 0.0).rgb, textureLod(level, off.xw, 0.0).rgb, part.x), \
+                                       mix(textureLod(level, off.yz, 0.0).rgb, textureLod(level, off.xz, 0.0).rgb, part.x), part.y)
 // How much this pixel itself is brightened as a far light: 0 = not at all, 1 = twice as bright (one stop).
 float ptFarSelf;
 
@@ -91,7 +115,17 @@ vec3 withBloom(vec3 sharp) {
     // bloom_combine.fsh), where this pass used to read the four levels ten times per pixel. The far lights' compact
     // cross is at full resolution and already collected from FXAA's cardinal taps.
     // We never darken the sharp picture. Radius does not grow with render distance.
-    vec3 glow = textureLod(GlowSampler, texCoord, 0.0).rgb + ptFarHalo * 0.15;
+    vec3 glow;
+    if ((texCoord.x < 0.5 ? BloomMore.y : BloomMore.z) > 5.5) {
+        // Test chain 6: the quarter-size glow is stretched over the screen with the curve too (four reads, not one).
+        vec4 off;
+        vec2 part;
+        ptCubicTaps(texCoord, vec2(textureSize(GlowSampler, 0)), off, part);
+        glow = PT_CUBIC(GlowSampler, off, part);
+    } else {
+        glow = textureLod(GlowSampler, texCoord, 0.0).rgb;
+    }
+    glow += ptFarHalo * 0.15;
     glow *= BloomParams.x;
     // Against burning out, two things. A strong glow levels off instead of clipping, at three quarters of full
     // brightness, and it does so on its strongest channel, so the glow keeps the colour of its light and does not
@@ -131,6 +165,8 @@ vec4 roundToEightBits(vec4 color) {
     #ifdef PT_BLOOM
     // Glow is already spatially smooth; AA the sharp image and compose the two before vignette/dither.
     color.rgb = withBloom(color.rgb);
+    // The split view of the test setting: a thin line where the two blur chains meet.
+    if (BloomMore.w > 0.5 && abs(texCoord.x - 0.5) * InSize.x < 1.0) color.rgb = mix(color.rgb, vec3(1.0), 0.6);
     if (color.a < 0.0 || color.a > 1.0) color.a = 1.0; // the private terrain markers must not escape to the HUD
 #endif
     vec3 c = clamp(withVignette(color.rgb), 0.0, 1.0);

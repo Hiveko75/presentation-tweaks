@@ -7,7 +7,9 @@ layout(std140) uniform BloomConfig {
     vec4 InvProjection1;
     vec4 InvProjection2;
     vec4 InvProjection3;
-    vec4 BloomMore; // x: far lights (1: small bright dots beyond about 60 blocks, 0: no glow there); the rest is unused
+    vec4 BloomMore; // x: far lights (1: small bright dots beyond about 60 blocks, 0: no glow there). y, z: the blur
+                    // chain under test in the left and in the right half of the screen (see BloomSettings).
+                    // w: 1 when the two halves differ, and a line is drawn between them
 };
 
 // Only an alpha outside the ordinary range emits: the dedicated opaque terrain pipeline writes it, and so does the

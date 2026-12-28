@@ -747,3 +747,26 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     - Checks: both shaders compile with glslangValidator for OpenGL and for Vulkan, and a broken copy fails; 26.3,
       26.4 and 26.2 compile; both pass lists still parse and keep their seven passes. Nothing was run in the game,
       and the cost of the extra reads is not measured.
+
+45. **Three more steps for a steadier glow, as test values 4, 5 and 6; a line in the split view** (Hiveko, 28
+    December: "add the lijne next time, but work out how to improve seadyness", then "yes" to writing the three steps
+    with a new test build). From the one-axis model of the chain; the clips of the evening could not measure the
+    glow's steadiness (walking slides the background's texture under the measuring points; project note
+    `claude/bloom-shaking-glow-video-check-28-dec-21h05.md`).
+    - *4, curve read:* `bloom_combine.fsh` reads the 1/8, 1/16 and 1/32 levels with a cubic B-spline (four bilinear
+      taps a level, as many as the half-texel read it replaces). No new pass.
+    - *5, bell-shaped first blur:* `bloom_blur.fsh`, an axis weighs 1, 8, 28, 56, 70, 56, 28, 8, 1 (of 256), five
+      bilinear taps an axis (25 reads where 3 had 9). Same width; the middle of a tiny light's glow is about 17 %
+      brighter in the model. To judge by eye.
+    - *6, wider collecting step and curve read at full size:* `bloom_extract.fsh` reads 8 x 8 pixels per quarter
+      texel with tent weights (four times that pass's reads), and the final pass reads the quarter-size glow with the
+      same curve (four reads a screen pixel where there was one). 6 is used when the line is missing.
+    - *Split view:* `bloom_filter_test=a,b` shows chain a left and chain b right, with a thin line between them; 9
+      is short for 0,6. The value block carries the two chains in `BloomMore.y` and `.z` and the line in `.w`.
+    - *The model* (pulsing summed over the whole glow, light 8 px / 40 px wide; slider 25, 50, 100): chain 3
+      6.5/3.5, 5.4/3.5, 4.8/4.5 %; chain 4 6.6/3.5, 4.4/1.8, 3.0/1.2 %; chain 5 3.2/3.2, 2.7/1.8, 2.4/1.2 %; chain 6
+      0.6/0.3, 1.2/0.5, 1.8/0.8 %. One axis, not the game.
+    - Checks: all six post shaders compile with glslangValidator for OpenGL and Vulkan and a broken copy fails; the
+      curve read as written equals the B-spline's weights to 2e-15 on one axis; the collecting weights count every
+      pixel once; the setting's reader tried on eleven inputs; 26.2, 26.3 and 26.4 compile. Nothing was run in the
+      game. The cost of 5 and 6 is not measured.
