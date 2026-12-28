@@ -93,7 +93,7 @@ public final class BloomParticlePipeline extends RenderPipeline {
     public static RenderPipeline select(RenderPipeline base, boolean glow) {
         if (base == null || !BloomParticles.on() || !RenderSystem.isOnRenderThread()) return base;
         try {
-            boolean dark = BloomSettings.onlyInTheDark();
+            boolean dark = BloomDark.test();
             int slot = (glow ? 2 : 0) + (dark ? 1 : 0);
             GpuFormat format = BloomPass.format();
             if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return base;

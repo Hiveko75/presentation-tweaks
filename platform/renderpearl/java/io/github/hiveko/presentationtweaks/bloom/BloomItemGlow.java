@@ -139,7 +139,7 @@ public final class BloomItemGlow {
                 || !BloomPass.marking() || !BloomSettings.items() || faces.isEmpty()) return -1;
         Byte rule = SUBMITS.get(submit);
         if (rule == null) return -1;
-        boolean dark = BloomSettings.onlyInTheDark();
+        boolean dark = BloomDark.test();
         if (dark && !BloomShaderGate.itemVertex()) return -1;
         return rule + (context.firstPerson() ? 3 : 0) + (dark ? 6 : 0);
     }

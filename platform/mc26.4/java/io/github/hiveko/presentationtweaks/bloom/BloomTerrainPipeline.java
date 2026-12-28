@@ -48,7 +48,7 @@ public final class BloomTerrainPipeline extends RenderPipeline {
                 || transparency(base.getShaderDefines())) return base;
         var id = base.getShaders().get(ShaderType.FRAGMENT);
         if (id == null || !id.getNamespace().equals("sodium") || !id.getPath().endsWith("block_layer_opaque")) return base;
-        boolean dark = BloomSettings.onlyInTheDark();
+        boolean dark = BloomDark.test();
         return (dark ? DARK_VARIANTS : VARIANTS).computeIfAbsent(base, p -> new BloomTerrainPipeline(p, dark));
     }
 }

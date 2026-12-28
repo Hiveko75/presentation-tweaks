@@ -770,3 +770,24 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       curve read as written equals the B-spline's weights to 2e-15 on one axis; the collecting weights count every
       pixel once; the setting's reader tried on eleven inputs; 26.2, 26.3 and 26.4 compile. Nothing was run in the
       game. The cost of 5 and 6 is not measured.
+
+46. **In the End the glow went out during the sky flashes** (Hiveko, 28 December, clip 23:21 in the End of a
+    survival world with the second test build: "there is a strange bug ... sometimes bloom does not work").
+    - *Cause, read in the game's files (26.4.1):* the End has sky light (`has_skylight: true`) with a sky light
+      factor of 0, and `LightmapRenderStateExtractor` adds the flash's intensity to that factor (flashes: one per 600
+      ticks, 100 to 380 ticks long, `EndFlashState`). "Only in the dark" reads the light map at a face's sky light and
+      no block light, so during a flash it reads purple daylight and fades the mark of every face under the open sky. From the
+      light map's formula: at a brightness setting of 50 % the mark starts to fade at a flash intensity of 0.15 and
+      is gone at 0.74 (about half of a flash); at 100 % it is gone from 0.28 on (about four fifths of a flash).
+    - *In the clip:* the item in the hand turns purple from 0 to 2.5 s and from about 15 s on (the flash's light),
+      and those are the stretches where the tree does not glow. One more stretch without glow, at 10 s, is the
+      distance: the camera is 96 blocks from the tree there, past the 56 to 72 blocks where the wide glow ends.
+    - *Fix:* a world with End flashes (`ClientLevel.endFlashState() != null`, the same in 26.3, 26.4 and 26.4.1)
+      always counts as dark: `BloomDark.test()` replaces the plain switch where the terrain, particle and item
+      variants are picked, so the variants without the test are used there. No shader changed. At a high brightness
+      setting the End's glow was a little weaker before even without a flash (its ambient light alone read 0.73 at
+      full brightness); it is full now.
+    - *Not changed:* a thunderstorm's lightning lifts the same factor for a few ticks in the Overworld.
+    - Checks: 26.3 and 26.4 compile. Not run in the game. The variants without the test are compiled the first time
+      the End is entered if "only in the dark" was on until then (they are not part of that preload).
+

@@ -52,7 +52,7 @@ public final class BloomTerrainPipeline extends RenderPipeline {
         var id = base.getShaders().get(ShaderType.FRAGMENT);
         if (id == null || !id.getNamespace().equals("sodium") || !id.getPath().endsWith("block_layer_opaque")) return base;
         if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return base;
-        boolean dark = BloomSettings.onlyInTheDark();
+        boolean dark = BloomDark.test();
         boolean wide = format == GpuFormat.RGBA32_FLOAT;
         return (dark ? (wide ? DARK_VARIANTS_32 : DARK_VARIANTS_16) : (wide ? VARIANTS_32 : VARIANTS_16))
                 .computeIfAbsent(base, p -> new BloomTerrainPipeline(p, format, dark));
