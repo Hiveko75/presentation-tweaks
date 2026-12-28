@@ -40,14 +40,28 @@ public final class BloomItemGlow {
     private static final Map<TextureAtlasSprite, Byte> RULES = new WeakHashMap<>();
     private static boolean world;
     private static boolean failure;
+    /** Whether the code was added to both stages of the game's item shader when it was last loaded. */
+    private static volatile boolean vertexPatched, fragmentPatched;
 
     private BloomItemGlow() {}
 
-    /** Set while the game draws the world and the hand, cleared before the inventory and the rest of the screen. */
-    public static void world(boolean drawing) { world = drawing; }
+    /**
+     * Set while the game draws the world and the hand. Returns what it was before, which the caller puts back when
+     * that draw ends, however it ends.
+     */
+    public static boolean world(boolean drawing) {
+        boolean before = world;
+        world = drawing;
+        return before;
+    }
 
-    /** The shaders were loaded again: a draw type that failed is tried again. */
+    /** The resources were loaded again (not: a shader source was read): a draw type that failed is tried again. */
     public static void reloaded() { failure = false; }
+
+    /** A stage of the item shader was read: whether the bloom's code could be added to it. */
+    public static void patched(boolean vertex, boolean applied) {
+        if (vertex) vertexPatched = applied; else fragmentPatched = applied;
+    }
 
     public static void failed(RuntimeException error) {
         if (!failure) LOG.error("Bloom item pipeline failed; items are drawn by the game's own", error);
@@ -63,8 +77,8 @@ public final class BloomItemGlow {
 
     /** The draw type for one face of an item: the marking copy for a listed texture, otherwise the one given. */
     public static RenderType select(RenderType base, TextureAtlasSprite sprite, ItemDisplayContext context) {
-        if (!world || failure || base == null || sprite == null || context == ItemDisplayContext.GUI
-                || !BloomPass.marking() || !BloomSettings.items()) return base;
+        if (!world || failure || !vertexPatched || !fragmentPatched || base == null || sprite == null
+                || context == ItemDisplayContext.GUI || !BloomPass.marking() || !BloomSettings.items()) return base;
         byte rule = RULES.computeIfAbsent(sprite, BloomItemGlow::rule);
         if (rule < 0) return base;
         try {

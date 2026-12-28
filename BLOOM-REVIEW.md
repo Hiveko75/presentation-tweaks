@@ -538,6 +538,35 @@ as a release, not tried in the game.
     - Checked: all six versions compile, the hook checker reports nothing new, texts pass check_terms (the
       Hungarian uses the game's word, "forráscsomag"). Not tried in the game.
 
+37. **Fixes after Codex's review of points 29 to 35** (review 20261228T125508Z…6987bb76; Hiveko, 28 December: "yes
+    and ask codex to check"). Both High findings were checked against the game files first and are right.
+    - **High 1, the glow layer was never chosen.** The game sorts particles into layers in `GameRenderer.extract`,
+      before `GameRenderer.render`, and the bloom's frame flag is cleared at the end of each frame and set at render
+      HEAD. `getLayer` now goes by the particle's kind and by whether the last drawn frame was marked
+      (`BloomParticles.expected()`, a volatile written once per frame on the render thread in the `renderLevel`
+      wrap), never by this frame's flag. Whether the marking pipeline is used is still decided at the draw
+      (`BloomParticles.on()`); a particle sorted into the glow layer in a frame that is not marked is drawn with the
+      game's pipeline. Tags of new solid particles go by the same value, so none is set while the bloom is suppressed.
+    - **High 2, 26.3: the glow layer equalled the game's.** `Layer` is a record and `QuadParticleRenderState` keeps
+      layers in a `HashMap`. The glow layer's pipeline component is now an object of its own, a plain copy of the
+      see-through pipeline under another name, used only as a key: `Layer.pipeline()` answers the marking variant
+      or the game's pipeline for it and never hands the key out. `RenderPipeline` has no `equals` on 26.3.
+    - **Medium 4, the guard.** The shader hooks record whether the bloom's code could be added to both stages
+      (`patched`); without both, nothing is selected, for particles and for items, so an unpatched shader is never
+      drawn with the additive blend. The failure state and the cached variants are reset by a real reload
+      (`BloomPass.reloaded`), no longer by a shader source read. The game's own particle draw has a guard like the
+      items' (`BloomParticleDrawMixin`, `drawLayers`, optional); the one-time compile stays as a test of the shader.
+      AsyncParticles' GPU copy is drawn by its own call and is not guarded.
+    - **Smaller points.** The "world is drawn" flag is a wrap around `renderLevel` that puts the old value back in
+      `finally`. The item rule reuses the texel the game's shader has read (one texture read, not two).
+    - **Not changed.** Medium 3: the see-through particles are still added to the picture also where "only in the
+      dark" gives them no glow, and the mark still assumes an alpha of 1 behind them. Medium 5 is Codex's own
+      integration point. The discard edge of a tagged texel at alpha 0.1 is left.
+    - Checked: all six versions compile; the hook checker reports nothing new on 26.3, 26.4 and 26.4.1; the terrain,
+      item and particle shaders pass glslangValidator on both versions (24, 12 and 20 cases), with a broken copy
+      reported. AsyncParticles (the packs' two files, hashes checked): its mixins on `QuadParticleFeatureRenderer`
+      contain no redirect or overwrite and do not name `getCompiledPipeline`. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

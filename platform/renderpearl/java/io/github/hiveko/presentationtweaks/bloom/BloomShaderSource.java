@@ -105,11 +105,13 @@ public final class BloomShaderSource {
     private static final String ITEM_LIGHT = "lightMapColor = sample_lightmap(Sampler2, UV2);";
     private static final String ITEM_IN = "layout(location = 5) in vec2 texCoord0;";
     private static final String ITEM_OUTPUT = "fragColor = calculateFinalColor(color);";
+    private static final String ITEM_SAMPLE = "vec4 color = texture(Sampler0, texCoord0);";
 
     /** How bright the item's spot is without any lamp, for "only in the dark": the same second read as the terrain's. */
     public static String itemVertex(String source) {
-        if (source == null || !source.contains(ITEM_OUT) || !source.contains(ITEM_LIGHT)) return source;
-        BloomItemGlow.reloaded();
+        boolean fits = source != null && source.contains(ITEM_OUT) && source.contains(ITEM_LIGHT);
+        BloomItemGlow.patched(true, fits);
+        if (!fits) return source;
         return source.replace(ITEM_OUT, ITEM_OUT + """
 
                 #if defined(PT_BLOOM_ITEM) && defined(PT_BLOOM_DARK)
@@ -130,8 +132,16 @@ public final class BloomShaderSource {
      * The two limits and the strength come from the pipeline variant's defines.
      */
     public static String itemFragment(String source) {
-        if (source == null || !source.contains(ITEM_IN) || !source.contains(ITEM_OUTPUT)) return source;
-        return source.replace(ITEM_IN, ITEM_IN + """
+        boolean fits = source != null && source.contains(ITEM_IN) && source.contains(ITEM_OUTPUT) && source.contains(ITEM_SAMPLE);
+        BloomItemGlow.patched(false, fits);
+        if (!fits) return source;
+        // the texel the game has just read is kept, so the rule needs no second texture read
+        return source.replace(ITEM_SAMPLE, ITEM_SAMPLE + """
+
+                #ifdef PT_BLOOM_ITEM
+                    vec4 pt_texel = color;
+                #endif""")
+                .replace(ITEM_IN, ITEM_IN + """
 
                 #if defined(PT_BLOOM_ITEM) && defined(PT_BLOOM_DARK)
                 layout(location = 7) in float pt_ItemAmbient;
@@ -140,7 +150,6 @@ public final class BloomShaderSource {
 
                 #if defined(PT_BLOOM_ITEM) && !defined(OIT_ALPHA_ONLY) && !defined(OIT_ACCUMULATE)
                     {
-                        vec4 pt_texel = texture(Sampler0, texCoord0);
                         float pt_weight = PT_BLOOM_ITEM_GAIN * smoothstep(PT_BLOOM_ITEM_LOW, PT_BLOOM_ITEM_HIGH,
                                 max(pt_texel.r, max(pt_texel.g, pt_texel.b)));
                         vec3 pt_lit = lightMapColor.rgb * vertexColor.rgb;
@@ -163,8 +172,9 @@ public final class BloomShaderSource {
     private static final String PARTICLE_OUTPUT = "fragColor = calculateFinalColor(color);";
 
     public static String particleVertex(String source) {
-        if (source == null || !source.contains(PARTICLE_OUT) || !source.contains(PARTICLE_LIGHT)) return source;
-        BloomParticles.reloaded();
+        boolean fits = source != null && source.contains(PARTICLE_OUT) && source.contains(PARTICLE_LIGHT);
+        BloomParticles.patched(true, fits);
+        if (!fits) return source;
         return source.replace(PARTICLE_OUT, PARTICLE_OUT + """
 
                 #if defined(PT_BLOOM_PARTICLE) && defined(PT_BLOOM_DARK)
@@ -186,7 +196,9 @@ public final class BloomShaderSource {
      * and leaves the alpha, and a mark that is already there, as it is.
      */
     public static String particleFragment(String source) {
-        if (source == null || !source.contains(PARTICLE_IN) || !source.contains(PARTICLE_OUTPUT)) return source;
+        boolean fits = source != null && source.contains(PARTICLE_IN) && source.contains(PARTICLE_OUTPUT);
+        BloomParticles.patched(false, fits);
+        if (!fits) return source;
         return source.replace(PARTICLE_IN, PARTICLE_IN + """
 
                 #if defined(PT_BLOOM_PARTICLE) && defined(PT_BLOOM_DARK)

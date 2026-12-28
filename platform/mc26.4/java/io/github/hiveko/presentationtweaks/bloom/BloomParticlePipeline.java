@@ -24,6 +24,7 @@ public final class BloomParticlePipeline extends RenderPipeline {
     /** Colour added to the picture, alpha added to the picture's: the mark goes on top of what is there. */
     private static final BlendFunction ADD = new BlendFunction(BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ONE);
     /** By kind and "only in the dark" (and format where the pipeline names it). Render thread only. */
+    private final RenderPipeline base;
     @SuppressWarnings("unchecked")
     private static final Map<RenderPipeline, RenderPipeline>[] VARIANTS = new Map[4];
     static {
@@ -38,6 +39,15 @@ public final class BloomParticlePipeline extends RenderPipeline {
                 base.getDepthStencilState(), base.getPolygonMode(), base.isCull(),
                 base.getVertexFormatBindings().toArray(VertexFormat[]::new), base.getPrimitiveTopology(),
                 base.pushConstantSize());
+        this.base = base;
+    }
+
+    /** The game's pipeline this one was made from: what the layer is drawn with if this one cannot be compiled. */
+    public RenderPipeline base() { return base; }
+
+    /** The resources were loaded again: every variant is made and tried anew. Render thread. */
+    public static void reloaded() {
+        for (Map<RenderPipeline, RenderPipeline> variants : VARIANTS) variants.clear();
     }
 
     private static ShaderDefines defines(boolean glow, boolean dark) {
@@ -70,7 +80,8 @@ public final class BloomParticlePipeline extends RenderPipeline {
             if (variant == null) {
                 if (!eligible(base, glow)) return base;
                 variant = new BloomParticlePipeline(base, glow, dark);
-                // compiled once here, guarded: a variant that does not compile is never handed out. The pass
+                // compiled once here, guarded, as a test of the shader: a variant that does not compile is never handed
+                // out. The draw looks up its own key (and AsyncParticles its own copy); see BloomParticleDrawMixin. The pass
                 // layout is the game's plain colour and depth one; the draw compiles its own key at first use.
                 if (RenderSystem.getCompiledPipelineNullable(variant, RenderPassLayouts.COLOR_DEPTH.subpass(0)) == null) throw new IllegalStateException("The bloom's particle pipeline did not compile: " + variant.getLocation());
                 VARIANTS[slot].put(base, variant);

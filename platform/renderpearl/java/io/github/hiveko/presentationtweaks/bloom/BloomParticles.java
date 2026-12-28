@@ -36,18 +36,49 @@ public final class BloomParticles {
         }
     };
     private static volatile boolean failure;
+    /** Whether the frame drawn last was one the bloom marked. Written on the render thread, read anywhere. */
+    private static volatile boolean marked;
+    /** Whether the code was added to both stages of the game's particle shader when it was last loaded. */
+    private static volatile boolean vertexPatched, fragmentPatched;
 
     private BloomParticles() {}
 
-    /** In a frame the bloom marks, with the particle switch on, and no particle pipeline has failed since the shaders were loaded. */
-    public static boolean on() { return !failure && BloomSettings.particles() && BloomPass.marking(); }
+    /**
+     * At a draw, on the render thread: this frame is marked, the switch is on, the shader carries the bloom's code
+     * and no particle pipeline has failed since the resources were loaded.
+     */
+    public static boolean on() {
+        return !failure && vertexPatched && fragmentPatched && BloomSettings.particles() && BloomPass.marking();
+    }
 
-    /** New particles are tagged while the bloom is switched on at all. */
-    public static boolean tagging() { return BloomSettings.available() && BloomSettings.particles() && BloomSettings.percent() > 0; }
+    /**
+     * Away from the draw: when particles are made, and when the game sorts them into layers, which happens before
+     * the frame is drawn and, with AsyncParticles, on other threads. The frame's own flag is not set yet at that
+     * point, so this goes by the last frame that was drawn. A particle sorted into the glow layer in a frame that
+     * then is not marked is drawn with the game's own pipeline.
+     */
+    public static boolean expected() {
+        return marked && !failure && vertexPatched && fragmentPatched && BloomSettings.particles();
+    }
+
+    /** New solid particles are tagged while the bloom is expected to mark. */
+    public static boolean tagging() { return expected(); }
+
+    /** Render thread, once per frame: whether the bloom marks this frame. */
+    public static void frame(boolean marking) { marked = marking; }
+
+    /** A stage of the particle shader was read: whether the bloom's code could be added to it. */
+    public static void patched(boolean vertex, boolean applied) {
+        if (vertex) vertexPatched = applied; else fragmentPatched = applied;
+    }
 
     public static boolean glowKind(Object particle) { return GLOW_KIND.get(particle.getClass()); }
 
-    public static void reloaded() { failure = false; }
+    /** The resources were loaded again (not: a shader source was read): everything is tried again. */
+    public static void reloaded() {
+        failure = false;
+        BloomParticlePipeline.reloaded();
+    }
 
     public static void failed(RuntimeException error) {
         if (!failure) LOG.error("Bloom particle pipeline failed; particles are drawn by the game's own", error);

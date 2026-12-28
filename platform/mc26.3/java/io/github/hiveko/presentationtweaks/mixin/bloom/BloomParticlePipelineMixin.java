@@ -19,7 +19,8 @@ public abstract class BloomParticlePipelineMixin {
     @ModifyReturnValue(method = "pipeline", at = @At("RETURN"))
     private RenderPipeline pt$mark(RenderPipeline original) {
         if (original == RenderPipelines.OPAQUE_PARTICLE) return BloomParticlePipeline.select(original, false);
-        if ((Object) this == BloomParticleLayer.GLOW) return BloomParticlePipeline.select(original, true);
+        // the glow layer's key is never drawn: the marking variant in a marked frame, otherwise the game's pipeline
+        if (original == BloomParticleLayer.KEY) return BloomParticlePipeline.select(RenderPipelines.TRANSLUCENT_PARTICLE, true);
         return original;
     }
 }

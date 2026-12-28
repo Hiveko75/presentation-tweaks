@@ -9,6 +9,7 @@
     "bloom.BloomPostPassAccessor",
     "bloom.BloomItemDrawMixin",
     "bloom.BloomItemFeatureMixin",
+    "bloom.BloomParticleDrawMixin",
     "bloom.BloomParticleLayerMixin",
     "bloom.BloomParticlePipelineMixin",
     "bloom.BloomParticleTagMixin",

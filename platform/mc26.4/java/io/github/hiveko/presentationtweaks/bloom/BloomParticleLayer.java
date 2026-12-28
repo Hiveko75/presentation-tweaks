@@ -24,7 +24,10 @@ public final class BloomParticleLayer {
     }
 
     public static SingleQuadParticle.Layer select(SingleQuadParticle.Layer original, Object particle) {
-        return original == SingleQuadParticle.Layer.TRANSLUCENT && BloomParticles.on() && BloomParticles.glowKind(particle)
+        // By the particle's kind and the last drawn frame, never by this frame's own flag: the game asks before the
+        // frame is drawn, and AsyncParticles asks on its own threads. Whether the marking pipeline is used is
+        // decided at the draw.
+        return original == SingleQuadParticle.Layer.TRANSLUCENT && BloomParticles.expected() && BloomParticles.glowKind(particle)
                 ? GLOW : original;
     }
 }
