@@ -791,3 +791,11 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     - Checks: 26.3 and 26.4 compile. Not run in the game. The variants without the test are compiled the first time
       the End is entered if "only in the dark" was on until then (they are not part of that preload).
 
+47. **Glow lichen is off the list** (Hiveko, 28 December 22:03: "no bloom on glow lichen", which I read as a report
+    and not as the instruction it was; 29 December: "but i told yopu to switch off glow lichen completely?").
+    `block/glow_lichen` is out of the own-colour group and out of the quarter-strength group, so its faces are not
+    tagged at all. At a quarter it still showed in dark caves: the own-colour rule gives it a quarter of its own
+    full-bright colour whatever light falls on it. No resource pack of the 26.4 pack has a glow texture for it
+    (Glowing Blocks 0.2.1 read again on 29 December: 129 glow textures, none for lichen), so nothing else marks it.
+    Checks: 26.3 and 26.4 compile. Not run in the game.
+

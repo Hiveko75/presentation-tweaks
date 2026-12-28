@@ -87,8 +87,10 @@ public abstract class BloomQuadMixin {
      */
     @Unique private static final Set<String> pt$ownColourSprites = Set.of(
             "block/sea_pickle",
-            // give little light, so the light on their own faces says little: glow lichen, amethyst cluster and buds
-            "block/glow_lichen", "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",
+            // give little light, so the light on their own faces says little: amethyst cluster and buds. Glow lichen
+            // was here too and is off the list altogether since 29 December (Hiveko: "switch off glow lichen
+            // completely"): judged by its own colour it glowed the same in a pitch-dark cave, also at the weakest step.
+            "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",
             "block/small_amethyst_bud",
             "block/candle_lit", "block/white_candle_lit", "block/orange_candle_lit", "block/magenta_candle_lit",
             "block/light_blue_candle_lit", "block/yellow_candle_lit", "block/lime_candle_lit",
@@ -99,10 +101,9 @@ public abstract class BloomQuadMixin {
     /**
      * List textures at a quarter of the strength, the weakest step there is. Amethyst cluster and buds (Hiveko, after
      * the eleventh test build: "amethyst to glow less", half; after the twelfth: "can the amethysts glow even less?",
-     * a quarter). Glow lichen (28 December, first pack test with the bloom at 50: "glow lichen is ugly with bloom. can
-     * it be minimal (smallest possible) or just swithc it off"; it was at one and a half times before).
+     * a quarter). Glow lichen was at this step for one evening (28 December) and is not tagged at all any more.
      */
-    @Unique private static final Set<String> pt$fainterSprites = Set.of("block/glow_lichen",
+    @Unique private static final Set<String> pt$fainterSprites = Set.of(
             "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",
             "block/small_amethyst_bud");
     /**

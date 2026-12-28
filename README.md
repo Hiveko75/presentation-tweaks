@@ -105,7 +105,8 @@ explosion light have not been tried in the game yet.
   off while an Iris shader pack is in use, with the game's Improved Transparency, and while another anti-aliasing
   mod replaces this mod's.
 - **What glows.** The game's light sources: torches, lanterns, candles, glowstone, sea lanterns, shroomlight,
-  froglights, end rods, lit furnaces, lava, glow lichen, amethyst and the like, each with a strength of its own.
+  froglights, end rods, lit furnaces, lava, amethyst and the like, each with a strength of its own. Glow lichen
+  does not glow.
   Magma blocks and jack o'lanterns glow at half strength.
 - **Its switches**, all on at first, all without effect while the slider is at 0:
 
