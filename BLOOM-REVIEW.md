@@ -524,6 +524,20 @@ as a release, not tried in the game.
 35. **Amethyst at a quarter** (Hiveko, 28 December, with the twelfth build: "can the amethysts glow even less?").
     The 0x08 strength step, which only the amethyst cluster and buds use, is a quarter where it was half.
 
+36. **Two more switches** (Hiveko, 28 December: "make a switch for particle glow and also for continuity emissive
+    glow as i asked before"). Both on by default, so nothing changes until one is switched off.
+    - `bloom_particles`: off, particles keep the game's pipelines and layers, and new particles are not tagged.
+    - `bloom_pack_textures`: the glow textures of resource packs (Continuity's emissive overlays, such as glowing
+      ores). Off: an emissive face is marked only on a block that gives light itself, or with one of the game's own
+      emissive textures (`block/firefly_bush_emissive`, `block/open_eyeblossom_emissive`; the only models with
+      `light_emission` in the 26.3 and 26.4.1 clients are `cross_emissive` and its potted form). Why not simply
+      "never": Sodium calls both kinds emissive (`MutableQuadViewImpl.fromBakedQuad` sets it for light emission 15,
+      Continuity sets it on its overlay), and a pack's overlay on a lantern is drawn over the lantern's own marked
+      face, so leaving it unmarked would cut a hole into the built-in glow. The choice is made while chunk meshes
+      are built, so the world is drawn again when the switch changes.
+    - Checked: all six versions compile, the hook checker reports nothing new, texts pass check_terms (the
+      Hungarian uses the game's word, "forráscsomag"). Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

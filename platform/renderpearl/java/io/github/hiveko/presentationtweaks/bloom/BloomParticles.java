@@ -39,11 +39,11 @@ public final class BloomParticles {
 
     private BloomParticles() {}
 
-    /** In a frame the bloom marks, and no particle pipeline has failed since the shaders were loaded. */
-    public static boolean on() { return !failure && BloomPass.marking(); }
+    /** In a frame the bloom marks, with the particle switch on, and no particle pipeline has failed since the shaders were loaded. */
+    public static boolean on() { return !failure && BloomSettings.particles() && BloomPass.marking(); }
 
     /** New particles are tagged while the bloom is switched on at all. */
-    public static boolean tagging() { return BloomSettings.available() && BloomSettings.percent() > 0; }
+    public static boolean tagging() { return BloomSettings.available() && BloomSettings.particles() && BloomSettings.percent() > 0; }
 
     public static boolean glowKind(Object particle) { return GLOW_KIND.get(particle.getClass()); }
 

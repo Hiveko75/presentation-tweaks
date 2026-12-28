@@ -59,5 +59,9 @@
   "presentation-tweaks.option.bloom_dark_only": "Ragyogás: csak sötétben",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "BE: a fények barlangban, éjszaka és félhomályos helyiségben ragyognak, nappali fényben nem. KI: mindenhol egyformán ragyognak. A Napra és a Holdra nincs hatással. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.bloom_items": "Ragyogás: kézben tartott és eldobott tárgyak",
-  "presentation-tweaks.option.bloom_items.tooltip": "BE: a fáklya, a lámpás és a többi fényforrás tárgyként is ragyog: kézben, a földre dobva és eszközkeretben. KI: a tárgyak nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása."
+  "presentation-tweaks.option.bloom_items.tooltip": "BE: a fáklya, a lámpás és a többi fényforrás tárgyként is ragyog: kézben, a földre dobva és eszközkeretben. KI: a tárgyak nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
+  "presentation-tweaks.option.bloom_particles": "Ragyogás: részecskék",
+  "presentation-tweaks.option.bloom_particles.tooltip": "BE: a lángok, a szikrák, a szentjánosbogarak és a hasonló fényes részecskék ragyognak. KI: a részecskék nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
+  "presentation-tweaks.option.bloom_pack_textures": "Ragyogás: forráscsomagok világító textúrái",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "BE: a forráscsomagok világító textúrái, például a világító ércek is ragyognak. KI: csak a fényforrások ragyognak. Csak bekapcsolt Ragyogás mellett van hatása."
 }

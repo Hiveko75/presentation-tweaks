@@ -52,6 +52,19 @@ public final class BloomSettings {
     public static final String ITEMS_KEY = "bloom_items";
     private static volatile boolean items = true;
     public static boolean items() { return items; }
+    /** The switch for glowing particles (flames, sparks, fireflies). Off: particles are drawn by the game's own pipelines. */
+    public static final String PARTICLES_KEY = "bloom_particles";
+    private static volatile boolean particles = true;
+    public static boolean particles() { return particles; }
+    /**
+     * The switch for the glow textures of resource packs (Continuity's emissive textures, such as glowing ores). On:
+     * every emissive face glows. Off: an emissive face glows only on a block that gives light itself, or with one of
+     * the game's own emissive textures, so only light sources glow. Read while chunk meshes are built, so the world
+     * is drawn again when it changes.
+     */
+    public static final String PACK_KEY = "bloom_pack_textures";
+    private static volatile boolean packTextures = true;
+    public static boolean packTextures() { return packTextures; }
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
@@ -84,6 +97,8 @@ public final class BloomSettings {
         sunAndMoon = !"false".equalsIgnoreCase(TweaksSettings.get(SKY_KEY, "true").trim());
         onlyInTheDark = !"false".equalsIgnoreCase(TweaksSettings.get(DARK_KEY, "true").trim());
         items = !"false".equalsIgnoreCase(TweaksSettings.get(ITEMS_KEY, "true").trim());
+        particles = !"false".equalsIgnoreCase(TweaksSettings.get(PARTICLES_KEY, "true").trim());
+        packTextures = !"false".equalsIgnoreCase(TweaksSettings.get(PACK_KEY, "true").trim());
         if (unsaved) save();
         else percent = parse(TweaksSettings.get(KEY, "0"));
     }

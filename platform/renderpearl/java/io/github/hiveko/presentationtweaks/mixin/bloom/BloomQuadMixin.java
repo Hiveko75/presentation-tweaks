@@ -5,6 +5,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.DefaultMa
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
 import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
 import io.github.hiveko.presentationtweaks.bloom.BloomSprites;
+import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -157,12 +158,26 @@ public abstract class BloomQuadMixin {
         return true;
     }
 
+    /** The game's own emissive textures (the models "cross_emissive" and its potted form): firefly bush, open eyeblossom. */
+    @Unique
+    private static boolean pt$gameEmissive(TextureAtlasSprite sprite) {
+        if (sprite == null) return false;
+        Identifier name = sprite.contents().name();
+        return name.getNamespace().equals("minecraft")
+                && (name.getPath().equals("block/firefly_bush_emissive") || name.getPath().equals("block/open_eyeblossom_emissive"));
+    }
+
     @ModifyExpressionValue(method = "bufferQuad", at = @At(value = "INVOKE",
             target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;bits()I"), require = 1)
     private int pt$markEmission(int bits, @Local(argsOnly = true) MutableQuadViewImpl quad,
                                @Local(argsOnly = true) Material material, @Local TextureAtlasSprite sprite) {
         if (pt$tagBlock && !material.isTranslucent()) {
-            if (quad.emissive()) bits |= 0x80;
+            if (quad.emissive()) {
+                // With "resource pack glow textures" off, an emissive face glows only on a block that gives light
+                // itself (so a pack's overlay on a lantern does not punch a hole into the lantern's own glow), or
+                // with one of the game's own emissive textures. A pack's glowing ore does not.
+                if (BloomSettings.packTextures() || pt$emittingBlock || pt$gameEmissive(sprite)) bits |= 0x80;
+            }
             else if (pt$torch) bits |= 0x60;
             else if (pt$emittingBlock && sprite != null) {
                 Identifier name = sprite.contents().name();
