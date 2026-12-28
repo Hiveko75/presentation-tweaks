@@ -45,6 +45,13 @@ public final class BloomSettings {
     public static final String DARK_KEY = "bloom_dark_only";
     private static volatile boolean onlyInTheDark = true;
     public static boolean onlyInTheDark() { return onlyInTheDark; }
+    /**
+     * The switch for items that are light sources: a torch or a lantern in the hand, dropped on the ground or in an
+     * item frame glows. Off: items are drawn by the game's own shader, without a mark.
+     */
+    public static final String ITEMS_KEY = "bloom_items";
+    private static volatile boolean items = true;
+    public static boolean items() { return items; }
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
@@ -76,6 +83,7 @@ public final class BloomSettings {
         distantLights = !"false".equalsIgnoreCase(TweaksSettings.get(FAR_KEY, "true").trim());
         sunAndMoon = !"false".equalsIgnoreCase(TweaksSettings.get(SKY_KEY, "true").trim());
         onlyInTheDark = !"false".equalsIgnoreCase(TweaksSettings.get(DARK_KEY, "true").trim());
+        items = !"false".equalsIgnoreCase(TweaksSettings.get(ITEMS_KEY, "true").trim());
         if (unsaved) save();
         else percent = parse(TweaksSettings.get(KEY, "0"));
     }

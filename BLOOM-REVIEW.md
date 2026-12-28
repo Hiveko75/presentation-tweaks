@@ -467,6 +467,30 @@ as a release, not tried in the game.
     discard) and the sky shader (with and without `PT_SUN`) pass glslangValidator on both versions; the Hungarian
     and English texts pass check_terms. Not tried in the game.
 
+33. **Light sources as items glow: in the hand, dropped, in an item frame** (Hiveko, 28 December: "implement the
+    held item glow", after the plan for first person, third person and dropped items). Setting `bloom_items`, on by
+    default. Read in the 26.3 and 26.4.1 clients: every item of the world is drawn through
+    `ItemFeatureRenderer.prepareMainSubmit`, which asks each face for its draw type
+    (`BakedQuad.MaterialInfo.itemRenderType()`) and knows the display context; the hand is drawn at the end of
+    `GameRenderer.renderLevel` (`render3dHud`), before the bloom pass. A wrap on that call sends a face whose
+    texture is listed to a copy of the game's cut-out item draw type (`RenderType.create`, reached through an
+    invoker) whose pipeline is the game's with defines; `core/item` gets the marking code behind those defines, the
+    same way Sodium's terrain shader does. The game's own shader source is unchanged for every other pipeline.
+    - Lists (`BloomItemGlow`): the four torches (block textures, torch rule 0.78 to 0.95), the six lantern item
+      textures, glowstone, sea lantern, shroomlight, the froglights, end rod (0.18 to 0.60), magma and jack
+      o'lantern at half. Not: candles, sea pickles, glow lichen, amethyst, campfires, furnaces.
+    - The weight undoes the light on the item (at most eight times), so a torch in a dark hand glows by its own
+      colour. First person is at half strength. "Only in the dark" applies, from the item's own light coordinates.
+    - Only while `renderLevel` runs (world and hand) and never for the GUI context: the inventory, the hotbar and
+      the player preview are drawn into 8-bit pictures, where a negative alpha would read as transparent.
+    - A pipeline that cannot be compiled: `PreparedRenderType.draw` falls back to the game's pipeline for that draw
+      and the item glow stays off until the shaders are loaded again.
+    - Known limit: the bloom takes distance from the world's depth, and the hand has a depth picture of its own
+      while the bloom marks. A held torch in front of terrain farther than about 60 blocks is treated as a far
+      light (a dot, or nothing with the far lights off). In front of nearer terrain or the sky it glows normally.
+    - Checked: 26.4 and 26.3 compile; the patched `core/item` of both game versions passes glslangValidator with
+      and without the defines; texts pass check_terms. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

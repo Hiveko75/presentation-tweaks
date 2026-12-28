@@ -13,7 +13,13 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class BloomShaderSourceMixin {
     @ModifyReturnValue(method = "getShader", at = @At("RETURN"))
     private String pt$source(String source, @Local(argsOnly = true) Identifier id, @Local(argsOnly = true) ShaderType type) {
-        if (source == null || !"sodium".equals(id.getNamespace()) || !id.getPath().endsWith("block_layer_opaque")) return source;
+        if (source == null) return null;
+        // the game's item shader: code behind defines that only the bloom's item pipeline sets (BloomItemGlow)
+        if ("minecraft".equals(id.getNamespace()) && id.getPath().equals("core/item")) {
+            return type == ShaderType.VERTEX ? BloomShaderSource.itemVertex(source)
+                    : type == ShaderType.FRAGMENT ? BloomShaderSource.itemFragment(source) : source;
+        }
+        if (!"sodium".equals(id.getNamespace()) || !id.getPath().endsWith("block_layer_opaque")) return source;
         return type == ShaderType.VERTEX ? BloomShaderSource.vertex(source)
                 : type == ShaderType.FRAGMENT ? BloomShaderSource.fragment(source) : source;
     }
