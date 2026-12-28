@@ -48,11 +48,23 @@ final class FxaaPostEffect {
     private boolean disabledAfterFailure;
     private boolean announced;
     private boolean warnedAboutReplacedEffect;
+    private boolean warnedAboutMarks;
+    /** The ordinary chain did not load; the game keeps it as missing until the resources are loaded again. */
+    private boolean unloadable;
 
+    /** A setting changed: a pass that failed while drawing is tried again. A chain that did not load is not. */
     void retry() {
-        disabledAfterFailure = false;
+        if (!unloadable) disabledAfterFailure = false;
         warnedAboutReplacedEffect = false;
         bloom.retry();
+    }
+
+    /** The resources were loaded again: the game has new chains, so everything is tried again. */
+    void reloaded() {
+        unloadable = false;
+        warnedAboutMarks = false;
+        bloom.reloaded();
+        retry();
     }
 
     boolean bloomActive() { return bloom.active(); }
@@ -67,7 +79,9 @@ final class FxaaPostEffect {
     void beginFrame() {
         result.restore();
         vignette.beginFrame();
-        if (!disabledAfterFailure) bloom.beginFrame();
+        // Always: bloom has its own failure state, and its mesh policy must follow every frame, also while the
+        // ordinary FXAA pass is off after a failure of its own.
+        bloom.beginFrame();
     }
 
     /**
@@ -103,7 +117,6 @@ final class FxaaPostEffect {
     }
 
     void apply(GameRenderer gameRenderer, int level) {
-        if (disabledAfterFailure) { bloom.finish(); return; }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             // No world: the result picture is not needed until the next one is entered.
@@ -116,39 +129,52 @@ final class FxaaPostEffect {
             bloom.finish();
             return;
         }
-        // A frame that was marked for bloom and whose bloom pass fails is still smoothed by the ordinary pass, when
-        // FXAA is on: the picture then goes through the 8-bit result like every other frame, and no mark outside
-        // the ordinary alpha range is left in it. With FXAA off that one frame is shown as it is.
-        boolean marked = bloom.active();
-        if (marked && pass(gameRenderer, minecraft, level, true, false)) return;
-        if (level != Fxaa.OFF) pass(gameRenderer, minecraft, level, false, false);
-        // FXAA is off and the bloom pass of a marked frame failed: the ordinary chain runs once all the same, with
-        // limits no edge reaches. It smooths nothing; it puts the alpha of the marked pixels right and rounds the
-        // picture, so this frame leaves like every other one.
-        else if (marked) pass(gameRenderer, minecraft, level, false, true);
+        if (bloom.active()) {
+            // This frame was marked for bloom, and its bloom pass resolves it. Should that fail, the mod's own
+            // clean-up chain takes the frame; it was fetched and checked before the frame was marked. It does not
+            // smooth: it puts the alpha of the marked pixels right and rounds the picture. The ordinary FXAA chain
+            // is not used for this, because a resource pack may replace it.
+            PostChain cleanUp = bloom.cleanUpChain();
+            if (pass(gameRenderer, minecraft, level, Kind.BLOOM, bloom.chain())) return;
+            if (!pass(gameRenderer, minecraft, level, Kind.CLEAN_UP, cleanUp) && !warnedAboutMarks) {
+                warnedAboutMarks = true;
+                LOGGER.warn("A frame marked for bloom could not be cleaned up after its bloom pass failed");
+            }
+            return;
+        }
+        if (level != Fxaa.OFF && !disabledAfterFailure) pass(gameRenderer, minecraft, level, Kind.ORDINARY, null);
     }
 
+    private enum Kind { ORDINARY, BLOOM, CLEAN_UP }
+
     /**
-     * One try with the bloom chain or with the ordinary one. False when it failed. {@code roundOnly}: the ordinary
-     * chain with limits that no edge reaches (see apply).
+     * One try with one chain. For the ordinary chain: true when it ran. For the bloom chain and the clean-up chain:
+     * true only when their result is the picture now.
      */
-    private boolean pass(GameRenderer gameRenderer, Minecraft minecraft, int level, boolean withBloom, boolean roundOnly) {
+    private boolean pass(GameRenderer gameRenderer, Minecraft minecraft, int level, Kind kind, PostChain given) {
         RenderTarget mainTarget = FxaaGame.mainTarget(gameRenderer);
         boolean drawn = false;
         boolean shown = false;
         try {
-            PostChain postChain = withBloom ? bloom.chain() : minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS);
-            if (postChain == null) {
-                throw new IllegalStateException("Shader unavailable: " + FXAA_EFFECT);
+            PostChain postChain = given;
+            if (kind == Kind.ORDINARY) {
+                postChain = minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS);
+                if (postChain == null) {
+                    unloadable = true;
+                    throw new IllegalStateException("Shader unavailable: " + FXAA_EFFECT);
+                }
+                if (!announced) {
+                    announced = true;
+                    LOGGER.info("FXAA runs through the game's post chain");
+                }
+            } else if (postChain == null) {
+                throw new IllegalStateException("No post chain for " + kind);
             }
-            if (!announced && !roundOnly) {
-                announced = true;
-                LOGGER.info("FXAA runs through the game's post chain");
+            if (kind != Kind.CLEAN_UP) {
+                FxaaUniforms.update(postChain, Fxaa.SUBPIXEL, Fxaa.edgeThreshold(level), Fxaa.minContrast(level));
+                if (kind == Kind.BLOOM) bloom.configure(gameRenderer, level);
+                vignette.prepare(postChain, gameRenderer);
             }
-            if (roundOnly) FxaaUniforms.update(postChain, 0f, 1.0e9f, 1.0e9f);
-            else FxaaUniforms.update(postChain, Fxaa.SUBPIXEL, Fxaa.edgeThreshold(level), Fxaa.minContrast(level));
-            if (withBloom) bloom.configure(gameRenderer, level);
-            vignette.prepare(postChain, gameRenderer);
             RenderTarget resultTarget = result.prepare(mainTarget);
             FrameGraphBuilder frame = new FrameGraphBuilder();
             Targets targets = new Targets();
@@ -156,41 +182,48 @@ final class FxaaPostEffect {
             ResourceHandle<RenderTarget> resultBefore =
                     frame.importExternal("presentation-tweaks fxaa result", resultTarget);
             targets.replace(RESULT_TARGET, resultBefore);
-            if (withBloom) bloom.importTargets(frame, targets);
+            if (kind == Kind.BLOOM) bloom.importTargets(frame, targets);
             postChain.addToFrame(frame, mainTarget.width, mainTarget.height, targets);
             // A pass that writes a target gives it a new handle. The same handle means the post effect in use
             // does not write the result (a resource pack replaces fxaa.json): then the main picture is left as
-            // that effect wrote it and nothing is traded.
+            // that effect wrote it and nothing is traded. The mod's own two chains were checked before the frame
+            // was marked; should one not write the result all the same, it is not run.
             boolean wroteResult = targets.get(RESULT_TARGET) != resultBefore;
-            // The bloom chain was checked before the frame was marked (BloomPass.check); should it not write the
-            // result all the same, nothing is run and the frame is treated like any other failed bloom pass.
-            if (withBloom && !wroteResult) throw new IllegalStateException("The bloom post chain does not write " + RESULT_TARGET);
+            if (kind != Kind.ORDINARY && !wroteResult) throw new IllegalStateException(kind + " does not write " + RESULT_TARGET);
             frame.execute(resourcePool);
             drawn = true;
             if (wroteResult) {
                 result.showOn(mainTarget);
                 // asked, not assumed: showOn leaves quietly when it has no picture to show
                 shown = result.shown();
+                if (kind != Kind.ORDINARY && !shown) throw new IllegalStateException("The result of " + kind + " was not shown");
             } else if (!warnedAboutReplacedEffect) {
                 warnedAboutReplacedEffect = true;
                 LOGGER.warn("The FXAA post effect in use does not write {} (is fxaa.json replaced by a resource"
                         + " pack?); the main picture stays as that effect leaves it", RESULT_TARGET);
             }
         } catch (RuntimeException exception) {
-            if (withBloom) bloom.fail(exception);
-            else disabledAfterFailure = true;
             result.close();
             resourcePool.clear();
-            if (!withBloom) LOGGER.error("FXAA switched off after a rendering failure; it is tried again when the setting"
-                    + " changes or the resources are loaded again", exception);
+            switch (kind) {
+                case BLOOM -> bloom.fail(exception);
+                case CLEAN_UP -> LOGGER.error("The clean-up after a failed bloom pass failed", exception);
+                case ORDINARY -> {
+                    disabledAfterFailure = true;
+                    LOGGER.error(unloadable
+                            ? "FXAA switched off: its post chain did not load; it is tried again when the resources are loaded again"
+                            : "FXAA switched off after a rendering failure; it is tried again when the setting changes"
+                            + " or the resources are loaded again", exception);
+                }
+            }
         } finally {
             bloom.finish();
             // The vignette counts as drawn only when the pass that carries it was shown; otherwise the HUD draws it.
-            vignette.finish(shown);
+            // The clean-up pass carries none, and the failed bloom pass before it has already handed it back.
+            if (kind != Kind.CLEAN_UP) vignette.finish(shown);
             resourcePool.endFrame();
         }
-        // A bloom pass counts only when its result is the picture now; otherwise the ordinary pass takes the frame.
-        return withBloom ? shown : drawn;
+        return kind == Kind.ORDINARY ? drawn : shown;
     }
 
     /** The two targets the FXAA post chain uses: the main picture (read) and the FXAA result (written). */

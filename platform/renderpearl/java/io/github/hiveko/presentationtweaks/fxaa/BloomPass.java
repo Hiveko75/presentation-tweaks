@@ -35,6 +35,8 @@ public final class BloomPass {
     private static final Identifier EXTRACT = id("bloom_extract"), NEAR = id("bloom_near"), WIDE = id("bloom_wide"),
             WIDER = id("bloom_wider"), WIDEST = id("bloom_widest");
     private static final Identifier RESULT = id("fxaa_result");
+    private static final Identifier CLEAN_UP = id("bloom_cleanup");
+    private static final Set<Identifier> CLEAN_UP_TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT);
     private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT, EXTRACT, NEAR, WIDE,
             WIDER, WIDEST);
     /** The value block of the bloom passes: five rows of four floats. */
@@ -58,6 +60,10 @@ public final class BloomPass {
     /** Whether the world's picture was a high-precision one when a world was last drawn. */
     private static boolean floatMain = true;
     private PostChain chain;
+    /** This mod's own one-pass chain for a marked frame whose bloom pass failed; fetched and checked before marking. */
+    private PostChain cleanUp, checkedCleanUp;
+    /** A chain did not load. The game keeps it as missing until the resources are loaded again, so no retry before. */
+    private boolean unloadable;
     private TextureTarget extract, near, wide, wider, widest;
     private boolean failed;
     private boolean announced;
@@ -72,7 +78,14 @@ public final class BloomPass {
         terrainFailure = true;
     }
 
-    void retry() { failed = false; terrainFailure = false; announced = false; checked = null; }
+    /** A setting changed: a pass that failed while drawing is tried again. A chain that did not load is not. */
+    void retry() {
+        if (unloadable) return;
+        failed = false; terrainFailure = false; announced = false; checked = null; checkedCleanUp = null;
+    }
+    /** The resources were loaded again: the game has new chains, so everything is tried again. */
+    void reloaded() { unloadable = false; cleanUp = null; retry(); }
+    PostChain cleanUpChain() { return cleanUp; }
 
     /**
      * Has the game build the bloom chain ahead, when the settings say it is going to be used. On 26.4 this compiles
@@ -82,7 +95,9 @@ public final class BloomPass {
     boolean preload(Minecraft mc) {
         if (failed || !BloomSettings.available() || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) return false;
         if (mc.options != null && mc.options.improvedTransparency().get()) return false;
-        return mc.getShaderManager().getPostChain(CHAIN, TARGETS) != null;
+        boolean glow = mc.getShaderManager().getPostChain(CHAIN, TARGETS) != null;
+        boolean wayOut = mc.getShaderManager().getPostChain(CLEAN_UP, CLEAN_UP_TARGETS) != null;
+        return glow && wayOut;
     }
     boolean active() { return chain != null; }
     PostChain chain() { return chain; }
@@ -134,11 +149,25 @@ public final class BloomPass {
         if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) { releaseTargets(); return; }
         try {
             chain = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
-            if (chain == null) throw new IllegalStateException("Missing bloom post chain");
+            if (chain == null) {
+                unloadable = true;
+                throw new IllegalStateException("Missing bloom post chain");
+            }
+            // No frame is marked without its way out: the clean-up chain must be there and be the one-pass chain
+            // this code expects before the terrain writes a single mark.
+            cleanUp = mc.getShaderManager().getPostChain(CLEAN_UP, CLEAN_UP_TARGETS);
+            if (cleanUp == null) {
+                unloadable = true;
+                throw new IllegalStateException("Missing bloom clean-up post chain");
+            }
             prepare(main);
             if (chain != checked) {
                 check(chain, main);
                 checked = chain;
+            }
+            if (cleanUp != checkedCleanUp) {
+                checkCleanUp(cleanUp);
+                checkedCleanUp = cleanUp;
             }
             marking = true;
             if (!announced) {
@@ -205,6 +234,20 @@ public final class BloomPass {
                 throw new IllegalStateException("Unexpected bloom post chain: " + id
                         + (written ? " is written" : " is not written"));
         }
+    }
+
+    /** The clean-up chain: one pass that reads the main picture and nothing else, and writes the result. */
+    private static void checkCleanUp(PostChain chain) {
+        var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
+        if (passes.size() != 1) throw new IllegalStateException("Unexpected bloom clean-up chain: " + passes.size() + " passes");
+        PostPassAccessor pass = (PostPassAccessor) passes.getFirst();
+        Set<Identifier> read = new HashSet<>();
+        for (PostPass.Input input : pass.presentationTweaks$inputs()) {
+            if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
+        }
+        if (!RESULT.equals(pass.presentationTweaks$outputTargetId()) || !read.equals(Set.of(PostChain.MAIN_TARGET_ID)))
+            throw new IllegalStateException("Unexpected bloom clean-up chain: it reads " + read + " and writes "
+                    + pass.presentationTweaks$outputTargetId());
     }
 
     /** Quarter size for the extract and the near glow, then half of the size before for each wider level. */

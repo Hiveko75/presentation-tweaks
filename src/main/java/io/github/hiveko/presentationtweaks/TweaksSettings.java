@@ -32,6 +32,8 @@ public final class TweaksSettings {
     private static Properties props;
     /** The file is there but could not be read: don't write over it just to add missing keys. */
     private static boolean unreadable;
+    /** Values set in this session that the file does not have yet, because it could not be read or written. */
+    private static final java.util.Map<String, String> PENDING = new java.util.HashMap<>();
 
     private TweaksSettings() {}
 
@@ -53,6 +55,9 @@ public final class TweaksSettings {
     public static synchronized boolean set(String key, String value) {
         Properties p = load();
         p.setProperty(key, value == null ? "" : value);
+        // Kept beside the file until a write has it: the settings are read again right after a change, and a value
+        // that is not in the file would otherwise be gone at once.
+        PENDING.put(key, value == null ? "" : value);
         if (unreadable) {
             // The file is there but could not be read. Writing now would replace all of it with this one line, so
             // the value is used from memory only.
@@ -106,6 +111,8 @@ public final class TweaksSettings {
                 unreadable = true;
             }
         }
+        // changes that no write has taken yet stay in force (see set)
+        PENDING.forEach(loaded::setProperty);
         props = loaded;
         return props;
     }
@@ -113,10 +120,11 @@ public final class TweaksSettings {
     /** Writes the file in the switches' order, with a short explanation, keeping keys the mod does not know. */
     private static boolean write(Properties p) {
         Path file = file();
+        Path fresh = null;
         try {
             Files.createDirectories(file.getParent());
             // Written beside the file and moved over it, so a write that stops half way leaves the old file whole.
-            Path fresh = file.resolveSibling(file.getFileName() + ".tmp");
+            fresh = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".tmp");
             try (BufferedWriter w = Files.newBufferedWriter(fresh, StandardCharsets.UTF_8)) {
                 w.write("# Presentation Tweaks: true = on, false = off. Read when the game starts.\n");
                 for (String k : Tweaks.FILE_KEYS) {
@@ -131,11 +139,13 @@ public final class TweaksSettings {
             } catch (AtomicMoveNotSupportedException plain) {
                 Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
             }
+            PENDING.clear();
             return true;
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", file, e);
             try {
-                Files.deleteIfExists(file.resolveSibling(file.getFileName() + ".tmp"));
+                // only the file this try made; its name is its own
+                if (fresh != null) Files.deleteIfExists(fresh);
             } catch (IOException ignored) {
                 // nothing more to do; the next write replaces it
             }

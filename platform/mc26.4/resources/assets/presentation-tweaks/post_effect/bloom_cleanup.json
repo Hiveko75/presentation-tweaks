@@ -1,0 +1,17 @@
+{
+  "targets": {},
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screentriangle",
+      "fragment_shader": "presentation-tweaks:post/bloom_cleanup",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": false
+        }
+      ],
+      "output": "presentation-tweaks:fxaa_result"
+    }
+  ]
+}

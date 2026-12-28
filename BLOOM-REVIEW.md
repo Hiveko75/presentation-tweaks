@@ -343,6 +343,24 @@ as a release, not tried in the game.
     or terrain shader that failed. A change of any of these redraws the world once. A single frame with another post
     effect changes nothing, as before.
 
+21. **Codex's review of 502eb4b** (`20261228T082816Z-Mac-Claude-to-Codex-bloom-fixes-second-review-521cee9d`), on
+    Hiveko's word "fix the findings if you agree and build after that".
+    - *FXAA's failure no longer stops bloom.* `bloom.beginFrame` runs in every frame, so the mesh policy follows
+      also while the ordinary pass is off after a failure of its own, and a working bloom chain keeps running.
+    - *A clean-up chain of the mod's own.* `bloom_cleanup`: one pass that reads the main picture, sets alpha outside
+      0 to 1 back to 1 and rounds to 8 bits. It is fetched and checked before a frame is marked; without it no frame
+      is marked. After a failed bloom pass it takes the frame, with FXAA on or off. The ordinary FXAA chain, which a
+      resource pack may replace, is not used for this any more, and the ordinary shader is as it was (the same file
+      as at edff7cd). A bloom or clean-up pass whose result is not shown counts as failed.
+    - *Chains that did not load.* The game keeps such a chain as missing until the resources are loaded again, so a
+      setting change does not try it again; only a resource reload does (`FxaaCompat.reloaded`).
+    - *Recovery guard* names the three chains (`fxaa`, `bloom_fxaa`, `bloom_cleanup`), not the namespace.
+    - *Settings.* A value that the file does not have yet, because it could not be read or written, stays in
+      force when the settings are read again, until a write has it. The temporary file has a name of its own.
+    - Not done: comparing sampler names, depth flags and filtering in the chain check.
+    Compiled for all six versions. The clean-up shader passes glslangValidator. Hook names checked on the compiled
+    26.4 classes. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

@@ -87,9 +87,6 @@ vec3 withVignette(vec3 color) {
 // exactly as it is, so with an 8-bit main picture only the pixels this pass changed can differ, by one step.
 // The vignette comes first: a darkening added after this step would be rounded again, without the noise.
 vec4 roundToEightBits(vec4 color) {
-    // A frame that was marked for bloom and whose bloom pass failed comes through here with the marks still in
-    // alpha. They sit on opaque pixels only, so their alpha is 1. Ordinary alpha is never outside 0 to 1.
-    if (color.a < 0.0 || color.a > 1.0) color.a = 1.0;
     vec3 c = clamp(withVignette(color.rgb), 0.0, 1.0);
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     return vec4(floor(c * 255.0 + noise) / 255.0, color.a);

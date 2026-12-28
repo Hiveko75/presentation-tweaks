@@ -15,6 +15,6 @@ public abstract class FxaaReloadMixin {
     @Inject(method = "reloadResourcePacks()Ljava/util/concurrent/CompletableFuture;", at = @At("RETURN"))
     private void presentationTweaks$retryFxaaAfterReload(CallbackInfoReturnable<CompletableFuture<Void>> result) {
         Minecraft minecraft = (Minecraft) (Object) this;
-        result.getReturnValue().thenRun(() -> minecraft.execute(FxaaCompat::retry));
+        result.getReturnValue().thenRun(() -> minecraft.execute(FxaaCompat::reloaded));
     }
 }

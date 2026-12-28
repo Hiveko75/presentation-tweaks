@@ -65,8 +65,13 @@ public final class FxaaCompat {
         EFFECT.releaseResources();
     }
 
-    /** The setting changed or the resources were loaded again: a pass that failed is tried again. */
+    /** A setting changed: a pass that failed while drawing is tried again. */
     public static void retry() {
         EFFECT.retry();
+    }
+
+    /** The resources were loaded again: also a chain that did not load is tried again. */
+    public static void reloaded() {
+        EFFECT.reloaded();
     }
 }

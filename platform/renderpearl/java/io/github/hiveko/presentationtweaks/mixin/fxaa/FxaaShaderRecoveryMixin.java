@@ -17,18 +17,20 @@ import org.spongepowered.asm.mixin.injection.At;
  * and then starts its recovery: it switches off every selected resource pack, or stops the game when there is none
  * to switch off. That is right for the game's own effects. For the two chains of this mod it is far too much: the
  * effect is an extra, and the code that asked for the chain already treats "nothing" as "this effect is off". So for
- * a chain in this mod's namespace only the recovery step is left out. The game still logs the error and still
+ * the chains this mod asks for (by name) only the recovery step is left out. The game still logs the error and still
  * remembers the chain as missing until the resources are loaded again.</p>
  */
 @Mixin(ShaderManager.class)
 public abstract class FxaaShaderRecoveryMixin {
     @Unique private static final Logger presentationTweaks$LOG = LoggerFactory.getLogger("Presentation Tweaks");
+    /** The chains this mod asks the game for; any other chain keeps the game's recovery. */
+    @Unique private static final java.util.Set<String> presentationTweaks$CHAINS = java.util.Set.of("fxaa", "bloom_fxaa", "bloom_cleanup");
 
     @WrapWithCondition(method = "getPostChain", require = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ShaderManager;tryTriggerRecovery(Ljava/lang/Exception;)V"))
     private boolean presentationTweaks$keepResourcePacks(ShaderManager manager, Exception error,
             @Local(argsOnly = true) Identifier id) {
-        if (!"presentation-tweaks".equals(id.getNamespace())) return true;
+        if (!"presentation-tweaks".equals(id.getNamespace()) || !presentationTweaks$CHAINS.contains(id.getPath())) return true;
         presentationTweaks$LOG.warn("The post effect {} could not be compiled; it stays off until the resources are"
                 + " loaded again. The resource packs are left as they are.", id);
         return false;
