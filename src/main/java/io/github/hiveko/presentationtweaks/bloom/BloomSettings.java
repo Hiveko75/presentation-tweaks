@@ -13,6 +13,13 @@ public final class BloomSettings {
     private static final int FULL_BRIGHTNESS_AT = 25;
     /** The setting as the slider shows it, 0 (off) to 100. The settings file holds this number. */
     private static volatile int percent;
+    /**
+     * The switch for the dots of far lights. On: a light beyond about 60 blocks, where the wide glow has faded out, is
+     * a small bright dot. Off: it does not glow at all.
+     */
+    public static final String FAR_KEY = "bloom_distant_lights";
+    private static volatile boolean distantLights = true;
+    public static boolean distantLights() { return distantLights; }
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
@@ -41,6 +48,7 @@ public final class BloomSettings {
      * clicked; a slider value that is not in the file yet is written first, so it is not lost.
      */
     public static void reload() {
+        distantLights = !"false".equalsIgnoreCase(TweaksSettings.get(FAR_KEY, "true").trim());
         if (unsaved) save();
         else percent = parse(TweaksSettings.get(KEY, "0"));
     }

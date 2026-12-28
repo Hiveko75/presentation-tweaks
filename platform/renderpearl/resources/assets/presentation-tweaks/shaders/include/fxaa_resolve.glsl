@@ -184,11 +184,18 @@ void main() {
     vec4 cs = texelFetch(InSampler, ps, 0);
     vec4 cw = texelFetch(InSampler, pw, 0);
     vec4 ce = texelFetch(InSampler, pe, 0);
-    ptFarHalo = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)
-              + farEnergy(cw, pw, size) + farEnergy(ce, pe, size);
-    // The pixel's own mark is read from its exact texel too, like the four neighbours': the sample FXAA uses is a
-    // filtered one, and a mark mixed from two texels of different kinds would decode as something neither is.
-    ptFarSelf = farSelf(texelFetch(InSampler, p, 0), p, size);
+    // The dots of far lights have a switch of their own. Off: a light beyond about 60 blocks, where the wide glow
+    // has faded out, is drawn as it is, and its depth is not read here.
+    if (BloomMore.x > 0.5) {
+        ptFarHalo = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)
+                  + farEnergy(cw, pw, size) + farEnergy(ce, pe, size);
+        // The pixel's own mark is read from its exact texel too, like the four neighbours': the sample FXAA uses is
+        // a filtered one, and a mark mixed from two texels of different kinds would decode as something neither is.
+        ptFarSelf = farSelf(texelFetch(InSampler, p, 0), p, size);
+    } else {
+        ptFarHalo = vec3(0.0);
+        ptFarSelf = 0.0;
+    }
     if (BloomParams.y < 0.5) {
         fragColor = roundToEightBits(colorM);
         return;

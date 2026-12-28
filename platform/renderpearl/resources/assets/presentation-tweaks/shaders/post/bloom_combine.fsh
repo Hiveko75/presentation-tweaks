@@ -12,6 +12,7 @@ layout(std140) uniform BloomConfig {
     vec4 InvProjection1;
     vec4 InvProjection2;
     vec4 InvProjection3;
+    vec4 BloomMore; // x: far lights (1: small bright dots beyond about 60 blocks, 0: no glow there); the rest is unused
 };
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;

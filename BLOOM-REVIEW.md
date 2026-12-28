@@ -384,6 +384,14 @@ as a release, not tried in the game.
     0xE0, marks an emissive quad whose texture is one of these two; the terrain writes a fixed gain of 4 for it.
     Four is a first guess, to be judged in the game.
 
+24. **A switch for the dots of far lights** (Hiveko, 28 December: "i would like a separate switch for distant bokeh";
+    asked what Off should do: "No glow at all"). Setting `bloom_distant_lights`, on at first, which is what the
+    test builds did. Shown under the Bloom slider as "Bloom: distant lights". On: a light beyond about 60 blocks,
+    where the wide glow has faded out, is a small bright dot. Off: it is drawn as it is, and the resolve does not
+    read the depth of the four neighbours. The value block of the bloom passes has a sixth row for it (`BloomMore`,
+    three values to spare). English and Hungarian texts only, like the Bloom slider's; the other 15 languages and
+    hiding the row in the four versions without bloom are part of the list below.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

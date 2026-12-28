@@ -7,6 +7,7 @@ layout(std140) uniform BloomConfig {
     vec4 InvProjection1;
     vec4 InvProjection2;
     vec4 InvProjection3;
+    vec4 BloomMore; // x: far lights (1: small bright dots beyond about 60 blocks, 0: no glow there); the rest is unused
 };
 
 // Only an alpha outside the ordinary range, written by the dedicated opaque terrain pipeline, emits.

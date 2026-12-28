@@ -39,8 +39,8 @@ public final class BloomPass {
     private static final Set<Identifier> CLEAN_UP_TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT);
     private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT, EXTRACT, NEAR, WIDE,
             WIDER, WIDEST);
-    /** The value block of the bloom passes: five rows of four floats. */
-    private static final int CONFIG_BYTES = 5 * 4 * Float.BYTES;
+    /** The value block of the bloom passes: six rows of four floats. */
+    private static final int CONFIG_BYTES = 6 * 4 * Float.BYTES;
     private static boolean marking, terrainFailure;
     /**
      * Whether chunk meshes get their light quads tagged. Decided by lasting states alone (supported set-up, no
@@ -291,7 +291,9 @@ public final class BloomPass {
                 inv.m00(), inv.m10(), inv.m20(), inv.m30(),
                 inv.m01(), inv.m11(), inv.m21(), inv.m31(),
                 inv.m02(), inv.m12(), inv.m22(), inv.m32(),
-                inv.m03(), inv.m13(), inv.m23(), inv.m33()
+                inv.m03(), inv.m13(), inv.m23(), inv.m33(),
+                // the dots of far lights on or off; three values to spare
+                BloomSettings.distantLights() ? 1f : 0f, 0f, 0f, 0f
         };
         for (var pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
             FxaaUniforms.write(((PostPassAccessor) pass).presentationTweaks$customUniforms(), "BloomConfig", values);

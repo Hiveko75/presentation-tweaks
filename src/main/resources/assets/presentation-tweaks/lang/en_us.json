@@ -51,5 +51,7 @@
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Smooth: the clouds behind the fading terrain are mixed into the fade, as Minecraft 26.4 does. It draws the game's clouds a second time, and uses the pattern while another mod draws the clouds. Pattern: pixels of the terrain are left out so the clouds show between them.",
   "presentation-tweaks.option.bloom_strength": "Bloom (experimental)",
   "presentation-tweaks.option.bloom_strength.tooltip": "Selective emissive glow near you, small distant light halos. Requires CBBG float and supported Sodium/Continuity. Off while an Iris shader pack is active.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Requires the tested Sodium, Continuity and CBBG setup."
+  "presentation-tweaks.option.bloom_strength.unavailable": "Requires the tested Sodium, Continuity and CBBG setup.",
+  "presentation-tweaks.option.bloom_distant_lights": "Bloom: distant lights",
+  "presentation-tweaks.option.bloom_distant_lights.tooltip": "On: lights farther than about 60 blocks are drawn as small bright dots. Off: they do not glow at all. Only has an effect while Bloom is on."
 }
