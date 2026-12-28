@@ -1,9 +1,10 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import io.github.hiveko.presentationtweaks.mixin.bloom.RenderTypeAccessor;
@@ -50,18 +51,28 @@ public final class BloomItemPipeline extends RenderPipeline {
 
     private static ShaderDefines defines(RenderPipeline base, int variant) {
         String[] values = BloomItemGlow.defines(variant);
-        CompareOp test = base.getDepthStencilState().depthTest();
-        // which way "towards the camera" is for the depth test in use; 0 leaves the depth as it is
-        String nudge = test == CompareOp.GREATER_THAN_OR_EQUAL || test == CompareOp.GREATER_THAN ? "1.0"
-                : test == CompareOp.LESS_THAN_OR_EQUAL || test == CompareOp.LESS_THAN ? "-1.0" : "0.0";
         var defines = ShaderDefines.builder().define("PT_BLOOM_ITEM").define("PT_BLOOM_ITEM_LOW", values[0])
-                .define("PT_BLOOM_ITEM_HIGH", values[1]).define("PT_BLOOM_ITEM_GAIN", values[2])
-                .define("PT_DEPTH_NUDGE", nudge);
+                .define("PT_BLOOM_ITEM_HIGH", values[1]).define("PT_BLOOM_ITEM_GAIN", values[2]);
         if (variant >= 6) defines.define("PT_BLOOM_DARK");
         return defines.build();
     }
 
     /** Only a pipeline whose vertex stage is the item shader and that draws into one colour target with a depth test. */
+    /**
+     * Whether the mark pipeline can be drawn with right now, asked before each of its draws with the same key the
+     * draw itself looks up. A pipeline that did not compile answers null here (the draw's own lookup would throw);
+     * the mark draws then stop until the resources are loaded again.
+     */
+    public static boolean ready(RenderPipeline pipeline, RenderPassLayout.Subpass subpass) {
+        try {
+            if (RenderSystem.getCompiledPipelineNullable(pipeline, subpass) != null) return true;
+            BloomItemGlow.failed(new IllegalStateException("The bloom's item mark pipeline did not compile: " + pipeline.getLocation()));
+        } catch (RuntimeException failure) {
+            BloomItemGlow.failed(failure);
+        }
+        return false;
+    }
+
     private static boolean eligible(RenderPipeline pipeline) {
         return pipeline != null && pipeline.getColorTargetStates().size() == 1
                 && pipeline.getDepthStencilState() != null

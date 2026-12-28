@@ -113,7 +113,6 @@ public final class BloomShaderSource {
      */
     public static String itemVertex(String source) {
         boolean fits = source != null && source.contains(ITEM_OUT) && source.contains(ITEM_LIGHT);
-        BloomItemGlow.patched(fits);
         if (!fits) return source;
         return source.replace(ITEM_OUT, ITEM_OUT + """
 
@@ -137,7 +136,6 @@ public final class BloomShaderSource {
 
     public static String particleVertex(String source) {
         boolean fits = source != null && source.contains(PARTICLE_OUT) && source.contains(PARTICLE_LIGHT);
-        BloomParticles.patched(true, fits);
         if (!fits) return source;
         return source.replace(PARTICLE_OUT, PARTICLE_OUT + """
 
@@ -161,7 +159,6 @@ public final class BloomShaderSource {
      */
     public static String particleFragment(String source) {
         boolean fits = source != null && source.contains(PARTICLE_IN) && source.contains(PARTICLE_OUTPUT);
-        BloomParticles.patched(false, fits);
         if (!fits) return source;
         return source.replace(PARTICLE_IN, PARTICLE_IN + """
 

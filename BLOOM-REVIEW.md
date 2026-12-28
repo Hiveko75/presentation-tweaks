@@ -659,3 +659,34 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       takes that inner jar out of the Modrinth file to compile against. Nothing of it is bundled.
     - All six versions compile. Not tried in the game; the cost of the six changes is not measured.
 
+41. **Fixes after Codex's reviews 53469fcb and d841ae7c** (Hiveko, 28 December: "fix what codex asked for before,
+    and send a new review request to codex"). Each finding was first checked against the code and the jars.
+    - *High, a failed mark draw left the render pass unbalanced.* Checked in the three clients:
+      `PreparedRenderType.draw` opens a debug group before it looks up the compiled pipeline and closes it only at
+      its end. `BloomItemDrawMixin` no longer catches anything around the draw. Before the draw starts it asks
+      `BloomItemPipeline.ready`, which looks up the same key with the lookup that answers null (on 26.4 with
+      `pass.activeSubpass()`); null or an error there marks the item glow as failed and the mark draw is left
+      out. Errors inside a draw that did start are not caught.
+    - *Medium, the face list did not identify a submitted item.* Checked in More Culling 1.10.0-beta.1: it wraps
+      the read of `quads` in `LayerRenderState.submit`, and `CullingUtils.cullItemQuads` builds new lists. The
+      list map is gone. The rule now goes: item stack (`appendItemLayers`, as before) to each layer handed out
+      during it (`ItemStackRenderState.newLayer`, a field on the layer, set anew at every hand-out) to a scope
+      around `LayerRenderState.submit` to the `ItemFeatureRenderer.Submit` made inside that scope. The entry is a
+      record, so nothing is added to it: its rule is kept in an identity map that is filled only for listed items
+      while the world is drawn and emptied when that ends. An item that borrows a listed item's model gets no
+      mark; two listed items that share a model keep their own rules; culled copies of the faces are marked.
+      Not handled: layers that go through the Fabric renderer API's extended item submit.
+    - *Depth (answer 2).* The mark fragment no longer writes a depth: the nudge's floor was hundreds of depth
+      steps far away. The mark is drawn at the depth the same vertex stage gives.
+    - *Low, particle variants across reloads.* `BloomParticlePipeline` keeps its variants; `reloaded()` only
+      empties the set of variants that passed the compile test, so each is tested again after a reload.
+    - *Low, shader gate.* New `BloomShaderGate`: the result of each of the three patches is kept with the
+      `ShaderManager.Configs` it was read from (identity map; the hook is that class's `getShader`). A missing
+      source counts as not patched. Only the set the game has taken into use counts: `BloomShaderActiveMixin` on
+      the constructor of `ShaderManager$PostChainCache`, which in all three clients is made only at start (empty
+      set) and in `ShaderManager.apply`, next to the new `PipelineCache`. A reload that fails does not get there,
+      so the old set's results stay. Entries of other sets are dropped at that moment.
+    - Checks: 26.3 and 26.4 compile; hook check on 26.3, 26.4 and 26.4.1 shows only the known cbbg and Voxy
+      targets; the mark shader compiles with the game's includes of both clients, with and without the dark
+      define, and a broken copy fails. Nothing was run in the game.
+

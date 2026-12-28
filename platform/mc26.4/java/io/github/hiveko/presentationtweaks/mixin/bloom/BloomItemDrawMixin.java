@@ -11,24 +11,20 @@ import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Bloom: the item mark draw is an extra draw, so if it fails (the pipeline cannot be compiled or bound, for example
- * because a resource pack's item shader does not fit) it is simply left out: the item itself has already been drawn
- * by its own draw. The item glow then stays off until the resources are loaded again. Every other draw passes
- * through untouched after one type check.
+ * Bloom: the item mark draw is an extra draw, so if its pipeline is not there (it did not compile, for example
+ * because a resource pack's item shader does not fit) the draw is left out: the item itself has already been drawn
+ * by its own draw. The item glow then stays off until the resources are loaded again. This is found out before the
+ * draw starts; an error inside a draw that did start is not caught here. Every other draw passes through untouched
+ * after one type check.
  */
 @Mixin(PreparedRenderType.class)
 public abstract class BloomItemDrawMixin {
     @WrapMethod(method = "draw")
     private void pt$guard(StagedVertexBuffer.ExecuteInfo info, RenderPass pass, RenderPipeline pipeline, Operation<Void> original) {
-        if (pipeline instanceof BloomItemPipeline) {
-            if (BloomItemGlow.failure()) return;
-            try {
-                original.call(info, pass, pipeline);
-            } catch (RuntimeException failure) {
-                BloomItemGlow.failed(failure);
-            }
-            return;
-        }
+        // Decided before the game's draw starts: it opens a debug group first and only closes it at its end, so an
+        // error caught around it would leave the render pass with a group open. A mark pipeline that is not there is
+        // found here, by the lookup that answers null, and its draw is left out; nothing of the draw itself is caught.
+        if (pipeline instanceof BloomItemPipeline && (BloomItemGlow.failure() || !BloomItemPipeline.ready(pipeline, pass.activeSubpass()))) return;
         original.call(info, pass, pipeline);
     }
 }

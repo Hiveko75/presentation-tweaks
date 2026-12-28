@@ -71,7 +71,7 @@ public final class BloomParticles {
     public static void frame(boolean marking) { marked = marking; }
 
     /** A stage of the particle shader was read: whether the bloom's code could be added to it. */
-    public static void patched(boolean vertex, boolean applied) {
+    static void patched(boolean vertex, boolean applied) {
         if (vertex) vertexPatched = applied; else fragmentPatched = applied;
     }
 

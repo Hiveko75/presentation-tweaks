@@ -28,7 +28,7 @@ public abstract class BloomItemFeatureMixin extends RenderTypeFeatureRenderer<It
 
     @Inject(method = "prepareMainSubmit", at = @At("RETURN"))
     private void pt$marks(ItemFeatureRenderer.Submit submit, CallbackInfo ci) {
-        int variant = BloomItemGlow.variant(submit.quads(), submit.displayContext());
+        int variant = BloomItemGlow.variant(submit, submit.quads(), submit.displayContext());
         if (variant < 0) return;
         try {
             for (int atlas = 0; atlas < BloomItemPipeline.ATLASES; atlas++) {

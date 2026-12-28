@@ -31,6 +31,8 @@ public final class BloomParticlePipeline extends RenderPipeline {
     static {
         for (int i = 0; i < VARIANTS.length; i++) VARIANTS[i] = new IdentityHashMap<>();
     }
+    /** The variants that compiled since the resources were last loaded. Render thread only, like the maps. */
+    private static final java.util.Set<RenderPipeline> CHECKED = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
     private BloomParticlePipeline(RenderPipeline base, boolean glow, boolean dark, GpuFormat format) {
         super(base.getLocation().withSuffix((glow ? "_pt_bloom_glow" : "_pt_bloom") + (dark ? "_dark_" : "_") + format.name().toLowerCase(java.util.Locale.ROOT)),
@@ -59,8 +61,13 @@ public final class BloomParticlePipeline extends RenderPipeline {
     public RenderPipeline base() { return base; }
 
     /** The resources were loaded again: every variant is made and tried anew. Render thread. */
+    /**
+     * The resources were loaded again. The variants themselves stay: a pipeline here only describes shaders, defines
+     * and blending, the device compiles it anew, and AsyncParticles keeps every pipeline it was once given, so
+     * making new ones at each reload would pile them up there. Only the test of each variant is done again.
+     */
     public static void reloaded() {
-        for (Map<RenderPipeline, RenderPipeline> variants : VARIANTS) variants.clear();
+        CHECKED.clear();
     }
 
     private static ShaderDefines defines(boolean glow, boolean dark) {
@@ -96,10 +103,13 @@ public final class BloomParticlePipeline extends RenderPipeline {
             if (variant == null) {
                 if (!eligible(base, glow)) return base;
                 variant = new BloomParticlePipeline(base, glow, dark, format);
+                VARIANTS[slot].put(base, variant);
+            }
+            if (!CHECKED.contains(variant)) {
                 // compiled once here, guarded, as a test of the shader: a variant that does not compile is never handed
                 // out. The draw looks up its own key (and AsyncParticles its own copy); see BloomParticleDrawMixin
                 if (RenderSystem.getCompiledPipelineNullable(variant) == null) throw new IllegalStateException("The bloom's particle pipeline did not compile: " + variant.getLocation());
-                VARIANTS[slot].put(base, variant);
+                CHECKED.add(variant);
             }
             return variant;
         } catch (RuntimeException failure) {

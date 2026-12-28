@@ -40,9 +40,8 @@ void main() {
     if (weight <= 0.002) {
         discard;
     }
-    // The same face drawn by another program can come out a hair behind the first draw. The depth is moved towards
-    // the camera by a few steps of its precision, in the direction the pipeline's depth test passes
-    // (PT_DEPTH_NUDGE: 1.0, -1.0, or 0.0 for a test this is not written for).
-    gl_FragDepth = clamp(gl_FragCoord.z + PT_DEPTH_NUDGE * max(gl_FragCoord.z * 2.0e-6, 1.0e-7), 0.0, 1.0);
+    // The depth is left as the vertex stage gives it: the same stage and the same vertices drew the item, and the
+    // pipeline's depth test lets an equal depth pass. (A nudge towards the camera was tried on paper and dropped:
+    // far away its smallest step was hundreds of depth steps, enough to mark a face hidden just behind another.)
     fragColor = vec4(0.0, 0.0, 0.0, -8.0 * min(weight, 8.0));
 }
