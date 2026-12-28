@@ -434,6 +434,15 @@ as a release, not tried in the game.
     lookup are gone from `BloomQuadMixin`; every emissive face is 0x80 again. The terrain shader keeps its branch for
     the value, which nothing writes, so the shader patch is unchanged and needs no new validation.
 
+29. **Glow lichen glows a bit more, amethyst less** (Hiveko, 28 December, testing the eleventh build: "i would like
+    glow lichen to glow a bit more", "and amethyst to glow less"). Both are in the own-colour group (0xA0). Bits 3
+    and 4 of the same material byte now carry a strength for that group: 0x08 half (amethyst cluster and the three
+    buds), 0x10 one and a half times (glow lichen), capped at the weight of 8 the mark can hold. Sodium 0.9.3-beta.1
+    and 0.9.4 use bits 0 to 2 only (`MaterialParameters.pack` and `chunk_material.glsl`, read in both files). The
+    vertex shader passes bits 3 to 7 on, the fragment shader takes the kind from bits 5 to 7 as before. Candles and
+    sea pickles are unchanged. Checked: both versions compile; the patched `block_layer_opaque` shaders of both
+    Sodium versions pass glslangValidator with and without fog and discard. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

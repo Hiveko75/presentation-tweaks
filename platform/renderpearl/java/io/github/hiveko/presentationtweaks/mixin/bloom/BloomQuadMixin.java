@@ -31,6 +31,8 @@ import java.util.Set;
  * texture at half strength. 0xA0: a list texture judged by its own colour (see pt$ownColourSprites). 0xE0 is not
  * written: it gave the firefly bush and the open eyeblossom four times the glow for a few hours on 28 December, and
  * Hiveko took both back to the ordinary strength. The terrain shader still knows the value.
+ * Bits 3 and 4 are unused by those Sodium builds too and say how strong a 0xA0 texture glows: 0x08 half, 0x10 one
+ * and a half times (see pt$fainterSprites and pt$strongerSprites). They are written with 0xA0 only.
  * Only tag while an eligible world is rendering. No extra vertex fields, texture lookup or world traversal. */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
 public abstract class BloomQuadMixin {
@@ -93,6 +95,16 @@ public abstract class BloomQuadMixin {
             "block/purple_candle_lit", "block/blue_candle_lit", "block/brown_candle_lit", "block/green_candle_lit",
             "block/red_candle_lit", "block/black_candle_lit");
 
+    /**
+     * Own-colour textures at half strength. Amethyst cluster and buds (Hiveko, after the eleventh test build:
+     * "amethyst to glow less").
+     */
+    @Unique private static final Set<String> pt$fainterSprites = Set.of(
+            "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",
+            "block/small_amethyst_bud");
+    /** Own-colour textures at one and a half times the strength. Glow lichen (Hiveko: "glow a bit more"). */
+    @Unique private static final Set<String> pt$strongerSprites = Set.of("block/glow_lichen");
+
     @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
         pt$tagBlock = BloomPass.meshTagging();
@@ -144,7 +156,11 @@ public abstract class BloomQuadMixin {
                     else if (pt$nativeSprites.contains(name.getPath())) bits |= 0x40;
                     else if (pt$weakSprites.contains(name.getPath())) bits |= 0x20;
                     else if (pt$strictSprites.contains(name.getPath())) bits |= 0x60;
-                    else if (pt$ownColourSprites.contains(name.getPath())) bits |= 0xA0;
+                    else if (pt$ownColourSprites.contains(name.getPath())) {
+                        bits |= 0xA0;
+                        if (pt$fainterSprites.contains(name.getPath())) bits |= 0x08;
+                        else if (pt$strongerSprites.contains(name.getPath())) bits |= 0x10;
+                    }
                 }
             }
         }

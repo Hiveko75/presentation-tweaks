@@ -12,7 +12,7 @@ public final class BloomShaderSource {
     public static String vertex(String source) {
         if (source == null || !source.contains(VERT) || !source.contains("_vert_init();")) return source;
         return source.replace(VERT, VERT + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat out uint pt_Emission;\n#endif")
-                .replace("_vert_init();", "_vert_init();\n#ifdef PT_BLOOM\npt_Emission = _material_params & 224u;\n#endif");
+                .replace("_vert_init();", "_vert_init();\n#ifdef PT_BLOOM\npt_Emission = _material_params & 248u;\n#endif");
     }
 
     public static String fragment(String source) {
@@ -24,6 +24,8 @@ public final class BloomShaderSource {
         String payload = """
                 #if defined(PT_BLOOM) && !defined(OIT_ACCUMULATE) && !defined(OIT_ALPHA_ONLY)
                 if (pt_Emission != 0u) {
+                    // bits 5 to 7 say what kind of light it is, bits 3 and 4 how strong (own-colour kind only)
+                    uint pt_kind = pt_Emission & 224u;
                     float visible = 1.0;
                 #if defined(USE_FOG) || defined(PT_BLOOM_ALWAYS_FOG)
                     visible = min(%s, 1.0 - total_fog_value(v_FragDistance.y, v_FragDistance.x,
@@ -33,13 +35,13 @@ public final class BloomShaderSource {
                     // they are; 64 a list texture and 32 one at half strength, where the brighter pixels glow; 96 a
                     // torch; 160 a list texture judged by its own colour; 224 a tiny emissive quad.
                     float gain = 1.0;
-                    if (pt_Emission == 96u) {
+                    if (pt_kind == 96u) {
                         // A torch: every face of the block is tagged, whatever a resource pack calls its textures,
                         // so the rule is stricter and looks at the texture's own colour, with the light and shade
                         // of the face taken out again. A flame is near full brightness there; wood is not.
                         vec3 texel = color.rgb / max(v_Color.rgb, vec3(0.004));
                         visible *= smoothstep(0.78, 0.95, max(texel.r, max(texel.g, texel.b)));
-                    } else if (pt_Emission == 160u) {
+                    } else if (pt_kind == 160u) {
                         // Candles, sea pickles: the ordinary rule, but on the texture's own colour, so the light on
                         // the face does not decide whether it counts. The glow is taken from the picture, which
                         // holds the lit colour; the gain undoes the light there too (v_Color is the vertex colour
@@ -47,18 +49,22 @@ public final class BloomShaderSource {
                         vec3 texel = color.rgb / max(v_Color.rgb, vec3(0.004));
                         visible *= smoothstep(0.18, 0.60, max(texel.r, max(texel.g, texel.b)));
                         gain = clamp(1.0 / max(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.125), 1.0, 8.0);
-                    } else if (pt_Emission == 64u || pt_Emission == 32u) {
+                        // 8: half the strength (amethyst). 16: one and a half times (glow lichen). The mark
+                        // holds a weight of up to 8, so the stronger one stays inside it.
+                        if ((pt_Emission & 8u) != 0u) gain *= 0.5;
+                        else if ((pt_Emission & 16u) != 0u) gain = min(gain * 1.5, 8.0);
+                    } else if (pt_kind == 64u || pt_kind == 32u) {
                         // Native lantern and other list sprites contain non-light parts too.
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
-                        if (pt_Emission == 32u) visible *= 0.5;
+                        if (pt_kind == 32u) visible *= 0.5;
                     }
                     // 224: an emissive quad only a few pixels large (fireflies, eyeblossom); four times the glow
-                    else if (pt_Emission == 224u) gain = 4.0;
+                    else if (pt_kind == 224u) gain = 4.0;
                     visible *= clamp(color.a, 0.0, 1.0);
                     // Lava is told apart further down the line by the side its marker is on: other lights use the
                     // negative side (-8 times the weight; the weight is at most 1, or up to 8 with a gain), lava
                     // 16 to 256 (see bloom_source.glsl). Its colour is not changed.
-                    if (visible > 0.002) fragColor.a = pt_Emission == 192u ? 16.0 + 240.0 * visible : -8.0 * visible * gain;
+                    if (visible > 0.002) fragColor.a = pt_kind == 192u ? 16.0 + 240.0 * visible : -8.0 * visible * gain;
                 }
                 #endif
                 """.formatted(fade);
