@@ -402,6 +402,27 @@ as a release, not tried in the game.
     - By their own colour: glow lichen, the amethyst cluster and the three buds.
     All 28 textures are in the 26.3 and 26.4.1 clients and none has a half see-through texel.
 
+26. **The sun and the moon glow, with a switch of their own** (Hiveko, 28 December: "the sun and moon glow should
+    have its separate switch", and "let's do sun and moon for 26.3 and 26.3", meaning the two versions with bloom).
+    - How: the game draws both through `SkyRenderer.drawCelestialBody` with the shader `core/position_tex` and a
+      blend that adds colour times alpha and replaces the picture's alpha. A copy of that pipeline with the mod's
+      fragment shader (`core/bloom_sky_light.fsh`) writes the mark as the alpha and divides the colour by it, so the
+      sky looks the same. Only the draw started by `renderSun` or `renderMoon` gets it; the End flash does not.
+    - It is used only in a marked frame, with the switch on, when the pass is drawn into a high-precision picture
+      (on 26.4 the sky can be the separate sky picture, which the pack's cbbg makes high precision), and only for
+      the game's own pipeline. Anything else is drawn as before.
+    - How strong: by what a texel adds, with the ramp of the list textures, times 0.5. Measured on the game's
+      textures: the sun's 8 by 8 core is marked and its dark surround is not; of the full moon 36 texels fully and
+      28 partly; the new moon not at all. In rain the game dims both, and the mark with them. The 0.5 is a first
+      guess.
+    - In the bloom shaders a mark at either end of the depth range is the sky's (the sun and the moon are drawn
+      without depth, and nothing of the world is exactly there): it gets the wide glow whatever the distance and is
+      never a far light's dot, whatever the distant-lights switch says.
+    - Setting `bloom_sun_moon`, on at first, shown as "Bloom: sun and moon". English and Hungarian texts only.
+    - Checked: compiled for 26.3 and 26.4; hook targets against the 26.3, 26.4 and 26.4.1 clients; the new shader
+      and the changed ones with glslangValidator. Not tried in the game. Not looked at: Voxy's distant terrain in
+      front of the sun (26.3), clouds in front of it, a resource pack's sun and moon textures.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

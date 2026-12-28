@@ -8,6 +8,7 @@
     "bloom.BloomFluidMixin",
     "bloom.BloomQuadMixin",
     "bloom.BloomShaderSourceMixin",
+    "bloom.BloomSkyMixin",
     "bloom.BloomSpriteContentsMixin",
     "bloom.BloomTerrainPipelineMixin",
     "fire.BlockStateOffsetAccessor",

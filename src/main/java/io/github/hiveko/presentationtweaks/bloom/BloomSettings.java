@@ -20,6 +20,10 @@ public final class BloomSettings {
     public static final String FAR_KEY = "bloom_distant_lights";
     private static volatile boolean distantLights = true;
     public static boolean distantLights() { return distantLights; }
+    /** The switch for the glow of the sun and the moon. Off: they are drawn by the game's own shader, without a mark. */
+    public static final String SKY_KEY = "bloom_sun_moon";
+    private static volatile boolean sunAndMoon = true;
+    public static boolean sunAndMoon() { return sunAndMoon; }
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
@@ -49,6 +53,7 @@ public final class BloomSettings {
      */
     public static void reload() {
         distantLights = !"false".equalsIgnoreCase(TweaksSettings.get(FAR_KEY, "true").trim());
+        sunAndMoon = !"false".equalsIgnoreCase(TweaksSettings.get(SKY_KEY, "true").trim());
         if (unsaved) save();
         else percent = parse(TweaksSettings.get(KEY, "0"));
     }

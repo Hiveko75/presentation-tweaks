@@ -10,8 +10,9 @@ layout(std140) uniform BloomConfig {
     vec4 BloomMore; // x: far lights (1: small bright dots beyond about 60 blocks, 0: no glow there); the rest is unused
 };
 
-// Only an alpha outside the ordinary range, written by the dedicated opaque terrain pipeline, emits.
-// Normal bright materials, UI, sky and ordinary fullbright lighting do not qualify.
+// Only an alpha outside the ordinary range emits: the dedicated opaque terrain pipeline writes it, and so does the
+// sun and moon shader (core/bloom_sky_light.fsh). Normal bright materials, UI, the rest of the sky and ordinary
+// fullbright lighting do not qualify.
 // The marker of a light is -8 times how visible it is (fog, cut-out): -8 to 0, or down to -64 with a gain. Lava's is on the other side of
 // the ordinary alpha values: 16 + 240 times how visible it is, so 16 to 256.
 // Why two sides: a see-through draw over the opaque picture (water, glass, particles) mixes the stored alpha with
@@ -44,8 +45,15 @@ float viewDistance(ivec2 p, ivec2 size) {
 float nearWeightAt(float d) {
     return 1.0 - smoothstep(56.0, 72.0, d);
 }
+// The sun and the moon are drawn without depth, so their pixels still hold the value the depth picture was cleared
+// to, at one end of the range. Nothing of the world is ever exactly there. A mark at such a pixel is the sky's, and
+// distance means nothing for it: it gets the wide glow, and never the dot of a far light.
+bool atSky(ivec2 p) {
+    float z = texelFetch(DepthSampler, p, 0).r;
+    return z <= 0.0 || z >= 1.0;
+}
 float nearWeight(ivec2 p, ivec2 size) {
-    return nearWeightAt(viewDistance(p, size));
+    return atSky(p) ? 1.0 : nearWeightAt(viewDistance(p, size));
 }
 // Far lights grow brighter with distance, so that a light a few pixels wide stays a clear dot:
 // nothing up to 72 blocks, the full boost from 260 blocks on.

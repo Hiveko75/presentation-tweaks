@@ -41,7 +41,7 @@ public final class BloomPass {
             WIDER, WIDEST);
     /** The value block of the bloom passes: six rows of four floats. */
     private static final int CONFIG_BYTES = 6 * 4 * Float.BYTES;
-    private static boolean marking, terrainFailure;
+    private static boolean marking, terrainFailure, skyFailure;
     /**
      * Whether chunk meshes get their light quads tagged. Decided by lasting states alone (supported set-up, no
      * shader pack, Improved Transparency off, a high-precision world picture, no bloom pass or terrain shader that
@@ -77,11 +77,17 @@ public final class BloomPass {
         if (!terrainFailure) LOG.error("Bloom terrain pipeline failed; original Sodium pipeline restored", error);
         terrainFailure = true;
     }
+    /** The sun and moon pipeline could not be made or compiled: both are drawn by the game's own until a retry. */
+    public static boolean skyFailure() { return skyFailure; }
+    public static void skyFailed(RuntimeException error) {
+        if (!skyFailure) LOG.error("Bloom sun and moon pipeline failed; the game's own is used", error);
+        skyFailure = true;
+    }
 
     /** A setting changed: a pass that failed while drawing is tried again. A chain that did not load is not. */
     void retry() {
         if (unloadable) return;
-        failed = false; terrainFailure = false; announced = false; checked = null; checkedCleanUp = null;
+        failed = false; terrainFailure = false; skyFailure = false; announced = false; checked = null; checkedCleanUp = null;
     }
     /** The resources were loaded again: the game has new chains, so everything is tried again. */
     void reloaded() { unloadable = false; cleanUp = null; retry(); }

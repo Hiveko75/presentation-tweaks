@@ -75,14 +75,14 @@ vec3 ptFarHalo;
 // How much this pixel itself is brightened as a far light: 0 = not at all, 1 = twice as bright (one stop).
 float ptFarSelf;
 
-// Only pixels with the terrain marker count, and only for those is the depth read.
+// Only pixels with a marker count, and only for those is the depth read. The sun and the moon are no far lights.
 vec3 farEnergy(vec4 src, ivec2 p, ivec2 size) {
-    if (!isSource(src)) return vec3(0.0);
+    if (!isSource(src) || atSky(p)) return vec3(0.0);
     float d = viewDistance(p, size);
     return energy(src) * (1.0 - nearWeightAt(d)) * (1.0 + farRamp(d) * BloomParams.x);
 }
 float farSelf(vec4 src, ivec2 p, ivec2 size) {
-    if (!isSource(src)) return 0.0;
+    if (!isSource(src) || atSky(p)) return 0.0;
     // the far boost of the light's own pixel is for its visible brightness: a gain (see sourceWeight) is left out
     return min(sourceWeight(src), 1.0) * farRamp(viewDistance(p, size)) * BloomParams.x;
 }
