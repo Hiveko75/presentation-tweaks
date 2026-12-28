@@ -717,3 +717,8 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     - Checks: 26.3 and 26.4 compile, 26.2 compiles with the changed build script; hook check on 26.3, 26.4 and
       26.4.1 shows only the known cbbg and Voxy targets. Nothing was run in the game.
 
+43. **Glow lichen at the weakest step** (Hiveko, 28 December, first pack test with the bloom at 50: "glow lichen is
+    ugly with bloom. can it be minimal (smallest possible) or just swithc it off"). It moves from one and a half
+    times (point 29) to a quarter, the weakest of the four steps the mark has, so a sixth of what it was. It stays
+    in the own-colour group. Taking it off the list is one line in `pt$ownColourSprites` if a quarter is still too
+    much. Checks: 26.3 and 26.4 compile. Not built, nothing was run in the game.

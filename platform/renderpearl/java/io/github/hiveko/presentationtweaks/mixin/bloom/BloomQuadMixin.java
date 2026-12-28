@@ -97,17 +97,20 @@ public abstract class BloomQuadMixin {
             "block/red_candle_lit", "block/black_candle_lit");
 
     /**
-     * List textures at a quarter of the strength. Amethyst cluster and buds (Hiveko, after the eleventh test build:
-     * "amethyst to glow less", half; after the twelfth: "can the amethysts glow even less?", a quarter).
+     * List textures at a quarter of the strength, the weakest step there is. Amethyst cluster and buds (Hiveko, after
+     * the eleventh test build: "amethyst to glow less", half; after the twelfth: "can the amethysts glow even less?",
+     * a quarter). Glow lichen (28 December, first pack test with the bloom at 50: "glow lichen is ugly with bloom. can
+     * it be minimal (smallest possible) or just swithc it off"; it was at one and a half times before).
      */
-    @Unique private static final Set<String> pt$fainterSprites = Set.of(
+    @Unique private static final Set<String> pt$fainterSprites = Set.of("block/glow_lichen",
             "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",
             "block/small_amethyst_bud");
     /**
-     * List textures at one and a half times the strength. Glow lichen (Hiveko: "glow a bit more") and the hanging
-     * lanterns: plain, soul and the four copper ones ("make lanterns glow a bit stonger"). Not the sea lantern.
+     * List textures at one and a half times the strength. The hanging lanterns: plain, soul and the four copper ones
+     * (Hiveko: "make lanterns glow a bit stonger"). Not the sea lantern. Glow lichen was here until it moved to the
+     * weakest step.
      */
-    @Unique private static final Set<String> pt$strongerSprites = Set.of("block/glow_lichen",
+    @Unique private static final Set<String> pt$strongerSprites = Set.of(
             "block/lantern", "block/soul_lantern", "block/copper_lantern", "block/exposed_copper_lantern",
             "block/weathered_copper_lantern", "block/oxidized_copper_lantern");
 
