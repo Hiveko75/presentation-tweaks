@@ -70,6 +70,26 @@ final class FxaaPostEffect {
         if (!disabledAfterFailure) bloom.beginFrame();
     }
 
+    /**
+     * At the end of a resource load, before a world is shown: has the game build the post chains this effect is going
+     * to use, so their shaders are compiled now and not in the first frame of the world. The same call the first
+     * frame would make; the game keeps the chain. Moved here from Modpack Patches, which could only do it after
+     * comparing checksums of this mod's classes and files.
+     */
+    void preload(Minecraft minecraft) {
+        if (disabledAfterFailure || minecraft.level != null) return;
+        try {
+            long start = System.nanoTime();
+            boolean smoothing = Fxaa.levelToDraw() != Fxaa.OFF
+                    && minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS) != null;
+            boolean glow = bloom.preload(minecraft);
+            if (smoothing || glow) LOGGER.info("Post chains prepared ahead in {} ms (FXAA: {}, bloom: {})",
+                    (System.nanoTime() - start) / 1_000_000, smoothing, glow);
+        } catch (RuntimeException exception) {
+            LOGGER.warn("The post chains could not be prepared ahead; they are built when first used", exception);
+        }
+    }
+
     boolean resultShown() {
         return result.shown();
     }

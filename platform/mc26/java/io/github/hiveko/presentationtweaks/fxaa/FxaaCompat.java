@@ -35,6 +35,11 @@ public final class FxaaCompat {
         return frameFinished && EFFECT.resultShown();
     }
 
+    /** At the end of a resource load: see {@link FxaaPostEffect#preload}. */
+    public static void preload(net.minecraft.client.Minecraft minecraft) {
+        EFFECT.preload(minecraft);
+    }
+
     /** After the world is drawn and before the HUD. */
     public static void afterWorld(GameRenderer renderer) {
         int level = Fxaa.levelToDraw();

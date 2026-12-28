@@ -67,6 +67,17 @@ public final class BloomPass {
     }
 
     void retry() { failed = false; terrainFailure = false; announced = false; checked = null; }
+
+    /**
+     * Has the game build the bloom chain ahead, when the settings say it is going to be used. On 26.4 this compiles
+     * each pass for an 8-bit picture, which is what the resolve writes; the six passes that write the float glow
+     * pictures get their final variant when they first draw.
+     */
+    boolean preload(Minecraft mc) {
+        if (failed || !BloomSettings.available() || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) return false;
+        if (mc.options != null && mc.options.improvedTransparency().get()) return false;
+        return mc.getShaderManager().getPostChain(CHAIN, TARGETS) != null;
+    }
     boolean active() { return chain != null; }
     PostChain chain() { return chain; }
 

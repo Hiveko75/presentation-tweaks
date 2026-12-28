@@ -276,6 +276,19 @@ as a release, not tried in the game.
       the reads at 3840 × 2160) and would need two more chain files per version. Atmospherics 2.6.9's mist on 26.3
       adds to alpha where it overlaps a mark; that is in its pipeline, not ours.
 
+15. **The FXAA preload is in this mod now** (Hiveko, 28 December: move it here from Modpack Patches, "so no
+    dependency between the two", with the bloom chain included). `FxaaPreloadMixin` on
+    `Minecraft.onResourceLoadFinished`, the place Modpack Patches used, calls `FxaaPostEffect.preload`: without a
+    world, it asks the game for the FXAA chain when FXAA is on and for the bloom chain when bloom is going to run,
+    with the same `ShaderManager.getPostChain` call the first frame makes. No checksums: the mod knows its own chain.
+    26.3 and 26.4 only, where Modpack Patches had it on by default.
+    Limit, read in the 26.4.1 client: a chain is built with the pipelines compiled for the game's `COLOR_ONLY`
+    layout, and a pass gets the variant for its real target when it first draws. The plain chain and the bloom
+    resolve write an 8-bit picture; the six bloom passes that write float pictures are expected to compile their
+    final variant at first use. Not measured.
+    Modpack Patches is unchanged. Its released 1.1.0 skips its own FXAA preload with this build, because two of the
+    four classes it pins differ; it logs one warning when it does.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

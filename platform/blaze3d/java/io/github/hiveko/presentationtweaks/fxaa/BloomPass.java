@@ -4,6 +4,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
 final class BloomPass {
     void retry() {}
+    boolean preload(net.minecraft.client.Minecraft minecraft) { return false; }
     boolean active() { return false; }
     PostChain chain() { return null; }
     void beginFrame() {}

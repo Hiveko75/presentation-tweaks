@@ -16,6 +16,7 @@
     "fire.SodiumFireOffsetMixin",
     "fxaa.FxaaGameRendererMixin",
     "fxaa.FxaaGuiRendererMixin",
+    "fxaa.FxaaPreloadMixin",
     "fxaa.FxaaReloadMixin",
     "fxaa.FxaaRenderTargetMixin",
     "fxaa.PostChainAccessor",
