@@ -44,7 +44,9 @@ public abstract class BloomQuadMixin {
             "block/ochre_froglight_side", "block/ochre_froglight_top",
             "block/verdant_froglight_side", "block/verdant_froglight_top",
             "block/pearlescent_froglight_side", "block/pearlescent_froglight_top",
-            "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire");
+            "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire",
+            // fire and soul fire: every texel of these textures is flame
+            "block/fire_0", "block/fire_1", "block/soul_fire_0", "block/soul_fire_1");
 
     @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
