@@ -392,6 +392,16 @@ as a release, not tried in the game.
     three values to spare). English and Hungarian texts only, like the Bloom slider's; the other 15 languages and
     hiding the row in the four versions without bloom are part of the list below.
 
+25. **More of the game's own light sources on the list** (Hiveko, 28 December: "add the two add groups"; the groups
+    had been measured and offered at 11:22 and set aside at 11:25).
+    - Only the brightest texels, with the rule torches get (code 0x60; the layer change stays with real torch
+      blocks): the front of a lit furnace, blast furnace and smoker, glow berries, redstone ore of both kinds (the
+      block gives light only while lit), the logs of a campfire and soul campfire, the top and the four charged
+      sides of a respawn anchor.
+    - Whole faces by the ordinary rule: the beacon's core and the lit copper bulbs of all four ages.
+    - By their own colour: glow lichen, the amethyst cluster and the three buds.
+    All 28 textures are in the 26.3 and 26.4.1 clients and none has a half see-through texel.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

@@ -48,7 +48,27 @@ public abstract class BloomQuadMixin {
             "block/pearlescent_froglight_side", "block/pearlescent_froglight_top",
             "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire",
             // fire and soul fire: every texel of these textures is flame
-            "block/fire_0", "block/fire_1", "block/soul_fire_0", "block/soul_fire_1");
+            "block/fire_0", "block/fire_1", "block/soul_fire_0", "block/soul_fire_1",
+            // the bright core of the beacon (its beam is not a block face), and the lit copper bulbs, whole faces
+            "block/beacon",
+            "block/copper_bulb_lit", "block/copper_bulb_lit_powered",
+            "block/exposed_copper_bulb_lit", "block/exposed_copper_bulb_lit_powered",
+            "block/weathered_copper_bulb_lit", "block/weathered_copper_bulb_lit_powered",
+            "block/oxidized_copper_bulb_lit", "block/oxidized_copper_bulb_lit_powered");
+    /**
+     * List textures of which only the brightest texels glow, judged on the texture's own colour (the rule torches
+     * get): a light set into something that must stay dark. The fire in a lit furnace, blast furnace and smoker, the
+     * berries of glow berries, the specks of redstone ore (the block gives light only while it is lit), the embers
+     * of campfire logs, the bright parts of a charged respawn anchor. Measured on the game's textures: 3 to 15% of
+     * the texels.
+     */
+    @Unique private static final Set<String> pt$strictSprites = Set.of(
+            "block/furnace_front_on", "block/blast_furnace_front_on", "block/smoker_front_on",
+            "block/cave_vines_lit", "block/cave_vines_plant_lit",
+            "block/redstone_ore", "block/deepslate_redstone_ore",
+            "block/campfire_log_lit", "block/soul_campfire_log_lit",
+            "block/respawn_anchor_top", "block/respawn_anchor_side1", "block/respawn_anchor_side2",
+            "block/respawn_anchor_side3", "block/respawn_anchor_side4");
     /**
      * List textures that glow at half strength (Hiveko, after the tenth test build: lower). The magma block: its
      * cracks glow, its crust a little. The jack o'lantern: a whole texture, because the rule cannot tell the carved
@@ -63,6 +83,9 @@ public abstract class BloomQuadMixin {
      */
     @Unique private static final Set<String> pt$ownColourSprites = Set.of(
             "block/sea_pickle",
+            // give little light, so the light on their own faces says little: glow lichen, amethyst cluster and buds
+            "block/glow_lichen", "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",
+            "block/small_amethyst_bud",
             "block/candle_lit", "block/white_candle_lit", "block/orange_candle_lit", "block/magenta_candle_lit",
             "block/light_blue_candle_lit", "block/yellow_candle_lit", "block/lime_candle_lit",
             "block/pink_candle_lit", "block/gray_candle_lit", "block/light_gray_candle_lit", "block/cyan_candle_lit",
@@ -134,6 +157,7 @@ public abstract class BloomQuadMixin {
                     if (name.getPath().equals("block/lava_still")) bits |= 0xC0;
                     else if (pt$nativeSprites.contains(name.getPath())) bits |= 0x40;
                     else if (pt$weakSprites.contains(name.getPath())) bits |= 0x20;
+                    else if (pt$strictSprites.contains(name.getPath())) bits |= 0x60;
                     else if (pt$ownColourSprites.contains(name.getPath())) bits |= 0xA0;
                 }
             }
