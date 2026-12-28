@@ -4,6 +4,9 @@ Small changes to how Minecraft looks (Fabric, client side), each with its own sw
 modpacks. Versions: 26.4, 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1, one jar each. No other mod is needed besides
 Fabric Loader.
 
+Two parts need other mods and exist for Minecraft 26.4 and 26.3 only: the experimental bloom (Sodium, Continuity
+and cbbg) and the explosion light (LambDynamicLights). See [Bloom and explosion light](#bloom-and-explosion-light).
+
 It is the sister mod of [Convenience Tweaks](https://github.com/Hiveko75/convenience-tweaks): that one holds the
 tweaks that change how the game is used, this one the tweaks that only change how it looks.
 
@@ -51,7 +54,8 @@ preloads that require their policy stay off. Standalone installs need no pack po
 
 ## The tweaks
 
-Every switch is on at first, and anti-aliasing is on High.
+Every switch is on at first, and anti-aliasing is on High. The bloom is the exception: it is off until its
+strength is set above 0.
 
 | Switch | What it does |
 |---|---|
@@ -61,6 +65,8 @@ Every switch is on at first, and anti-aliasing is on High.
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
 | `sky_fade` | "Sky fade": the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. Its own settings are behind the button beside the switch. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
+| `bloom_strength` | "Bloom (experimental)", a slider from 0 (off, as at first) to 100: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium, Continuity and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its six switches. |
+| `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Minecraft 26.4 and 26.3 only; needs LambDynamicLights. `explosion_light_fade` lets the light dim in steps, or go out at once. |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
@@ -85,6 +91,56 @@ separate Sky Fade mod in the same way, from `config/sky-fade.properties`.
 Texts in English, Hungarian, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Czech, Dutch, Russian,
 Ukrainian, Turkish, Japanese, Korean and Chinese (simplified and traditional), with the game's own words for its
 things in each language.
+
+## Bloom and explosion light
+
+Both were added on 28 Dec 2026 and are in the files released that day. The last build tried in the game was an
+earlier one of the same day; the item glow, the particle glow, "only in the dark", the explosion glow and the
+explosion light have not been tried in the game yet.
+
+**Bloom** makes light sources glow: a soft halo around what is bright, and small bright dots for lights far away.
+
+- **What it needs.** Minecraft 26.3 with Sodium 0.9.3-beta.1 or Minecraft 26.4 / 26.4.1 with Sodium 0.9.4,
+  Continuity, and cbbg with its 16-bit (or 32-bit) picture. With anything else the slider is greyed out. It is also
+  off while an Iris shader pack is in use, with the game's Improved Transparency, and while another anti-aliasing
+  mod replaces this mod's.
+- **What glows.** The game's light sources: torches, lanterns, candles, glowstone, sea lanterns, shroomlight,
+  froglights, end rods, lit furnaces, lava, glow lichen, amethyst and the like, each with a strength of its own.
+  Magma blocks and jack o'lanterns glow at half strength.
+- **Its switches**, all on at first, all without effect while the slider is at 0:
+
+| Switch | What it does |
+|---|---|
+| `bloom_distant_lights` | Lights farther than about 60 blocks are drawn as small bright dots. Off: they do not glow. |
+| `bloom_sun_moon` | The sun and the moon glow. |
+| `bloom_dark_only` | Lights glow in caves, at night and in dim rooms, not in daylight. The sun and the moon are not affected. |
+| `bloom_items` | A light source glows as an item too: in the hand, dropped and in an item frame. Never in the inventory. |
+| `bloom_particles` | Flames, lava sparks, glow and portal particles, fireflies, end rod particles, firework sparks and explosions glow. |
+| `bloom_pack_textures` | Glow textures that resource packs add through Continuity (glowing ores, for example) glow too. Off: only light sources. Changing it draws the world again. |
+
+- **How.** While the world is drawn, glowing pixels leave a mark in a part of cbbg's picture that the game does not
+  use. After the world and before the HUD, the marked pixels are blurred in a few small pictures and added back.
+  Blocks get their mark in Sodium's terrain shader, items in a second draw of their faces, particles in the game's
+  particle shader. More blocks, flames or fireflies do not make it slower; each glowing item adds one small draw.
+- **Other mods.** AsyncParticles keeps working as it does, on its threads and on the GPU. More Culling's hidden
+  faces of framed items are respected. A resource pack with its own item shader (Weskerson's Torches, Torches
+  Reimagined) does not switch the item glow off. If a pack's particle or item shader does not fit, that part of
+  the glow stays off and everything is drawn as usual.
+- **The explosion** glows while it is a fireball, the first half of each puff's life, and is at full colour for
+  that time. With the game's own white puffs that is a white flash; a resource pack can draw a fireball that turns
+  into smoke (the Vanilla Finest packs' Vanilla Tweaks does).
+
+**Explosion light** works without the bloom. LambDynamicLights makes the light; this mod tells it where and how
+bright.
+
+- One light per big explosion, the kind the game shows with many puffs (TNT, Creepers, beds, end crystals). Small
+  single-puff explosions get none.
+- The light is at the highest level while the puffs appear (8 ticks), then goes down in four steps and is gone at
+  tick 13. With `explosion_light_fade` off it stays at full level and goes out at once, which makes
+  LambDynamicLights draw the blocks around it again two times, not six.
+- An explosion within 6 blocks of a light that is still on starts that light over, so a chain of TNT is one light.
+  At most 16 lights are on at a time.
+- Read against LambDynamicLights 4.14.1 (26.4) and 4.13.1 (26.3). Its lights reach 7.75 blocks.
 
 ## Together with other mods
 

@@ -4,6 +4,18 @@
 
 First version (20 Dec 2026).
 
+- **Bloom (experimental)** (`bloom_strength`, off at first; 28 Dec; Minecraft 26.4 and 26.3 only): light sources
+  glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
+  26.4, 0.9.3-beta.1 on 26.3), Continuity and cbbg with its 16-bit picture; off with a shader pack and with
+  Improved Transparency. Six switches, all on at first: distant lights, sun and moon, only in the dark, held and
+  dropped items, particles, and resource pack glow textures. The explosion glows while it is a fireball. The
+  twelfth test build was tried in the game; what came after it (the items, the particles, only in the dark, the
+  explosion) has not been tried yet.
+- **Explosion light** (`explosion_light`, on at first; 28 Dec; Minecraft 26.4 and 26.3 only; needs
+  LambDynamicLights): a big explosion lights up its surroundings for a moment. One light per explosion at the
+  highest level, which then dims in four steps (`explosion_light_fade`, on at first) or goes out at once. Close
+  explosions share a light. Not tried in the game yet.
+- Texts of both in all 17 languages (28 Dec).
 - **Moved to the mod Atmosphere** (25 Dec; in a test build only, not in the released files yet): the haze ring of
   the sky fade, "Sun and moon in the rain" and "Black rain". They are gone from every Minecraft version here;
   Atmosphere has them for Minecraft 26.4.1 only so far, so on the other versions they are gone for now. The
