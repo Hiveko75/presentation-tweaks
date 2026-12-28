@@ -61,7 +61,11 @@
   "presentation-tweaks.option.bloom_items": "Bloom: held and dropped items",
   "presentation-tweaks.option.bloom_items.tooltip": "On: a torch, a lantern or another light source glows as an item too: in the hand, dropped on the ground and in an item frame. Off: items do not glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_particles": "Bloom: particles",
-  "presentation-tweaks.option.bloom_particles.tooltip": "On: flames, sparks, fireflies and similar bright particles glow. Off: particles do not glow. Only has an effect while Bloom is on.",
+  "presentation-tweaks.option.bloom_particles.tooltip": "On: flames, sparks, fireflies, explosions and similar bright particles glow. Off: particles do not glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_pack_textures": "Bloom: resource pack glow textures",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "On: glowing textures added by resource packs, such as glowing ores, glow too. Off: only light sources glow. Only has an effect while Bloom is on."
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "On: glowing textures added by resource packs, such as glowing ores, glow too. Off: only light sources glow. Only has an effect while Bloom is on.",
+  "presentation-tweaks.option.explosion_light": "Explosion light",
+  "presentation-tweaks.option.explosion_light.tooltip": "On: a big explosion, such as TNT or a Creeper, lights up its surroundings for a moment. Needs LambDynamicLights. Off: explosions give no light.",
+  "presentation-tweaks.option.explosion_light_fade": "Explosion light: fade out",
+  "presentation-tweaks.option.explosion_light_fade.tooltip": "On: the light of an explosion dims in a few steps. Off: it goes out at once, which redraws fewer blocks. Only has an effect while Explosion light is on."
 }

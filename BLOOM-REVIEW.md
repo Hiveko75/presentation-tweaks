@@ -613,3 +613,49 @@ as a release, not tried in the game.
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
+
+39. **The explosion glows** (Hiveko, 28 December: "can you add these? (animation to the pack, tnt ldl call, and
+    bloom effect for the particles)"; before that: "The explosion should be as bright as possible", and the glow
+    has to work with and without the pack's pictures).
+    - `BloomExplosionMixin` on `HugeExplosionParticle`, only for that exact class: the Warden's sonic boom is a
+      subclass and is left alone. Tagged like the other solid particles (alpha 254.5/255) when it is made, if
+      `BloomParticles.tagging()`.
+    - The tag is taken off at the end of `tick` once `age * 15 >= lifetime * 8`, which is where the game would
+      show picture 8 of 16. The first half glows, the second does not. With Fire Rekindled's pictures (in the
+      packs' Vanilla Tweaks from its next build) the first half is the fireball and the second the smoke; with the
+      game's own white puffs the cloud would otherwise glow to the end.
+    - While tagged the puff has full colour: the game's random grey tint (40 to 100%) is remembered and put back
+      with the tag's removal. Without the bloom nothing changes.
+    - While tagged `getLightCoords` returns full block light with the sky light of the puff's place, read the way
+      `Particle.getLightCoords` reads it. The game returns 15 and 15 for an explosion, which "only in the dark"
+      read as daylight even in a cave. Full block light is the top of the light map, so the puff is drawn the same.
+    - No shader change: the solid particle mark of point 34 does the rest. Read in AsyncParticles 26.4.5.1-alpha.2:
+      its GPU path packs the colour by cutting off, so 254.5 stays 254, and every kind named here takes that path.
+    - Not tried in the game. Open: on the surface by day the explosion does not glow while "only in the dark" is
+      on, like every other light.
+
+40. **The explosion lights up its surroundings, through LambDynamicLights** (same request; Hiveko's plan: "start
+    with max 15, keeps it there until explosion particles spawn, but then gradually fades back after the last
+    spawn", with on and off only as the cheaper fallback). Not a part of the bloom: it works with LambDynamicLights
+    alone, on 26.3 and 26.4 for now.
+    - Read in LambDynamicLights 4.14.1+26.4 and 4.13.1+26.3 (the packs' files, the same interface in both): a mod
+      names a class under the entry point `lambdynlights:initializer`, gets a `DynamicLightBehaviorManager` and
+      adds `DynamicLightBehavior` objects. The light at a block is the level minus the distance times 15/7.75, so
+      a light of 15 reaches 7.75 blocks. Each time `hasChanged` answers true, the chunk sections around the
+      light's box are drawn again (for a point: its own section and the neighbours within 8 blocks, up to 8).
+      Lights far from the camera are looked at less often.
+    - `light/ExplosionLights` (the entry point), `ExplosionLight` (one light), `ExplosionLightHook` (names nothing
+      of LambDynamicLights, so the game hooks can call it without that mod). The entry point is only written into
+      fabric.mod.json for the versions that have the class (`more_entrypoints` in the build).
+    - Where: `ClientPacketListener.handleExplosion`, at its end, for explosions whose particle is the explosion
+      emitter (TNT, creepers, beds, end crystals). Single-puff explosions and wind charges get no light.
+    - When: the game's emitter spawns 6 puffs a tick for 8 ticks. The light is 15 for those 8 ticks, then 12, 9,
+      6, 3 and gone at tick 13: six changes. With `explosion_light_fade` off it stays 15 until tick 13: two.
+    - Chains: an explosion within 6 blocks of a light that is on starts that light over. At most 16 lights.
+    - The lights count the ticks of `ClientLevel.tick`; a new world or the switch going off removes them.
+    - Switches `explosion_light` and `explosion_light_fade` (on at first; en and hu texts). They show "needs
+      LambDynamicLights" without it and "not available in this Minecraft version" outside 26.3 and 26.4.
+    - Build: LambDynamicLights keeps its interface in a jar inside its jar; `lambDynLightsApi` in build.gradle
+      takes that inner jar out of the Modrinth file to compile against. Nothing of it is bundled.
+    - All six versions compile. Not tried in the game; the cost of the six changes is not measured.
+

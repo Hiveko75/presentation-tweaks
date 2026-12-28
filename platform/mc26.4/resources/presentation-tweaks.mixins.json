@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "bloom.BloomDepthMixin",
+    "bloom.BloomExplosionMixin",
     "bloom.BloomFluidMixin",
     "bloom.BloomPostPassAccessor",
     "bloom.BloomItemDrawMixin",
@@ -37,6 +38,8 @@
     "fxaa.PostChainAccessor",
     "fxaa.PostPassAccessor",
     "fxaa.RenderTargetAccessor",
+    "light.ExplosionPacketMixin",
+    "light.ExplosionTickMixin",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
     "trims.GlowingTrimsMixin"

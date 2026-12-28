@@ -14,6 +14,9 @@ import org.slf4j.LoggerFactory;
  * variant of the layer's pipeline switches on code in {@code core/particle} that writes the mark for tagged
  * pixels. Nothing is done per frame for a particle.</p>
  *
+ * <p>The explosion's puffs are solid too and carry the same tag, but only for the first half of their life, while
+ * a resource pack can show them as a fireball ({@code BloomExplosionMixin}).</p>
+ *
  * <p><b>See-through ones</b> (fireflies, end rod, firework sparks; the TRANSLUCENT layer). Their blending mixes
  * the alpha with what is behind, so one draw cannot look the same and leave a mark. They move to a layer of this
  * mod while the bloom marks: light added to the picture, the mark added where the alpha goes.</p>

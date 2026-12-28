@@ -61,7 +61,11 @@
   "presentation-tweaks.option.bloom_items": "Ragyogás: kézben tartott és eldobott tárgyak",
   "presentation-tweaks.option.bloom_items.tooltip": "BE: a fáklya, a lámpás és a többi fényforrás tárgyként is ragyog: kézben, a földre dobva és eszközkeretben. KI: a tárgyak nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.bloom_particles": "Ragyogás: részecskék",
-  "presentation-tweaks.option.bloom_particles.tooltip": "BE: a lángok, a szikrák, a szentjánosbogarak és a hasonló fényes részecskék ragyognak. KI: a részecskék nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
+  "presentation-tweaks.option.bloom_particles.tooltip": "BE: a lángok, a szikrák, a szentjánosbogarak, a robbanások és a hasonló fényes részecskék ragyognak. KI: a részecskék nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.bloom_pack_textures": "Ragyogás: forráscsomagok világító textúrái",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "BE: a forráscsomagok világító textúrái, például a világító ércek is ragyognak. KI: csak a fényforrások ragyognak. Csak bekapcsolt Ragyogás mellett van hatása."
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "BE: a forráscsomagok világító textúrái, például a világító ércek is ragyognak. KI: csak a fényforrások ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
+  "presentation-tweaks.option.explosion_light": "Robbanás fénye",
+  "presentation-tweaks.option.explosion_light.tooltip": "BE: egy nagy robbanás, például a TNT-é vagy egy Creeperé, egy pillanatra megvilágítja a környezetét. Kell hozzá a LambDynamicLights. KI: a robbanások nem adnak fényt.",
+  "presentation-tweaks.option.explosion_light_fade": "Robbanás fénye: elhalványulás",
+  "presentation-tweaks.option.explosion_light_fade.tooltip": "BE: a robbanás fénye néhány lépésben halványul el. KI: egyszerre alszik ki, így kevesebb blokkot kell újrarajzolni. Csak bekapcsolt Robbanás fénye mellett van hatása."
 }

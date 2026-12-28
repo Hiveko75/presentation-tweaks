@@ -31,6 +31,20 @@ repositories {
     }
 }
 
+// LambDynamicLights keeps its interface for other mods in a jar inside its own jar. That inner jar is taken out
+// here, only to compile the explosion light against it; nothing of it goes into this mod's jar.
+configurations {
+    lambDynLightsJar { canBeConsumed = false }
+}
+def lambDynLightsApi = tasks.register('lambDynLightsApi', Copy) {
+    from({ zipTree(configurations.lambDynLightsJar.singleFile) }) {
+        include 'META-INF/jars/lambdynamiclights-api-*.jar'
+        eachFile { it.path = 'lambdynamiclights-api.jar' }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('lambdynlights-api')
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${v.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${v.loader_version}"
@@ -41,10 +55,17 @@ dependencies {
     // Distant Horizons' API, only to compile the sky fade's fog hook. Sodium and Voxy are hooked by name.
     if (v.distanthorizons) compileOnly(v.distanthorizons) { transitive = false }
     if (v.sodium_bloom) compileOnly(v.sodium_bloom) { transitive = false }
+    if (v.lambdynamiclights) {
+        lambDynLightsJar(v.lambdynamiclights) { transitive = false }
+        compileOnly files(layout.buildDirectory.file('lambdynlights-api/lambdynamiclights-api.jar')) { builtBy lambDynLightsApi }
+    }
 }
 
 processResources {
-    def props = [version: project.version, minecraft_range: v.minecraft_range, loader_min: v.loader_min, java_version: '25']
+    // The explosion light's entry point is only named in the versions that have its class
+    def more = v.lambdynamiclights ? ',\n    "lambdynlights:initializer": ["io.github.hiveko.presentationtweaks.light.ExplosionLights"]' : ''
+    def props = [version: project.version, minecraft_range: v.minecraft_range, loader_min: v.loader_min, java_version: '25',
+                 more_entrypoints: more]
     inputs.properties props
     filesMatching("fabric.mod.json") { expand props }
 }

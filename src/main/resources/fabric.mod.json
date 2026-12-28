@@ -17,7 +17,7 @@
   },
   "entrypoints": {
     "client": ["io.github.hiveko.presentationtweaks.PresentationTweaks"],
-    "modmenu": ["io.github.hiveko.presentationtweaks.screen.ModMenuEntry"]
+    "modmenu": ["io.github.hiveko.presentationtweaks.screen.ModMenuEntry"]${more_entrypoints}
   },
   "mixins": [
     {
