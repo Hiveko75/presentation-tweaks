@@ -20,7 +20,14 @@ public final class BloomShaderSource {
                 #if defined(PT_BLOOM_DARK) && !defined(OIT_ALPHA_ONLY)
                 pt_Ambient = 0.0;
                 if (pt_Emission != 0u) {
-                    vec3 pt_sky = texture(u_LightTex, vec2(0.03125, _vert_tex_light_coord.y)).rgb;
+                    // An emissive quad is drawn at full light, so its own sky light says nothing about the place.
+                    // Its mark brings the place's real sky light along in bits 3 and 4, in four steps (0, 5, 10, 15;
+                    // see BloomQuadMixin).
+                    float pt_skyAt = _vert_tex_light_coord.y;
+                    uint pt_vkind = pt_Emission & 224u;
+                    if (pt_vkind == 128u || pt_vkind == 224u)
+                        pt_skyAt = (5.0 * float((pt_Emission >> 3) & 3u) + 0.5) / 16.0;
+                    vec3 pt_sky = texture(u_LightTex, vec2(0.03125, pt_skyAt)).rgb;
                     pt_Ambient = max(pt_sky.r, max(pt_sky.g, pt_sky.b));
                 }
                 #endif
@@ -75,7 +82,8 @@ public final class BloomShaderSource {
                     // The strength of a list texture. 8: a quarter (amethyst). 16: one and a half times
                     // (lanterns). 24: three quarters (candles). The mark holds a weight of up to 8, so the
                     // stronger one stays inside it. Lava does not use the gain.
-                    uint pt_step = pt_Emission & 24u;
+                    // For an emissive quad the two bits are not a strength (they hold its place's sky light).
+                    uint pt_step = (pt_kind == 128u || pt_kind == 224u) ? 0u : (pt_Emission & 24u);
                     if (pt_step == 8u) gain *= 0.25;
                     else if (pt_step == 16u) gain = min(gain * 1.5, 8.0);
                     else if (pt_step == 24u) gain *= 0.75;

@@ -799,3 +799,25 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     (Glowing Blocks 0.2.1 read again on 29 December: 129 glow textures, none for lichen), so nothing else marks it.
     Checks: 26.3 and 26.4 compile. Not run in the game.
 
+48. **A pack's glow texture and "only in the dark": the real sky light of the place** (Hiveko, 29 December, four
+    screenshots of glow berries in a lush cave: "There is a big difference in the caves between noon and midnight.
+    Can we fix this?"; with the pack's glow texture the berries glowed strongly at midnight and not at all at noon,
+    the vanilla ones about the same at both).
+    - *Cause, read in both Sodium builds:* `AbstractBlockRenderContext.shadeQuad` works out a quad's light and then,
+      for an emissive quad, sets every corner to 15728880, full block and full sky light. "Only in the dark" read the
+      light map at that sky light, so such a face read like the open sky wherever it was: daylight at noon, also deep
+      in a cave. And the emissive face lies over the block's own face and covers its mark, so at noon the pack's
+      berries glowed less than vanilla ones.
+    - *Fix:* the light Sodium worked out is still in `quadLightData` when the quad is written (`processQuad` calls
+      `shadeQuad`, then `bufferQuad`). `BloomQuadMixin` now extends `AbstractBlockRenderContext` for that inherited
+      field and writes the brightest corner's sky light with the mark of an emissive quad, in bits 3 and 4, as four
+      steps (0 to 2, 3 to 7, 8 to 12, 13 to 15). The vertex shader reads the light map at 0, 5, 10 or 15 for marks
+      128 and 224 in place of the vertex's own sky light; the fragment shader no longer takes those two bits as a
+      strength for these marks. List textures and lava are unchanged.
+    - *Not changed:* how strongly a pack's glow texture glows against the built-in rule for the same block (a
+      pack's texture marks every one of its pixels at full weight; the built-in rule for glow berries only the
+      brightest).
+    - Checks: Sodium's `block_layer_opaque` vertex and fragment shaders of 0.9.3-beta.1 and 0.9.4, patched by
+      `BloomShaderSource` and compiled with glslangValidator with no define, PT_BLOOM, PT_BLOOM_DARK and USE_FOG in
+      combination, and a broken copy fails; 26.3 and 26.4 compile. Not run in the game.
+

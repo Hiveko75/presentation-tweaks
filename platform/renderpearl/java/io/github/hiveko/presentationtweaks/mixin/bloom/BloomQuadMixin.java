@@ -7,6 +7,7 @@ import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
 import io.github.hiveko.presentationtweaks.bloom.BloomSprites;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -34,9 +35,13 @@ import java.util.Set;
  * Hiveko took both back to the ordinary strength. The terrain shader still knows the value.
  * Bits 3 and 4 are unused by those Sodium builds too and say how strong a list texture glows: 0x08 a quarter, 0x10 one
  * and a half times, 0x18 three quarters (see pt$strength). They are written with a list texture's mark only.
+ * With an emissive quad's mark (0x80) the same two bits hold something else: how much sky light the place really has,
+ * in four steps (see pt$skyStep), for "only in the dark".
  * Only tag while an eligible world is rendering. No extra vertex fields, texture lookup or world traversal. */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
-public abstract class BloomQuadMixin {
+public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
+    // Extends the class BlockRenderer itself extends, for one inherited field: quadLightData, the light Sodium
+    // worked out for the quad it is writing (the same field, protected and final, in 0.9.3-beta.1 and 0.9.4).
     @Unique private boolean pt$emittingBlock;
     @Unique private boolean pt$tagBlock;
     /** A lit torch of any kind (standing or on a wall; plain, soul, copper, redstone): marked whatever its textures are
@@ -171,6 +176,22 @@ public abstract class BloomQuadMixin {
                 && (name.getPath().equals("block/firefly_bush_emissive") || name.getPath().equals("block/open_eyeblossom_emissive"));
     }
 
+    /**
+     * The sky light of the place an emissive quad is in, as one of four steps: 0 none (sky light 0 to 2), 1 (3 to 7),
+     * 2 (8 to 12), 3 open sky (13 to 15). Sodium draws an emissive quad at full light, sky light included, so for
+     * "only in the dark" such a face read like the open sky wherever it was: a pack's glowing ore or glow berries
+     * did not glow in a cave by day and did at night (Hiveko, 29 December). Sodium works the real light of every quad
+     * out before it overwrites an emissive one's (shadeQuad, then bufferQuad, in processQuad), and that is still in
+     * quadLightData here. The brightest of the four corners counts.
+     */
+    @Unique
+    private int pt$skyStep() {
+        int[] light = this.quadLightData.lm;
+        int sky = 0;
+        for (int vertex = 0; vertex < 4; vertex++) sky = Math.max(sky, (light[vertex] >> 20) & 0xF);
+        return (sky + 2) / 5;
+    }
+
     @ModifyExpressionValue(method = "bufferQuad", at = @At(value = "INVOKE",
             target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;bits()I"), require = 1)
     private int pt$markEmission(int bits, @Local(argsOnly = true) MutableQuadViewImpl quad,
@@ -180,7 +201,8 @@ public abstract class BloomQuadMixin {
                 // With "resource pack glow textures" off, an emissive face glows only on a block that gives light
                 // itself (so a pack's overlay on a lantern does not punch a hole into the lantern's own glow), or
                 // with one of the game's own emissive textures. A pack's glowing ore does not.
-                if (BloomSettings.packTextures() || pt$emittingBlock || pt$gameEmissive(sprite)) bits |= 0x80;
+                if (BloomSettings.packTextures() || pt$emittingBlock || pt$gameEmissive(sprite))
+                    bits |= 0x80 | (pt$skyStep() << 3);
             }
             else if (pt$torch) bits |= 0x60;
             else if (pt$emittingBlock && sprite != null) {
