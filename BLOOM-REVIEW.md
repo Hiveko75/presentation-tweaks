@@ -429,6 +429,11 @@ as a release, not tried in the game.
     fireflies, which are particles. The bush's texture is off the 0xE0 list and is marked as any emissive face again.
     The open eyeblossom keeps the gain: he asked for it by name. Particles are not marked by anything in the bloom.
 
+28. **The open eyeblossom is back at the ordinary strength too** (Hiveko, 28 December, after the eleventh test build:
+    "eyeblossom is too strong also, get back to original"). Nothing is on the 0xE0 list any more, so the list and its
+    lookup are gone from `BloomQuadMixin`; every emissive face is 0x80 again. The terrain shader keeps its branch for
+    the value, which nothing writes, so the shader patch is unchanged and needs no new validation.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
