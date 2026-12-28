@@ -46,7 +46,15 @@ public abstract class BloomQuadMixin {
             "block/pearlescent_froglight_side", "block/pearlescent_froglight_top",
             "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire",
             // fire and soul fire: every texel of these textures is flame
-            "block/fire_0", "block/fire_1", "block/soul_fire_0", "block/soul_fire_1");
+            "block/fire_0", "block/fire_1", "block/soul_fire_0", "block/soul_fire_1",
+            // Tried as whole textures: the rule cannot tell the carved face from the pumpkin's skin, a flame from
+            // the wax, or (fully) the cracks of a magma block from its crust; a glow texture in a pack can.
+            "block/jack_o_lantern", "block/magma",
+            "block/candle_lit", "block/white_candle_lit", "block/orange_candle_lit", "block/magenta_candle_lit",
+            "block/light_blue_candle_lit", "block/yellow_candle_lit", "block/lime_candle_lit",
+            "block/pink_candle_lit", "block/gray_candle_lit", "block/light_gray_candle_lit",
+            "block/cyan_candle_lit", "block/purple_candle_lit", "block/blue_candle_lit", "block/brown_candle_lit",
+            "block/green_candle_lit", "block/red_candle_lit", "block/black_candle_lit");
 
     @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {

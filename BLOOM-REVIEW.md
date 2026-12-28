@@ -293,10 +293,17 @@ as a release, not tried in the game.
     built-in list). `block/fire_0`, `block/fire_1`, `block/soul_fire_0` and `block/soul_fire_1` are on the list. In
     the game's own textures (the same files in 26.3 and 26.4.1) no texel is half see-through and every visible
     texel passes the brightness rule, so the whole flame glows.
-    Held back, with the reason given to Hiveko: `block/jack_o_lantern` and the 17 `*candle_lit` textures. Measured
-    on the game's textures at full light, the brightness rule lets the pumpkin's skin glow as much as the carved
-    face (weight 0.99 against 1.00), and the wax of most candles as much as the flame (0.92). A quad carries one
-    tag, so the list cannot pick single texels; that needs a glow texture in a resource pack.
+    `block/jack_o_lantern` and the 17 `*candle_lit` textures were held back first. Measured on the game's textures
+    at full light, the brightness rule lets the pumpkin's skin glow as much as the carved face (weight 0.99 against
+    1.00), and the wax of most candles as much as the flame (0.92). A quad carries one tag, so the list cannot pick
+    single texels; that needs a glow texture in a resource pack.
+
+17. **Jack o'lantern, lit candles and the magma block, as whole textures** (Hiveko, 28 December, after seeing the
+    numbers above: "we can try full jack o lantern and candle glow", to be tested in the Vanilla profile; and the
+    magma block "should glow, too by default in vanilla"). `block/jack_o_lantern`, `block/magma` and the 17
+    `*candle_lit` textures are on the list. Magma, measured on the game's texture (the same file in 26.3 and
+    26.4.1): of 768 texels 288 get the full weight (the cracks), 390 a part of it (the crust, about half on
+    average) and 90 none.
 
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
