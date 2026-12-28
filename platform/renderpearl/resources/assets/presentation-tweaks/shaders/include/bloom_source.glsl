@@ -11,7 +11,7 @@ layout(std140) uniform BloomConfig {
 
 // Only an alpha outside the ordinary range, written by the dedicated opaque terrain pipeline, emits.
 // Normal bright materials, UI, sky and ordinary fullbright lighting do not qualify.
-// The marker of a light is -8 times how visible it is (fog, cut-out): -8 to 0. Lava's is on the other side of
+// The marker of a light is -8 times how visible it is (fog, cut-out): -8 to 0, or down to -64 with a gain. Lava's is on the other side of
 // the ordinary alpha values: 16 + 240 times how visible it is, so 16 to 256.
 // Why two sides: a see-through draw over the opaque picture (water, glass, particles) mixes the stored alpha with
 // its own, alpha = own + stored * (1 - own). A mark on either side is pulled towards the ordinary range 0 to 1 and
@@ -26,7 +26,9 @@ bool isSource(vec4 c) {
     return c.a < -0.015625 || c.a > 16.0;
 }
 float sourceWeight(vec4 c) {
-    return c.a > 16.0 ? clamp((c.a - 16.0) / 240.0, 0.0, 1.0) : clamp(-c.a * 0.125, 0.0, 1.0);
+    // A light's weight is 1 at most, except where the terrain wrote a gain with it: a candle or a sea pickle in
+    // dim light glows by its own colour, so its mark asks for up to 8 times what the dim picture holds.
+    return c.a > 16.0 ? clamp((c.a - 16.0) / 240.0, 0.0, 1.0) : clamp(-c.a * 0.125, 0.0, 8.0);
 }
 // How far the surface at a pixel is from the camera, in blocks.
 float viewDistance(ivec2 p, ivec2 size) {

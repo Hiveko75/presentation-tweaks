@@ -83,7 +83,8 @@ vec3 farEnergy(vec4 src, ivec2 p, ivec2 size) {
 }
 float farSelf(vec4 src, ivec2 p, ivec2 size) {
     if (!isSource(src)) return 0.0;
-    return sourceWeight(src) * farRamp(viewDistance(p, size)) * BloomParams.x;
+    // the far boost of the light's own pixel is for its visible brightness: a gain (see sourceWeight) is left out
+    return min(sourceWeight(src), 1.0) * farRamp(viewDistance(p, size)) * BloomParams.x;
 }
 vec3 withBloom(vec3 sharp) {
     // One read of the combined glow (near and wide levels, and the two coarse ones by the width setting; see

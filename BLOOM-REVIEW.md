@@ -361,6 +361,21 @@ as a release, not tried in the game.
     Compiled for all six versions. The clean-up shader passes glslangValidator. Hook names checked on the compiled
     26.4 classes. Not tried in the game.
 
+22. **Strength per list item** (Hiveko, 28 December, after the tenth test build: "magma can be lower and candle
+    higher", "the single one barely glow"; "magem weak is fine. i am fine if the full candle glows"; "the same goes
+    to sea pickles").
+    - Two of the three free codes are used. 0x20 alone: a list texture at half strength, for `block/magma`. 0xA0: a
+      list texture judged by its own colour, for the 17 lit candle textures and `block/sea_pickle`. 0xE0 is free.
+    - Why candles needed more than a level: the flame of a candle is a particle, the block has only a warm top, and
+      the list rule looked at the lit colour. One candle gives light level 3, so its faces stayed under the rule's
+      start; several lit the wax enough to pass. For 0xA0 the rule runs on the texture's own colour (the lit colour
+      divided by `v_Color`, which in both Sodium builds is the vertex colour times the light).
+    - The glow amount is taken from the picture, which holds the lit colour. So for 0xA0 the terrain writes a gain
+      into the mark: one over the strongest channel of `v_Color`, from 1 to 8. The mark of a light can now go down
+      to -64, and `sourceWeight` reads up to 8. The far boost of a light's own pixel leaves the gain out.
+    Sodium's terrain shaders of 26.3 and 26.4, patched by the mod's code, and the six post shaders pass
+    glslangValidator. Compiled for 26.4 and 26.3. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
