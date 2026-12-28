@@ -24,7 +24,7 @@ public final class BloomShaderSource {
         String payload = """
                 #if defined(PT_BLOOM) && !defined(OIT_ACCUMULATE) && !defined(OIT_ALPHA_ONLY)
                 if (pt_Emission != 0u) {
-                    // bits 5 to 7 say what kind of light it is, bits 3 and 4 how strong (own-colour kind only)
+                    // bits 5 to 7 say what kind of light it is, bits 3 and 4 how strong (list textures only)
                     uint pt_kind = pt_Emission & 224u;
                     float visible = 1.0;
                 #if defined(USE_FOG) || defined(PT_BLOOM_ALWAYS_FOG)
@@ -49,10 +49,6 @@ public final class BloomShaderSource {
                         vec3 texel = color.rgb / max(v_Color.rgb, vec3(0.004));
                         visible *= smoothstep(0.18, 0.60, max(texel.r, max(texel.g, texel.b)));
                         gain = clamp(1.0 / max(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.125), 1.0, 8.0);
-                        // 8: half the strength (amethyst). 16: one and a half times (glow lichen). The mark
-                        // holds a weight of up to 8, so the stronger one stays inside it.
-                        if ((pt_Emission & 8u) != 0u) gain *= 0.5;
-                        else if ((pt_Emission & 16u) != 0u) gain = min(gain * 1.5, 8.0);
                     } else if (pt_kind == 64u || pt_kind == 32u) {
                         // Native lantern and other list sprites contain non-light parts too.
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
@@ -60,6 +56,13 @@ public final class BloomShaderSource {
                     }
                     // 224: an emissive quad only a few pixels large (fireflies, eyeblossom); four times the glow
                     else if (pt_kind == 224u) gain = 4.0;
+                    // The strength of a list texture. 8: half (amethyst). 16: one and a half times (glow lichen,
+                    // lanterns). 24: three quarters (candles). The mark holds a weight of up to 8, so the
+                    // stronger one stays inside it. Lava does not use the gain.
+                    uint pt_step = pt_Emission & 24u;
+                    if (pt_step == 8u) gain *= 0.5;
+                    else if (pt_step == 16u) gain = min(gain * 1.5, 8.0);
+                    else if (pt_step == 24u) gain *= 0.75;
                     visible *= clamp(color.a, 0.0, 1.0);
                     // Lava is told apart further down the line by the side its marker is on: other lights use the
                     // negative side (-8 times the weight; the weight is at most 1, or up to 8 with a gain), lava

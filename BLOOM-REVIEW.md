@@ -443,6 +443,12 @@ as a release, not tried in the game.
     sea pickles are unchanged. Checked: both versions compile; the patched `block_layer_opaque` shaders of both
     Sodium versions pass glslangValidator with and without fog and discard. Not tried in the game.
 
+30. **Lanterns a bit stronger, candles a bit less** (Hiveko, 28 December: "make lanterns glow a bit stonger and
+    candles a bit less"). The strength bits of point 29 now apply to every list texture, not only the own-colour
+    group, and have a third step: 0x18 three quarters. The hanging lanterns (plain, soul, four copper ones) get 0x10,
+    one and a half times; the sea lantern is not changed. The seventeen lit candle textures get 0x18. Lava ignores
+    the bits. Checked the same way as point 29. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

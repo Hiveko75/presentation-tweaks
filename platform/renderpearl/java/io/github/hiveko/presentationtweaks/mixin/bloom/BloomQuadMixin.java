@@ -31,8 +31,8 @@ import java.util.Set;
  * texture at half strength. 0xA0: a list texture judged by its own colour (see pt$ownColourSprites). 0xE0 is not
  * written: it gave the firefly bush and the open eyeblossom four times the glow for a few hours on 28 December, and
  * Hiveko took both back to the ordinary strength. The terrain shader still knows the value.
- * Bits 3 and 4 are unused by those Sodium builds too and say how strong a 0xA0 texture glows: 0x08 half, 0x10 one
- * and a half times (see pt$fainterSprites and pt$strongerSprites). They are written with 0xA0 only.
+ * Bits 3 and 4 are unused by those Sodium builds too and say how strong a list texture glows: 0x08 half, 0x10 one
+ * and a half times, 0x18 three quarters (see pt$strength). They are written with a list texture's mark only.
  * Only tag while an eligible world is rendering. No extra vertex fields, texture lookup or world traversal. */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
 public abstract class BloomQuadMixin {
@@ -96,14 +96,30 @@ public abstract class BloomQuadMixin {
             "block/red_candle_lit", "block/black_candle_lit");
 
     /**
-     * Own-colour textures at half strength. Amethyst cluster and buds (Hiveko, after the eleventh test build:
+     * List textures at half strength. Amethyst cluster and buds (Hiveko, after the eleventh test build:
      * "amethyst to glow less").
      */
     @Unique private static final Set<String> pt$fainterSprites = Set.of(
             "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",
             "block/small_amethyst_bud");
-    /** Own-colour textures at one and a half times the strength. Glow lichen (Hiveko: "glow a bit more"). */
-    @Unique private static final Set<String> pt$strongerSprites = Set.of("block/glow_lichen");
+    /**
+     * List textures at one and a half times the strength. Glow lichen (Hiveko: "glow a bit more") and the hanging
+     * lanterns: plain, soul and the four copper ones ("make lanterns glow a bit stonger"). Not the sea lantern.
+     */
+    @Unique private static final Set<String> pt$strongerSprites = Set.of("block/glow_lichen",
+            "block/lantern", "block/soul_lantern", "block/copper_lantern", "block/exposed_copper_lantern",
+            "block/weathered_copper_lantern", "block/oxidized_copper_lantern");
+
+    /**
+     * The strength bits of a list texture. Lit candles, all seventeen, glow at three quarters (Hiveko: "candles a
+     * bit less"); they are the only list textures whose name ends this way.
+     */
+    @Unique
+    private static int pt$strength(String path) {
+        if (pt$fainterSprites.contains(path)) return 0x08;
+        if (pt$strongerSprites.contains(path)) return 0x10;
+        return path.endsWith("candle_lit") ? 0x18 : 0;
+    }
 
     @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
@@ -152,14 +168,13 @@ public abstract class BloomQuadMixin {
                 Identifier name = sprite.contents().name();
                 if (name.getNamespace().equals("minecraft")) {
                     // the lava in a lava cauldron is part of a block model; it gets the mark flowing lava gets
-                    if (name.getPath().equals("block/lava_still")) bits |= 0xC0;
-                    else if (pt$nativeSprites.contains(name.getPath())) bits |= 0x40;
-                    else if (pt$weakSprites.contains(name.getPath())) bits |= 0x20;
-                    else if (pt$strictSprites.contains(name.getPath())) bits |= 0x60;
-                    else if (pt$ownColourSprites.contains(name.getPath())) {
-                        bits |= 0xA0;
-                        if (pt$fainterSprites.contains(name.getPath())) bits |= 0x08;
-                        else if (pt$strongerSprites.contains(name.getPath())) bits |= 0x10;
+                    String path = name.getPath();
+                    if (path.equals("block/lava_still")) bits |= 0xC0;
+                    else {
+                        int kind = pt$nativeSprites.contains(path) ? 0x40 : pt$weakSprites.contains(path) ? 0x20
+                                : pt$strictSprites.contains(path) ? 0x60
+                                : pt$ownColourSprites.contains(path) ? 0xA0 : 0;
+                        if (kind != 0) bits |= kind | pt$strength(path);
                     }
                 }
             }
