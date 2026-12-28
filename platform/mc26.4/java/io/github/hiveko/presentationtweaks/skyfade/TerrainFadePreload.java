@@ -100,7 +100,7 @@ public final class TerrainFadePreload {
     private static Method floatApi() {
         if (!FabricLoader.getInstance().isModLoaded("cbbg")) return null;
         try {
-            return Class.forName("com.qb20nh.cbbg.api.PipelineWarmUp")
+            return Class.forName("com.qb20nh.cbbg.compat.PipelineWarmUp")
                     .getMethod("warm", RenderPipeline.class, Subpass.class);
         } catch (ClassNotFoundException legacy) {
             // Older CBBG has no API. Only Patches can verify its exact private layout.
