@@ -567,6 +567,49 @@ as a release, not tried in the game.
       reported. AsyncParticles (the packs' two files, hashes checked): its mixins on `QuadParticleFeatureRenderer`
       contain no redirect or overwrite and do not name `getCompiledPipeline`. Not tried in the game.
 
+38. **The item glow, reworked: by item, marked in a draw of its own** (Codex's second review found that a resource
+    pack with its own item shader switches the item glow of point 33 off; Hiveko, 28 December: "so there is no simple
+    way for torches?", then "yes and send it to codex for review"). Point 33's way (a copy of the cut-out item draw
+    type with code added to the game's item fragment shader, chosen by texture name) is replaced.
+    - **Why.** Read in the pack files: Weskerson's Torches (in the Vanilla+ profiles) brings its own `core/item`
+      without the lines the code attached to, so no item glowed with it. Torches Reimagined v1.10 uses location 7,
+      the slot "only in the dark" used. Both give flame texels an alpha of 252 as a signal to their shader, which
+      makes those faces see-through for the game, and the old way only handled the cut-out sheet. Better Torches
+      (Unbound profiles) has no shader, but other texture names.
+    - **Which items: by the item.** `ItemModelResolver.appendItemLayers` is the one place the game fills an item's
+      drawing data from the stack; a wrap sets the item's rule for the time it runs (thread local, nesting safe).
+      `LayerRenderState.setQuads` remembers the model's two face lists (solid, see-through) under that rule, by the
+      list objects themselves, which `SubmitNodeCollection.submitItem` hands on unchanged to the item draw. Rules by
+      item id: the four torches (0.78 to 0.95), the ten lanterns, glowstone, sea lantern, shroomlight, the three
+      froglights, end rod (0.18 to 0.60), magma block and jack o'lantern at half. A resource pack's torch model
+      counts like the game's.
+    - **How: a second draw that writes only the mark.** At the end of `ItemFeatureRenderer.prepareMainSubmit` the
+      faces of a listed item are put a second time, into a mark draw type. Its pipeline is made from the cut-out
+      item pipeline: the same vertex stage (the game's `core/item` or a pack's), vertex format and bindings, so the
+      faces land where the item's own draw put them; its own fragment stage `core/bloom_item_mark`, a colour mask
+      that lets only the alpha through, no blending, the original's depth test without depth write. The fragment
+      shader reads the fog distances and the texture coordinate at the game's locations 0, 1 and 5, applies the
+      texel rule on the texture itself, moves its depth a few precision steps towards the camera
+      (`gl_FragDepth`, direction from the pipeline's compare op) and writes the mark. The item's own draw is not
+      touched, whatever shader and blending it uses. The weight no longer undoes the light on the item, because a
+      pack may already draw the flame at full brightness.
+    - **Order.** Read in both clients: `RenderTypeFeatureRenderer$Group` runs its draws in the order they were
+      created, and reuses an earlier draw only if the group may reorder and the draw type's
+      `canConsolidateConsecutiveGeometry` is true. For the mark draw types that method answers false (one field on
+      `RenderType`), so asking for the builder once per item draw and atlas adds one draw behind all that exist,
+      the item's own included.
+    - **"Only in the dark".** The only code still added to the item shader: one value in the vertex stage, behind
+      the mark pipeline's defines, now at location 12. If a pack's vertex stage lacks the two anchor lines, items do
+      not glow while that switch is on.
+    - **Failure.** `PreparedRenderType.draw` is wrapped: a mark draw that throws is left out (the item is already
+      drawn) and the item glow stays off until the resources are loaded again.
+    - Still only while `renderLevel` runs and never for the GUI context. First person at half strength.
+    - Checked: all six versions compile; every new hook point exists once in the 26.3, 26.4 and 26.4.1 clients and
+      the hook checker reports nothing new; the mark shader compiles and links (glslangValidator -l, which reports a
+      deliberately wrong location or type) with the patched item vertex shader of both game versions and with the
+      26.3-overlay vertex shaders of Weskerson's Torches and Torches Reimagined v1.10, with "only in the dark" on
+      and off; both packs' vertex shaders set `gl_Position` the game's way. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

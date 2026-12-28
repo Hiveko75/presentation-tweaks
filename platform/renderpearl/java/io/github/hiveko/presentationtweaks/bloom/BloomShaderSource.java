@@ -103,64 +103,28 @@ public final class BloomShaderSource {
 
     private static final String ITEM_OUT = "layout(location = 5) out vec2 texCoord0;";
     private static final String ITEM_LIGHT = "lightMapColor = sample_lightmap(Sampler2, UV2);";
-    private static final String ITEM_IN = "layout(location = 5) in vec2 texCoord0;";
-    private static final String ITEM_OUTPUT = "fragColor = calculateFinalColor(color);";
-    private static final String ITEM_SAMPLE = "vec4 color = texture(Sampler0, texCoord0);";
 
-    /** How bright the item's spot is without any lamp, for "only in the dark": the same second read as the terrain's. */
+    /**
+     * Only the vertex stage of the item shader gets code, and only for "only in the dark": how bright the item's
+     * spot is without any lamp, the same second light map read as the terrain's. It is used by the mark draw alone
+     * (the defines are set by its pipeline) and goes out at location 12, well away from the slots the game and
+     * resource packs use for their own values (a pack with its own item shader was found at 7 and 8). The fragment
+     * stage of the item shader is not touched: the mark is written by a shader of this mod in a draw of its own.
+     */
     public static String itemVertex(String source) {
         boolean fits = source != null && source.contains(ITEM_OUT) && source.contains(ITEM_LIGHT);
-        BloomItemGlow.patched(true, fits);
+        BloomItemGlow.patched(fits);
         if (!fits) return source;
         return source.replace(ITEM_OUT, ITEM_OUT + """
 
                 #if defined(PT_BLOOM_ITEM) && defined(PT_BLOOM_DARK)
-                layout(location = 7) out float pt_ItemAmbient;
+                layout(location = 12) out float pt_ItemAmbient;
                 #endif""")
                 .replace(ITEM_LIGHT, ITEM_LIGHT + """
 
                 #if defined(PT_BLOOM_ITEM) && defined(PT_BLOOM_DARK)
                     vec4 pt_sky = sample_lightmap(Sampler2, ivec2(0, UV2.y));
                     pt_ItemAmbient = max(pt_sky.r, max(pt_sky.g, pt_sky.b));
-                #endif""");
-    }
-
-    /**
-     * The mark of an item's face, written where the game puts the alpha (the cut-out item pipeline does not blend).
-     * The rule is the terrain's for own-colour textures: the brighter texels of the texture glow, and because the
-     * glow is taken from the picture, which holds the lit colour, the weight undoes the light, at most eight times.
-     * The two limits and the strength come from the pipeline variant's defines.
-     */
-    public static String itemFragment(String source) {
-        boolean fits = source != null && source.contains(ITEM_IN) && source.contains(ITEM_OUTPUT) && source.contains(ITEM_SAMPLE);
-        BloomItemGlow.patched(false, fits);
-        if (!fits) return source;
-        // the texel the game has just read is kept, so the rule needs no second texture read
-        return source.replace(ITEM_SAMPLE, ITEM_SAMPLE + """
-
-                #ifdef PT_BLOOM_ITEM
-                    vec4 pt_texel = color;
-                #endif""")
-                .replace(ITEM_IN, ITEM_IN + """
-
-                #if defined(PT_BLOOM_ITEM) && defined(PT_BLOOM_DARK)
-                layout(location = 7) in float pt_ItemAmbient;
-                #endif""")
-                .replace(ITEM_OUTPUT, ITEM_OUTPUT + """
-
-                #if defined(PT_BLOOM_ITEM) && !defined(OIT_ALPHA_ONLY) && !defined(OIT_ACCUMULATE)
-                    {
-                        float pt_weight = PT_BLOOM_ITEM_GAIN * smoothstep(PT_BLOOM_ITEM_LOW, PT_BLOOM_ITEM_HIGH,
-                                max(pt_texel.r, max(pt_texel.g, pt_texel.b)));
-                        vec3 pt_lit = lightMapColor.rgb * vertexColor.rgb;
-                        pt_weight *= clamp(1.0 / max(max(pt_lit.r, max(pt_lit.g, pt_lit.b)), 0.125), 1.0, 8.0);
-                        pt_weight *= 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance,
-                                FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
-                    #ifdef PT_BLOOM_DARK
-                        pt_weight *= 1.0 - smoothstep(0.60, 0.92, pt_ItemAmbient);
-                    #endif
-                        if (pt_weight > 0.002) fragColor.a = -8.0 * min(pt_weight, 8.0);
-                    }
                 #endif""");
     }
 
