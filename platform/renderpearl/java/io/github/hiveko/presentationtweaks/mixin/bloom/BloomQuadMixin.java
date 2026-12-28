@@ -31,7 +31,7 @@ import java.util.Set;
  * texture at half strength. 0xA0: a list texture judged by its own colour (see pt$ownColourSprites). 0xE0 is not
  * written: it gave the firefly bush and the open eyeblossom four times the glow for a few hours on 28 December, and
  * Hiveko took both back to the ordinary strength. The terrain shader still knows the value.
- * Bits 3 and 4 are unused by those Sodium builds too and say how strong a list texture glows: 0x08 half, 0x10 one
+ * Bits 3 and 4 are unused by those Sodium builds too and say how strong a list texture glows: 0x08 a quarter, 0x10 one
  * and a half times, 0x18 three quarters (see pt$strength). They are written with a list texture's mark only.
  * Only tag while an eligible world is rendering. No extra vertex fields, texture lookup or world traversal. */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
@@ -96,8 +96,8 @@ public abstract class BloomQuadMixin {
             "block/red_candle_lit", "block/black_candle_lit");
 
     /**
-     * List textures at half strength. Amethyst cluster and buds (Hiveko, after the eleventh test build:
-     * "amethyst to glow less").
+     * List textures at a quarter of the strength. Amethyst cluster and buds (Hiveko, after the eleventh test build:
+     * "amethyst to glow less", half; after the twelfth: "can the amethysts glow even less?", a quarter).
      */
     @Unique private static final Set<String> pt$fainterSprites = Set.of(
             "block/amethyst_cluster", "block/large_amethyst_bud", "block/medium_amethyst_bud",

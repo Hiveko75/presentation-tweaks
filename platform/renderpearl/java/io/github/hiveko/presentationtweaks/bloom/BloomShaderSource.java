@@ -72,11 +72,11 @@ public final class BloomShaderSource {
                     }
                     // 224: an emissive quad only a few pixels large (fireflies, eyeblossom); four times the glow
                     else if (pt_kind == 224u) gain = 4.0;
-                    // The strength of a list texture. 8: half (amethyst). 16: one and a half times (glow lichen,
+                    // The strength of a list texture. 8: a quarter (amethyst). 16: one and a half times (glow lichen,
                     // lanterns). 24: three quarters (candles). The mark holds a weight of up to 8, so the
                     // stronger one stays inside it. Lava does not use the gain.
                     uint pt_step = pt_Emission & 24u;
-                    if (pt_step == 8u) gain *= 0.5;
+                    if (pt_step == 8u) gain *= 0.25;
                     else if (pt_step == 16u) gain = min(gain * 1.5, 8.0);
                     else if (pt_step == 24u) gain *= 0.75;
                     visible *= clamp(color.a, 0.0, 1.0);

@@ -521,6 +521,9 @@ as a release, not tried in the game.
       clients; the patched `core/particle` passes glslangValidator on both versions with every define set. Not
       tried in the game, with or without AsyncParticles.
 
+35. **Amethyst at a quarter** (Hiveko, 28 December, with the twelfth build: "can the amethysts glow even less?").
+    The 0x08 strength step, which only the amethyst cluster and buds use, is a quarter where it was half.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
