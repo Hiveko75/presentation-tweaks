@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass;
 import io.github.hiveko.presentationtweaks.Overlaps;
 import io.github.hiveko.presentationtweaks.PreloadOptions;
 import io.github.hiveko.presentationtweaks.Tweaks;
+import io.github.hiveko.presentationtweaks.bloom.BloomTerrainChecks;
 import io.github.hiveko.presentationtweaks.bloom.BloomTerrainPipeline;
 import io.github.hiveko.presentationtweaks.fxaa.ShaderPacks;
 import java.lang.reflect.Method;
