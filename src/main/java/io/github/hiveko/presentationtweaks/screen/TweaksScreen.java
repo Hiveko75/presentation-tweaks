@@ -82,10 +82,11 @@ public class TweaksScreen extends OptionsSubScreen {
             int before = BloomSettings.percent();
             int now = (int) Math.round(value * 100);
             if (now == before) return;
+            boolean toggled = (before > 0) != (now > 0);
+            // Enabling bloom starts the preload inside set(), so clear a previous failure first.
+            if (toggled) FxaaCompat.retry();
             BloomSettings.set(now);
-            if ((before > 0) != (now > 0)) {
-                // a pass that failed earlier is tried again when the bloom is switched on
-                FxaaCompat.retry();
+            if (toggled) {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) io.github.hiveko.presentationtweaks.fire.FireCompat.redrawWorld(mc);
             }

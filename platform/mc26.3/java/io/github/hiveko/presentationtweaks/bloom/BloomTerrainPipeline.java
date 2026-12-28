@@ -35,13 +35,18 @@ public final class BloomTerrainPipeline extends RenderPipeline {
     }
 
     public static RenderPipeline select(RenderPipeline base) {
-        if (!BloomPass.marking() || base == null || base.getColorTargetStates().size() != 1
+        return BloomPass.marking() ? variant(base, BloomPass.format()) : base;
+    }
+
+    /** Same cache as a marked draw. Preparation never enables marking or creates render targets. */
+    static RenderPipeline variant(RenderPipeline base, GpuFormat format) {
+        if (base == null || base.getColorTargetStates().size() != 1
                 || base.getColorTargetStates().getFirst().blendFunction().isPresent()
                 || !base.getColorTargetStates().getFirst().writeAlpha()
                 || transparency(base.getShaderDefines())) return base;
         var id = base.getShaders().get(ShaderType.FRAGMENT);
         if (id == null || !id.getNamespace().equals("sodium") || !id.getPath().endsWith("block_layer_opaque")) return base;
-        GpuFormat format = BloomPass.format();
+        if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return base;
         return (format == GpuFormat.RGBA32_FLOAT ? VARIANTS_32 : VARIANTS_16).computeIfAbsent(base, p -> new BloomTerrainPipeline(p, format));
     }
 }

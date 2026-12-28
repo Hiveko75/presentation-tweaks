@@ -6,7 +6,10 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
+import io.github.hiveko.presentationtweaks.PreloadOptions;
+import io.github.hiveko.presentationtweaks.bloom.BloomPreload;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
+import io.github.hiveko.presentationtweaks.bloom.BloomTerrainChecks;
 import io.github.hiveko.presentationtweaks.fire.FireCompat;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostChainAccessor;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
@@ -41,6 +44,7 @@ public final class BloomPass {
             WIDER, WIDEST);
     /** The value block of the bloom passes: six rows of four floats. */
     private static final int CONFIG_BYTES = 6 * 4 * Float.BYTES;
+    private static final GpuFormat GLOW_FORMAT = GpuFormat.RGBA16_FLOAT;
     private static boolean marking, terrainFailure, skyFailure;
     /**
      * Whether chunk meshes get their light quads tagged. Decided by lasting states alone (supported set-up, no
@@ -64,6 +68,7 @@ public final class BloomPass {
     private PostChain cleanUp, checkedCleanUp;
     /** A chain did not load. The game keeps it as missing until the resources are loaded again, so no retry before. */
     private boolean unloadable;
+    private boolean preloadMismatchLogged;
     private TextureTarget extract, near, wide, wider, widest;
     private boolean failed;
     private boolean announced;
@@ -90,21 +95,42 @@ public final class BloomPass {
         failed = false; terrainFailure = false; skyFailure = false; announced = false; checked = null; checkedCleanUp = null;
     }
     /** The resources were loaded again: the game has new chains, so everything is tried again. */
-    void reloaded() { unloadable = false; cleanUp = null; retry(); }
+    void reloaded() {
+        unloadable = false;
+        preloadMismatchLogged = false;
+        cleanUp = null;
+        retry();
+    }
     PostChain cleanUpChain() { return cleanUp; }
 
-    /**
-     * Has the game build the bloom chain ahead, when the settings say it is going to be used. On 26.4 this compiles
-     * each pass for an 8-bit picture, which is what the resolve writes; the six passes that write the float glow
-     * pictures get their final variant when they first draw.
-     */
+    /** Use the shader manager's own chains. Do not retain, activate or mark either one as checked here. */
     boolean preload(Minecraft mc) {
-        if (failed || !BloomSettings.available() || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) return false;
+        if (!RenderSystem.isOnRenderThread() || failed || !BloomSettings.available()
+                || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) return false;
         if (mc.options != null && mc.options.improvedTransparency().get()) return false;
-        boolean glow = mc.getShaderManager().getPostChain(CHAIN, TARGETS) != null;
-        boolean wayOut = mc.getShaderManager().getPostChain(CLEAN_UP, CLEAN_UP_TARGETS) != null;
-        return glow && wayOut;
+        PostChain glow = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
+        PostChain fallback = mc.getShaderManager().getPostChain(CLEAN_UP, CLEAN_UP_TARGETS);
+        if (glow == null || fallback == null) return false;
+        if (GLOW_FORMAT == GpuFormat.RGBA16_FLOAT && BloomTerrainChecks.allowed(mc)
+                && PreloadOptions.allowed("fxaaPreload")) {
+            List<PostPass> passes;
+            try {
+                checkCleanUp(fallback);
+                passes = checkPasses(glow);
+            } catch (IllegalStateException mismatch) {
+                if (!preloadMismatchLogged) {
+                    LOG.warn("Skipping bloom preload for an incompatible post chain. {}", mismatch.getMessage());
+                    preloadMismatchLogged = true;
+                }
+                return false;
+            }
+            // The final resolve and the cleanup write eight bits and are ready after getPostChain.
+            int ready = BloomPreload.post(mc, passes.subList(0, 6));
+            LOG.info("Bloom float post pipelines ready={}/6", ready);
+        }
+        return true;
     }
+
     boolean active() { return chain != null; }
     PostChain chain() { return chain; }
 
@@ -194,29 +220,7 @@ public final class BloomPass {
      * something else fails here, before any mark is written.
      */
     private void check(PostChain chain, RenderTarget main) {
-        var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
-        if (passes.size() != 7) throw new IllegalStateException("Unexpected bloom post chain: " + passes.size() + " passes");
-        for (int index : new int[] {0, 5, 6}) {
-            var block = ((PostPassAccessor) passes.get(index)).presentationTweaks$customUniforms().get("BloomConfig");
-            if (block == null || block.size() < CONFIG_BYTES)
-                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " has no full BloomConfig");
-        }
-        // Every pass must read and write exactly what this code expects, in this order. That also rules out a pass
-        // that samples the picture it writes, which the layout check below cannot see.
-        Identifier[] writes = {EXTRACT, NEAR, WIDE, WIDER, WIDEST, EXTRACT, RESULT};
-        List<Set<Identifier>> reads = List.of(Set.of(PostChain.MAIN_TARGET_ID), Set.of(EXTRACT), Set.of(NEAR), Set.of(WIDE),
-                Set.of(WIDER), Set.of(NEAR, WIDE, WIDER, WIDEST), Set.of(PostChain.MAIN_TARGET_ID, EXTRACT));
-        for (int index = 0; index < writes.length; index++) {
-            PostPassAccessor pass = (PostPassAccessor) passes.get(index);
-            Set<Identifier> read = new HashSet<>();
-            for (PostPass.Input input : pass.presentationTweaks$inputs()) {
-                if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
-            }
-            Identifier written = pass.presentationTweaks$outputTargetId();
-            if (!writes[index].equals(written) || !read.equals(reads.get(index)))
-                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " reads " + read
-                        + " and writes " + written);
-        }
+        checkPasses(chain);
         FrameGraphBuilder frame = new FrameGraphBuilder();
         Map<Identifier, ResourceHandle<RenderTarget>> handles = new HashMap<>();
         PostChain.TargetBundle bundle = new PostChain.TargetBundle() {
@@ -242,6 +246,34 @@ public final class BloomPass {
         }
     }
 
+    /** Check the pass contracts without a frame graph or any target allocation. */
+    private static List<PostPass> checkPasses(PostChain chain) {
+        var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
+        if (passes.size() != 7) throw new IllegalStateException("Unexpected bloom post chain: " + passes.size() + " passes");
+        for (int index : new int[] {0, 5, 6}) {
+            var block = ((PostPassAccessor) passes.get(index)).presentationTweaks$customUniforms().get("BloomConfig");
+            if (block == null || block.size() < CONFIG_BYTES)
+                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " has no full BloomConfig");
+        }
+        // Every pass must read and write exactly what this code expects, in this order. That also rules out a pass
+        // that samples the picture it writes, which the layout check below cannot see.
+        Identifier[] writes = {EXTRACT, NEAR, WIDE, WIDER, WIDEST, EXTRACT, RESULT};
+        List<Set<Identifier>> reads = List.of(Set.of(PostChain.MAIN_TARGET_ID), Set.of(EXTRACT), Set.of(NEAR), Set.of(WIDE),
+                Set.of(WIDER), Set.of(NEAR, WIDE, WIDER, WIDEST), Set.of(PostChain.MAIN_TARGET_ID, EXTRACT));
+        for (int index = 0; index < writes.length; index++) {
+            PostPassAccessor pass = (PostPassAccessor) passes.get(index);
+            Set<Identifier> read = new HashSet<>();
+            for (PostPass.Input input : pass.presentationTweaks$inputs()) {
+                if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
+            }
+            Identifier written = pass.presentationTweaks$outputTargetId();
+            if (!writes[index].equals(written) || !read.equals(reads.get(index)))
+                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " reads " + read
+                        + " and writes " + written);
+        }
+        return passes;
+    }
+
     /** The clean-up chain: one pass that reads the main picture and nothing else, and writes the result. */
     private static void checkCleanUp(PostChain chain) {
         var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
@@ -261,11 +293,11 @@ public final class BloomPass {
         int x = part(main.width, 4), y = part(main.height, 4);
         if (extract == null || extract.width != x || extract.height != y) {
             releaseTargets();
-            extract = new TextureTarget("PT Bloom extract", x, y, GpuFormat.RGBA16_FLOAT, null);
-            near = new TextureTarget("PT Bloom near", x, y, GpuFormat.RGBA16_FLOAT, null);
-            wide = new TextureTarget("PT Bloom wide", part(main.width, 8), part(main.height, 8), GpuFormat.RGBA16_FLOAT, null);
-            wider = new TextureTarget("PT Bloom wider", part(main.width, 16), part(main.height, 16), GpuFormat.RGBA16_FLOAT, null);
-            widest = new TextureTarget("PT Bloom widest", part(main.width, 32), part(main.height, 32), GpuFormat.RGBA16_FLOAT, null);
+            extract = new TextureTarget("PT Bloom extract", x, y, GLOW_FORMAT, null);
+            near = new TextureTarget("PT Bloom near", x, y, GLOW_FORMAT, null);
+            wide = new TextureTarget("PT Bloom wide", part(main.width, 8), part(main.height, 8), GLOW_FORMAT, null);
+            wider = new TextureTarget("PT Bloom wider", part(main.width, 16), part(main.height, 16), GLOW_FORMAT, null);
+            widest = new TextureTarget("PT Bloom widest", part(main.width, 32), part(main.height, 32), GLOW_FORMAT, null);
         }
     }
 

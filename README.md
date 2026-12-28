@@ -11,6 +11,44 @@ State on 20 Dec 2026: a first test build with the glowing trims switch alone was
 two switches that came over from Convenience Tweaks and the no floating fire switch are checked against the game
 files of every version, but not tried in the game yet.
 
+## Mouse focus and loading
+
+With Fabric's screen API, buttons release focus after a mouse click and sliders after release.
+Keyboard focus stays available. Button Fix or the earlier unconditional Modpack Patches hook
+takes precedence. This preserves the always-on mouse fix without requiring Fabric API.
+
+On 26.3 and 26.4 the FXAA chain is prepared alongside bloom. On 26.4.1 with the checked Sodium
+0.9.4 build, Sky Fade prepares the same Improved Fog variants its draw selects, independently of
+FXAA and the ordinary terrain preload. CBBG can prepare matching float variants. On 26.2 and
+26.3 the terrain program already contains the fade.
+
+Bloom prepares solid and cutout terrain when resources finish loading with bloom on and
+when the slider leaves Off. Changing the strength while it is on adds no work. On 26.3 the
+preload reads the actual 16-bit or 32-bit world colour format even when FXAA shows its result.
+On 26.4.1 it asks CBBG for the float variants with each mask setting. When Improved Fog and
+the built-in Sky Fade are enabled, it prepares bloom both with and without the fade so Voxy
+can pause it. With the separate Sky Fade installed it prepares only the plain bloom variants.
+When the glow of the sun and moon is on, both use one extra pipeline. Enabling just that
+switch prepares it separately. The End flash still uses its ordinary pipeline.
+
+Resource loads and switching bloom on also fetch the glow and cleanup chains. On 26.4.1
+the first six passes use the actual post pipelines with a single 16-bit colour attachment
+description. On 26.3 the updated Modpack Patches can ask the checked CBBG build for those
+variants using the existing 16-bit world view. That step is skipped with a 32-bit world
+or no suitable view. This does not affect the 32-bit sky and terrain variants.
+
+Nothing is drawn and no temporary render targets are created. The first marked frame
+still creates the five real glow textures and checks the frame graph. Resizing can recreate
+those textures. Any missed variant is left to the normal first draw.
+
+Update Presentation Tweaks, CBBG and Modpack Patches together on 26.4.1. Older CBBG needs
+the compatibility bridge in the updated Modpack Patches. The FXAA switch for preloading
+also controls the six float post pipelines. Sky glow follows the terrain preload setting.
+The combined terrain variant needs both terrain and fade enabled. The 26.3 post bridge
+also requires the checked terrain path. Without a policy, known older 1.1.0 builds can
+still report the global and FXAA settings through their settings reader. Other optional
+preloads that require their policy stay off. Standalone installs need no pack policy.
+
 ## The tweaks
 
 Every switch is on at first, and anti-aliasing is on High.

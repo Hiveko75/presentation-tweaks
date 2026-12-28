@@ -13,6 +13,20 @@ public final class BloomSettings {
     private static final int FULL_BRIGHTNESS_AT = 25;
     /** The setting as the slider shows it, 0 (off) to 100. The settings file holds this number. */
     private static volatile int percent;
+    // Installed by the bloom mixin only on supported clients. Never capture a world or render target.
+    private static volatile Runnable prepareBloom, prepareSky;
+
+    static void whenEnabled(Runnable all, Runnable sky) {
+        prepareBloom = all;
+        prepareSky = sky;
+    }
+
+    /** Only the sun and moon switch changed. Never recompile terrain on this path. */
+    public static void skyEnabled() {
+        Runnable action = prepareSky;
+        if (percent > 0 && sunAndMoon && action != null) action.run();
+    }
+
     /**
      * The switch for the dots of far lights. On: a light beyond about 60 blocks, where the wide glow has faded out, is
      * a small bright dot. Off: it does not glow at all.
@@ -69,8 +83,13 @@ public final class BloomSettings {
     }
     /** Used at once, not yet written to the settings file ({@link #save}): a slider calls this while it is dragged. */
     public static void set(int value) {
+        boolean wasOff = percent == 0;
         percent = Math.max(0, Math.min(value, 100));
         unsaved = true;
+        if (wasOff && percent > 0) {
+            Runnable prepare = prepareBloom;
+            if (prepare != null) prepare.run();
+        }
     }
     /**
      * Writes the value to the settings file if it differs from what the file has. When the file cannot be written

@@ -33,7 +33,12 @@ public final class BloomTerrainPipeline extends RenderPipeline {
     }
 
     public static RenderPipeline select(RenderPipeline base) {
-        if (!BloomPass.marking() || base == null || base.getColorTargetStates().size() != 1
+        return BloomPass.marking() ? variant(base) : base;
+    }
+
+    /** Same cache as a marked draw. Preparation never enables marking or creates render targets. */
+    public static RenderPipeline variant(RenderPipeline base) {
+        if (base == null || base.getColorTargetStates().size() != 1
                 || base.getColorTargetStates().getFirst().blendFunction().isPresent()
                 || !base.getColorTargetStates().getFirst().writeAlpha()
                 || transparency(base.getShaderDefines())) return base;

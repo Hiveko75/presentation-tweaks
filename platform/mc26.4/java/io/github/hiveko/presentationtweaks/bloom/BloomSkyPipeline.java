@@ -59,7 +59,13 @@ public final class BloomSkyPipeline extends RenderPipeline {
      */
     public static RenderPipeline select(RenderPipeline base, RenderPassLayout.Subpass subpass) {
         if (!BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.sunAndMoon() || base == null) return base;
-        if (!highPrecision(subpass) || base.getColorTargetStates().size() != 1) return base;
+        if (!highPrecision(subpass)) return base;
+        return variant(base);
+    }
+
+    /** The caller supplies the float layout when compiling this cached variant. */
+    static RenderPipeline variant(RenderPipeline base) {
+        if (base.getColorTargetStates().size() != 1) return base;
         ColorTargetState state = base.getColorTargetStates().getFirst();
         if (!state.writeAlpha() || !state.blendFunction().map(BlendFunction.OVERLAY::equals).orElse(false)) return base;
         if (!GAME_SHADER.equals(base.getShaders().get(ShaderType.FRAGMENT))) return base;

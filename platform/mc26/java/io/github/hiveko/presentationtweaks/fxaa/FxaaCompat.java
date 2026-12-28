@@ -35,9 +35,18 @@ public final class FxaaCompat {
         return frameFinished && EFFECT.resultShown();
     }
 
+    /** The target holding the world's actual colour texture, even while the menu shows the FXAA result. */
+    public static RenderTarget colorOwner(RenderTarget main) {
+        return EFFECT.colorOwner(main);
+    }
+
     /** At the end of a resource load: see {@link FxaaPostEffect#preload}. */
     public static void preload(net.minecraft.client.Minecraft minecraft) {
         EFFECT.preload(minecraft);
+    }
+
+    public static void preloadBloom(net.minecraft.client.Minecraft minecraft) {
+        EFFECT.preloadBloom(minecraft);
     }
 
     /** After the world is drawn and before the HUD. */

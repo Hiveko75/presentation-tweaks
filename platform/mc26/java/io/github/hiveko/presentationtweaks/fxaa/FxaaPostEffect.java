@@ -8,6 +8,7 @@ import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.resource.ResourceHandle;
+import io.github.hiveko.presentationtweaks.PreloadOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
@@ -84,24 +85,34 @@ final class FxaaPostEffect {
         bloom.beginFrame();
     }
 
-    /**
-     * At the end of a resource load, before a world is shown: has the game build the post chains this effect is going
-     * to use, so their shaders are compiled now and not in the first frame of the world. The same call the first
-     * frame would make; the game keeps the chain. Moved here from Modpack Patches, which could only do it after
-     * comparing checksums of this mod's classes and files.
-     */
+    /** Fetch the actual chains again after a reload. Minecraft owns their lifetime. */
     void preload(Minecraft minecraft) {
-        if (disabledAfterFailure || minecraft.level != null) return;
+        if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return;
+        try {
+            if (!disabledAfterFailure && PreloadOptions.allowed("fxaaPreload") && Fxaa.levelToDraw() != Fxaa.OFF) {
+                long start = System.nanoTime();
+                if (minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS) != null)
+                    LOGGER.info("FXAA chain prepared in {} ms", (System.nanoTime() - start) / 1_000_000);
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            LOGGER.warn("Skipping optional FXAA preload", failure);
+        }
+        preloadBloom(minecraft);
+    }
+
+    /** Also used when the slider leaves Off in an open world. A plain FXAA failure is independent. */
+    void preloadBloom(Minecraft minecraft) {
         try {
             long start = System.nanoTime();
-            boolean smoothing = Fxaa.levelToDraw() != Fxaa.OFF
-                    && minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS) != null;
-            boolean glow = bloom.preload(minecraft);
-            if (smoothing || glow) LOGGER.info("Post chains prepared ahead in {} ms (FXAA: {}, bloom: {})",
-                    (System.nanoTime() - start) / 1_000_000, smoothing, glow);
-        } catch (RuntimeException exception) {
-            LOGGER.warn("The post chains could not be prepared ahead; they are built when first used", exception);
+            if (bloom.preload(minecraft))
+                LOGGER.info("Bloom chains prepared in {} ms", (System.nanoTime() - start) / 1_000_000);
+        } catch (RuntimeException | LinkageError failure) {
+            LOGGER.warn("Skipping optional bloom preload", failure);
         }
+    }
+
+    RenderTarget colorOwner(RenderTarget main) {
+        return result.colorOwner(main);
     }
 
     boolean resultShown() {

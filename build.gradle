@@ -34,6 +34,8 @@ repositories {
 dependencies {
     minecraft "com.mojang:minecraft:${v.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${v.loader_version}"
+    // Optional Fabric screen events for mouse focus. No API is bundled.
+    compileOnly "net.fabricmc.fabric-api:fabric-api:${v.fabric_version}"
     // Mod Menu's API for the Configure button; not bundled, the button only appears with Mod Menu
     compileOnly(v.modmenu) { transitive = false }
     // Distant Horizons' API, only to compile the sky fade's fog hook. Sodium and Voxy are hooked by name.

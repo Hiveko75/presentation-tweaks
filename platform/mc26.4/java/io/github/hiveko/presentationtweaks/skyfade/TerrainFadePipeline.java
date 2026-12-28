@@ -24,7 +24,12 @@ public final class TerrainFadePipeline extends RenderPipeline {
     }
 
     public static RenderPipeline select(RenderPipeline base) {
-        if (base == null || !SkyFade.active() || !base.getShaderDefines().flags().contains("IMPROVED_FOG")) return base;
+        return base != null && SkyFade.active() ? variant(base) : base;
+    }
+
+    /** The same cached variant can be prepared while Voxy temporarily pauses the fade. */
+    static RenderPipeline variant(RenderPipeline base) {
+        if (!base.getShaderDefines().flags().contains("IMPROVED_FOG")) return base;
         Identifier fragment = base.getShaders().get(ShaderType.FRAGMENT);
         if (fragment == null || !"sodium".equals(fragment.getNamespace())
                 || !fragment.getPath().startsWith("blocks/block_layer_opaque")) return base;

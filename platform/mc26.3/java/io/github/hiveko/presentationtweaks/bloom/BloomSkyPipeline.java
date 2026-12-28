@@ -47,7 +47,11 @@ public final class BloomSkyPipeline extends RenderPipeline {
      */
     public static RenderPipeline select(RenderPipeline base) {
         if (!BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.sunAndMoon() || base == null) return base;
-        GpuFormat format = BloomPass.format();
+        return variant(base, BloomPass.format());
+    }
+
+    /** The same cached variant, also available before marking starts. */
+    static RenderPipeline variant(RenderPipeline base, GpuFormat format) {
         if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return base;
         if (base.getColorTargetStates().size() != 1) return base;
         ColorTargetState state = base.getColorTargetStates().getFirst();

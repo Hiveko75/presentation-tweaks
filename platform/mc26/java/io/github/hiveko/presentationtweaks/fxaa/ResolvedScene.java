@@ -49,6 +49,11 @@ final class ResolvedScene {
     }
 
     /** Whether the FXAA result is the main picture now. */
+    /** The original colour texture can be parked here between frames. Read it without swapping it back. */
+    RenderTarget colorOwner(RenderTarget main) {
+        return main != null && shownOn == main ? target : main;
+    }
+
     boolean shown() {
         return shownOn != null;
     }

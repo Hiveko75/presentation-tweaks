@@ -12,6 +12,9 @@
   "license": "ARR",
   "icon": "assets/presentation-tweaks/icon.png",
   "environment": "client",
+  "custom": {
+    "hiveko:shared_terrain_preload_v1": true
+  },
   "entrypoints": {
     "client": ["io.github.hiveko.presentationtweaks.PresentationTweaks"],
     "modmenu": ["io.github.hiveko.presentationtweaks.screen.ModMenuEntry"]

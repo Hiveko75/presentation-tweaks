@@ -182,6 +182,7 @@ public final class Tweaks {
         reload();
         if (TIGHT_FIRE.equals(key)) TightFire.apply(true);
         if (SKY_FADE.equals(key)) SkyFade.switched();
+        if (BloomSettings.SKY_KEY.equals(key) && on) BloomSettings.skyEnabled();
     }
 
     /** Reads the switches from the settings file again. */

@@ -6,11 +6,13 @@
   "client": [
     "bloom.BloomDepthMixin",
     "bloom.BloomFluidMixin",
+    "bloom.BloomPostPassAccessor",
     "bloom.BloomQuadMixin",
     "bloom.BloomShaderSourceMixin",
     "bloom.BloomSkyMixin",
     "bloom.BloomSpriteContentsMixin",
     "bloom.BloomTerrainPipelineMixin",
+    "bloom.BloomTerrainPreloadMixin",
     "fire.BlockStateOffsetAccessor",
     "fire.FireOffsetMixin",
     "fire.FireOutlineMixin",
