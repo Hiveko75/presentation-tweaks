@@ -55,5 +55,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Ragyogás: távoli fények",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "BE: a nagyjából 60 blokknál távolabbi fények kis, fényes pontként látszanak. KI: ezek egyáltalán nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.bloom_sun_moon": "Ragyogás: Nap és Hold",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "BE: a Nap és a Hold ragyog. KI: úgy látszanak, ahogy a játék rajzolja őket, ragyogás nélkül. Csak bekapcsolt Ragyogás mellett van hatása."
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "BE: a Nap és a Hold ragyog. KI: úgy látszanak, ahogy a játék rajzolja őket, ragyogás nélkül. Csak bekapcsolt Ragyogás mellett van hatása.",
+  "presentation-tweaks.option.bloom_dark_only": "Ragyogás: csak sötétben",
+  "presentation-tweaks.option.bloom_dark_only.tooltip": "BE: a fények barlangban, éjszaka és félhomályos helyiségben ragyognak, nappali fényben nem. KI: mindenhol egyformán ragyognak. A Napra és a Holdra nincs hatással. Csak bekapcsolt Ragyogás mellett van hatása."
 }

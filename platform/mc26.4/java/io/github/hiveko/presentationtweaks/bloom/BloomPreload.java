@@ -31,7 +31,10 @@ public final class BloomPreload {
         boolean separate = mc.options.improvedFog().get();
         var layout = separate ? RenderPassLayouts.COLOR_ONLY : RenderPassLayouts.COLOR_DEPTH;
         boolean ready = TerrainFadePreload.warmFloat(variant, layout.subpass(0));
-        LOG.info("Bloom sun and moon preload ready={} separateSky={}", ready, separate);
+        // The sun has a variant of its own (a larger halo); the one above is the moon's.
+        var sun = BloomSkyPipeline.variant(base, true);
+        boolean sunReady = sun != base && TerrainFadePreload.warmFloat(sun, layout.subpass(0));
+        LOG.info("Bloom sun and moon preload ready={} sun={} separateSky={}", ready, sunReady, separate);
     }
 
     public static int post(Minecraft mc, List<PostPass> passes) {

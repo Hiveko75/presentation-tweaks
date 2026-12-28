@@ -55,5 +55,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Bloom: distant lights",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "On: lights farther than about 60 blocks are drawn as small bright dots. Off: they do not glow at all. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_sun_moon": "Bloom: sun and moon",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "On: the sun and the moon glow. Off: they are drawn as the game draws them, without a glow. Only has an effect while Bloom is on."
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "On: the sun and the moon glow. Off: they are drawn as the game draws them, without a glow. Only has an effect while Bloom is on.",
+  "presentation-tweaks.option.bloom_dark_only": "Bloom: only in the dark",
+  "presentation-tweaks.option.bloom_dark_only.tooltip": "On: lights glow in caves, at night and in dim rooms, and not in daylight. Off: they glow the same everywhere. The sun and the moon are not affected. Only has an effect while Bloom is on."
 }

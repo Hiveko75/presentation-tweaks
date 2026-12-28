@@ -13,11 +13,16 @@ import java.util.WeakHashMap;
 /** One variant per original pipeline; unchanged color/depth/bindings except shader define. */
 public final class BloomTerrainPipeline extends RenderPipeline {
     private static final ShaderDefines MARK = ShaderDefines.builder().define("PT_BLOOM").build();
+    /** With the "only in the dark" switch on: the mark fades by how bright the surroundings are. */
+    private static final ShaderDefines MARK_DARK = ShaderDefines.builder().define("PT_BLOOM").define("PT_BLOOM_DARK").build();
     private static final Map<RenderPipeline, RenderPipeline> VARIANTS_16 = new WeakHashMap<>();
     private static final Map<RenderPipeline, RenderPipeline> VARIANTS_32 = new WeakHashMap<>();
+    private static final Map<RenderPipeline, RenderPipeline> DARK_VARIANTS_16 = new WeakHashMap<>();
+    private static final Map<RenderPipeline, RenderPipeline> DARK_VARIANTS_32 = new WeakHashMap<>();
 
-    private BloomTerrainPipeline(RenderPipeline base, GpuFormat format) {
-        super(base.getLocation().withSuffix("_pt_bloom_" + format.name().toLowerCase(java.util.Locale.ROOT)), base.getShaders(), base.getShaderDefines().withOverrides(MARK),
+    private BloomTerrainPipeline(RenderPipeline base, GpuFormat format, boolean dark) {
+        super(base.getLocation().withSuffix((dark ? "_pt_bloom_dark_" : "_pt_bloom_") + format.name().toLowerCase(java.util.Locale.ROOT)),
+                base.getShaders(), base.getShaderDefines().withOverrides(dark ? MARK_DARK : MARK),
                 base.getBindGroupLayouts(), new ColorTargetState[]{new ColorTargetState(base.getColorTargetStates().getFirst().blendFunction(), format, base.getColorTargetStates().getFirst().writeMask())},
                 base.getDepthStencilState(), base.getPolygonMode(), base.isCull(),
                 base.getVertexFormatBindings().toArray(VertexFormat[]::new), base.getPrimitiveTopology(),
@@ -47,6 +52,9 @@ public final class BloomTerrainPipeline extends RenderPipeline {
         var id = base.getShaders().get(ShaderType.FRAGMENT);
         if (id == null || !id.getNamespace().equals("sodium") || !id.getPath().endsWith("block_layer_opaque")) return base;
         if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return base;
-        return (format == GpuFormat.RGBA32_FLOAT ? VARIANTS_32 : VARIANTS_16).computeIfAbsent(base, p -> new BloomTerrainPipeline(p, format));
+        boolean dark = BloomSettings.onlyInTheDark();
+        boolean wide = format == GpuFormat.RGBA32_FLOAT;
+        return (dark ? (wide ? DARK_VARIANTS_32 : DARK_VARIANTS_16) : (wide ? VARIANTS_32 : VARIANTS_16))
+                .computeIfAbsent(base, p -> new BloomTerrainPipeline(p, format, dark));
     }
 }

@@ -449,6 +449,24 @@ as a release, not tried in the game.
     one and a half times; the sea lantern is not changed. The seventeen lit candle textures get 0x18. Lava ignores
     the bits. Checked the same way as point 29. Not tried in the game.
 
+31. **Only in the dark, with a switch of its own** (Hiveko, 28 December: "it is strange to glow during the day. So
+    things should glow only when it is dark (in caves, at night, inside badly lit rooms)"; "write the darkness
+    rule"). Setting `bloom_dark_only`, on by default. Sodium's terrain vertex shader already reads the game's light
+    map once per vertex; for marked faces the patch reads it a second time, with the vertex's sky light and no block
+    light, which is how bright the spot is without any lamp. The fragment shader fades the mark by that value:
+    full up to 0.60, none from 0.92. Worked out from the game's light map shader for the packs' brightness setting
+    (75%): open night about 0.56, a daylit room with sky light 10 about 0.69, sky light 12 about 0.83, open daylight
+    1. The value follows the time of day, rain and the dimension because the game redraws the light map; the
+    brightness setting moves it, and night vision makes everything count as bright. No world lookup, no mesh data,
+    nothing on the CPU. The switch is a pipeline variant (define `PT_BLOOM_DARK`, own suffix), so flipping it compiles
+    the other terrain variants at first use. Lava follows the rule too. The sun and the moon do not.
+32. **The sun's halo is larger** (Hiveko: "sun and moon are good as they are, maybe sun's glow aura can be bigger").
+    The sun gets its own variant of the sun and moon pipeline (define `PT_SUN`) with a weight of 1.25 in place of
+    0.5; the moon is unchanged. The resolve levels a strong glow off, so the larger weight shows mostly as reach.
+    Checked for 31 and 32: 26.4 and 26.3 compile; the patched terrain shaders (with and without the new define, fog,
+    discard) and the sky shader (with and without `PT_SUN`) pass glslangValidator on both versions; the Hungarian
+    and English texts pass check_terms. Not tried in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

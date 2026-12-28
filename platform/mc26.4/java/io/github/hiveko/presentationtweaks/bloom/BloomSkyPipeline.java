@@ -11,6 +11,7 @@ import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -21,9 +22,13 @@ public final class BloomSkyPipeline extends RenderPipeline {
     private static final Identifier GAME_SHADER = Identifier.withDefaultNamespace("core/position_tex");
     private static final Identifier SHADER = Identifier.fromNamespaceAndPath("presentation-tweaks", "core/bloom_sky_light");
     private static final Map<RenderPipeline, RenderPipeline> VARIANTS = new WeakHashMap<>();
+    private static final Map<RenderPipeline, RenderPipeline> SUN_VARIANTS = new WeakHashMap<>();
+    /** The sun's variant: the same shader with a larger weight, so its halo reaches farther (Hiveko, 28 December). */
+    private static final ShaderDefines SUN = ShaderDefines.builder().define("PT_SUN").build();
 
-    private BloomSkyPipeline(RenderPipeline base) {
-        super(base.getLocation().withSuffix("_pt_bloom"), shaders(base), base.getShaderDefines(),
+    private BloomSkyPipeline(RenderPipeline base, boolean sun) {
+        super(base.getLocation().withSuffix(sun ? "_pt_bloom_sun" : "_pt_bloom"), shaders(base),
+                sun ? base.getShaderDefines().withOverrides(SUN) : base.getShaderDefines(),
                 base.getBindGroupLayouts(), base.getColorTargetStates().toArray(ColorTargetState[]::new),
                 base.getDepthStencilState(), base.getPolygonMode(), base.isCull(),
                 base.getVertexFormatBindings().toArray(VertexFormat[]::new), base.getPrimitiveTopology(),
@@ -58,17 +63,27 @@ public final class BloomSkyPipeline extends RenderPipeline {
      * is drawn as it is.
      */
     public static RenderPipeline select(RenderPipeline base, RenderPassLayout.Subpass subpass) {
-        if (!BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.sunAndMoon() || base == null) return base;
-        if (!highPrecision(subpass)) return base;
-        return variant(base);
+        return select(base, subpass, false);
     }
 
-    /** The caller supplies the float layout when compiling this cached variant. */
+    /** As above; {@code sun} asks for the sun's variant, whose halo is larger. */
+    public static RenderPipeline select(RenderPipeline base, RenderPassLayout.Subpass subpass, boolean sun) {
+        if (!BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.sunAndMoon() || base == null) return base;
+        if (!highPrecision(subpass)) return base;
+        return variant(base, sun);
+    }
+
+    /** The caller supplies the float layout when compiling this cached variant. The moon's. */
     static RenderPipeline variant(RenderPipeline base) {
+        return variant(base, false);
+    }
+
+    /** The same, for the moon's variant or the sun's. */
+    static RenderPipeline variant(RenderPipeline base, boolean sun) {
         if (base.getColorTargetStates().size() != 1) return base;
         ColorTargetState state = base.getColorTargetStates().getFirst();
         if (!state.writeAlpha() || !state.blendFunction().map(BlendFunction.OVERLAY::equals).orElse(false)) return base;
         if (!GAME_SHADER.equals(base.getShaders().get(ShaderType.FRAGMENT))) return base;
-        return VARIANTS.computeIfAbsent(base, BloomSkyPipeline::new);
+        return (sun ? SUN_VARIANTS : VARIANTS).computeIfAbsent(base, p -> new BloomSkyPipeline(p, sun));
     }
 }

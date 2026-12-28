@@ -21,7 +21,13 @@ layout(location = 0) in vec2 texCoord0;
 layout(location = 0) out vec4 fragColor;
 
 // A first guess, to be judged in the game: the sun covers thousands of pixels where a torch flame covers a few.
+// The moon: half. The sun (its own pipeline variant sets PT_SUN): two and a half times that, which mostly shows as
+// a halo that reaches farther, because a strong glow levels off in the resolve and does not burn out.
+#ifdef PT_SUN
+const float STRENGTH = 1.25;
+#else
 const float STRENGTH = 0.5;
+#endif
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);

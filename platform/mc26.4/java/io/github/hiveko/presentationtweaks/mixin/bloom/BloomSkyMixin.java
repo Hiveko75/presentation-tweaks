@@ -20,33 +20,33 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(SkyRenderer.class)
 public abstract class BloomSkyMixin {
-    /** Set where the sun or the moon starts, taken by the one draw that follows. Render thread only. */
-    @Unique private static boolean pt$sunOrMoon;
+    /** Set where the sun (1) or the moon (2) starts, taken by the one draw that follows. Render thread only. */
+    @Unique private static int pt$sunOrMoon;
 
     @Inject(method = "renderSun", at = @At("HEAD"))
     private void pt$sun(CallbackInfo ci) {
-        pt$sunOrMoon = true;
+        pt$sunOrMoon = 1;
     }
 
     @Inject(method = "renderMoon", at = @At("HEAD"))
     private void pt$moon(CallbackInfo ci) {
-        pt$sunOrMoon = true;
+        pt$sunOrMoon = 2;
     }
 
     @Inject(method = "renderEndFlash", at = @At("HEAD"))
     private void pt$flash(CallbackInfo ci) {
-        pt$sunOrMoon = false;
+        pt$sunOrMoon = 0;
     }
 
     @WrapOperation(method = "drawCelestialBody", require = 1, at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"))
     private CompiledRenderPipeline pt$mark(RenderPipeline base, RenderPassLayout.Subpass subpass, Operation<CompiledRenderPipeline> original) {
-        boolean sunOrMoon = pt$sunOrMoon;
-        pt$sunOrMoon = false;
-        if (sunOrMoon) {
+        int body = pt$sunOrMoon;
+        pt$sunOrMoon = 0;
+        if (body != 0) {
             // Choosing the variant builds it on first use, and compiling it can fail: both inside the guarded part.
             try {
-                RenderPipeline variant = BloomSkyPipeline.select(base, subpass);
+                RenderPipeline variant = BloomSkyPipeline.select(base, subpass, body == 1);
                 if (variant != base) return original.call(variant, subpass);
             } catch (RuntimeException failure) {
                 BloomPass.skyFailed(failure);

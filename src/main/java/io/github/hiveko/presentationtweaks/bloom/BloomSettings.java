@@ -38,6 +38,13 @@ public final class BloomSettings {
     public static final String SKY_KEY = "bloom_sun_moon";
     private static volatile boolean sunAndMoon = true;
     public static boolean sunAndMoon() { return sunAndMoon; }
+    /**
+     * The switch for glowing only where it is dark. On: a light glows fully in a cave, at night and in a dim room,
+     * and not at all in open daylight. Off: it glows the same everywhere. The sun and the moon are not affected.
+     */
+    public static final String DARK_KEY = "bloom_dark_only";
+    private static volatile boolean onlyInTheDark = true;
+    public static boolean onlyInTheDark() { return onlyInTheDark; }
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
@@ -68,6 +75,7 @@ public final class BloomSettings {
     public static void reload() {
         distantLights = !"false".equalsIgnoreCase(TweaksSettings.get(FAR_KEY, "true").trim());
         sunAndMoon = !"false".equalsIgnoreCase(TweaksSettings.get(SKY_KEY, "true").trim());
+        onlyInTheDark = !"false".equalsIgnoreCase(TweaksSettings.get(DARK_KEY, "true").trim());
         if (unsaved) save();
         else percent = parse(TweaksSettings.get(KEY, "0"));
     }

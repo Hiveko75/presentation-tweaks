@@ -11,8 +11,24 @@ public final class BloomShaderSource {
 
     public static String vertex(String source) {
         if (source == null || !source.contains(VERT) || !source.contains("_vert_init();")) return source;
-        return source.replace(VERT, VERT + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat out uint pt_Emission;\n#endif")
-                .replace("_vert_init();", "_vert_init();\n#ifdef PT_BLOOM\npt_Emission = _material_params & 248u;\n#endif");
+        // PT_BLOOM_DARK ("only in the dark"): how bright the spot is without any lamp. The light map is read a
+        // second time with the vertex's sky light and no block light; the game redraws that map all the time, so
+        // the value follows the time of day, the weather and the dimension. Only for marked faces.
+        String ambient = """
+                #ifdef PT_BLOOM
+                pt_Emission = _material_params & 248u;
+                #if defined(PT_BLOOM_DARK) && !defined(OIT_ALPHA_ONLY)
+                pt_Ambient = 0.0;
+                if (pt_Emission != 0u) {
+                    vec3 pt_sky = texture(u_LightTex, vec2(0.03125, _vert_tex_light_coord.y)).rgb;
+                    pt_Ambient = max(pt_sky.r, max(pt_sky.g, pt_sky.b));
+                }
+                #endif
+                #endif
+                """;
+        return source.replace(VERT, VERT + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat out uint pt_Emission;\n"
+                        + "#ifdef PT_BLOOM_DARK\nlayout(location = 5) out float pt_Ambient;\n#endif\n#endif")
+                .replace("_vert_init();", "_vert_init();\n" + ambient);
     }
 
     public static String fragment(String source) {
@@ -64,6 +80,12 @@ public final class BloomShaderSource {
                     else if (pt_step == 16u) gain = min(gain * 1.5, 8.0);
                     else if (pt_step == 24u) gain *= 0.75;
                     visible *= clamp(color.a, 0.0, 1.0);
+                #ifdef PT_BLOOM_DARK
+                    // Only in the dark: full glow where the surroundings are dark (a cave, the night, a dim room),
+                    // none in open daylight. The limits are for the light map's values, which the brightness
+                    // setting raises: with it at three quarters, 0.6 is the open night and 0.92 just short of open daylight.
+                    visible *= 1.0 - smoothstep(0.60, 0.92, pt_Ambient);
+                #endif
                     // Lava is told apart further down the line by the side its marker is on: other lights use the
                     // negative side (-8 times the weight; the weight is at most 1, or up to 8 with a gain), lava
                     // 16 to 256 (see bloom_source.glsl). Its colour is not changed.
@@ -72,7 +94,8 @@ public final class BloomShaderSource {
                 #endif
                 """.formatted(fade);
         if (source.contains("float v_fadeFactor;")) payload = payload.replace("defined(PT_BLOOM_ALWAYS_FOG)", "1");
-        return source.replace(FRAG, FRAG + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat in uint pt_Emission;\n#endif")
+        return source.replace(FRAG, FRAG + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat in uint pt_Emission;\n"
+                        + "#ifdef PT_BLOOM_DARK\nlayout(location = 5) in float pt_Ambient;\n#endif\n#endif")
                 .replace(OUTPUT, OUTPUT + "\n" + payload);
     }
 }

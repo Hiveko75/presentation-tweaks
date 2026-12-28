@@ -12,10 +12,14 @@ import java.util.WeakHashMap;
 /** One variant per original pipeline; unchanged color/depth/bindings except shader define. */
 public final class BloomTerrainPipeline extends RenderPipeline {
     private static final ShaderDefines MARK = ShaderDefines.builder().define("PT_BLOOM").build();
+    /** With the "only in the dark" switch on: the mark fades by how bright the surroundings are. */
+    private static final ShaderDefines MARK_DARK = ShaderDefines.builder().define("PT_BLOOM").define("PT_BLOOM_DARK").build();
     private static final Map<RenderPipeline, RenderPipeline> VARIANTS = new WeakHashMap<>();
+    private static final Map<RenderPipeline, RenderPipeline> DARK_VARIANTS = new WeakHashMap<>();
 
-    private BloomTerrainPipeline(RenderPipeline base) {
-        super(base.getLocation().withSuffix("_pt_bloom"), base.getShaders(), base.getShaderDefines().withOverrides(MARK),
+    private BloomTerrainPipeline(RenderPipeline base, boolean dark) {
+        super(base.getLocation().withSuffix(dark ? "_pt_bloom_dark" : "_pt_bloom"), base.getShaders(),
+                base.getShaderDefines().withOverrides(dark ? MARK_DARK : MARK),
                 base.getBindGroupLayouts(), base.getColorTargetStates().toArray(ColorTargetState[]::new),
                 base.getDepthStencilState(), base.getPolygonMode(), base.isCull(),
                 base.getVertexFormatBindings().toArray(VertexFormat[]::new), base.getPrimitiveTopology(),
@@ -44,6 +48,7 @@ public final class BloomTerrainPipeline extends RenderPipeline {
                 || transparency(base.getShaderDefines())) return base;
         var id = base.getShaders().get(ShaderType.FRAGMENT);
         if (id == null || !id.getNamespace().equals("sodium") || !id.getPath().endsWith("block_layer_opaque")) return base;
-        return VARIANTS.computeIfAbsent(base, BloomTerrainPipeline::new);
+        boolean dark = BloomSettings.onlyInTheDark();
+        return (dark ? DARK_VARIANTS : VARIANTS).computeIfAbsent(base, p -> new BloomTerrainPipeline(p, dark));
     }
 }

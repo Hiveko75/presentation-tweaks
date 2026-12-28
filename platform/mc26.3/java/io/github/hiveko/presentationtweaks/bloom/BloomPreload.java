@@ -32,7 +32,10 @@ public final class BloomPreload {
         var variant = BloomSkyPipeline.variant(base, format);
         if (variant == base) return;
         boolean ready = RenderSystem.getCompiledPipelineNullable(variant) != null;
-        LOG.info("Bloom sun and moon preload ready={} format={}", ready, format);
+        // The sun has a variant of its own (a larger halo); the one above is the moon's.
+        var sun = BloomSkyPipeline.variant(base, format, true);
+        boolean sunReady = sun != base && RenderSystem.getCompiledPipelineNullable(sun) != null;
+        LOG.info("Bloom sun and moon preload ready={} sun={} format={}", ready, sunReady, format);
     }
 
     public static int post(Minecraft mc, List<PostPass> passes) {
