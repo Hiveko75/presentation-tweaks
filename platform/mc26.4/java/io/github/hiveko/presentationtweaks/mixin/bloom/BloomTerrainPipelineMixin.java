@@ -16,13 +16,12 @@ public abstract class BloomTerrainPipelineMixin {
     @WrapOperation(method = "render", require = 1, remap = false, at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"))
     private CompiledRenderPipeline pt$compile(RenderPipeline base, RenderPassLayout.Subpass subpass, Operation<CompiledRenderPipeline> original) {
-        RenderPipeline variant = BloomTerrainPipeline.select(base);
-        if (variant != base) {
-            try {
-                return original.call(variant, subpass);
-            } catch (RuntimeException failure) {
-                BloomPass.terrainFailed(failure);
-            }
+        // Choosing the variant builds it on first use, so that is inside the guarded part too.
+        try {
+            RenderPipeline variant = BloomTerrainPipeline.select(base);
+            if (variant != base) return original.call(variant, subpass);
+        } catch (RuntimeException failure) {
+            BloomPass.terrainFailed(failure);
         }
         return original.call(base, subpass);
     }

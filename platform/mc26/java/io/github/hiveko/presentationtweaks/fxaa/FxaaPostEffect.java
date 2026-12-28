@@ -96,9 +96,18 @@ final class FxaaPostEffect {
             bloom.finish();
             return;
         }
+        // A frame that was marked for bloom and whose bloom pass fails is still smoothed by the ordinary pass, when
+        // FXAA is on: the picture then goes through the 8-bit result like every other frame, and no mark outside
+        // the ordinary alpha range is left in it. With FXAA off that one frame is shown as it is.
+        if (bloom.active() && pass(gameRenderer, minecraft, level, true)) return;
+        if (level != Fxaa.OFF) pass(gameRenderer, minecraft, level, false);
+    }
+
+    /** One try with the bloom chain or with the ordinary one. False when it failed. */
+    private boolean pass(GameRenderer gameRenderer, Minecraft minecraft, int level, boolean withBloom) {
         RenderTarget mainTarget = FxaaGame.mainTarget(gameRenderer);
         boolean drawn = false;
-        boolean withBloom = bloom.active();
+        boolean shown = false;
         try {
             PostChain postChain = withBloom ? bloom.chain() : minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS);
             if (postChain == null) {
@@ -124,10 +133,14 @@ final class FxaaPostEffect {
             // does not write the result (a resource pack replaces fxaa.json): then the main picture is left as
             // that effect wrote it and nothing is traded.
             boolean wroteResult = targets.get(RESULT_TARGET) != resultBefore;
+            // The bloom chain was checked before the frame was marked (BloomPass.check); should it not write the
+            // result all the same, nothing is run and the frame is treated like any other failed bloom pass.
+            if (withBloom && !wroteResult) throw new IllegalStateException("The bloom post chain does not write " + RESULT_TARGET);
             frame.execute(resourcePool);
             drawn = true;
             if (wroteResult) {
                 result.showOn(mainTarget);
+                shown = true;
             } else if (!warnedAboutReplacedEffect) {
                 warnedAboutReplacedEffect = true;
                 LOGGER.warn("The FXAA post effect in use does not write {} (is fxaa.json replaced by a resource"
@@ -142,9 +155,11 @@ final class FxaaPostEffect {
                     + " changes or the resources are loaded again", exception);
         } finally {
             bloom.finish();
-            vignette.finish(drawn);
+            // The vignette counts as drawn only when the pass that carries it was shown; otherwise the HUD draws it.
+            vignette.finish(shown);
             resourcePool.endFrame();
         }
+        return drawn;
     }
 
     /** The two targets the FXAA post chain uses: the main picture (read) and the FXAA result (written). */

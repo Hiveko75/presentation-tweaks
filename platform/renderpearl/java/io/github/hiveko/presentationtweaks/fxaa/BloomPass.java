@@ -3,9 +3,11 @@ package io.github.hiveko.presentationtweaks.fxaa;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
+import io.github.hiveko.presentationtweaks.fire.FireCompat;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostChainAccessor;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
 import net.minecraft.client.Minecraft;
@@ -16,6 +18,8 @@ import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 /** Render-thread only. Uses CBBG's float alpha as an opt-in experimental mask. No full-size auxiliary target.
@@ -27,17 +31,24 @@ public final class BloomPass {
     private static final Identifier CHAIN = id("bloom_fxaa");
     private static final Identifier EXTRACT = id("bloom_extract"), NEAR = id("bloom_near"), WIDE = id("bloom_wide"),
             WIDER = id("bloom_wider"), WIDEST = id("bloom_widest");
-    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, id("fxaa_result"), EXTRACT, NEAR, WIDE,
+    private static final Identifier RESULT = id("fxaa_result");
+    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT, EXTRACT, NEAR, WIDE,
             WIDER, WIDEST);
+    /** The value block of the bloom passes: five rows of four floats. */
+    private static final int CONFIG_BYTES = 5 * 4 * Float.BYTES;
     private static boolean marking, terrainFailure;
     /**
-     * Whether chunk meshes get their light quads tagged. Decided by settings alone (supported set-up, no shader pack)
-     * and written in one place, {@link #beginFrame}: meshes are built on other threads at any moment, so a frame that
-     * draws without bloom (the first one after a start or a resource reload, one with another post effect, a failed
-     * pass) must not leave chunks without tags until they are rebuilt. Tags nobody reads cost nothing: Sodium's own
-     * shader masks the two bits out.
+     * Whether chunk meshes get their light quads tagged. Decided by lasting settings alone (supported set-up, no
+     * shader pack, Improved Transparency off) and written in one place, {@link #beginFrame}: meshes are built on other
+     * threads at any moment, so a frame that draws without bloom (the first one after a start or a resource reload,
+     * one with another post effect) must not leave chunks without tags until they are rebuilt. Tags nobody reads cost
+     * nothing: Sodium's own shader masks the three bits out. When one of the lasting settings changes while a world
+     * is shown, the world is redrawn once, so no mesh keeps the old policy (tags, and a torch face moved to the
+     * cut-out layer).
      */
     private static volatile boolean meshTagging;
+    /** The chain whose passes, value blocks and targets were checked; a reload makes a new one. */
+    private PostChain checked;
     private static boolean transparencyLogged;
     private static GpuFormat format;
     private PostChain chain;
@@ -55,7 +66,7 @@ public final class BloomPass {
         terrainFailure = true;
     }
 
-    void retry() { failed = false; terrainFailure = false; announced = false; }
+    void retry() { failed = false; terrainFailure = false; announced = false; checked = null; }
     boolean active() { return chain != null; }
     PostChain chain() { return chain; }
 
@@ -63,17 +74,20 @@ public final class BloomPass {
     void beginFrame() {
         marking = false;
         chain = null;
-        boolean supported = BloomSettings.available() && !ShaderPacks.inUse();
-        meshTagging = supported;
-        if (!supported || failed || terrainFailure || BloomSettings.strength() <= 0f) {
-            releaseTargets();
-            return;
-        }
         var mc = Minecraft.getInstance();
-        if (mc.level == null || mc.gameRenderer == null) { releaseTargets(); return; }
+        boolean supported = BloomSettings.available() && !ShaderPacks.inUse();
         // Improved Transparency draws the world through other targets and its own compositing pass, which this mask
         // was not made for. Until that is worked out and tested, bloom stays off with it.
-        if (mc.options.improvedTransparency().get() || mc.gameRenderer.useImprovedTransparency()) {
+        boolean transparency = supported && mc.options != null && (mc.options.improvedTransparency().get()
+                || (mc.gameRenderer != null && mc.gameRenderer.useImprovedTransparency()));
+        boolean tagging = supported && !transparency;
+        if (tagging != meshTagging) {
+            meshTagging = tagging;
+            // Meshes built under the other policy are rebuilt once. Nothing to do without a world or with the
+            // slider at Off, where no mesh is tagged either way.
+            if (mc.level != null && BloomSettings.strength() > 0f) FireCompat.redrawWorld(mc);
+        }
+        if (transparency) {
             if (!transparencyLogged) {
                 transparencyLogged = true;
                 LOG.info("Bloom is off while Improved Transparency is on");
@@ -82,6 +96,11 @@ public final class BloomPass {
             return;
         }
         transparencyLogged = false;
+        if (!supported || failed || terrainFailure || BloomSettings.strength() <= 0f) {
+            releaseTargets();
+            return;
+        }
+        if (mc.level == null || mc.gameRenderer == null) { releaseTargets(); return; }
         if (!mc.gameRenderer.gameRenderState().requestedPostEffects.isEmpty()) { releaseTargets(); return; }
         var main = FxaaGame.mainTarget(mc.gameRenderer);
         if (!main.hasDepth() || main.getColorTexture() == null) { releaseTargets(); return; }
@@ -90,12 +109,11 @@ public final class BloomPass {
         try {
             chain = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
             if (chain == null) throw new IllegalStateException("Missing bloom post chain");
-            var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
-            if (passes.size() != 7 ||
-                    !((PostPassAccessor) passes.getFirst()).presentationTweaks$customUniforms().containsKey("BloomConfig") ||
-                    !((PostPassAccessor) passes.getLast()).presentationTweaks$customUniforms().containsKey("BloomConfig"))
-                throw new IllegalStateException("Unexpected bloom post chain");
             prepare(main);
+            if (chain != checked) {
+                check(chain, main);
+                checked = chain;
+            }
             marking = true;
             if (!announced) {
                 announced = true;
@@ -104,6 +122,46 @@ public final class BloomPass {
             }
         } catch (RuntimeException error) {
             fail(error);
+        }
+    }
+
+    /**
+     * Before the first frame is marked for a chain: it must be the chain this code was written for, so that a marked
+     * frame is always resolved. Seven passes; the extract, the combine and the resolve each have the value block, at
+     * its full size; and the passes, laid out as they will run, write the five glow pictures and the result and leave
+     * the main picture alone. The layout is only built, never run. A resource pack that replaces bloom_fxaa.json with
+     * something else fails here, before any mark is written.
+     */
+    private void check(PostChain chain, RenderTarget main) {
+        var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
+        if (passes.size() != 7) throw new IllegalStateException("Unexpected bloom post chain: " + passes.size() + " passes");
+        for (int index : new int[] {0, 5, 6}) {
+            var block = ((PostPassAccessor) passes.get(index)).presentationTweaks$customUniforms().get("BloomConfig");
+            if (block == null || block.size() < CONFIG_BYTES)
+                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " has no full BloomConfig");
+        }
+        FrameGraphBuilder frame = new FrameGraphBuilder();
+        Map<Identifier, ResourceHandle<RenderTarget>> handles = new HashMap<>();
+        PostChain.TargetBundle bundle = new PostChain.TargetBundle() {
+            @Override public void replace(Identifier id, ResourceHandle<RenderTarget> handle) { handles.put(id, handle); }
+            @Override public ResourceHandle<RenderTarget> get(Identifier id) { return handles.get(id); }
+        };
+        Map<Identifier, ResourceHandle<RenderTarget>> before = new HashMap<>();
+        before.put(PostChain.MAIN_TARGET_ID, frame.importExternal("main", main));
+        // the result picture belongs to FxaaPostEffect; for a layout that is never run any picture stands in for it
+        before.put(RESULT, frame.importExternal("result", extract));
+        before.put(EXTRACT, frame.importExternal("bloom extract", extract));
+        before.put(NEAR, frame.importExternal("bloom near", near));
+        before.put(WIDE, frame.importExternal("bloom wide", wide));
+        before.put(WIDER, frame.importExternal("bloom wider", wider));
+        before.put(WIDEST, frame.importExternal("bloom widest", widest));
+        handles.putAll(before);
+        chain.addToFrame(frame, main.width, main.height, bundle);
+        for (Identifier id : before.keySet()) {
+            boolean written = handles.get(id) != before.get(id);
+            if (id.equals(PostChain.MAIN_TARGET_ID) ? written : !written)
+                throw new IllegalStateException("Unexpected bloom post chain: " + id
+                        + (written ? " is written" : " is not written"));
         }
     }
 

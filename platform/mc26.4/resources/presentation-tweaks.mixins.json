@@ -4,10 +4,11 @@
   "plugin": "io.github.hiveko.presentationtweaks.MixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "bloom.BloomDepthMixin",
     "bloom.BloomFluidMixin",
     "bloom.BloomQuadMixin",
     "bloom.BloomShaderSourceMixin",
-    "bloom.BloomSpriteImageAccessor",
+    "bloom.BloomSpriteContentsMixin",
     "bloom.BloomTerrainPipelineMixin",
     "fire.BlockStateOffsetAccessor",
     "fire.FireOffsetMixin",

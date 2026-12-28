@@ -47,11 +47,11 @@ public final class TweaksSettings {
         return p.getProperty(key, fallback);
     }
 
-    /** Sets a key and writes the file. */
-    public static synchronized void set(String key, String value) {
+    /** Sets a key and writes the file. False when the file could not be written. */
+    public static synchronized boolean set(String key, String value) {
         Properties p = load();
         p.setProperty(key, value == null ? "" : value);
-        write(p);
+        return write(p);
     }
 
     /**
@@ -103,7 +103,7 @@ public final class TweaksSettings {
     }
 
     /** Writes the file in the switches' order, with a short explanation, keeping keys the mod does not know. */
-    private static void write(Properties p) {
+    private static boolean write(Properties p) {
         Path file = file();
         try {
             Files.createDirectories(file.getParent());
@@ -116,8 +116,10 @@ public final class TweaksSettings {
                     if (!Tweaks.FILE_KEYS.contains(k)) w.write(line(k, p.getProperty(k)));
                 }
             }
+            return true;
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", file, e);
+            return false;
         }
     }
 

@@ -172,7 +172,7 @@ void main() {
     float lumaM = fxaaLuma(colorM.rgb);
 #ifdef PT_BLOOM
     // Reuse the four original FXAA cardinal taps for the bokeh. Fetch exact texels so
-    // the negative marker is never interpolated with the alpha of neighbouring surfaces.
+    // a marker is never interpolated with the alpha of neighbouring surfaces.
     ivec2 size = ivec2(InSize);
     ivec2 p = clamp(ivec2(texCoord * InSize), ivec2(0), size - 1);
     ivec2 pn = max(p - ivec2(0, 1), ivec2(0));
@@ -185,9 +185,9 @@ void main() {
     vec4 ce = texelFetch(InSampler, pe, 0);
     ptFarHalo = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)
               + farEnergy(cw, pw, size) + farEnergy(ce, pe, size);
-    // The pixel's own texel was read above for FXAA (a sample at the pixel centre), so this costs one depth read,
-    // and only where the pixel is a tagged light.
-    ptFarSelf = farSelf(colorM, p, size);
+    // The pixel's own mark is read from its exact texel too, like the four neighbours': the sample FXAA uses is a
+    // filtered one, and a mark mixed from two texels of different kinds would decode as something neither is.
+    ptFarSelf = farSelf(texelFetch(InSampler, p, 0), p, size);
     if (BloomParams.y < 0.5) {
         fragColor = roundToEightBits(colorM);
         return;

@@ -246,6 +246,36 @@ as a release, not tried in the game.
     draws on one pixel would read as faint lava.
     Finding 3 (keep FXAA before the glow) needs no change.
 
+14. **The open findings of Codex's two reviews** (of 77058ef and of 82d52dd), on Hiveko's word "make all open fixes".
+    - *Depth.* Without a game post effect the game clears the main depth before it draws the hand
+      (`GameRenderer.render3dHud`), and the bloom pass read distances from that. `BloomDepthMixin` answers "post
+      effects applied" for the game's one decision in `renderLevel` while a frame is marked, so the game uses its
+      separate HUD depth. No copy. MaLiLib wraps the same call in both packs, which is why the test builds looked
+      right there.
+    - *Torch texture read.* `BloomSprites` no longer reads pixels from the meshing threads. The answer is worked out
+      at the end of the `SpriteContents` constructor (`BloomSpriteContentsMixin`), only for textures the game found
+      translucent, from one copy of the pixels, and kept with the texture. The accessor is gone.
+    - *Torch layer rule.* Narrower: every texel fully clear or at least 248 of 255 (was 240), and all four vertex
+      colours of the face fully opaque. Mesh tagging, and with it the layer change, is now off while Improved
+      Transparency is on, and the world is redrawn once when a lasting setting changes the policy (shader pack on or
+      off, Improved Transparency on or off).
+    - *Torch handle.* Torch quads carry a third bit (0x20; Sodium uses bits 0 to 2). For them the terrain shader
+      looks at the texture's own colour, with the face's light and shade divided out, and only the brightest texels
+      glow: `smoothstep(0.78, 0.95, strongest channel)`. The handle of the vanilla torch stops glowing too.
+    - *Cauldron lava.* `block/lava_still` in a lava cauldron gets lava's mark (0xC0), not the ordinary one.
+    - *Centre texel.* The pixel's own mark is read with `texelFetch`, like its four neighbours'.
+    - *Bounded energy.* A source's colour is clamped to 0 to 16 before it is weighted.
+    - *Failure handling.* Before the first frame is marked for a chain, `BloomPass.check` requires seven passes, the
+      full value block on passes 1, 6 and 7, and a layout (built, never run) that writes the five glow pictures and
+      the result and not the main picture. A bloom chain that does not write the result is not run. When a bloom
+      pass fails in a marked frame and FXAA is on, the ordinary pass smooths that frame. The vignette counts as drawn
+      only when the result was shown. Choosing the terrain pipeline variant is inside the guarded part.
+    - *Settings.* A failed write keeps the slider value pending and in use. Values with a decimal point up to 2.0,
+      as the first test builds wrote them, are read as that factor (1.0 = 25%).
+    - Not done: skipping the blur passes a low setting does not use. They are the two smallest passes (about 1% of
+      the reads at 3840 × 2160) and would need two more chain files per version. Atmospherics 2.6.9's mist on 26.3
+      adds to alpha where it overlaps a mark; that is in its pipeline, not ours.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

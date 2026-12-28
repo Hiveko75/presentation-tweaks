@@ -9,7 +9,7 @@ layout(std140) uniform BloomConfig {
     vec4 InvProjection3;
 };
 
-// Only the negative alpha written by the dedicated opaque terrain pipeline emits.
+// Only an alpha outside the ordinary range, written by the dedicated opaque terrain pipeline, emits.
 // Normal bright materials, UI, sky and ordinary fullbright lighting do not qualify.
 // The marker of a light is -8 times how visible it is (fog, cut-out): -8 to 0. Lava's is on the other side of
 // the ordinary alpha values: 16 + 240 times how visible it is, so 16 to 256.
@@ -52,7 +52,9 @@ float farRamp(float d) {
 vec3 energy(vec4 c) {
     // All operations are in the float world image's own RGB color space.
     // Avoid a large bloom contribution from dark pixels of a material mask.
-    vec3 e = max(c.rgb, vec3(0.0)) * sourceWeight(c);
+    // Bounded: the float picture can hold values far above 1, and the sum of the blur levels is stored in a
+    // half-float picture before the limit in the resolve.
+    vec3 e = clamp(c.rgb, vec3(0.0), vec3(16.0)) * sourceWeight(c);
     // Lava's own picture is left alone. Its glow is made a deeper orange instead: laid back over the lava, a glow
     // of lava's own colour would turn it yellow (red is already full there, so only green and blue could rise).
     if (isLava(c)) e *= vec3(1.0, 0.62, 0.40);

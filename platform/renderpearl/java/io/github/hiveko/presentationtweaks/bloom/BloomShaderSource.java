@@ -12,7 +12,7 @@ public final class BloomShaderSource {
     public static String vertex(String source) {
         if (source == null || !source.contains(VERT) || !source.contains("_vert_init();")) return source;
         return source.replace(VERT, VERT + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat out uint pt_Emission;\n#endif")
-                .replace("_vert_init();", "_vert_init();\n#ifdef PT_BLOOM\npt_Emission = _material_params & 192u;\n#endif");
+                .replace("_vert_init();", "_vert_init();\n#ifdef PT_BLOOM\npt_Emission = _material_params & 224u;\n#endif");
     }
 
     public static String fragment(String source) {
@@ -30,7 +30,13 @@ public final class BloomShaderSource {
                            u_EnvironmentFog.x, u_EnvironmentFog.y, u_RenderFog.x, u_RenderFog.y));
                 #endif
                     // Native torch/lantern sprites contain non-light parts too.
-                    if ((pt_Emission & 128u) == 0u)
+                    if ((pt_Emission & 32u) != 0u) {
+                        // A torch: every face of the block is tagged, whatever a resource pack calls its textures,
+                        // so the rule is stricter and looks at the texture's own colour, with the light and shade
+                        // of the face taken out again. A flame is near full brightness there; wood is not.
+                        vec3 texel = color.rgb / max(v_Color.rgb, vec3(0.004));
+                        visible *= smoothstep(0.78, 0.95, max(texel.r, max(texel.g, texel.b)));
+                    } else if ((pt_Emission & 128u) == 0u)
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
                     visible *= clamp(color.a, 0.0, 1.0);
                     // Lava (both bits set) is told apart further down the line by the side its marker is on:

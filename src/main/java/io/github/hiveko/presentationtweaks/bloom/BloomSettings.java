@@ -15,6 +15,8 @@ public final class BloomSettings {
     private static volatile int percent;
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
+    /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
+    private static volatile boolean writeFailed;
     private static final boolean SUPPORTED = supported();
     private BloomSettings() {}
 
@@ -44,8 +46,12 @@ public final class BloomSettings {
     }
     public static int parse(String raw) {
         try {
-            float v = Float.parseFloat(raw.trim());
-            return Float.isFinite(v) ? Math.max(0, Math.min(Math.round(v), 100)) : 0;
+            String text = raw.trim();
+            float v = Float.parseFloat(text);
+            if (!Float.isFinite(v)) return 0;
+            // The first test builds wrote a factor with a decimal point, 0.25 to 2.0, where 1.0 was what 25% is now.
+            if (text.indexOf('.') >= 0 && v <= 2f) v *= FULL_BRIGHTNESS_AT;
+            return Math.max(0, Math.min(Math.round(v), 100));
         } catch (RuntimeException ignored) { return 0; }
     }
     /** Used at once, not yet written to the settings file ({@link #save}): a slider calls this while it is dragged. */
@@ -53,10 +59,16 @@ public final class BloomSettings {
         percent = Math.max(0, Math.min(value, 100));
         unsaved = true;
     }
-    /** Writes the value to the settings file if it differs from what the file has. */
+    /**
+     * Writes the value to the settings file if it differs from what the file has. When the file cannot be written
+     * the value stays pending and is tried again at the next save; until then it is used from memory, and a reload
+     * does not replace it with the file's old value.
+     */
     public static void save() {
         if (!unsaved) return;
-        unsaved = false;
-        if (parse(TweaksSettings.get(KEY, "0")) != percent) TweaksSettings.set(KEY, Integer.toString(percent));
+        String value = Integer.toString(percent);
+        if (!writeFailed && value.equals(TweaksSettings.get(KEY, "0").trim())) { unsaved = false; return; }
+        writeFailed = !TweaksSettings.set(KEY, value);
+        unsaved = writeFailed;
     }
 }

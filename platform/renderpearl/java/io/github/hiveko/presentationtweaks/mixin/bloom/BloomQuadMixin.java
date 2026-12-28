@@ -25,7 +25,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Set;
 
 /** Piggyback on the existing chunk mesh build. Continuity marks its exact overlay quads emissive(true).
- * Bits 6/7 of the compact 20-byte vertex material byte are unused in the two pinned Sodium builds.
+ * Bits 5/6/7 of the compact 20-byte vertex material byte are unused in the two pinned Sodium builds (Sodium itself
+ * uses bits 0 to 2). 0x80: an emissive quad. 0x40: a known light texture, where the brighter texels glow. 0x40 with
+ * 0x20: a torch, where only the brightest texels glow, so the handle does not. 0xC0: lava.
  * Only tag while an eligible world is rendering. No extra vertex fields, texture lookup or world traversal. */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
 public abstract class BloomQuadMixin {
@@ -42,9 +44,7 @@ public abstract class BloomQuadMixin {
             "block/ochre_froglight_side", "block/ochre_froglight_top",
             "block/verdant_froglight_side", "block/verdant_froglight_top",
             "block/pearlescent_froglight_side", "block/pearlescent_froglight_top",
-            "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire",
-            // the lava in a lava cauldron is part of a block model
-            "block/lava_still");
+            "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire");
 
     @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
@@ -58,16 +58,27 @@ public abstract class BloomQuadMixin {
      * translucent layer when any texel of it has an alpha between 1 and 254, and a pack can use an alpha just under
      * 255 as a signal for its own shaders (Weskerson's Torches gives the burning head 252). The translucent layer is
      * blended, so the bloom mark cannot be written there. In the cut-out layer the face looks the same and can glow.
-     * A torch face with really soft texels keeps its layer.
+     * Kept narrow, because the change is in the mesh and so also in frames that draw without bloom: only lit torches,
+     * only while meshes are tagged at all, only textures that are nearly opaque in every texel (answered when the
+     * texture was loaded, see BloomSprites), and only faces whose own vertex colours are fully opaque. A torch face
+     * with really soft texels or a see-through tint keeps its layer.
      */
     @ModifyVariable(method = "bufferQuad", at = @At("HEAD"), argsOnly = true, require = 1)
     private Material pt$torchLayer(Material material, @Local(argsOnly = true) MutableQuadViewImpl quad) {
-        if (pt$torch && material.isTranslucent()) {
+        if (pt$torch && material.isTranslucent() && pt$opaqueVertices(quad)) {
             TextureAtlasSprite sprite = quad.sprite(SpriteFinderCache.forBlockAtlas());
             if (sprite != null && BloomSprites.nearlyOpaque(sprite.contents()))
                 return DefaultMaterials.forChunkLayer(ChunkSectionLayer.CUTOUT);
         }
         return material;
+    }
+
+    @Unique
+    private static boolean pt$opaqueVertices(MutableQuadViewImpl quad) {
+        for (int vertex = 0; vertex < 4; vertex++) {
+            if ((quad.baseColor(vertex) >>> 24) != 0xFF) return false;
+        }
+        return true;
     }
 
     @ModifyExpressionValue(method = "bufferQuad", at = @At(value = "INVOKE",
@@ -76,10 +87,14 @@ public abstract class BloomQuadMixin {
                                @Local(argsOnly = true) Material material, @Local TextureAtlasSprite sprite) {
         if (pt$tagBlock && !material.isTranslucent()) {
             if (quad.emissive()) bits |= 0x80;
-            else if (pt$torch) bits |= 0x40;
+            else if (pt$torch) bits |= 0x60;
             else if (pt$emittingBlock && sprite != null) {
                 Identifier name = sprite.contents().name();
-                if (name.getNamespace().equals("minecraft") && pt$nativeSprites.contains(name.getPath())) bits |= 0x40;
+                if (name.getNamespace().equals("minecraft")) {
+                    // the lava in a lava cauldron is part of a block model; it gets the mark flowing lava gets
+                    if (name.getPath().equals("block/lava_still")) bits |= 0xC0;
+                    else if (pt$nativeSprites.contains(name.getPath())) bits |= 0x40;
+                }
             }
         }
         return bits;
