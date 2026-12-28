@@ -47,11 +47,13 @@ public abstract class BloomQuadMixin {
             "block/pearlescent_froglight_side", "block/pearlescent_froglight_top",
             "block/end_rod", "block/campfire_fire", "block/soul_campfire_fire",
             // fire and soul fire: every texel of these textures is flame
-            "block/fire_0", "block/fire_1", "block/soul_fire_0", "block/soul_fire_1",
-            // A whole texture: the rule cannot tell the carved face from the pumpkin's skin.
-            "block/jack_o_lantern");
-    /** List textures that glow at half strength. The magma block: its cracks glow, its crust a little; Hiveko: lower. */
-    @Unique private static final Set<String> pt$weakSprites = Set.of("block/magma");
+            "block/fire_0", "block/fire_1", "block/soul_fire_0", "block/soul_fire_1");
+    /**
+     * List textures that glow at half strength (Hiveko, after the tenth test build: lower). The magma block: its
+     * cracks glow, its crust a little. The jack o'lantern: a whole texture, because the rule cannot tell the carved
+     * face from the pumpkin's skin.
+     */
+    @Unique private static final Set<String> pt$weakSprites = Set.of("block/magma", "block/jack_o_lantern");
     /**
      * List textures judged by their own colour and not by the light on the face, and glowing by their own colour too.
      * Candles and sea pickles come one to four in a block and give more light the more there are, so by the ordinary

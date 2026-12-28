@@ -364,7 +364,8 @@ as a release, not tried in the game.
 22. **Strength per list item** (Hiveko, 28 December, after the tenth test build: "magma can be lower and candle
     higher", "the single one barely glow"; "magem weak is fine. i am fine if the full candle glows"; "the same goes
     to sea pickles").
-    - Two of the three free codes are used. 0x20 alone: a list texture at half strength, for `block/magma`. 0xA0: a
+    - Two of the three free codes are used. 0x20 alone: a list texture at half strength, for `block/magma` and,
+      since 11:16 ("jack o lantern can be less strenght"), `block/jack_o_lantern`. 0xA0: a
       list texture judged by its own colour, for the 17 lit candle textures and `block/sea_pickle`. 0xE0 is free.
     - Why candles needed more than a level: the flame of a candle is a particle, the block has only a warm top, and
       the list rule looked at the lit colour. One candle gives light level 3, so its faces stayed under the rule's
