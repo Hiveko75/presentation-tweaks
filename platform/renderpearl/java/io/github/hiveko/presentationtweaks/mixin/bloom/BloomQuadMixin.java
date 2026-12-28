@@ -93,12 +93,14 @@ public abstract class BloomQuadMixin {
             "block/red_candle_lit", "block/black_candle_lit");
 
     /**
-     * Full-light faces of the game's own models that are only a few texels large: the fireflies of the firefly bush
-     * (2 or 3 texels a frame) and the eyes of the open eyeblossom (4). At the ordinary weight their glow is too
-     * faint to see, so they get a fixed gain (Hiveko, 28 December: "glow more for fireflies and eyeblossoms").
+     * Full-light faces of the game's own models that are only a few texels large: the eyes of the open eyeblossom
+     * (4 texels). At the ordinary weight their glow is too faint to see, so they get a fixed gain (Hiveko, 28
+     * December: "glow more for fireflies and eyeblossoms"). The firefly bush (2 or 3 texels a frame) was on this
+     * list for a few hours and is off it again: its twinkling texels glow well at the ordinary weight, and what he
+     * had not seen glow were the flying firefly particles, which no part of the bloom marks ("the original strenght
+     * on the bush is good").
      */
-    @Unique private static final Set<String> pt$tinySprites = Set.of(
-            "block/firefly_bush_emissive", "block/open_eyeblossom_emissive");
+    @Unique private static final Set<String> pt$tinySprites = Set.of("block/open_eyeblossom_emissive");
 
     @Unique
     private static boolean pt$tiny(TextureAtlasSprite sprite) {

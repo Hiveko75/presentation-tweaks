@@ -423,6 +423,12 @@ as a release, not tried in the game.
       and the changed ones with glslangValidator. Not tried in the game. Not looked at: Voxy's distant terrain in
       front of the sun (26.3), clouds in front of it, a resource pack's sun and moon textures.
 
+27. **The firefly bush is back at the ordinary strength** (Hiveko, 28 December: "the bush with the twinkling firefly
+    pixels do glow. Only the flying firefly particles dont. So the original strenght on the bush is good"). Point 23
+    gave the bush and the open eyeblossom a gain of 4 after "i dont see fireflies glow"; that was about the flying
+    fireflies, which are particles. The bush's texture is off the 0xE0 list and is marked as any emissive face again.
+    The open eyeblossom keeps the gain: he asked for it by name. Particles are not marked by anything in the bloom.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
