@@ -377,6 +377,13 @@ as a release, not tried in the game.
     Sodium's terrain shaders of 26.3 and 26.4, patched by the mod's code, and the six post shaders pass
     glslangValidator. Compiled for 26.4 and 26.3. Not tried in the game.
 
+23. **Fireflies and the open eyeblossom glow more** (Hiveko, 28 December: "i dont see fireflies glow", then "glow
+    more for fireflies and eyeblossoms"). The game's own models give the firefly bush and the open eyeblossom (also
+    potted) a layer with a light value of 15, which Sodium marks emissive, so they were tagged all along. But the
+    firefly texture has 2 or 3 visible texels a frame and the eyeblossom's 4, all fully opaque. The last free code,
+    0xE0, marks an emissive quad whose texture is one of these two; the terrain writes a fixed gain of 4 for it.
+    Four is a first guess, to be judged in the game.
+
 Still to do before a release: the texts (plain wording, all 17 languages), the button in the four versions without
 bloom, one copy of the FXAA shader, README and changelog, and new checksums in Modpack Patches for the classes this
 changes (`Tweaks`, `FxaaPostEffect`), which need the built file.

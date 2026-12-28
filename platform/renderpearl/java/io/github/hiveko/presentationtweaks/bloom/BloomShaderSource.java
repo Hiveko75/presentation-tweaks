@@ -31,7 +31,7 @@ public final class BloomShaderSource {
                 #endif
                     // What the three bits say (see BloomQuadMixin): 128 an emissive quad and 192 lava, which glow as
                     // they are; 64 a list texture and 32 one at half strength, where the brighter pixels glow; 96 a
-                    // torch; 160 a list texture judged by its own colour.
+                    // torch; 160 a list texture judged by its own colour; 224 a tiny emissive quad.
                     float gain = 1.0;
                     if (pt_Emission == 96u) {
                         // A torch: every face of the block is tagged, whatever a resource pack calls its textures,
@@ -52,6 +52,8 @@ public final class BloomShaderSource {
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
                         if (pt_Emission == 32u) visible *= 0.5;
                     }
+                    // 224: an emissive quad only a few pixels large (fireflies, eyeblossom); four times the glow
+                    else if (pt_Emission == 224u) gain = 4.0;
                     visible *= clamp(color.a, 0.0, 1.0);
                     // Lava is told apart further down the line by the side its marker is on: other lights use the
                     // negative side (-8 times the weight; the weight is at most 1, or up to 8 with a gain), lava
