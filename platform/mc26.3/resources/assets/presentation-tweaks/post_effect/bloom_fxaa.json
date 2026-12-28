@@ -101,6 +101,68 @@
             "type": "float",
             "value": 1.25
           }
+        ],
+        "BloomConfig": [
+          {
+            "name": "BloomParams",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection0",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection1",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection2",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection3",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "name": "BloomMore",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
         ]
       }
     },
@@ -121,6 +183,68 @@
             "name": "Radius",
             "type": "float",
             "value": 2.25
+          }
+        ],
+        "BloomConfig": [
+          {
+            "name": "BloomParams",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection0",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection1",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection2",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection3",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "name": "BloomMore",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
           }
         ]
       }
@@ -143,6 +267,68 @@
             "type": "float",
             "value": 2.25
           }
+        ],
+        "BloomConfig": [
+          {
+            "name": "BloomParams",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection0",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection1",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection2",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection3",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "name": "BloomMore",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          }
         ]
       }
     },
@@ -163,6 +349,68 @@
             "name": "Radius",
             "type": "float",
             "value": 2.25
+          }
+        ],
+        "BloomConfig": [
+          {
+            "name": "BloomParams",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection0",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection1",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection2",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "InvProjection3",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "name": "BloomMore",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
           }
         ]
       }

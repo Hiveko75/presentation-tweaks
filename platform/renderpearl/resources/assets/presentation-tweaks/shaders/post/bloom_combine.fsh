@@ -12,7 +12,8 @@ layout(std140) uniform BloomConfig {
     vec4 InvProjection1;
     vec4 InvProjection2;
     vec4 InvProjection3;
-    vec4 BloomMore; // x: far lights (1: small bright dots beyond about 60 blocks, 0: no glow there); the rest is unused
+    vec4 BloomMore; // x: far lights (1: small bright dots beyond about 60 blocks, 0: no glow there); y: the blur
+                    // chain under test (see bloom_blur.fsh)
 };
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
@@ -26,7 +27,16 @@ layout(location = 0) out vec4 fragColor;
                                    + textureLod(level, texCoord + vec2(-h.x, -h.y), 0.0).rgb))
 
 void main() {
-    vec3 glow = textureLod(NearSampler, texCoord, 0.0).rgb * 0.65 + textureLod(WideSampler, texCoord, 0.0).rgb * 0.65;
+    float mode = BloomMore.y;
+    if (mode > 8.5) mode = texCoord.x < 0.5 ? 0.0 : 3.0;
+    vec3 glow = textureLod(NearSampler, texCoord, 0.0).rgb * 0.65;
+    // From mode 2 on the wide level (1/8) is read like the coarser ones, with four taps half a texel apart.
+    if (mode > 1.5) {
+        vec2 h8 = 0.5 / vec2(textureSize(WideSampler, 0));
+        glow += PT_COARSE(WideSampler, h8) * 0.65;
+    } else {
+        glow += textureLod(WideSampler, texCoord, 0.0).rgb * 0.65;
+    }
     // A wider glow, not a brighter one: the two coarse levels (1/16 and 1/32 of the screen) come in one after the
     // other as the width setting rises. A small light is faint when spread that far, hence their larger factors.
     float width = BloomParams.w;

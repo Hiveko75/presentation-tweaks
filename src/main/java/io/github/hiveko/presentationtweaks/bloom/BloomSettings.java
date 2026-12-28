@@ -65,6 +65,22 @@ public final class BloomSettings {
     public static final String PACK_KEY = "bloom_pack_textures";
     private static volatile boolean packTextures = true;
     public static boolean packTextures() { return packTextures; }
+    /**
+     * A test setting, not on the settings screen: which blur chain builds the glow. It is read from a line added to
+     * the settings file by hand, {@code bloom_filter_test=...}. 0: the chain as it was. 1: the halving passes
+     * without the gap that made the glow lean with a light's position. 2: also the wide level read softly in the
+     * combine. 3 (when the line is missing): also the softer first blur. 9: the left half of the screen as 0 and the
+     * right half as 3, to compare both in one view. See bloom_blur.fsh and BLOOM-REVIEW.md point 44.
+     */
+    public static final String FILTER_KEY = "bloom_filter_test";
+    private static volatile int filterTest = 3;
+    public static float filterTest() { return filterTest; }
+    static int parseFilter(String raw) {
+        try {
+            int v = Integer.parseInt(raw.trim());
+            return v == 9 || (v >= 0 && v <= 3) ? v : 3;
+        } catch (RuntimeException ignored) { return 3; }
+    }
     /** The slider moved and the file does not have the value yet. */
     private static volatile boolean unsaved;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
@@ -99,6 +115,7 @@ public final class BloomSettings {
         items = !"false".equalsIgnoreCase(TweaksSettings.get(ITEMS_KEY, "true").trim());
         particles = !"false".equalsIgnoreCase(TweaksSettings.get(PARTICLES_KEY, "true").trim());
         packTextures = !"false".equalsIgnoreCase(TweaksSettings.get(PACK_KEY, "true").trim());
+        filterTest = parseFilter(TweaksSettings.get(FILTER_KEY, "3"));
         if (unsaved) save();
         else percent = parse(TweaksSettings.get(KEY, "0"));
     }

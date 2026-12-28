@@ -722,3 +722,28 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     times (point 29) to a quarter, the weakest of the four steps the mark has, so a sixth of what it was. It stays
     in the own-colour group. Taking it off the list is one line in `pt$ownColourSprites` if a quarter is still too
     much. Checks: 26.3 and 26.4 compile. Not built, nothing was run in the game.
+
+44. **The glow pulses while the camera moves: a test switch for the blur chain** (Hiveko, 28 December, first pack
+    test on the PC: "the bloom is not even when i move, but 'shaking'"; then "yes and build a test release").
+    Measured in one of his clips, read in the shaders, modelled on one axis, and reviewed as a plan by Codex
+    (request and review 0e0983d1; project note `claude/bloom-shaking-glow-video-check-28-dec-21h05.md`).
+    - *Cause, likely:* the three halving passes read four taps at +-2.25 input texels, which weigh an axis
+      3,1,0,0,1,3 (of 8). The two texels under each output texel are not read, so a light's glow leans to one side
+      or the other with its position on that level's grid (8, 16, 32 screen pixels).
+    - *Test setting* `bloom_filter_test`, a line added to the settings file by hand; not on the settings screen, so
+      it has no texts. 0: the chain as it was. 1: halving passes with sixteen taps (offsets +-15/14 and +-17/6,
+      weights 7/32 and 9/32 per axis: 3,6,4,3,3,4,6,3 of 32; Codex's variant, same width as before, no gap, no lean).
+      2: also the wide level read with four half-texel taps in the combine. 3, the value when the line is missing:
+      also the first blur with nine taps (an axis weighs 0.225, 0.175, 0.2, 0.175, 0.225). 9: the left half of the
+      screen as 0 and the right half as 3.
+    - *How:* the value travels in `BloomMore.y` of the bloom's value block, which the four blur passes now have
+      too (both `bloom_fxaa.json` files). Still seven passes with the same reads and writes, no new picture.
+      `bloom_cleanup.json` is not touched.
+    - *Not done, on Codex's advice:* bringing the coarse levels up one step at a time (two more pictures and
+      passes). In the model it only pays above a slider value of about 50.
+    - *The model* (pulsing of the glow beside a light 30 px wide, slider 25 / 50 / 100): 14.8 / 10.1 / 8.7 % as it
+      was, 8.9 / 6.0 / 5.3 % with 1, 3.6 / 3.9 / 4.6 % with 3. One axis, not the game.
+    - *To judge by eye:* 3 fills in the middle of the near glow, which changes how very small lights look.
+    - Checks: both shaders compile with glslangValidator for OpenGL and for Vulkan, and a broken copy fails; 26.3,
+      26.4 and 26.2 compile; both pass lists still parse and keep their seven passes. Nothing was run in the game,
+      and the cost of the extra reads is not measured.
