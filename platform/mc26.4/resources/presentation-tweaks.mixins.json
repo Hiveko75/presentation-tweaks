@@ -21,6 +21,7 @@
     "bloom.BloomParticleTagMixin",
     "bloom.BloomQuadMixin",
     "bloom.BloomShaderActiveMixin",
+    "bloom.BloomShaderInstalledMixin",
     "bloom.BloomShaderSourceMixin",
     "bloom.BloomSkyMixin",
     "bloom.BloomSpriteContentsMixin",

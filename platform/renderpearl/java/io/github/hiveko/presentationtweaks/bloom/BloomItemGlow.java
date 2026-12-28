@@ -62,8 +62,6 @@ public final class BloomItemGlow {
     private static final ThreadLocal<byte[]> CURRENT = ThreadLocal.withInitial(() -> new byte[] {NONE});
     private static boolean world;
     private static volatile boolean failure;
-    /** Whether the "only in the dark" value could be added to the vertex stage of the item shader when it was last read. */
-    private static volatile boolean vertexPatched;
 
     private BloomItemGlow() {}
 
@@ -123,8 +121,6 @@ public final class BloomItemGlow {
         failure = false;
     }
 
-    /** The vertex stage of the item shader was read: whether the "only in the dark" value could be added to it. */
-    static void patched(boolean applied) { vertexPatched = applied; }
 
     public static boolean failure() { return failure; }
 
@@ -144,7 +140,7 @@ public final class BloomItemGlow {
         Byte rule = SUBMITS.get(submit);
         if (rule == null) return -1;
         boolean dark = BloomSettings.onlyInTheDark();
-        if (dark && !vertexPatched) return -1;
+        if (dark && !BloomShaderGate.itemVertex()) return -1;
         return rule + (context.firstPerson() ? 3 : 0) + (dark ? 6 : 0);
     }
 

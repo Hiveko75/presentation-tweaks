@@ -22,7 +22,8 @@ import org.slf4j.LoggerFactory;
  * mod while the bloom marks: light added to the picture, the mark added where the alpha goes.</p>
  *
  * <p>The pipeline is handed out where the game hands out a layer's pipeline, and AsyncParticles asks there for
- * every draw in both of its ways; none of its classes is touched and nothing runs on its threads.</p>
+ * every draw in both of its ways; none of its classes is touched. One thing does run on its threads: the
+ * explosion's {@code tick} hook ({@code BloomExplosionMixin}), which changes only that particle's own fields.</p>
  */
 public final class BloomParticles {
     private static final Logger LOG = LoggerFactory.getLogger("Presentation Tweaks / Bloom");
@@ -41,8 +42,6 @@ public final class BloomParticles {
     private static volatile boolean failure;
     /** Whether the frame drawn last was one the bloom marked. Written on the render thread, read anywhere. */
     private static volatile boolean marked;
-    /** Whether the code was added to both stages of the game's particle shader when it was last loaded. */
-    private static volatile boolean vertexPatched, fragmentPatched;
 
     private BloomParticles() {}
 
@@ -51,7 +50,7 @@ public final class BloomParticles {
      * and no particle pipeline has failed since the resources were loaded.
      */
     public static boolean on() {
-        return !failure && vertexPatched && fragmentPatched && BloomSettings.particles() && BloomPass.marking();
+        return !failure && BloomShaderGate.particles() && BloomSettings.particles() && BloomPass.marking();
     }
 
     /**
@@ -61,7 +60,7 @@ public final class BloomParticles {
      * then is not marked is drawn with the game's own pipeline.
      */
     public static boolean expected() {
-        return marked && !failure && vertexPatched && fragmentPatched && BloomSettings.particles();
+        return marked && !failure && BloomShaderGate.particles() && BloomSettings.particles();
     }
 
     /** New solid particles are tagged while the bloom is expected to mark. */
@@ -69,11 +68,6 @@ public final class BloomParticles {
 
     /** Render thread, once per frame: whether the bloom marks this frame. */
     public static void frame(boolean marking) { marked = marking; }
-
-    /** A stage of the particle shader was read: whether the bloom's code could be added to it. */
-    static void patched(boolean vertex, boolean applied) {
-        if (vertex) vertexPatched = applied; else fragmentPatched = applied;
-    }
 
     public static boolean glowKind(Object particle) { return GLOW_KIND.get(particle.getClass()); }
 

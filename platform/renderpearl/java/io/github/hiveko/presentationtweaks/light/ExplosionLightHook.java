@@ -8,7 +8,7 @@ package io.github.hiveko.presentationtweaks.light;
 public final class ExplosionLightHook {
     /** What {@link ExplosionLights} does with the hooks' calls. */
     public interface Sink {
-        void explosion(double x, double y, double z);
+        void explosion(Object level, double x, double y, double z);
         void tick(Object level);
     }
 
@@ -19,9 +19,9 @@ public final class ExplosionLightHook {
     static void install(Sink lights) { sink = lights; }
 
     /** The server reported a big explosion (the game answers with its explosion emitter particle). */
-    public static void explosion(double x, double y, double z) {
+    public static void explosion(Object level, double x, double y, double z) {
         Sink lights = sink;
-        if (lights != null && ExplosionLightSettings.on()) lights.explosion(x, y, z);
+        if (lights != null && level != null && ExplosionLightSettings.on()) lights.explosion(level, x, y, z);
     }
 
     /** Once per tick of the client's world. */

@@ -47,7 +47,6 @@ public final class BloomParticlePipeline extends RenderPipeline {
     /** The game's pipeline this one was made from: what the layer is drawn with if this one cannot be compiled. */
     public RenderPipeline base() { return base; }
 
-    /** The resources were loaded again: every variant is made and tried anew. Render thread. */
     /**
      * The resources were loaded again. The variants themselves stay: a pipeline here only describes shaders, defines
      * and blending, the device compiles it anew, and AsyncParticles keeps every pipeline it was once given, so

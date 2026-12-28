@@ -26,16 +26,23 @@ final class ExplosionLight implements DynamicLightBehavior {
     private final BoundingBox box;
     private volatile int luminance = FULL;
     private volatile boolean removed;
-    /** The level LambDynamicLights saw last. A new light is drawn without being asked whether it changed. */
-    private int seen = FULL;
+    /**
+     * The level LambDynamicLights saw last, or -1 while it has not asked yet. A new light is normally drawn without
+     * being asked, but LambDynamicLights looks at far lights only every few ticks and forgets that a light is new
+     * when it skips it in its first tick; the first time it does ask, the answer must be "changed".
+     */
+    private int seen = -1;
     private int age;
 
     ExplosionLight(double x, double y, double z) {
         this.x = x;
         this.y = y;
         this.z = z;
-        // A point: LambDynamicLights adds the reach of the light itself, as it does for its own line lights.
-        this.box = new BoundingBox(Mth.floor(x), Mth.floor(y), Mth.floor(z), Mth.ceil(x), Mth.ceil(y), Mth.ceil(z));
+        // One block, the one the explosion's centre is in: LambDynamicLights adds the reach of the light itself, and
+        // from one block it gets at most two chunk sections per axis to draw again (a box from floor to ceiling of
+        // the coordinates could span the middle of a section and give three).
+        int bx = Mth.floor(x), by = Mth.floor(y), bz = Mth.floor(z);
+        this.box = new BoundingBox(bx, by, bz, bx, by, bz);
     }
 
     /** A new explosion close by: the light starts over. */

@@ -1,6 +1,7 @@
 package io.github.hiveko.presentationtweaks.mixin.light;
 
 import io.github.hiveko.presentationtweaks.light.ExplosionLightHook;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
@@ -22,6 +23,6 @@ public abstract class ExplosionPacketMixin {
     private void pt$explosionLight(ClientboundExplodePacket packet, CallbackInfo ci) {
         if (packet.explosionParticle().getType() != ParticleTypes.EXPLOSION_EMITTER) return;
         Vec3 center = packet.center();
-        ExplosionLightHook.explosion(center.x(), center.y(), center.z());
+        ExplosionLightHook.explosion(Minecraft.getInstance().level, center.x(), center.y(), center.z());
     }
 }

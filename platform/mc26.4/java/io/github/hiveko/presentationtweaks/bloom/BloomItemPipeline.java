@@ -57,7 +57,6 @@ public final class BloomItemPipeline extends RenderPipeline {
         return defines.build();
     }
 
-    /** Only a pipeline whose vertex stage is the item shader and that draws into one colour target with a depth test. */
     /**
      * Whether the mark pipeline can be drawn with right now, asked before each of its draws with the same key the
      * draw itself looks up. A pipeline that did not compile answers null here (the draw's own lookup would throw);
@@ -73,6 +72,7 @@ public final class BloomItemPipeline extends RenderPipeline {
         return false;
     }
 
+    /** Only a pipeline whose vertex stage is the item shader and that draws into one colour target with a depth test. */
     private static boolean eligible(RenderPipeline pipeline) {
         return pipeline != null && pipeline.getColorTargetStates().size() == 1
                 && pipeline.getDepthStencilState() != null

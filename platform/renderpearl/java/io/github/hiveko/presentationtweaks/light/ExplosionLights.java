@@ -35,9 +35,24 @@ public final class ExplosionLights implements DynamicLightsInitializer, Explosio
         ExplosionLightHook.install(this);
     }
 
+    /**
+     * The lights belong to one world. An explosion or a tick of another world (the first after joining or changing
+     * dimension, whichever comes first) removes the lights of the world before.
+     */
+    private void world(Object level) {
+        if (this.world.get() == level) return;
+        for (ExplosionLight light : this.lights) {
+            light.remove();
+            this.manager.remove(light);
+        }
+        this.lights.clear();
+        this.world = new WeakReference<>(level);
+    }
+
     @Override
-    public void explosion(double x, double y, double z) {
+    public void explosion(Object level, double x, double y, double z) {
         if (this.manager == null) return;
+        world(level);
         for (ExplosionLight light : this.lights) {
             double dx = light.x - x, dy = light.y - y, dz = light.z - z;
             if (dx * dx + dy * dy + dz * dz <= MERGE * MERGE) {
@@ -53,12 +68,10 @@ public final class ExplosionLights implements DynamicLightsInitializer, Explosio
 
     @Override
     public void tick(Object level) {
-        if (this.lights.isEmpty()) {
-            if (this.world.get() != level) this.world = new WeakReference<>(level);
-            return;
-        }
-        boolean keep = this.world.get() == level && ExplosionLightSettings.on();
-        if (this.world.get() != level) this.world = new WeakReference<>(level);
+        if (this.manager == null) return;
+        world(level);
+        if (this.lights.isEmpty()) return;
+        boolean keep = ExplosionLightSettings.on();
         boolean fade = ExplosionLightSettings.fade();
         for (Iterator<ExplosionLight> it = this.lights.iterator(); it.hasNext(); ) {
             ExplosionLight light = it.next();

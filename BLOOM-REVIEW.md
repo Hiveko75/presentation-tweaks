@@ -690,3 +690,30 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       targets; the mark shader compiles with the game's includes of both clients, with and without the dark
       define, and a broken copy fails. Nothing was run in the game.
 
+42. **Fixes after Codex's review 65331b85** (of points 39 to 41; Hiveko, 28 December). Both Medium findings were
+    checked against the bytecode read earlier the same day.
+    - *Medium 1, a rejected shader set could become the active one.* `ShaderManager.apply` makes the
+      `PostChainCache` first and checks the required pipelines after it. The gate now has two steps: the
+      constructor hook only remembers the set as the candidate (`BloomShaderGate.candidate`), and a new hook at
+      the normal return of `apply` (`BloomShaderInstalledMixin`) takes it into use (`installed`). The answers are
+      published as one volatile value, read through `BloomShaderGate.itemVertex()` and `particles()`; the
+      separate flags in `BloomItemGlow` and `BloomParticles` are gone. Sets are held weakly, so the leftovers of a
+      failed reload are not kept alive. The gate's logic was run on its own through a failed and a good reload.
+    - *Medium 2, a far explosion light could miss its only update.* LambDynamicLights asks `shouldTick` before it
+      looks at its list of new lights and then clears that list. `ExplosionLight.seen` now starts at -1, so the
+      first time the light is asked whether it changed, it says yes. For a near light this can mean one more
+      update right after the forced first one.
+    - *Lower, world change.* The packet hook passes the client's level; `ExplosionLights` removes the lights of
+      the world before on the first explosion or tick of another world, whichever comes first.
+    - *Lower, the light's box.* One block (the centre's), so at most two chunk sections per axis.
+    - *Lower, comments.* The older reload comment in both `BloomParticlePipeline` files is removed, the
+      eligibility comment in both `BloomItemPipeline` files is back above its method, and `BloomParticles` names
+      the explosion's tick hook as the one thing that runs on AsyncParticles' threads.
+    - *Build.* The step that takes LambDynamicLights' inner API jar fails unless exactly one inner jar matches,
+      and writes into a folder per Minecraft version.
+    - Not changed: the explosion's light value while it glows (full block light with the local sky light).
+      Codex notes this is not guaranteed to look the same as the game's full brightness, and that the full
+      colour also applies in daylight; both are for a look in the game.
+    - Checks: 26.3 and 26.4 compile, 26.2 compiles with the changed build script; hook check on 26.3, 26.4 and
+      26.4.1 shows only the known cbbg and Voxy targets. Nothing was run in the game.
+

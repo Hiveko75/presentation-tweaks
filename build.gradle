@@ -36,13 +36,19 @@ repositories {
 configurations {
     lambDynLightsJar { canBeConsumed = false }
 }
+def lambDynLightsApiDir = layout.buildDirectory.dir("lambdynlights-api/${mc}")
 def lambDynLightsApi = tasks.register('lambDynLightsApi', Copy) {
     from({ zipTree(configurations.lambDynLightsJar.singleFile) }) {
         include 'META-INF/jars/lambdynamiclights-api-*.jar'
         eachFile { it.path = 'lambdynamiclights-api.jar' }
     }
     includeEmptyDirs = false
-    into layout.buildDirectory.dir('lambdynlights-api')
+    into lambDynLightsApiDir
+    // exactly one inner jar must match: none would leave an older copy in place, two would pick one by chance
+    doFirst {
+        def inner = zipTree(configurations.lambDynLightsJar.singleFile).matching { include 'META-INF/jars/lambdynamiclights-api-*.jar' }.files
+        if (inner.size() != 1) throw new GradleException("LambDynamicLights: expected one inner API jar, found ${inner.size()}")
+    }
 }
 
 dependencies {
@@ -57,7 +63,7 @@ dependencies {
     if (v.sodium_bloom) compileOnly(v.sodium_bloom) { transitive = false }
     if (v.lambdynamiclights) {
         lambDynLightsJar(v.lambdynamiclights) { transitive = false }
-        compileOnly files(layout.buildDirectory.file('lambdynlights-api/lambdynamiclights-api.jar')) { builtBy lambDynLightsApi }
+        compileOnly files(lambDynLightsApiDir.map { it.file('lambdynamiclights-api.jar') }) { builtBy lambDynLightsApi }
     }
 }
 
