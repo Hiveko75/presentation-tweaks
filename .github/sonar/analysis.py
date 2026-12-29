@@ -46,7 +46,8 @@ def modules():
             folder = Path(source).parent
             owners[folder] = (version, java)
     tracked = {p for p in tracked_files() if p.endswith(".java")}
-    mapped = {p.as_posix() for folder in owners for p in (folder / "java").rglob("*.java")}
+    mapped = {p.as_posix() for folder in owners for scope in ("java", "test")
+              for p in (folder / scope).rglob("*.java")}
     if not tracked or tracked != mapped:
         raise SystemExit(f"Java source roots differ from Git: {sorted(tracked ^ mapped)}")
     return owners
@@ -76,6 +77,15 @@ def configure():
         settings[prefix + "java.jdkHome"] = os.environ[f"JAVA_HOME_{java}_X64"]
         settings[prefix + "java.binaries"] = str(out / "main")
         settings[prefix + "java.libraries"] = libs
+        report = out / "jacoco.xml"
+        if report.is_file():
+            settings[prefix + "coverage.jacoco.xmlReportPaths"] = str(report)
+        if (folder / "test").is_dir():
+            if not report.is_file() or not any((out / "test").rglob("*.class")):
+                raise SystemExit(f"Missing test bytecode or coverage for {version}")
+            settings[prefix + "tests"] = "test"
+            settings[prefix + "java.test.binaries"] = f"{out / 'test'},{out / 'main'}"
+            settings[prefix + "java.test.libraries"] = libs + "," + (out / "test-libraries").read_text()
         print(f"{folder} uses Minecraft {version}, Java {java}")
     settings["sonar.modules"] = ",".join(names)
     Path("sonar-project.properties").write_text("".join(f"{k}={v}\n" for k, v in settings.items()))
@@ -97,7 +107,7 @@ def inventory():
 def verify():
     revision = os.environ["GITHUB_SHA"]
     previous = (OUTPUT / "previous").read_text()
-    expected = sorted((lang, path, "UTS" if path == TEST else "FIL")
+    expected = sorted((lang, path, "UTS" if path == TEST or "/test/" in path else "FIL")
                       for path in tracked_files() for lang in LANGUAGES if path.endswith("." + lang))
     for _ in range(60):
         analysis = latest()

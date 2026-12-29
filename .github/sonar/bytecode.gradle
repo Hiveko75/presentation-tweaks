@@ -9,7 +9,7 @@ main.configure {
     destinationDirectory.set(new File(output, 'main'))
 }
 
-tasks.register('analysisBytecode') {
+def analysis = tasks.register('analysisBytecode') {
     dependsOn main
     doLast {
         def compiler = main.get()
@@ -18,5 +18,30 @@ tasks.register('analysisBytecode') {
         new File(output, 'roots').text = roots.collect {
             root.toPath().relativize(it.toPath()).toString()
         }.join('\n')
+    }
+}
+
+// Keep fixtures and their dependencies off the mod's source sets and runtime classpath.
+def testRoots = roots.collect { new File(it.parentFile, 'test') }.findAll { it.isDirectory() }
+if (testRoots) {
+    def fixtures = configurations.detachedConfiguration(
+        dependencies.create('org.mockito:mockito-core:5.21.0'),
+        dependencies.create('org.junit.jupiter:junit-jupiter-api:5.12.2')
+    )
+    def tests = tasks.register('compileAnalysisTests', JavaCompile) {
+        dependsOn main
+        source testRoots
+        classpath = files(main.get().destinationDirectory, main.get().classpath, fixtures)
+        destinationDirectory.set(new File(output, 'test'))
+        options.compilerArgs.add('-proc:none')
+    }
+    analysis.configure {
+        dependsOn tests
+        doLast {
+            new File(output, 'test-libraries').text = fixtures.files.join(',')
+            new File(output, 'mockito').text = fixtures.files.find { it.name.startsWith('mockito-core-') }.absolutePath
+            new File(output, 'runtime').text = files(tests.get().destinationDirectory, main.get().destinationDirectory,
+                project.configurations.runtimeClasspath, main.get().classpath, fixtures).asPath
+        }
     }
 }

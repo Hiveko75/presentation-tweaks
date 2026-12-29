@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Instrument the analysis test JVMs only. Each target has its own Loom classes and execution data.
+set -euo pipefail
+dir=build/sonar
+for jar in agent cli; do
+  classifier=nodeps
+  if [[ $jar == agent ]]; then classifier=runtime; fi
+  curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.$jar/0.8.14/org.jacoco.$jar-0.8.14-$classifier.jar" -o "$dir/$jar.jar"
+done
+sha256sum -c <<'CHECKSUMS'
+3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face  build/sonar/agent.jar
+811c7f8c6b358c5d68a8973cfa867f6892be7a671b697a4b13c4b447e6daf75c  build/sonar/cli.jar
+CHECKSUMS
+
+run_test() {
+  local name=$1
+  shift
+  echo "Testing $mc $name $*"
+  java -Xmx1g "-javaagent:$(cat "$out/mockito")" \
+    "-javaagent:$dir/agent.jar=destfile=$out/tests.exec,includes=io.github.hiveko.presentationtweaks.*" \
+    -cp "$(cat "$out/runtime")" "io.github.hiveko.presentationtweaks.$name" "$@"
+}
+
+for mc in 26.3 26.4; do
+  out="$dir/$mc"
+  : > "$out/tests.exec"
+  run_test fxaa.BloomPassTest "platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
+  if [[ $mc == 26.3 ]]; then
+    # The supported version and preload route are cached once at class initialization.
+    for version in 0.9.2 0.9.3-beta.1 0.9.3 0.9.4 unsupported; do
+      run_test bloom.SodiumPreloadTest "$version"
+    done
+  else
+    run_test skyfade.VanillaFogAddonTest
+  fi
+  java -jar "$dir/cli.jar" report "$out/tests.exec" --classfiles "$out/main" --xml "$out/jacoco.xml"
+done

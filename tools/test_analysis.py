@@ -38,6 +38,11 @@ class AnalysisTests(unittest.TestCase):
             (folder / "main/example.class").touch()
             (folder / "libraries").write_text(f"/{version}.jar")
             (folder / "release").write_text("21" if version.startswith("1.") else "25")
+            if version in ("26.3", "26.4"):
+                (folder / "test").mkdir()
+                (folder / "test/example.class").touch()
+                (folder / "test-libraries").write_text("/fixtures.jar")
+                (folder / "jacoco.xml").touch()
             roots = ["src/main/java", f"platform/mc{version}/java"]
             if version != "1.21.1":
                 roots.append("platform/mc26/java")
@@ -62,6 +67,20 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(settings[prefix + "java.jdkHome"], "/jdk21" if version.startswith("1.") else "/jdk25")
             self.assertEqual(settings[prefix + "java.libraries"], f"/{version}.jar")
             self.assertEqual(Path(settings[prefix + "java.binaries"]), self.out / version / "main")
+            if version in ("26.3", "26.4"):
+                self.assertEqual(Path(settings[prefix + "coverage.jacoco.xmlReportPaths"]),
+                                 self.out / version / "jacoco.xml")
+            else:
+                self.assertNotIn(prefix + "coverage.jacoco.xmlReportPaths", settings)
+        self.assertEqual(settings["renderpearl.sonar.tests"], "test")
+        self.assertEqual(settings["renderpearl.sonar.java.test.libraries"], "/26.4.jar,/fixtures.jar")
+        self.assertNotIn("main.sonar.tests", settings)
+
+    def test_missing_java_coverage(self):
+        self.prepare_targets()
+        (self.out / "26.3/jacoco.xml").unlink()
+        with self.assertRaisesRegex(SystemExit, "Missing test bytecode or coverage for 26.3"):
+            analysis.configure()
 
     def test_incomplete_mapping(self):
         with self.assertRaisesRegex(SystemExit, "No analysis bytecode"):
@@ -97,8 +116,9 @@ class AnalysisTests(unittest.TestCase):
         self.assert_analysis_rejected({**self.current, "key": self.previous["key"]})
 
     def test_revision_and_classification(self):
-        files = ["src/main/java/Test.java", ".github/sonar/analysis.py", "tools/test_analysis.py"]
-        rows = [("java", files[0], "FIL"), ("py", files[1], "FIL"), ("py", files[2], "UTS")]
+        files = ["src/main/java/Test.java", ".github/sonar/analysis.py", "tools/test_analysis.py",
+                 "platform/renderpearl/test/BloomTest.java"]
+        rows = [("java", files[3], "UTS"), ("java", files[0], "FIL"), ("py", files[1], "FIL"), ("py", files[2], "UTS")]
         self.enterContext(patch.object(analysis, "tracked_files", return_value=files))
         self.enterContext(patch.object(analysis.time, "sleep"))
         with patch.object(analysis, "inventory", return_value=rows), patch.object(
