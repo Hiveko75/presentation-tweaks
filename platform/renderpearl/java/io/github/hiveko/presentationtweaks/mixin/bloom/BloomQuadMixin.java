@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Set;
 
 /** Piggyback on the existing chunk mesh build. Continuity marks its exact overlay quads emissive(true).
- * Bits 5/6/7 of the compact 20-byte vertex material byte are unused in the two pinned Sodium builds (Sodium itself
+ * Bits 5/6/7 of the compact 20-byte vertex material byte are unused in the Sodium builds the bloom accepts (Sodium itself
  * uses bits 0 to 2). 0x80: an emissive quad. 0x40: a known light texture, where the brighter texels glow. 0x40 with
  * 0x20: a torch, where only the brightest texels glow, so the handle does not. 0xC0: lava. 0x20 alone: a list
  * texture at half strength. 0xA0: a list texture judged by its own colour (see pt$ownColourSprites). 0xE0 is not
@@ -41,7 +41,7 @@ import java.util.Set;
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
 public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
     // Extends the class BlockRenderer itself extends, for one inherited field: quadLightData, the light Sodium
-    // worked out for the quad it is writing (the same field, protected and final, in 0.9.3-beta.1 and 0.9.4).
+    // worked out for the quad it is writing (the same field, protected and final, in 0.9.2 to 0.9.4).
     @Unique private boolean pt$emittingBlock;
     @Unique private boolean pt$tagBlock;
     /** A lit torch of any kind (standing or on a wall; plain, soul, copper, redstone): marked whatever its textures are

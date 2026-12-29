@@ -4,6 +4,10 @@
 
 First version (20 Dec 2026).
 
+- **More Sodium releases** (29 Dec; not tried in the game yet): the horizon fade also works with the newest Sodium
+  releases for the older versions, 0.9.4 on Minecraft 26.2 and 26.1.2, 0.8.15 on 1.21.11, and 0.8.14 and 0.8.15 on
+  1.21.1. Before, the terrain did not fade into the sky with them. On 26.3 the bloom also works with Sodium 0.9.2 and
+  0.9.3, so it now accepts every release for that version, as the horizon fade does.
 - **Biome fog with Distant Horizons on Minecraft 1.21.1** (29 Dec; not tried in the game yet): the switch "Biome fog
   with DH" and its slider "At most" are there too when Distant Horizons is installed; off at first, as on the other
   versions. Minecraft 1.21.1 has no biome fog of its own, so it hands on the fog that Atmosphere Tweaks adds for
@@ -50,7 +54,7 @@ First version (20 Dec 2026).
 - **Bloom** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only; called "Bloom (experimental)"
   until 29 Dec): light sources
   glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
-  26.4, 0.9.3-beta.1 on 26.3; on 26.3 also Sodium 0.9.4) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
+  26.4, 0.9.3-beta.1 on 26.3; on 26.3 also Sodium 0.9.2, 0.9.3 and 0.9.4) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
   on blocks); off with a shader pack and with
   Improved Transparency. Seven switches, all on at first: distant lights, sun and moon, only in the dark, held and
   dropped items, particles, mobs, and resource pack glow textures. The explosion glows while it is a fireball. The

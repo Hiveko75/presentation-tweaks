@@ -63,7 +63,8 @@ public final class ShaderPatch {
      * the fog is simply always there since. The fade written here stood behind the same define, so with a Sodium
      * that no longer sets it the fade would be left out, and with it the render distance fog (it is taken out of
      * Sodium's own call on purpose). A shader with this name therefore gets the fade without the condition. Read in
-     * all twelve Sodium builds for 26.3 (0.9.2 to 0.9.4): every one that still asks for USE_FOG also sets it.
+     * all twelve Sodium builds for 26.3 (0.9.2 to 0.9.4): every one that still asks for USE_FOG also sets it. In 0.9.4
+     * for 26.2 the define is gone as well; 0.9.4 for 26.1.2 has the new name and still asks for the define, and sets it.
      */
     private static final String FOG_ALWAYS = "float v_fadeFactor;";
 

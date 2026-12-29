@@ -31,10 +31,10 @@ import org.lwjgl.system.MemoryUtil;
  * there, nothing is drawn at all: there is no slower way round. (Until 29 December 2026 this was a plain list
  * of vertices, which took Sodium's slow path for every glowing mob; Codex's review 08b6a21c.)</p>
  *
- * <p>This jar runs with two Sodium builds for Minecraft 26.3, and the writer's two methods are named differently in
- * them: {@code tryOf} and {@code push} in 0.9.3-beta.1, {@code sodium$tryOf} and {@code sodium$push} from 0.9.3-beta.2
- * on (so in 0.9.4). They take the same arguments and do the same in both (the {@code BufferBuilder} side of
- * {@code push} is the same code in the two jars), so they are looked up by name once ({@link Writer}).</p>
+ * <p>This jar runs with four Sodium builds for Minecraft 26.3, and the writer's two methods are named differently in
+ * them: {@code tryOf} and {@code push} in 0.9.2 and 0.9.3-beta.1, {@code sodium$tryOf} and {@code sodium$push} from 0.9.3-beta.2
+ * on (so in 0.9.3 and 0.9.4). They take the same arguments and do the same in all (the {@code BufferBuilder} side of
+ * {@code push} is the same code in the four jars), so they are looked up by name once ({@link Writer}).</p>
  *
  * <p>The storage is one growing block of memory, used again for every model and given back when the resources are
  * loaded again or a model failed. Render thread only.</p>

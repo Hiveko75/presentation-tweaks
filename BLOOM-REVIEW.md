@@ -1054,3 +1054,20 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       26.4.1: 480 compiles each, 336 fine, none broken by the patch, and a broken copy fails. The other 144 are the
       transparency stages under OpenGL, where Sodium's own shader does not compile in this test either (they read
       Vulkan subpass inputs); the same stages compile for Vulkan. Nothing was built or run in the game.
+
+58. **Sodium 0.9.2 and 0.9.3 on Minecraft 26.3** (Hiveko, 29 December, evening: "yes, add support for the missing
+    sodium releases"). With them the bloom accepts every Sodium release for 26.3, and the beta the pack has.
+    - 0.9.2 against 0.9.3-beta.1: the terrain shaders and the seven classes the preload is pinned to are the very same
+      files. What differs near the hooks is inside Sodium: when a fluid's side is hidden, how a quad keeps its normal,
+      and the glint of items drawn through Fabric's renderer. The methods hooked are the same code.
+    - 0.9.3 against 0.9.4: the classes near the hooks are the same code, except that 0.9.3 still sets `USE_FOG` for its
+      shaders. So the preload calls `begin(pass, stage)` for it too, with one fingerprint of its own.
+    - Changed: the list in `BloomSettings`, and `BloomTerrainPreload.Supported`, which now names the fingerprints that
+      differ once.
+    - Checks. All six versions compile. The hook checker gives the same result for 0.9.2 as for 0.9.3-beta.1, and for
+      0.9.3 as for 0.9.4. The compiled version checks were run against the four Sodium files (read, not run): bloom on,
+      preload on, `begin` for 0.9.3 and 0.9.4 only; off for 0.9.4-beta.3. The terrain shader of all four, patched with
+      the mod's real code (fade, bloom, both in either order, twelve settings of the fade), compiled for Vulkan with
+      shaderc: 2,880 compiles, none failed, and a broken copy fails. The five members of Sodium that cbbg 1.5.0 names
+      are in all four.
+    - Not checked: nothing was built or run in the game. With Iris the preload stays off under 0.9.3, as under 0.9.4.

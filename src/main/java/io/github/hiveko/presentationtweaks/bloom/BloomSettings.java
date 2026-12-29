@@ -3,7 +3,7 @@ package io.github.hiveko.presentationtweaks.bloom;
 import io.github.hiveko.presentationtweaks.TweaksSettings;
 import net.fabricmc.loader.api.FabricLoader;
 
-/** Only the two Sodium builds for which the packed material/terrain interfaces were audited. */
+/** Only the Sodium builds for which the packed material/terrain interfaces were audited ({@link #SODIUM_26_3}, 0.9.4 on 26.4). */
 public final class BloomSettings {
     public static final String KEY = "bloom_strength";
     /**
@@ -116,6 +116,9 @@ public final class BloomSettings {
     private static volatile boolean unsaved;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
     private static volatile boolean writeFailed;
+    /** The three releases for Minecraft 26.3, and the beta the 26.3 pack has. Set before {@link #SUPPORTED}, which reads it. */
+    private static final java.util.Set<String> SODIUM_26_3 = java.util.Set.of(
+            "0.9.2+mc26.3", "0.9.3-beta.1+mc26.3", "0.9.3+mc26.3", "0.9.4+mc26.3");
     private static final boolean SUPPORTED = supported();
     private BloomSettings() {}
 
@@ -127,7 +130,7 @@ public final class BloomSettings {
         // own, and Sodium writes every block face through the one method that is hooked, with or without it. Only
         // a resource pack's glow textures on blocks need Continuity, which is what flags those faces as emissive.
         return loader.isModLoaded("cbbg")
-                && ((mc.equals("26.3") && (sodium.equals("0.9.3-beta.1+mc26.3") || sodium.equals("0.9.4+mc26.3")))
+                && ((mc.equals("26.3") && SODIUM_26_3.contains(sodium))
                 || ((mc.equals("26.4") || mc.equals("26.4.1")) && sodium.equals("0.9.4+mc26.4")));
     }
     public static boolean available() { return SUPPORTED; }
