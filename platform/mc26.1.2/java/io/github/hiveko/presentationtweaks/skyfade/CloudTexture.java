@@ -39,7 +39,7 @@ public final class CloudTexture {
     /** True when the smooth way is switched on, the fade is drawing and the game drew its clouds a moment ago. */
     private static boolean wanted() {
         return !failed && SkyFadeConfig.cloudsSmoothActive() && SkyFade.skyReady()
-                && CloudTarget.recent();
+                && CloudTarget.INSTANCE.recent();
     }
 
     /**
@@ -59,7 +59,7 @@ public final class CloudTexture {
             GpuBufferSlice fogBefore = RenderSystem.getShaderFog();
             RenderSystem.setShaderFog(fog);
             try {
-                CloudTarget.draw(target, clouds);
+                CloudTarget.INSTANCE.draw(target, clouds);
             } finally {
                 RenderSystem.setShaderFog(fogBefore);
             }

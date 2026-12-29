@@ -241,6 +241,11 @@ public final class BloomPass {
         before.put(WIDEST_ID, frame.importExternal("bloom widest", widest));
         handles.putAll(before);
         chain.addToFrame(frame, main.width, main.height, bundle);
+        checkWrites(before, handles);
+    }
+
+    static void checkWrites(Map<Identifier, ResourceHandle<RenderTarget>> before,
+                            Map<Identifier, ResourceHandle<RenderTarget>> handles) {
         for (var entry : before.entrySet()) {
             Identifier id = entry.getKey();
             boolean written = handles.get(id) != entry.getValue();

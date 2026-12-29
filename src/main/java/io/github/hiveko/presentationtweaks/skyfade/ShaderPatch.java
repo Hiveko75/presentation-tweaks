@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -117,7 +118,7 @@ public final class ShaderPatch {
                 "");
     }
 
-    private static boolean warned;
+    private static final AtomicBoolean WARNED = new AtomicBoolean();
 
     private ShaderPatch() {}
 
@@ -305,8 +306,7 @@ public final class ShaderPatch {
     }
 
     private static String unexpected(String source) {
-        if (!warned) {
-            warned = true;
+        if (WARNED.compareAndSet(false, true)) {
             SkyFade.LOGGER.warn("Sodium's terrain shader does not look as expected (a resource pack may replace it); "
                     + "Sky Fade leaves it alone");
         }

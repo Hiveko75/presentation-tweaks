@@ -39,6 +39,7 @@ for mc in 26.1.2 26.2 26.3 26.4; do
       run_test bloom.SodiumPreloadTest "-Dbloom.sodium=$version"
     done
   elif [[ $mc == 26.4 ]]; then
+    run_test fire.TightFireTest
     run_test skyfade.config.HorizonReloadTest
     run_test skyfade.VanillaFogAddonTest
   fi

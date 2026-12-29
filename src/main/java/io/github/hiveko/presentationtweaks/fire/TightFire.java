@@ -1,5 +1,7 @@
 package io.github.hiveko.presentationtweaks.fire;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import io.github.hiveko.presentationtweaks.Overlaps;
 import io.github.hiveko.presentationtweaks.Tweaks;
 import io.github.hiveko.presentationtweaks.mixin.fire.BlockStateOffsetAccessor;
@@ -80,15 +82,20 @@ public final class TightFire {
     /** Whether the fire block's states carry the offset function right now. */
     private static volatile boolean installed;
     /** Sodium's hook has worked out a shift from the builder's own world at least once. */
-    private static volatile boolean chunkBuilderAnswers;
+    private static final AtomicBoolean CHUNK_BUILDER_ANSWERS = new AtomicBoolean();
     /** Sodium's hook is in, but the builder's world cannot be read at all. */
-    private static volatile boolean chunkBuilderHasNoWorld;
+    private static final AtomicBoolean CHUNK_BUILDER_HAS_NO_WORLD = new AtomicBoolean();
     /** The hook into the game's or Fabric API's block renderer has worked out a shift at least once. */
     private static volatile boolean gameRendererAnswers;
     /** The offset function was asked from a thread that is not the game's own (only for the one log line). */
-    private static volatile boolean askedFromOtherThread;
+    private static final AtomicBoolean ASKED_FROM_OTHER_THREAD = new AtomicBoolean();
 
     private TightFire() {}
+
+    private static boolean firstReport(AtomicBoolean reported) {
+        // Most calls come from chunk workers after the first report. Only read the flag then.
+        return !reported.get() && reported.compareAndSet(false, true);
+    }
 
     public static boolean installed() {
         return installed;
@@ -138,8 +145,7 @@ public final class TightFire {
             // its other threads get no shift, so none here either
             return chunksKeepGameHeight() ? Vec3.ZERO : offset(fire, mc.level, pos);
         }
-        if (!askedFromOtherThread) {
-            askedFromOtherThread = true;
+        if (firstReport(ASKED_FROM_OTHER_THREAD)) {
             LOGGER.warn("No floating fire: a renderer asked for the fire's shift from another thread and is not one"
                     + " this mod knows (thread {}). Fire keeps the game's height there.",
                     Thread.currentThread().getName());
@@ -157,7 +163,7 @@ public final class TightFire {
      * about the chunks. Always false on 1.21.1.
      */
     public static boolean chunksKeepGameHeight() {
-        if (EXPECT_SODIUM_HOOK) return chunkBuilderHasNoWorld || !chunkBuilderAnswers;
+        if (EXPECT_SODIUM_HOOK) return CHUNK_BUILDER_HAS_NO_WORLD.get() || !CHUNK_BUILDER_ANSWERS.get();
         return EXPECT_GAME_HOOK && !gameRendererAnswers;
     }
 
@@ -169,15 +175,13 @@ public final class TightFire {
 
     /** From Sodium's hook, each time it has the builder's world for a fire block. Logs the first time. */
     public static void chunkBuilderAnswered() {
-        if (chunkBuilderAnswers) return;
-        chunkBuilderAnswers = true;
+        if (!firstReport(CHUNK_BUILDER_ANSWERS)) return;
         LOGGER.info("No floating fire: Sodium's chunk builder is hooked and brings its own world copy");
     }
 
     /** From Sodium's hook, once, when the builder's world cannot be read at all. */
     public static void chunkBuilderHasNoWorld(String why) {
-        if (chunkBuilderHasNoWorld) return;
-        chunkBuilderHasNoWorld = true;
+        if (!firstReport(CHUNK_BUILDER_HAS_NO_WORLD)) return;
         LOGGER.warn("No floating fire: Sodium's chunk builder is hooked, but {}. Fire in chunks keeps the game's"
                 + " height, and so does the frame around it.", why);
     }

@@ -17,7 +17,7 @@ class HorizonReloadTest {
     }
 
     private void edit(int width) {
-        var before = new HorizonReload.Baseline(current, 0);
+        var before = HorizonReload.beforeEdit(current);
         current = settings(width);
         reloads.applied(before, current);
     }
@@ -82,6 +82,18 @@ class HorizonReloadTest {
         assertTrue(reloads.needed());
         edit(8);
         assertFalse(reloads.needed());
+    }
+
+    @Test
+    void undoDuringOrAfterShaderPreparationStillNeedsAReload() {
+        edit(16);
+        HorizonReload.trackTerrainSource("shader", source -> {
+            edit(8);
+            assertTrue(reloads.needed());
+            return source;
+        });
+        edit(8);
+        assertTrue(reloads.needed());
     }
 
     @Test

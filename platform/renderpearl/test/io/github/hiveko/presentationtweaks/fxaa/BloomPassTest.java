@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -53,6 +54,23 @@ class BloomPassTest {
         var next = new Bindings();
         bloom.importTargets(frame, next);
         assertTrue(next.targets.isEmpty());
+    }
+
+    @Test
+    void requiresANewHandleForTheResultAndPreservesMain() {
+        var frame = new FrameGraphBuilder();
+        RenderTarget target = mock(TextureTarget.class);
+        ResourceHandle<RenderTarget> main = frame.importExternal("main", target);
+        ResourceHandle<RenderTarget> result = frame.importExternal("result", target);
+        ResourceHandle<RenderTarget> replacement = frame.importExternal("replacement", target);
+        var output = Identifier.parse("presentation-tweaks:result");
+        var before = Map.of(PostChain.MAIN_TARGET_ID, main, output, result);
+        var after = new LinkedHashMap<>(before);
+        assertThrows(IllegalStateException.class, () -> BloomPass.checkWrites(before, after));
+        after.put(output, replacement);
+        BloomPass.checkWrites(before, after);
+        after.put(PostChain.MAIN_TARGET_ID, replacement);
+        assertThrows(IllegalStateException.class, () -> BloomPass.checkWrites(before, after));
     }
 
     private static final class Bindings implements PostChain.TargetBundle {

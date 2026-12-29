@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -56,7 +57,7 @@ public final class VanillaFogAddon {
             "}",
             "");
 
-    private static boolean warned;
+    private static final AtomicBoolean WARNED = new AtomicBoolean();
 
     private VanillaFogAddon() {}
 
@@ -89,8 +90,7 @@ public final class VanillaFogAddon {
         Matcher read = SKY_READ.matcher(source);
         Matcher fog = RENDER_FOG.matcher(source);
         if (!sampler.find() || !read.find() || !fog.find()) {
-            if (!warned) {
-                warned = true;
+            if (WARNED.compareAndSet(false, true)) {
                 SkyFade.LOGGER.warn("Sky Fade: Sodium's terrain shader does not look as expected; the sky without stars and "
                         + "the clouds through the fade are left out");
             }

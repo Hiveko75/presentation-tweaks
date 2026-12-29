@@ -56,6 +56,10 @@ public final class Tweaks {
             BloomSettings.DARK_KEY, BloomSettings.ITEMS_KEY, BloomSettings.PARTICLES_KEY, BloomSettings.CREATURES_KEY,
             BloomSettings.PACK_KEY, ExplosionLightSettings.KEY);
 
+    private static final Set<String> BLOOM_KEYS = Set.of(BloomSettings.KEY, BloomSettings.FAR_KEY,
+            BloomSettings.SKY_KEY, BloomSettings.DARK_KEY, BloomSettings.ITEMS_KEY,
+            BloomSettings.PARTICLES_KEY, BloomSettings.CREATURES_KEY, BloomSettings.PACK_KEY);
+
     /** Everything the settings file holds, in the order it is written: the switches, then the sky fade's settings. */
     public static final List<String> FILE_KEYS = Stream.concat(KEYS.stream(), SkyFadeConfig.KEYS.stream()).toList();
 
@@ -161,10 +165,7 @@ public final class Tweaks {
     public static Component unavailable(String key) {
         String other = Overlaps.installedName(key);
         if (other != null) return Component.translatable("presentation-tweaks.unavailable.other_mod", other);
-        if ((BloomSettings.KEY.equals(key) || BloomSettings.FAR_KEY.equals(key) || BloomSettings.SKY_KEY.equals(key)
-                || BloomSettings.DARK_KEY.equals(key) || BloomSettings.ITEMS_KEY.equals(key)
-                || BloomSettings.PARTICLES_KEY.equals(key) || BloomSettings.CREATURES_KEY.equals(key)
-                || BloomSettings.PACK_KEY.equals(key))
+        if (key != null && BLOOM_KEYS.contains(key)
                 && (!BloomSettings.available() || Overlaps.installed(Overlaps.FXAA) != null)) {
             return Component.translatable("presentation-tweaks.option.bloom_strength.unavailable");
         }

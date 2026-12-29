@@ -3,6 +3,7 @@ package io.github.hiveko.presentationtweaks.skyfade.config;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -54,10 +55,11 @@ public final class HorizonReload {
     }
 
     static Baseline beforeEdit() {
-        Inputs before = inputs();
-        synchronized (HorizonReload.class) {
-            return new Baseline(before, completed);
-        }
+        return beforeEdit(inputs());
+    }
+
+    static synchronized Baseline beforeEdit(Inputs before) {
+        return new Baseline(before, completed);
     }
 
     static void applied(Baseline before) {
@@ -103,7 +105,7 @@ public final class HorizonReload {
             }
         }
 
-        void requested(CompletableFuture<Void> reload, Executor client, Supplier<Inputs> current) {
+        void requested(CompletionStage<Void> reload, Executor client, Supplier<Inputs> current) {
             if (pendingFrom == null && attempts.isEmpty()) return;
             Attempt attempt = new Attempt(pendingFrom);
             attempts.add(attempt);

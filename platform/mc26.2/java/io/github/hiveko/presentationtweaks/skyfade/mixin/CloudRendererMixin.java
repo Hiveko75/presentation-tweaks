@@ -24,6 +24,6 @@ public abstract class CloudRendererMixin {
                     target = "Lnet/minecraft/client/renderer/LevelRenderer;cloudsTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"),
             require = 0)
     private RenderTarget skyFade$cloudPicture(LevelRenderer renderer, Operation<RenderTarget> original) {
-        return CloudTarget.select(() -> original.call(renderer));
+        return CloudTarget.INSTANCE.select(() -> original.call(renderer));
     }
 }
