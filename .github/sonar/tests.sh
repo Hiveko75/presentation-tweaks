@@ -16,19 +16,21 @@ run_test() {
   local name=$1
   shift
   echo "Testing $mc $name $*"
-  java -Xmx1g "-javaagent:$(cat "$out/mockito")" \
+  java -Xmx1g "$@" "-javaagent:$(cat "$out/mockito")" \
     "-javaagent:$dir/agent.jar=destfile=$out/tests.exec,includes=io.github.hiveko.presentationtweaks.*" \
-    -cp "$(cat "$out/runtime")" "io.github.hiveko.presentationtweaks.$name" "$@"
+    -cp "$(cat "$out/runtime")" org.junit.platform.console.ConsoleLauncher execute \
+    --disable-banner --disable-ansi-colors --details=summary --fail-if-no-tests \
+    --select-class "io.github.hiveko.presentationtweaks.$name"
 }
 
 for mc in 26.3 26.4; do
   out="$dir/$mc"
   : > "$out/tests.exec"
-  run_test fxaa.BloomPassTest "platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
+  run_test fxaa.BloomPassTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
   if [[ $mc == 26.3 ]]; then
     # The supported version and preload route are cached once at class initialization.
     for version in 0.9.2 0.9.3-beta.1 0.9.3 0.9.4 unsupported; do
-      run_test bloom.SodiumPreloadTest "$version"
+      run_test bloom.SodiumPreloadTest "-Dbloom.sodium=$version"
     done
   else
     run_test skyfade.VanillaFogAddonTest

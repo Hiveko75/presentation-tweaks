@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.resources.Identifier;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,15 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /** Use a real frame graph with distinct texture identities but no graphics device. */
-public final class BloomPassTest {
-    private BloomPassTest() {}
-
-    public static void main(String[] args) throws ReflectiveOperationException, IOException {
-        checkTargets(Path.of(args[0]));
-        checkItemReload();
-    }
-
-    private static void checkTargets(Path resource) throws ReflectiveOperationException, IOException {
+class BloomPassTest {
+    @Test
+    void bindsShaderTargetsOnlyDuringAnActiveFrame() throws ReflectiveOperationException, IOException {
+        Path resource = Path.of(System.getProperty("bloom.chain"));
         var passes = JsonParser.parseString(Files.readString(resource)).getAsJsonObject().getAsJsonArray("passes");
         assertEquals(7, passes.size());
         var bloom = new BloomPass();
@@ -73,7 +69,8 @@ public final class BloomPassTest {
         }
     }
 
-    private static void checkItemReload() {
+    @Test
+    void restoresNestedItemRulesAndClearsBothSlotsOnReload() {
         BloomItemGlow.leave(BloomItemGlow.TORCH_RULE);
         byte outer = BloomItemGlow.enter(null);
         assertEquals(BloomItemGlow.NONE, BloomItemGlow.current());

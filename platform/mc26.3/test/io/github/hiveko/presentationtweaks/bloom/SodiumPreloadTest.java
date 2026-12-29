@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.metadata.ModMetadata;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,11 +18,10 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /** Simulate one installation per JVM. Only the loader and the on-disk fingerprint lookup are stubbed. */
-public final class SodiumPreloadTest {
-    private SodiumPreloadTest() {}
-
-    public static void main(String[] args) throws ReflectiveOperationException {
-        String version = args[0];
+class SodiumPreloadTest {
+    @Test
+    void selectsThePreloadRouteForTheInstalledSodiumVersion() throws ReflectiveOperationException {
+        String version = System.getProperty("bloom.sodium");
         String installed = version + "+mc26.3";
         boolean modern = version.equals("0.9.3") || version.equals("0.9.4");
         boolean supported = modern || version.equals("0.9.2") || version.equals("0.9.3-beta.1");
