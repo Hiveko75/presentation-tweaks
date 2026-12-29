@@ -43,6 +43,7 @@ class ScreenTest {
         when(loader.getConfigDir()).thenReturn(config);
         when(loader.isModLoaded("sodium")).thenReturn(true);
         when(loader.isModLoaded("voxy")).thenReturn(true);
+        when(loader.isModLoaded("atmospherics")).thenReturn(vanilla);
         when(loader.isModLoaded("distanthorizons")).thenReturn(true);
         var mc = mock(Minecraft.class);
         setField(Minecraft.class, mc, "options", mock(net.minecraft.client.Options.class));
@@ -99,6 +100,8 @@ class ScreenTest {
             assertTrue(width.active);
             move(width, 0);
             assertFalse(rows.getLast().getFirst().active);
+            move(width, 0);
+            move(width, 0.75);
             move(width, 0.75);
             assertTrue(rows.getLast().getFirst().active);
             int start = rows.indexOf(List.of(width)) + 1;
@@ -156,9 +159,22 @@ class ScreenTest {
                 verify(mc).schedule(any(Runnable.class));
                 io.github.hiveko.presentationtweaks.StaticCalls.assertCalls(pending, HorizonFadeRows::reloadIfNeeded);
             }
+            Tweaks.setSkyFadeOnly(false);
+            sky.when(SkyFade::fullExtras).thenReturn(false);
+            sky.when(SkyFade::skyExtras).thenReturn(false);
+            sky.when(SkyFade::dhFog).thenReturn(false);
+            rows.clear();
+            var minimal = new HorizonFadeRows();
+            minimal.add(list, font);
+            var position = (AbstractSliderButton) rows.getFirst().getFirst();
+            move(position, 0.5);
+            minimal.apply();
+            assertTrue(Tweaks.skyFade());
             when(loader.isModLoaded("sodium")).thenReturn(false);
             rows.clear();
-            new HorizonFadeRows().add(list, font);
+            var blocked = new HorizonFadeRows();
+            blocked.add(list, font);
+            blocked.apply();
             assertEquals(1, rows.size());
             assertFalse(rows.getFirst().getFirst().active);
         }

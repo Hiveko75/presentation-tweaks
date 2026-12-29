@@ -37,8 +37,11 @@ class SkyExtrasTest {
             var mc = Minecraft.getInstance();
             when(mc.getCameraEntity()).thenReturn(viewer);
             when(camera.getFluidInCamera()).thenReturn(FogType.WATER);
+            SkyExtras.fog(camera, null, fog, color);
             SkyExtras.fog(camera, level, fog, color);
             assertFalse(SkyExtras.plainFog());
+            when(level.getMinY()).thenReturn(1);
+            SkyExtras.fog(camera, level, fog, color);
             when(camera.getFluidInCamera()).thenReturn(FogType.NONE);
             SkyExtras.fog(camera, level, fog, color);
             assertFalse(SkyExtras.plainFog());
@@ -119,13 +122,17 @@ class SkyExtrasTest {
             var basis = new Matrix4f();
             assertTrue(SkyExtras.bandTransform(basis).m31() > SkyExtras.bowlTransform(basis).m31());
             assertEquals(new Matrix4f(), basis);
+            SkyExtras.update(level, data, tint, false, false);
+            assertTrue(SkyExtras.prepare());
             SkyExtras.update(level, data, tint, false, true);
             assertTrue(SkyExtras.prepare());
             sky.when(SkyFade::atmospherics).thenReturn(true);
             assertFalse(SkyExtras.prepare());
             sky.when(SkyFade::active).thenReturn(true);
             assertTrue(SkyExtras.prepare());
-            sky.when(SkyFade::shaderPack).thenReturn(true);
+            sky.when(SkyFade::shaderPack).thenReturn(true, false);
+            assertFalse(SkyExtras.prepare());
+            SkyExtras.failed(new IllegalStateException("missing horizon pipeline"));
             assertFalse(SkyExtras.prepare());
         }
     }

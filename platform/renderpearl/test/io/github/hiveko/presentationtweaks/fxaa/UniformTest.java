@@ -56,6 +56,13 @@ class UniformTest {
             FxaaUniforms.write(pass, "Test", 3f, 5f, 7f);
             FxaaUniforms.write(pass, "Test", 3f, 5f);
             verify(encoder).writeToBuffer(eq(slice), any(ByteBuffer.class));
+            var closed = mock(GpuBuffer.class);
+            when(closed.size()).thenReturn(8L);
+            when(closed.isClosed()).thenReturn(true);
+            map.put("Test", closed);
+            FxaaUniforms.write(pass, "Test", 2f);
+            verify(closed, never()).close();
+            assertSame(current, map.get("Test"));
         }
     }
 
@@ -67,6 +74,8 @@ class UniformTest {
         var access = (PostPassAccessor) pass;
         var map = new HashMap<String, GpuBuffer>();
         when(access.presentationTweaks$customUniforms()).thenReturn(map);
+        FxaaUniforms.update(chain, 0.75f, 0.25f, 0.125f);
+        verify(access).presentationTweaks$customUniforms();
         var inputs = new ArrayList<PostPass.Input>();
         when(access.presentationTweaks$inputs()).thenReturn(inputs);
         var renderer = mock(GameRenderer.class);

@@ -14,6 +14,11 @@ class ShaderPatchTest {
     @Test
     void leavesPacksWithUnrecognisedShadersAlone() {
         assertNull(ShaderPatch.apply(null));
+        assertFalse(ShaderPatch.isTerrainFragment(null));
+        assertFalse(ShaderPatch.isTerrainFragment(TWO));
+        assertFalse(ShaderPatch.isTerrainFragment(TEXTURE));
+        assertFalse(ShaderPatch.isTerrainFragment(TEXTURE + TWO));
+        assertTrue(ShaderPatch.isTerrainFragment(TEXTURE + "fragColor = " + TWO));
         for (String source : new String[] {TWO, TEXTURE, TEXTURE + "return other();", "uniform sampler2D sf_Sky;"}) {
             assertSame(source, ShaderPatch.apply(source));
         }
@@ -24,6 +29,7 @@ class ShaderPatchTest {
         try (var config = mockStatic(SkyFadeConfig.class)) {
             for (int mode = 0; mode <= 2; mode++) {
                 config.when(SkyFadeConfig::cloudsThroughFadeActive).thenReturn(mode != 0);
+                config.when(SkyFadeConfig::thickFogBlendActive).thenReturn(mode == 1);
                 config.when(SkyFadeConfig::cloudsSmoothActive).thenReturn(mode == 2);
                 for (String fog : new String[] {ONE, TWO}) {
                     for (String statement : new String[] {"return ", "fragColor = "}) {
