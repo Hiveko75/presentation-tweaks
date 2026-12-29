@@ -10,7 +10,6 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.CloudRenderer;
 import org.joml.Vector4f;
@@ -32,33 +31,28 @@ import org.joml.Vector4fc;
  * shader uses the pattern. The same happens if drawing fails once (logged).
  */
 public final class CloudTexture {
-    private static final long RECENT_NANOS = 1_000_000_000L;
+    private static final CloudFrame FRAME = new CloudFrame();
     private static final Vector4fc EMPTY = new Vector4f(0f, 0f, 0f, 0f);
 
     private static TextureTarget target;
     private static GpuFormat colorFormat;
     private static GpuFormat depthFormat;
-    /** True from the moment this frame's clouds were drawn until the next frame starts its terrain. */
-    private static boolean drawn;
-    private static boolean drawing;
-    private static long gameDrewAt;
-    private static boolean failed;
 
     private CloudTexture() {}
 
     /** Called once per frame before the terrain is drawn: the picture of the frame before no longer counts. */
     public static void newFrame() {
-        drawn = false;
+        FRAME.newFrame();
     }
 
     /** Called at the game's own cloud draw call (not for the one made here). */
     public static void gameDrew() {
-        if (!drawing) gameDrewAt = System.nanoTime();
+        FRAME.gameDrew();
     }
 
     /** True when the smooth way is switched on and the fade is drawing. */
     public static boolean wanted() {
-        return !failed && SkyFadeConfig.cloudsSmoothActive() && SkyFade.skyReady();
+        return FRAME.wanted();
     }
 
     /**
@@ -66,22 +60,22 @@ public final class CloudTexture {
      * and set the fog, while no render pass is open.
      */
     public static void draw(CloudRenderer renderer, CloudStatus status, RenderTarget main) {
-        if (failed || renderer == null || main == null) return;
-        if (gameDrewAt == 0 || System.nanoTime() - gameDrewAt > RECENT_NANOS) return;
+        if (FRAME.failed() || renderer == null || main == null) return;
+        if (!FRAME.recent()) return;
         GpuTexture color = main.getColorTexture();
         GpuTexture depth = main.getDepthTexture();
         if (color == null || depth == null || color.isClosed() || depth.isClosed()) return;
         try {
             if (!ensure(color.getWidth(0), color.getHeight(0), color.getFormat(), depth.getFormat())) return;
-            drawing = true;
+            FRAME.beginCopy();
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                     () -> "Sky Fade clouds", target.getColorTextureView(), Optional.of(EMPTY),
                     target.getDepthTextureView(), OptionalDouble.of(0.0))) {
                 renderer.render(status, pass);
             } finally {
-                drawing = false;
+                FRAME.endCopy();
             }
-            drawn = true;
+            FRAME.completed();
         } catch (RuntimeException e) {
             fail(e);
         }
@@ -89,21 +83,17 @@ public final class CloudTexture {
 
     /** Switches the cloud picture off for this session after an error (logged once); the shader then uses the pattern. */
     public static void fail(RuntimeException e) {
-        drawn = false;
-        if (!failed) {
-            failed = true;
-            SkyFade.LOGGER.error("Could not draw the clouds for Sky Fade's smooth cloud fade; the pattern is used instead", e);
-        }
+        FRAME.fail(e);
     }
 
     /** The cloud colours of this frame (colour times alpha, alpha), or null when there is no picture. */
     public static GpuTextureView color() {
-        return drawn && target != null ? target.getColorTextureView() : null;
+        return FRAME.drawn() && target != null ? target.getColorTextureView() : null;
     }
 
     /** The cloud depth of this frame, or null when there is no picture. */
     public static GpuTextureView depth() {
-        return drawn && target != null ? target.getDepthTextureView() : null;
+        return FRAME.drawn() && target != null ? target.getDepthTextureView() : null;
     }
 
     private static boolean ensure(int width, int height, GpuFormat color, GpuFormat depth) {

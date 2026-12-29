@@ -27,6 +27,7 @@
     "bloom.BloomShaderActiveMixin",
     "bloom.BloomShaderInstalledMixin",
     "bloom.BloomShaderSourceMixin",
+    "bloom.CelestialBodyMixin",
     "bloom.BloomSkyMixin",
     "bloom.BloomSpriteContentsMixin",
     "bloom.BloomTerrainPipelineMixin",

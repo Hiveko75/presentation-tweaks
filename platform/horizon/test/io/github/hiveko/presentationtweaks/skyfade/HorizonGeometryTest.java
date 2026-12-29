@@ -62,4 +62,22 @@ class HorizonGeometryTest {
         state.cover(40, 20, 0);
         assertEquals(20f, state.coverEnd);
     }
+
+    @Test
+    void earlyCloudCopyDoesNotQualifyAsARecentGameDraw() {
+        CloudFrame frame = new CloudFrame();
+        frame.beginCopy();
+        frame.gameDrew();
+        frame.endCopy();
+        frame.completed();
+        org.junit.jupiter.api.Assertions.assertTrue(frame.drawn());
+        org.junit.jupiter.api.Assertions.assertFalse(frame.recent());
+        frame.newFrame();
+        org.junit.jupiter.api.Assertions.assertFalse(frame.drawn());
+        frame.gameDrew();
+        org.junit.jupiter.api.Assertions.assertTrue(frame.recent());
+        frame.fail(new IllegalStateException("test failure"));
+        org.junit.jupiter.api.Assertions.assertTrue(frame.failed());
+        org.junit.jupiter.api.Assertions.assertFalse(frame.wanted());
+    }
 }

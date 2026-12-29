@@ -31,6 +31,7 @@ for mc in 26.1.2 26.2 26.3 26.4; do
   fi
   run_test fxaa.VignetteFinderTest
   if [[ $mc == 26.1.2 || $mc == 26.2 ]]; then
+    run_test skyfade.CloudPassTest
     run_test skyfade.CloudTargetTest
   else
     run_test bloom.MarkShadersTest
@@ -40,11 +41,15 @@ for mc in 26.1.2 26.2 26.3 26.4; do
   if [[ $mc == 26.1.2 ]]; then
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
   elif [[ $mc == 26.3 ]]; then
+    run_test skyfade.SkyExtrasTest
     # The supported version and preload route are cached once at class initialization.
     for version in 0.9.2 0.9.3-beta.1 0.9.3 0.9.4 unsupported; do
       run_test bloom.SodiumPreloadTest "-Dbloom.sodium=$version"
     done
   elif [[ $mc == 26.4 ]]; then
+    run_test bloom.BloomSettingsTest
+    run_test skyfade.ShaderPatchTest
+    run_test SettingsTest
     run_test fire.TightFireTest
     run_test skyfade.config.HorizonReloadTest
     run_test skyfade.VanillaFogAddonTest

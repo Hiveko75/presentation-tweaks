@@ -4,7 +4,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
-import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 
@@ -24,20 +23,15 @@ import net.minecraft.client.Minecraft;
  * shader uses the pattern. The same happens if drawing fails once (logged).
  */
 public final class CloudTexture {
-    private static final long RECENT_NANOS = 1_000_000_000L;
+    private static final CloudFrame FRAME = new CloudFrame();
 
     private static TextureTarget target;
-    /** True from the moment this frame's clouds were drawn until the next frame starts its terrain. */
-    private static boolean drawn;
-    private static boolean drawing;
-    private static long gameDrewAt;
-    private static boolean failed;
 
     private CloudTexture() {}
 
     /** Called once per frame before the terrain is drawn: the picture of the frame before no longer counts. */
     public static void newFrame() {
-        drawn = false;
+        FRAME.newFrame();
     }
 
     /**
@@ -45,13 +39,12 @@ public final class CloudTexture {
      * drawing made here).
      */
     public static void gameDrew() {
-        if (!drawing) gameDrewAt = System.nanoTime();
+        FRAME.gameDrew();
     }
 
     /** True when the smooth way is switched on, the fade is drawing and the game drew its clouds a moment ago. */
     private static boolean wanted() {
-        return !failed && SkyFadeConfig.cloudsSmoothActive() && SkyFade.skyReady()
-                && gameDrewAt != 0 && System.nanoTime() - gameDrewAt <= RECENT_NANOS;
+        return FRAME.wanted() && FRAME.recent();
     }
 
     /**
@@ -73,13 +66,13 @@ public final class CloudTexture {
             RenderSystem.colorMask(true, true, true, true);
             target.clear(Minecraft.ON_OSX);
             target.bindWrite(true);
-            drawing = true;
+            FRAME.beginCopy();
             try {
                 clouds.accept(target);
             } finally {
-                drawing = false;
+                FRAME.endCopy();
             }
-            drawn = true;
+            FRAME.completed();
         } catch (RuntimeException e) {
             fail(e);
         } finally {
@@ -93,21 +86,17 @@ public final class CloudTexture {
 
     /** Switches the cloud picture off for this session after an error (logged once); the shader then uses the pattern. */
     private static void fail(RuntimeException e) {
-        drawn = false;
-        if (!failed) {
-            failed = true;
-            SkyFade.LOGGER.error("Could not draw the clouds for Sky Fade's smooth cloud fade; the pattern is used instead", e);
-        }
+        FRAME.fail(e);
     }
 
     /** The OpenGL texture with the cloud colours of this frame (colour times alpha, alpha), or 0 when there is no picture. */
     public static int colorId() {
-        return drawn && target != null ? Math.max(0, target.getColorTextureId()) : 0;
+        return FRAME.drawn() && target != null ? Math.max(0, target.getColorTextureId()) : 0;
     }
 
     /** The OpenGL texture with the cloud depth of this frame, or 0 when there is no picture. */
     public static int depthId() {
-        return drawn && target != null ? Math.max(0, target.getDepthTextureId()) : 0;
+        return FRAME.drawn() && target != null ? Math.max(0, target.getDepthTextureId()) : 0;
     }
 
     private static boolean ensure(int width, int height) {

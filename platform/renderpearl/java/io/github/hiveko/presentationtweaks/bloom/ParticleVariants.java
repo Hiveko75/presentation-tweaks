@@ -18,6 +18,16 @@ final class ParticleVariants<T> {
         for (int i = 0; i < 4 * formats; i++) variants.add(new IdentityHashMap<>());
     }
 
+    static <T> T guard(T base, java.util.function.Function<Boolean, T> select) {
+        if (base == null || !BloomParticles.on() || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return base;
+        try {
+            return select.apply(BloomDark.test());
+        } catch (RuntimeException failure) {
+            BloomParticles.failed(failure);
+            return base;
+        }
+    }
+
     void reloaded() {
         checked.clear();
     }

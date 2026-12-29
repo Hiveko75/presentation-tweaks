@@ -56,29 +56,19 @@ public final class BloomParticlePipeline extends RenderPipeline {
         VARIANTS.reloaded();
     }
 
-    /** Only the pipelines the shader patch was written for: the game's particle shader, one colour target. */
-    private static boolean eligible(RenderPipeline base, boolean glow) {
-        if (base.getColorTargetStates().size() != 1) return false;
-        return MarkShaders.acceptsParticle(base.getColorTargetStates().getFirst(), base.getShaders(), glow);
-    }
-
     /**
      * The pipeline to draw a particle layer with: the marking variant in a frame the bloom marks, otherwise the one
      * given. {@code glow}: the variant of the glow layer (given the game's see-through pipeline).
      */
     public static RenderPipeline select(RenderPipeline base, boolean glow) {
-        if (base == null || !BloomParticles.on() || !RenderSystem.isOnRenderThread()) return base;
-        try {
-            boolean dark = BloomDark.test();
+        return ParticleVariants.guard(base, dark -> {
             GpuFormat format = BloomPass.format();
             if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return base;
             return VARIANTS.select(base, glow, dark, format == GpuFormat.RGBA32_FLOAT ? 1 : 0,
-                    () -> eligible(base, glow) ? new BloomParticlePipeline(base, glow, dark, format) : null,
+                    () -> MarkShaders.acceptsParticle(base.getColorTargetStates(), base.getShaders(), glow)
+                            ? new BloomParticlePipeline(base, glow, dark, format) : null,
                     BloomParticlePipeline::compile);
-        } catch (RuntimeException failure) {
-            BloomParticles.failed(failure);
-            return base;
-        }
+        });
     }
 
     private static void compile(RenderPipeline variant) {

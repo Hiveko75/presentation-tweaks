@@ -12,6 +12,18 @@ import org.junit.jupiter.api.Test;
 
 class MarkShadersTest {
     @Test
+    void bodyMarksAreConsumedOnceAndTheEndFlashClearsPendingMarks() {
+        CelestialMark.SUN.start();
+        assertSame(CelestialMark.SUN, CelestialMark.take());
+        assertSame(CelestialMark.NONE, CelestialMark.take());
+        CelestialMark.MOON.start();
+        CelestialMark.NONE.start();
+        assertSame(CelestialMark.NONE, CelestialMark.take());
+        assertNull(ParticleVariants.guard(null, dark -> fail()));
+        assertFalse(MarkShaders.acceptsParticle(java.util.List.of(), Map.of(), true));
+    }
+
+    @Test
     void variantsReuseIdentityButRecompileAfterReload() {
         var cache = new ParticleVariants<String>(2);
         var attempts = new AtomicInteger();

@@ -8,10 +8,8 @@ import io.github.hiveko.presentationtweaks.bloom.BloomSkyPipeline;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import net.minecraft.client.renderer.SkyRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
+import io.github.hiveko.presentationtweaks.bloom.CelestialMark;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Bloom: the sun and the moon. The game draws both, and the End's flash, through one method. Only the draw that
@@ -19,33 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(SkyRenderer.class)
 public abstract class BloomSkyMixin {
-    /** Set where the sun (1) or the moon (2) starts, taken by the one draw that follows. Render thread only. */
-    @Unique private static int pt$sunOrMoon;
-
-    @Inject(method = "renderSun", at = @At("HEAD"))
-    private void pt$sun(CallbackInfo ci) {
-        pt$sunOrMoon = 1;
-    }
-
-    @Inject(method = "renderMoon", at = @At("HEAD"))
-    private void pt$moon(CallbackInfo ci) {
-        pt$sunOrMoon = 2;
-    }
-
-    @Inject(method = "renderEndFlash", at = @At("HEAD"))
-    private void pt$flash(CallbackInfo ci) {
-        pt$sunOrMoon = 0;
-    }
-
     @WrapOperation(method = "drawCelestialBody", require = 1, at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"))
     private CompiledRenderPipeline pt$mark(RenderPipeline base, Operation<CompiledRenderPipeline> original) {
-        int body = pt$sunOrMoon;
-        pt$sunOrMoon = 0;
-        if (body != 0) {
+        CelestialMark body = CelestialMark.take();
+        if (body != CelestialMark.NONE) {
             // Choosing the variant builds it on first use, and compiling it can fail: both inside the guarded part.
             try {
-                RenderPipeline variant = BloomSkyPipeline.select(base, body == 1);
+                RenderPipeline variant = BloomSkyPipeline.select(base, body == CelestialMark.SUN);
                 if (variant != base) return original.call(variant);
             } catch (RuntimeException failure) {
                 BloomPass.skyFailed(failure);
