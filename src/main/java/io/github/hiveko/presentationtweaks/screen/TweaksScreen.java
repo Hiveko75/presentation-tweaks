@@ -82,7 +82,7 @@ public class TweaksScreen extends OptionsSubScreen {
     }
 
     private void header(String group) {
-        list.addHeader(Component.translatable("presentation-tweaks.group." + group));
+        ScreenCompat.header(list, font, FULL_WIDTH, Component.translatable("presentation-tweaks.group." + group));
     }
 
     /** A heading and its settings. */
@@ -161,7 +161,7 @@ public class TweaksScreen extends OptionsSubScreen {
         // Another screen took this one's place (the player died, the server ended the connection). The reload a
         // change needs is not done from inside that switch of screens: it is queued, and looked at again when the
         // game next runs its queued work.
-        if (!this.closing && HorizonFadeRows.reloadPending()) Minecraft.getInstance().schedule(TweaksScreen::reloadAfterReplaced);
+        if (!this.closing && HorizonFadeRows.reloadPending()) ScreenCompat.later(TweaksScreen::reloadAfterReplaced);
     }
 
     /**
