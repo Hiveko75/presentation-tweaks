@@ -16,13 +16,18 @@ import org.junit.jupiter.api.Test;
 class CreatureGlowTest {
     @Test
     void failureStopsMarksUntilReloadAndMissingWriterDisablesOnlyCreatureGlow() throws Throwable {
-        try (var fabric = mockStatic(FabricLoader.class);
-             var settings = mockStatic(BloomSettings.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            var loader = mock(FabricLoader.class);
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            exerciseMarks();
+        }
+    }
+
+    private static void exerciseMarks() throws Throwable {
+        try (var settings = mockStatic(BloomSettings.class);
              var frame = mockStatic(BloomPass.class);
              var items = mockStatic(BloomItemGlow.class);
              var mesh = mockStatic(BloomCreatureMarkMesh.class)) {
-            var loader = mock(FabricLoader.class);
-            fabric.when(FabricLoader::getInstance).thenReturn(loader);
             assertFalse(BloomCreatureGlow.on());
             settings.when(BloomSettings::creatures).thenReturn(true);
             assertFalse(BloomCreatureGlow.on());

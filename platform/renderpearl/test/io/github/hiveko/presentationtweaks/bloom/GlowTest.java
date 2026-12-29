@@ -26,10 +26,17 @@ class GlowTest {
     @Test
     void rulesFollowTheActualStackAndNotTheFacesItUses() {
         checkStack(ItemStack.EMPTY, BloomItemGlow.NONE);
-        checkStack(new ItemStack(Items.STONE), BloomItemGlow.NONE);
-        checkStack(new ItemStack(Items.TORCH), BloomItemGlow.TORCH_RULE);
-        checkStack(new ItemStack(Items.LANTERN), BloomItemGlow.LIST_RULE);
-        checkStack(new ItemStack(Items.MAGMA_BLOCK), BloomItemGlow.WEAK_RULE);
+        checkStack(stack(Items.STONE), BloomItemGlow.NONE);
+        checkStack(stack(Items.TORCH), BloomItemGlow.TORCH_RULE);
+        checkStack(stack(Items.LANTERN), BloomItemGlow.LIST_RULE);
+        checkStack(stack(Items.MAGMA_BLOCK), BloomItemGlow.WEAK_RULE);
+    }
+
+    private static ItemStack stack(net.minecraft.world.item.Item item) {
+        // Data components are bound only during the game's pack load.
+        var stack = mock(ItemStack.class);
+        when(stack.getItem()).thenReturn(item);
+        return stack;
     }
 
     private static void checkStack(ItemStack stack, byte rule) {

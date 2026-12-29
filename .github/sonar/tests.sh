@@ -30,6 +30,9 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   if [[ $mc != 26.4 ]]; then
     run_test skyfade.HorizonGeometryTest
   fi
+  if [[ $mc == 26.1.2 || $mc == 26.2 || $mc == 26.3 ]]; then
+    run_test skyfade.HorizonRendererTest
+  fi
   if [[ $mc == 1.21.1 ]]; then
     run_test skyfade.LegacyFogTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
@@ -44,6 +47,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   elif [[ $mc == 26.3 || $mc == 26.4 ]]; then
     run_test bloom.GlowTest
     run_test bloom.CreatureGlowTest
+    run_test bloom.MarkTypesTest
     run_test bloom.MarkMeshTest
     run_test bloom.MarkShadersTest
     run_test bloom.BloomShaderTest
@@ -64,6 +68,8 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test skyfade.ShaderPatchTest
     run_test screen.ScreenTest -Dscreen.vanilla=true
     run_test screen.ScreenTest -Dscreen.vanilla=false
+    run_test bloom.PreloadTest
+    run_test fxaa.EffectTest
     run_test SettingsTest
     run_test fire.TightFireTest
     run_test skyfade.config.HorizonReloadTest

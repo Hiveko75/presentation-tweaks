@@ -81,7 +81,7 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(settings["renderpearl.sonar.java.test.libraries"], "/26.4.jar,/fixtures.jar")
         for module in ("main", "gl", "blaze3d", "horizon", "mc26"):
             self.assertEqual(settings[module + ".sonar.tests"], "test")
-        self.assertNotIn("glCloud.sonar.tests", settings)
+        self.assertEqual(settings["glCloud.sonar.tests"], "test")
 
     def test_missing_java_coverage(self):
         self.prepare_targets()
