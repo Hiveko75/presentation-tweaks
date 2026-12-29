@@ -6,7 +6,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 /**
  * The copy of the sky: a texture with the size and format of the game's main colour buffer, filled
- * once per frame right after the sky was drawn ({@link #copyFrom}) and read by Sodium's terrain shader.
+ * once per frame right after the sky was drawn ({@link SkyCopy#copyFrom}) and read by Sodium's terrain shader.
  */
 public final class SkyTexture {
     private SkyTexture() {}

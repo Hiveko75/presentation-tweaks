@@ -10,6 +10,24 @@ import org.junit.jupiter.api.Test;
 
 class SkyCopyTest {
     @Test
+    void exposesColourViewsOnlyAfterAllocation() {
+        var main = mock(RenderTarget.class, RETURNS_DEEP_STUBS);
+        var source = main.getColorTexture();
+        try (var copy = mockStatic(SkyCopy.class);
+             var targets = mockConstruction(TextureTarget.class, withSettings().defaultAnswer(RETURNS_DEEP_STUBS))) {
+            assertNull(SkyTexture.view());
+            assertNull(SkyTexture.paused());
+            var target = SkyTexture.create(640, 480, source.getFormat());
+            var fallback = SkyTexture.fallback();
+            copy.when(SkyCopy::current).thenReturn(target);
+            copy.when(SkyCopy::paused).thenReturn(fallback);
+            assertSame(target.getColorTextureView(), SkyTexture.view());
+            assertSame(fallback.getColorTextureView(), SkyTexture.paused());
+            assertEquals(2, targets.constructed().size());
+        }
+    }
+
+    @Test
     void validCopiesAreReusedUntilTheViewportChanges() {
         var main = mock(RenderTarget.class, RETURNS_DEEP_STUBS);
         var source = main.getColorTexture();

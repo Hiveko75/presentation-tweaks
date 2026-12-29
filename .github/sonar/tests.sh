@@ -33,6 +33,9 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   if [[ $mc == 26.1.2 || $mc == 26.2 || $mc == 26.3 ]]; then
     run_test skyfade.HorizonRendererTest
   fi
+  if [[ $mc == 26.2 || $mc == 26.3 ]]; then
+    run_test skyfade.SkyCopyTest
+  fi
   if [[ $mc == 1.21.1 ]]; then
     run_test skyfade.LegacyFogTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
@@ -42,12 +45,14 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   fi
   if [[ $mc == 1.21.11 || $mc == 26.1.2 || $mc == 26.2 ]]; then
     run_test fxaa.FxaaFrameTest
+    run_test skyfade.CloudAllocationTest
     run_test skyfade.CloudPassTest
     run_test skyfade.CloudTargetTest
   elif [[ $mc == 26.3 || $mc == 26.4 ]]; then
     run_test bloom.GlowTest
     run_test bloom.CreatureGlowTest
     run_test bloom.MarkTypesTest
+    run_test bloom.ShaderHooksTest
     run_test bloom.MarkMeshTest
     run_test bloom.MarkShadersTest
     run_test bloom.BloomShaderTest
@@ -57,7 +62,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   if [[ $mc == 1.21.11 || $mc == 26.1.2 ]]; then
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
   elif [[ $mc == 26.3 ]]; then
-    run_test skyfade.SkyCopyTest
+    run_test skyfade.CloudRenderTest
     run_test skyfade.SkyExtrasTest
     # The supported version and preload route are cached once at class initialization.
     for version in 0.9.2 0.9.3-beta.1 0.9.3 0.9.4 unsupported; do
@@ -71,6 +76,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test bloom.PreloadTest
     run_test fxaa.EffectTest
     run_test SettingsTest
+    run_test fire.FireOffsetTest
     run_test fire.TightFireTest
     run_test skyfade.config.HorizonReloadTest
     run_test skyfade.VanillaFogAddonTest
