@@ -12,6 +12,7 @@ from urllib.request import urlopen
 PROJECT = "Hiveko75_presentation-tweaks"
 OUTPUT = Path("build/sonar")
 LANGUAGES = {"java": "Java", "py": "Python"}
+TEST = "tools/test_analysis.py"
 
 
 def tracked_files():
@@ -56,7 +57,9 @@ def configure():
         "sonar.projectKey": PROJECT,
         "sonar.organization": "hiveko75",
         "sonar.sources": ".github",
+        "sonar.tests": TEST,
         "sonar.python.version": "3.12",
+        "sonar.python.coverage.reportPaths": "build/sonar/python.xml",
         "sonar.sourceEncoding": "UTF-8",
     }
     names = []
@@ -94,7 +97,7 @@ def inventory():
 def verify():
     revision = os.environ["GITHUB_SHA"]
     previous = (OUTPUT / "previous").read_text()
-    expected = sorted((lang, path, "FIL")
+    expected = sorted((lang, path, "UTS" if path == TEST else "FIL")
                       for path in tracked_files() for lang in LANGUAGES if path.endswith("." + lang))
     for _ in range(60):
         analysis = latest()

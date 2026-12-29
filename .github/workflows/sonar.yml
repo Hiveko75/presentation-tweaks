@@ -29,6 +29,14 @@ jobs:
             21
             25
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - name: Run Python regressions with coverage
+        run: |
+          mkdir -p build/sonar
+          python3 -m venv "$RUNNER_TEMP/coverage"
+          source "$RUNNER_TEMP/coverage/bin/activate"
+          python -m pip install --only-binary :all: coverage==7.18.1
+          python -m coverage run --branch --include='.github/sonar/*.py' -m unittest discover -s tools
+          python -m coverage xml -o build/sonar/python.xml
       - name: Compile analysis bytecode only
         run: |
           chmod +x gradlew
