@@ -9,6 +9,8 @@
     "fxaa.FxaaGameRendererMixin",
     "fxaa.FxaaReloadMixin",
     "fxaa.FxaaRenderTargetMixin",
+    "light.ExplosionPacketMixin",
+    "light.ExplosionTickMixin",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
     "trims.GlowingTrimsMixin"

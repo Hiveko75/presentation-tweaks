@@ -46,8 +46,8 @@ First version (20 Dec 2026).
   dropped items, particles, mobs, and resource pack glow textures. The explosion glows while it is a fireball. The
   twelfth test build was tried in the game; what came after it (the items, the particles, only in the dark, the
   explosion) has not been tried yet.
-- **Explosion light** (`explosion_light`, on at first; 28 Dec; Minecraft 26.4 and 26.3 only; needs
-  LambDynamicLights): a big explosion lights up its surroundings for a moment. One light per explosion at the
+- **Explosion light** (`explosion_light`, on at first; 28 Dec for Minecraft 26.4 and 26.3, 29 Dec for 26.2, 26.1.2,
+  1.21.11 and 1.21.1; needs LambDynamicLights): a big explosion lights up its surroundings for a moment. One light per explosion at the
   highest level, which then dims in four steps. Close
   explosions share a light. Not tried in the game yet.
 - Texts of both in all 17 languages (28 Dec).

@@ -18,6 +18,8 @@
     "fxaa.PostChainAccessor",
     "fxaa.PostPassAccessor",
     "fxaa.RenderTargetAccessor",
+    "light.ExplosionPacketMixin",
+    "light.ExplosionTickMixin",
     "nametags.NameTagBackgroundMixin",
     "particles.OwnEffectParticlesMixin",
     "trims.GlowingTrimsMixin"

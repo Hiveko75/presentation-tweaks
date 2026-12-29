@@ -28,6 +28,33 @@ repositories {
     }
 }
 
+// LambDynamicLights 4.9.1, only to compile the explosion light against its interface for other mods; nothing of it
+// goes into this mod's jar. The interface sits in a jar inside a jar inside the mod's jar. The one in the NeoForge
+// part names the game's classes as this project's sources do, so it needs no remapping.
+configurations {
+    lambDynLightsJar { canBeConsumed = false }
+}
+def lambDynLightsApiDir = layout.buildDirectory.dir("lambdynlights-api")
+def lambDynLightsApi = tasks.register('lambDynLightsApi') {
+    def outer = configurations.lambDynLightsJar
+    def out = lambDynLightsApiDir.map { it.file('lambdynamiclights-api.jar') }
+    inputs.files(outer)
+    outputs.file(out)
+    doLast {
+        // exactly one jar must match at each step: none or two would mean the mod's jar is built differently now
+        def bytes = outer.singleFile.bytes
+        [~/META-INF\/jars\/lambdynamiclights-.*-neoforge\.jar/, ~/META-INF\/jars\/lambdynamiclights-api-.*-mojmap\.jar/].each { name ->
+            def found = []
+            new java.util.zip.ZipInputStream(new ByteArrayInputStream(bytes)).withCloseable { zip ->
+                for (def e = zip.nextEntry; e != null; e = zip.nextEntry) if (e.name ==~ name) found << zip.readAllBytes()
+            }
+            if (found.size() != 1) throw new GradleException("LambDynamicLights: expected one jar like ${name}, found ${found.size()}")
+            bytes = found[0]
+        }
+        out.get().asFile.bytes = bytes
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
@@ -37,11 +64,15 @@ dependencies {
     modCompileOnly("maven.modrinth:modmenu:Tyk71iSw") { transitive = false }
     // Distant Horizons 3.4.0, only to compile the sky fade's fog hook (optional at run time)
     modCompileOnly("maven.modrinth:distanthorizons:vkVmWfM2") { transitive = false }
+    lambDynLightsJar("maven.modrinth:lambdynamiclights:5Tp7kdU0") { transitive = false }
+    compileOnly files(lambDynLightsApiDir.map { it.file('lambdynamiclights-api.jar') }) { builtBy lambDynLightsApi }
 }
 
 processResources {
+    // The explosion light's entry point, for LambDynamicLights
+    def more = ',\n    "lambdynlights:initializer": ["io.github.hiveko.presentationtweaks.light.ExplosionLights"]'
     def props = [version: project.version, minecraft_range: project.minecraft_range,
-                 loader_min: project.loader_min, java_version: '21', more_entrypoints: '']
+                 loader_min: project.loader_min, java_version: '21', more_entrypoints: more]
     inputs.properties props
     filesMatching("fabric.mod.json") { expand props }
 }

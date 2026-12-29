@@ -168,13 +168,8 @@ public final class Tweaks {
                 && (!BloomSettings.available() || Overlaps.installed(Overlaps.FXAA) != null)) {
             return Component.translatable("presentation-tweaks.option.bloom_strength.unavailable");
         }
-        if (ExplosionLightSettings.KEY.equals(key)) {
-            if (!ExplosionLightSettings.versionSupported()) {
-                return Component.translatable("presentation-tweaks.unavailable.version");
-            }
-            if (!ExplosionLightSettings.available()) {
-                return Component.translatable("presentation-tweaks.unavailable.needs_mod", ExplosionLightSettings.MOD_NAME);
-            }
+        if (ExplosionLightSettings.KEY.equals(key) && !ExplosionLightSettings.available()) {
+            return Component.translatable("presentation-tweaks.unavailable.needs_mod", ExplosionLightSettings.MOD_NAME);
         }
         if (FXAA.equals(key) && !FxaaCompat.AVAILABLE) {
             return Component.translatable("presentation-tweaks.unavailable.version");

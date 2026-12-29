@@ -5,8 +5,8 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * The explosion light's switch. The light itself is made by LambDynamicLights: this mod only tells it where
- * a big explosion happened and how bright the light is from tick to tick. Written for Minecraft 26.3 and 26.4,
- * where it was read against LambDynamicLights 4.13.1 and 4.14.1.
+ * a big explosion happened and how bright the light is from tick to tick. In every Minecraft version of this mod;
+ * read against LambDynamicLights 4.8.12 (1.21.1), 4.9.1, 4.11.3, 4.12.5, 4.13.1 and 4.14.1 (26.4).
  */
 public final class ExplosionLightSettings {
     /** A big explosion lights up its surroundings for a moment. */
@@ -14,22 +14,13 @@ public final class ExplosionLightSettings {
     /** The mod that makes the light, by the name players know it. */
     public static final String MOD_NAME = "LambDynamicLights";
 
-    private static final boolean VERSION = version();
     private static final boolean MOD = FabricLoader.getInstance().isModLoaded("lambdynlights");
     private static volatile boolean on = true;
 
     private ExplosionLightSettings() {}
 
-    private static boolean version() {
-        String mc = FabricLoader.getInstance().getModContainer("minecraft")
-                .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
-        return mc.equals("26.3") || mc.equals("26.4") || mc.equals("26.4.1");
-    }
-
-    /** Whether this Minecraft version has the explosion light at all. */
-    public static boolean versionSupported() { return VERSION; }
-    /** Whether the light can work in this game: a supported version, with LambDynamicLights installed. */
-    public static boolean available() { return VERSION && MOD; }
+    /** Whether the light can work in this game: only with LambDynamicLights installed. */
+    public static boolean available() { return MOD; }
     public static boolean on() { return on; }
 
     public static void reload() {

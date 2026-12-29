@@ -3,6 +3,7 @@ package io.github.hiveko.presentationtweaks.light;
 import dev.lambdaurora.lambdynlights.api.DynamicLightsContext;
 import dev.lambdaurora.lambdynlights.api.DynamicLightsInitializer;
 import dev.lambdaurora.lambdynlights.api.behavior.DynamicLightBehaviorManager;
+import dev.lambdaurora.lambdynlights.api.item.ItemLightSourceManager;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -34,6 +35,12 @@ public final class ExplosionLights implements DynamicLightsInitializer, Explosio
         this.manager = context.dynamicLightBehaviorManager();
         ExplosionLightHook.install(this);
     }
+
+    /**
+     * The older form of the method above. LambDynamicLights for Minecraft 1.21.1 still asks every mod to have it,
+     * and calls only the one above; the later versions do not know it, which is why it has no {@code @Override}.
+     */
+    public void onInitializeDynamicLights(ItemLightSourceManager items) {}
 
     /**
      * The lights belong to one world. An explosion or a tick of another world (the first after joining or changing

@@ -61,15 +61,13 @@ dependencies {
     // Distant Horizons' API, only to compile the sky fade's fog hook. Sodium and Voxy are hooked by name.
     if (v.distanthorizons) compileOnly(v.distanthorizons) { transitive = false }
     if (v.sodium_bloom) compileOnly(v.sodium_bloom) { transitive = false }
-    if (v.lambdynamiclights) {
-        lambDynLightsJar(v.lambdynamiclights) { transitive = false }
-        compileOnly files(lambDynLightsApiDir.map { it.file('lambdynamiclights-api.jar') }) { builtBy lambDynLightsApi }
-    }
+    lambDynLightsJar(v.lambdynamiclights) { transitive = false }
+    compileOnly files(lambDynLightsApiDir.map { it.file('lambdynamiclights-api.jar') }) { builtBy lambDynLightsApi }
 }
 
 processResources {
-    // The explosion light's entry point is only named in the versions that have its class
-    def more = v.lambdynamiclights ? ',\n    "lambdynlights:initializer": ["io.github.hiveko.presentationtweaks.light.ExplosionLights"]' : ''
+    // The explosion light's entry point, for LambDynamicLights
+    def more = ',\n    "lambdynlights:initializer": ["io.github.hiveko.presentationtweaks.light.ExplosionLights"]'
     def props = [version: project.version, minecraft_range: v.minecraft_range, loader_min: v.loader_min, java_version: '25',
                  more_entrypoints: more]
     inputs.properties props

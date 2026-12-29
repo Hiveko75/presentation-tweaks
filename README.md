@@ -4,8 +4,8 @@ Small changes to how Minecraft looks (Fabric, client side), each with its own sw
 modpacks. Versions: 26.4, 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1, one jar each. No other mod is needed besides
 Fabric Loader.
 
-Two parts need other mods and exist for Minecraft 26.4 and 26.3 only: the bloom (Sodium and
-cbbg; Continuity only for resource packs' glow textures on blocks) and the explosion light (LambDynamicLights). See [Bloom and explosion light](#bloom-and-explosion-light).
+Two parts need other mods: the bloom (Minecraft 26.4 and 26.3 only; Sodium and cbbg; Continuity only for resource
+packs' glow textures on blocks) and the explosion light (every version; LambDynamicLights). See [Bloom and explosion light](#bloom-and-explosion-light).
 
 It is the sister mod of [Convenience Tweaks](https://github.com/Hiveko75/convenience-tweaks): that one holds the
 tweaks that change how the game is used, this one the tweaks that only change how it looks.
@@ -65,7 +65,7 @@ Every switch is on at first, anti-aliasing is on High, and the bloom is at 50.
 | `sky_fade` | "Horizon fade" (the sky fade): the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. On the settings screen it is the left end, Off, of the Horizon fade slider; its other settings are the rows under it. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
 | `bloom_strength` | "Bloom", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its seven switches. |
-| `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Minecraft 26.4 and 26.3 only; needs LambDynamicLights. The light dims in a few steps. |
+| `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Needs LambDynamicLights. The light dims in a few steps. |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
@@ -107,7 +107,8 @@ things in each language.
 
 Both were added on 28 Dec 2026 and are in the files released that day. The last build tried in the game was an
 earlier one of the same day; the item glow, the particle glow, "only in the dark", the explosion glow and the
-explosion light have not been tried in the game yet.
+explosion light have not been tried in the game yet. The explosion light came to Minecraft 26.2, 26.1.2, 1.21.11 and
+1.21.1 on 29 Dec 2026; no released file has it there yet.
 
 **Bloom** makes light sources glow: a soft halo around what is bright, and small bright dots for lights far away.
 
@@ -154,7 +155,10 @@ bright.
   tick 13. LambDynamicLights draws the blocks around it again at each of these six changes.
 - An explosion within 6 blocks of a light that is still on starts that light over, so a chain of TNT is one light.
   At most 16 lights are on at a time.
-- Read against LambDynamicLights 4.14.1 (26.4) and 4.13.1 (26.3). Its lights reach 7.75 blocks.
+- Read against LambDynamicLights 4.14.1 (26.4), 4.13.1 (26.3), 4.12.5 (26.2), 4.11.3 (26.1.2), 4.9.1 (1.21.11) and
+  4.8.12 (1.21.1). Its lights reach 7.75 blocks.
+- On Minecraft 1.21 and 1.21.1 the server sends a small and a large particle with each explosion and the game picks
+  one; the mod makes the same choice, so there too only the big kind gets a light.
 
 ## Together with other mods
 
