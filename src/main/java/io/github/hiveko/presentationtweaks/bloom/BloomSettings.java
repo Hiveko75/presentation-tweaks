@@ -3,9 +3,15 @@ package io.github.hiveko.presentationtweaks.bloom;
 import io.github.hiveko.presentationtweaks.TweaksSettings;
 import net.fabricmc.loader.api.FabricLoader;
 
-/** Opt-in: only the two Sodium builds for which the packed material/terrain interfaces were audited. */
+/** Only the two Sodium builds for which the packed material/terrain interfaces were audited. */
 public final class BloomSettings {
     public static final String KEY = "bloom_strength";
+    /**
+     * The slider's value while the settings file has none: 50. (Hiveko, 28 December: "the default should be 50%";
+     * it was 0, off, from the time the bloom was an experiment on a branch.) It only does anything on the
+     * supported set-up, see {@link #available}.
+     */
+    private static final String DEFAULT = "50";
     /**
      * Up to this value the slider raises the glow's brightness, from nothing to full. Above it the brightness stays
      * and the glow reaches wider. (Hiveko, 27 Dec: a bigger number should mean a bigger halo, not a burnt-out one.)
@@ -144,7 +150,7 @@ public final class BloomSettings {
         filterLeft = filter[0];
         filterRight = filter[1];
         if (unsaved) save();
-        else percent = parse(TweaksSettings.get(KEY, "0"));
+        else percent = parse(TweaksSettings.get(KEY, DEFAULT));
     }
     public static int parse(String raw) {
         try {
@@ -174,7 +180,8 @@ public final class BloomSettings {
     public static void save() {
         if (!unsaved) return;
         String value = Integer.toString(percent);
-        if (!writeFailed && value.equals(TweaksSettings.get(KEY, "0").trim())) { unsaved = false; return; }
+        // compared with the default while the file has no value, so a slider set to 0 (off) is written
+        if (!writeFailed && value.equals(TweaksSettings.get(KEY, DEFAULT).trim())) { unsaved = false; return; }
         writeFailed = !TweaksSettings.set(KEY, value);
         unsaved = writeFailed;
     }

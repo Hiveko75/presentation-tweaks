@@ -908,3 +908,11 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       vertices against both versions' `VertexConsumer`: all come out equal. 26.2, 26.3 and 26.4 compile. Hook check
       on the compiled classes: 60 mixins on 26.3, 55 on 26.4 and 26.4.1, only the known cbbg and Voxy targets
       missing. Entity Texture Features itself was not loaded or run. Not built, not run in the game.
+
+51. **The slider starts at 50** (Hiveko, 28 December 20:41: "the default should be 50% for the next build"; 29
+    December 06:47: "I already asked for a 50% bloom default"). On 28 December I had put `bloom_strength=50` only
+    into the two packs' settings file and left the mod's own default at 0, so every test build put by hand into a
+    profile without that line started with the bloom off. `BloomSettings.DEFAULT` is now 50, for reading the value
+    and for deciding whether a value has to be written (a slider set to 0 is written; one left at 50 is not). The
+    bloom still only runs on the supported set-up. The slider's texts do not name a default, so no language file
+    changed. README and changelog say "at 50 at first". 26.2, 26.3 and 26.4 compile; not built.

@@ -4,7 +4,7 @@
 
 First version (20 Dec 2026).
 
-- **Bloom (experimental)** (`bloom_strength`, off at first; 28 Dec; Minecraft 26.4 and 26.3 only): light sources
+- **Bloom (experimental)** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only): light sources
   glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
   26.4, 0.9.3-beta.1 on 26.3), Continuity and cbbg with its 16-bit picture; off with a shader pack and with
   Improved Transparency. Six switches, all on at first: distant lights, sun and moon, only in the dark, held and
