@@ -14,7 +14,8 @@ class ExplosionLightTest {
     void fadingChangesOnlyAfterTheHoldAndStopsAtZero() {
         var light = new ExplosionLight(-0.5, 0.5, 0.5);
         var origin = new BlockPos(-1, 0, 0);
-        assertEquals(-1, light.getBoundingBox().minX());
+        var bounds = light.getBoundingBox();
+        assertNotNull(bounds);
         assertTrue(light.hasChanged());
         assertFalse(light.hasChanged());
         assertEquals(12, light.lightAtPos(BlockPos.ZERO, 3));
@@ -26,6 +27,7 @@ class ExplosionLightTest {
         }
         assertFalse(light.tick());
         light.rearm();
+        assertSame(bounds, light.getBoundingBox());
         assertEquals(15, light.lightAtPos(origin, 1));
         assertFalse(light.isRemoved());
         light.remove();

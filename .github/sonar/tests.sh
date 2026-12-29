@@ -53,6 +53,8 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test bloom.PipelineTest
     run_test bloom.GlowTest
     run_test bloom.CreatureGlowTest
+    run_test bloom.FeatureTest
+    run_test bloom.PackEmissionTest
     run_test bloom.MarkTypesTest
     run_test bloom.ShaderHooksTest
     run_test bloom.MarkMeshTest
