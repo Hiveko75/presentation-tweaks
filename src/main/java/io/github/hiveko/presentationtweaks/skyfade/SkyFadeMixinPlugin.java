@@ -28,6 +28,7 @@ public class SkyFadeMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (Overlaps.installed(Overlaps.SKY_FADE) != null || !SodiumCheck.sodium()) return false;
+        if (mixinClassName.endsWith(".HorizonReloadMixin")) return true;
         // Chunk visibility is independent of the terrain shader. The field read is an optional injection.
         if (mixinClassName.endsWith(".FogOcclusionMixin")) return true;
         if (mixinClassName.endsWith(".SkyRendererMixin") || mixinClassName.endsWith(".FogRendererMixin")

@@ -70,12 +70,6 @@ public final class HorizonFadeRows {
     private int cloudBefore;
     private boolean blend;
     private int cloudMode;
-    /**
-     * A written change still needs the resources loaded again. Not kept on the screen's own rows: a screen that is
-     * replaced without being closed (the player dies, the server ends the connection) is thrown away, and the
-     * reload went with it (Codex's review 103d6076).
-     */
-    private static boolean reloadPending;
     /** The rows that are greyed out at Off. */
     private final List<AbstractWidget> rows = new ArrayList<>();
     private Button thickFogButton;
@@ -229,39 +223,25 @@ public final class HorizonFadeRows {
      */
     public void apply() {
         if (this.why != null) return;
+        var before = HorizonReload.inputs();
         boolean on = this.steps > 0;
-        if (on != this.onBefore) {
-            Tweaks.setSkyFadeOnly(on);
-            // 26.4: what the sky fade adds to Sodium's terrain shader is written into it when the resources are loaded
-            if (VANILLA_FOG) reloadPending = true;
-        }
+        if (on != this.onBefore) Tweaks.setSkyFadeOnly(on);
         int width = on && this.steps != this.stepsBefore ? this.steps * SkyFadeConfig.STEP_BLOCKS : this.widthBefore;
-        if (width != this.widthBefore) {
-            SkyFadeConfig.setFadeWidth(width);
-            // 26.4: the width goes into the fog data of each frame and counts at once
-            if (!VANILLA_FOG) reloadPending = true;
-        }
-        if (this.blend != this.blendBefore) {
-            SkyFadeConfig.setThickFogBlend(this.blend);
-            reloadPending = true;
-        }
-        if (this.cloudMode != this.cloudBefore) {
-            SkyFadeConfig.setCloudsMode(this.cloudMode);
-            reloadPending = true;
-        }
+        if (width != this.widthBefore) SkyFadeConfig.setFadeWidth(width);
+        if (this.blend != this.blendBefore) SkyFadeConfig.setThickFogBlend(this.blend);
+        if (this.cloudMode != this.cloudBefore) SkyFadeConfig.setCloudsMode(this.cloudMode);
+        HorizonReload.applied(before);
         remember();
     }
 
     /** True while a change that {@link #apply} wrote still waits for the resources to be loaded again. */
     public static boolean reloadPending() {
-        return reloadPending;
+        return HorizonReload.pending();
     }
 
     /** Loads the resources again if {@link #apply} found that a change needs it, of this screen or of one before it. */
     public static void reloadIfNeeded() {
-        if (!reloadPending) return;
-        reloadPending = false;
-        Minecraft.getInstance().reloadResourcePacks();
+        if (reloadPending()) Minecraft.getInstance().reloadResourcePacks();
     }
 
     /**
