@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Сяйво: світні текстури з пакетів ресурсів",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Увімкнено: світні текстури, додані пакетами ресурсів, наприклад світні руди, теж сяють. Вимкнено: сяють лише джерела світла. Діє лише коли Сяйво увімкнено.",
   "presentation-tweaks.option.explosion_light": "Світло вибуху",
-  "presentation-tweaks.option.explosion_light.tooltip": "Увімкнено: великий вибух, наприклад динаміту чи кріпера, на мить освітлює все довкола. Потрібен LambDynamicLights. Вимкнено: вибухи не дають світла.",
-  "presentation-tweaks.option.explosion_light_fade": "Світло вибуху: згасання",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Увімкнено: світло вибуху слабшає за кілька кроків. Вимкнено: воно гасне одразу, і наново малюється менше блоків. Діє лише коли Світло вибуху увімкнено."
+  "presentation-tweaks.option.explosion_light.tooltip": "Увімкнено: великий вибух, наприклад динаміту чи кріпера, на мить освітлює все довкола. Потрібен LambDynamicLights. Вимкнено: вибухи не дають світла."
 }

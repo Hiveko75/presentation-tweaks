@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Bagliore: texture luminose dei pacchetti di risorse",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Attivato: anche le texture luminose aggiunte dai pacchetti di risorse, come i minerali luminosi, brillano. Disattivato: brillano solo le fonti di luce. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.explosion_light": "Luce delle esplosioni",
-  "presentation-tweaks.option.explosion_light.tooltip": "Attivato: una grande esplosione, come quella del TNT o di un Creeper, illumina per un momento ciò che la circonda. Richiede LambDynamicLights. Disattivato: le esplosioni non fanno luce.",
-  "presentation-tweaks.option.explosion_light_fade": "Luce delle esplosioni: dissolvenza",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Attivato: la luce di un'esplosione si affievolisce in pochi passi. Disattivato: si spegne di colpo, e vengono ridisegnati meno blocchi. Ha effetto solo con Luce delle esplosioni attivata."
+  "presentation-tweaks.option.explosion_light.tooltip": "Attivato: una grande esplosione, come quella del TNT o di un Creeper, illumina per un momento ciò che la circonda. Richiede LambDynamicLights. Disattivato: le esplosioni non fanno luce."
 }

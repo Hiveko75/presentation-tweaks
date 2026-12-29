@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "ブルーム：リソースパックの発光テクスチャ",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "オン：光る鉱石など、リソースパックが追加する発光テクスチャも光ります。オフ：光源だけが光ります。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.explosion_light": "爆発の光",
-  "presentation-tweaks.option.explosion_light.tooltip": "オン：TNTやクリーパーなどの大きな爆発が、周囲を一瞬照らします。LambDynamicLightsが必要です。オフ：爆発は光を出しません。",
-  "presentation-tweaks.option.explosion_light_fade": "爆発の光：フェードアウト",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "オン：爆発の光が数段階で弱まります。オフ：一度に消え、再描画されるブロックが少なくなります。爆発の光がオンのときだけ効果があります。"
+  "presentation-tweaks.option.explosion_light.tooltip": "オン：TNTやクリーパーなどの大きな爆発が、周囲を一瞬照らします。LambDynamicLightsが必要です。オフ：爆発は光を出しません。"
 }

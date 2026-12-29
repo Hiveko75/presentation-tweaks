@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Resplandor: texturas luminosas de paquetes de recursos",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Activado: las texturas luminosas que añaden los paquetes de recursos, como las menas luminosas, también resplandecen. Desactivado: solo resplandecen las fuentes de luz. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.explosion_light": "Luz de explosión",
-  "presentation-tweaks.option.explosion_light.tooltip": "Activado: una explosión grande, como la de la dinamita o un Creeper, ilumina por un momento lo que la rodea. Necesita LambDynamicLights. Desactivado: las explosiones no dan luz.",
-  "presentation-tweaks.option.explosion_light_fade": "Luz de explosión: atenuación",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Activado: la luz de una explosión se atenúa en unos pocos pasos. Desactivado: se apaga de golpe, con lo que se redibujan menos bloques. Solo tiene efecto con Luz de explosión activada."
+  "presentation-tweaks.option.explosion_light.tooltip": "Activado: una explosión grande, como la de la dinamita o un Creeper, ilumina por un momento lo que la rodea. Necesita LambDynamicLights. Desactivado: las explosiones no dan luz."
 }

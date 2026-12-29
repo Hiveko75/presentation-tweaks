@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Glühen: Leuchttexturen aus Ressourcenpaketen",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "An: Leuchtende Texturen aus Ressourcenpaketen, etwa leuchtende Erze, glühen ebenfalls. Aus: Nur Lichtquellen glühen. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.explosion_light": "Explosionslicht",
-  "presentation-tweaks.option.explosion_light.tooltip": "An: Eine große Explosion, etwa von TNT oder einem Creeper, erhellt für einen Moment ihre Umgebung. Benötigt LambDynamicLights. Aus: Explosionen geben kein Licht.",
-  "presentation-tweaks.option.explosion_light_fade": "Explosionslicht: Ausblenden",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "An: Das Licht einer Explosion wird in wenigen Stufen schwächer. Aus: Es erlischt auf einmal, wodurch weniger Blöcke neu gezeichnet werden. Wirkt nur, solange Explosionslicht an ist."
+  "presentation-tweaks.option.explosion_light.tooltip": "An: Eine große Explosion, etwa von TNT oder einem Creeper, erhellt für einen Moment ihre Umgebung. Benötigt LambDynamicLights. Aus: Explosionen geben kein Licht."
 }

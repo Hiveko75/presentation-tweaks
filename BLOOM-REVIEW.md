@@ -922,3 +922,10 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       been given `bloom_strength=0` all the same. `Tweaks.defaultValue` now hands on `BloomSettings.DEFAULT`. A
       profile that was already started once with a bloom build has `bloom_strength=0` in its file and keeps it:
       that line cannot be told from a player's own choice.
+
+52. **The explosion light's "fade out" switch is gone** (Hiveko, 29 December 07:11, after asking what it is: "We
+    don't need this switch"). The light always dims in four steps, which was the switch's value at first.
+    `explosion_light_fade` is no longer read: `ExplosionLightSettings`, `Tweaks.KEYS` (so it is off the settings
+    screen and is no longer written into a new settings file), `ExplosionLight.tick`. Its two texts are out of all
+    17 language files. A settings file that still has the line keeps it (the mod keeps lines it does not know) and
+    ignores it; none of the six packs' settings files has it. 26.2, 26.3 and 26.4 compile. Not built.

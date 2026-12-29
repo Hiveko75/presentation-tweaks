@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Záře: svítící textury z balíčků modifikací",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Zapnuto: svítící textury přidané balíčky modifikací, například svítící rudy, září také. Vypnuto: září jen zdroje světla. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.explosion_light": "Světlo exploze",
-  "presentation-tweaks.option.explosion_light.tooltip": "Zapnuto: velká exploze, například TNT nebo creepera, na okamžik osvětlí své okolí. Vyžaduje LambDynamicLights. Vypnuto: exploze nedávají žádné světlo.",
-  "presentation-tweaks.option.explosion_light_fade": "Světlo exploze: pohasínání",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Zapnuto: světlo exploze slábne v několika krocích. Vypnuto: zhasne najednou, takže se znovu vykresluje méně bloků. Projeví se jen při zapnutém Světle exploze."
+  "presentation-tweaks.option.explosion_light.tooltip": "Zapnuto: velká exploze, například TNT nebo creepera, na okamžik osvětlí své okolí. Vyžaduje LambDynamicLights. Vypnuto: exploze nedávají žádné světlo."
 }

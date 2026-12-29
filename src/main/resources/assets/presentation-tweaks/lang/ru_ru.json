@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Свечение: светящиеся текстуры из наборов ресурсов",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Включено: светящиеся текстуры, добавленные наборами ресурсов, например светящиеся руды, тоже светятся. Выключено: светятся только источники света. Действует только при включённом Свечении.",
   "presentation-tweaks.option.explosion_light": "Свет взрыва",
-  "presentation-tweaks.option.explosion_light.tooltip": "Включено: большой взрыв, например динамита или крипера, на мгновение освещает всё вокруг. Требуется LambDynamicLights. Выключено: взрывы не дают света.",
-  "presentation-tweaks.option.explosion_light_fade": "Свет взрыва: затухание",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Включено: свет взрыва слабеет в несколько шагов. Выключено: он гаснет сразу, и заново рисуется меньше блоков. Действует только при включённом Свете взрыва."
+  "presentation-tweaks.option.explosion_light.tooltip": "Включено: большой взрыв, например динамита или крипера, на мгновение освещает всё вокруг. Требуется LambDynamicLights. Выключено: взрывы не дают света."
 }

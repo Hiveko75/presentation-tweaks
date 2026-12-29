@@ -72,10 +72,9 @@ public final class ExplosionLights implements DynamicLightsInitializer, Explosio
         world(level);
         if (this.lights.isEmpty()) return;
         boolean keep = ExplosionLightSettings.on();
-        boolean fade = ExplosionLightSettings.fade();
         for (Iterator<ExplosionLight> it = this.lights.iterator(); it.hasNext(); ) {
             ExplosionLight light = it.next();
-            if (keep && light.tick(fade)) continue;
+            if (keep && light.tick()) continue;
             light.remove();
             this.manager.remove(light);
             it.remove();

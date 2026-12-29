@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "泛光：资源包的发光纹理",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "开启：资源包添加的发光纹理（例如发光的矿石）也会泛光。关闭：只有光源泛光。仅在泛光开启时有效。",
   "presentation-tweaks.option.explosion_light": "爆炸光照",
-  "presentation-tweaks.option.explosion_light.tooltip": "开启：TNT或苦力怕等造成的大爆炸会短暂照亮周围。需要LambDynamicLights。关闭：爆炸不发光。",
-  "presentation-tweaks.option.explosion_light_fade": "爆炸光照：渐隐",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "开启：爆炸的光分几步变暗。关闭：一下子熄灭，需要重新绘制的方块更少。仅在爆炸光照开启时有效。"
+  "presentation-tweaks.option.explosion_light.tooltip": "开启：TNT或苦力怕等造成的大爆炸会短暂照亮周围。需要LambDynamicLights。关闭：爆炸不发光。"
 }

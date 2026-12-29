@@ -66,7 +66,7 @@ strength is set above 0.
 | `sky_fade` | "Sky fade": the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. Its own settings are behind the button beside the switch. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
 | `bloom_strength` | "Bloom (experimental)", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium, Continuity and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its six switches. |
-| `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Minecraft 26.4 and 26.3 only; needs LambDynamicLights. `explosion_light_fade` lets the light dim in steps, or go out at once. |
+| `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Minecraft 26.4 and 26.3 only; needs LambDynamicLights. The light dims in a few steps. |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
@@ -138,8 +138,7 @@ bright.
 - One light per big explosion, the kind the game shows with many puffs (TNT, Creepers, beds, end crystals). Small
   single-puff explosions get none.
 - The light is at the highest level while the puffs appear (8 ticks), then goes down in four steps and is gone at
-  tick 13. With `explosion_light_fade` off it stays at full level and goes out at once, which makes
-  LambDynamicLights draw the blocks around it again two times, not six.
+  tick 13. LambDynamicLights draws the blocks around it again at each of these six changes.
 - An explosion within 6 blocks of a light that is still on starts that light over, so a chain of TNT is one light.
   At most 16 lights are on at a time.
 - Read against LambDynamicLights 4.14.1 (26.4) and 4.13.1 (26.3). Its lights reach 7.75 blocks.

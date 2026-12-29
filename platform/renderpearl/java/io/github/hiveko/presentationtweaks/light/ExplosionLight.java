@@ -8,9 +8,10 @@ import net.minecraft.util.Mth;
  * One explosion's light, in the form LambDynamicLights asks for. It stays where the explosion was.
  *
  * <p>The game's big explosion spawns its puffs for 8 ticks, and the last of them burn for about 4 more. The light
- * is at the highest level, 15, while puffs are spawned. With the fade on it then goes down by 3 a tick (12, 9, 6,
- * 3) and is gone at tick 13; with the fade off it stays at 15 until then. LambDynamicLights draws the blocks around
- * a light again each time the light changes, so that is 6 changes or 2.</p>
+ * is at the highest level, 15, while puffs are spawned. It then goes down by 3 a tick (12, 9, 6, 3) and is gone at
+ * tick 13. LambDynamicLights draws the blocks around a light again each time the light changes, so that is 6
+ * changes. (Until 29 December a switch could turn the dimming off, for 2 changes; Hiveko: "We don't need this
+ * switch".)</p>
  *
  * <p>The age is counted on the client's main thread. The level is read on other threads too, while chunk meshes are
  * built, which is why it is volatile.</p>
@@ -52,10 +53,10 @@ final class ExplosionLight implements DynamicLightBehavior {
     }
 
     /** One tick later. Returns false when the light is over. */
-    boolean tick(boolean fade) {
+    boolean tick() {
         this.age++;
         if (this.age >= END) return false;
-        this.luminance = fade && this.age > HOLD ? Math.max(0, FULL - 3 * (this.age - HOLD)) : FULL;
+        this.luminance = this.age > HOLD ? Math.max(0, FULL - 3 * (this.age - HOLD)) : FULL;
         return true;
     }
 

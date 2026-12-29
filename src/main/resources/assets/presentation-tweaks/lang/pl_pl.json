@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Poświata: świecące tekstury z paczek zasobów",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Włączone: świecące tekstury dodane przez paczki zasobów, na przykład świecące złoża, także mają poświatę. Wyłączone: poświatę mają tylko źródła światła. Działa tylko przy włączonej Poświacie.",
   "presentation-tweaks.option.explosion_light": "Światło wybuchu",
-  "presentation-tweaks.option.explosion_light.tooltip": "Włączone: duży wybuch, na przykład TNT albo Creepera, na chwilę oświetla otoczenie. Wymaga LambDynamicLights. Wyłączone: wybuchy nie dają światła.",
-  "presentation-tweaks.option.explosion_light_fade": "Światło wybuchu: wygasanie",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Włączone: światło wybuchu słabnie w kilku krokach. Wyłączone: gaśnie od razu, przez co mniej bloków jest rysowanych ponownie. Działa tylko przy włączonym Świetle wybuchu."
+  "presentation-tweaks.option.explosion_light.tooltip": "Włączone: duży wybuch, na przykład TNT albo Creepera, na chwilę oświetla otoczenie. Wymaga LambDynamicLights. Wyłączone: wybuchy nie dają światła."
 }

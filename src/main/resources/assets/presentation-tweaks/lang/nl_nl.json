@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Gloed: lichtgevende texturen uit bronpakketten",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Aan: lichtgevende texturen uit bronpakketten, zoals lichtgevende ertsen, gloeien ook. Uit: alleen lichtbronnen gloeien. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.explosion_light": "Explosielicht",
-  "presentation-tweaks.option.explosion_light.tooltip": "Aan: een grote explosie, zoals van TNT of een Creeper, verlicht even de omgeving. Heeft LambDynamicLights nodig. Uit: explosies geven geen licht.",
-  "presentation-tweaks.option.explosion_light_fade": "Explosielicht: uitdoven",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Aan: het licht van een explosie wordt in een paar stappen zwakker. Uit: het gaat in één keer uit, waardoor minder blokken opnieuw worden getekend. Werkt alleen als Explosielicht aan staat."
+  "presentation-tweaks.option.explosion_light.tooltip": "Aan: een grote explosie, zoals van TNT of een Creeper, verlicht even de omgeving. Heeft LambDynamicLights nodig. Uit: explosies geven geen licht."
 }

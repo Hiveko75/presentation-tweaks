@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "블룸: 리소스 팩의 발광 텍스처",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "켜짐: 빛나는 광석처럼 리소스 팩이 추가한 발광 텍스처도 빛납니다. 꺼짐: 광원만 빛납니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.explosion_light": "폭발 빛",
-  "presentation-tweaks.option.explosion_light.tooltip": "켜짐: TNT나 크리퍼 같은 큰 폭발이 잠깐 주변을 밝힙니다. LambDynamicLights 모드가 필요합니다. 꺼짐: 폭발은 빛을 내지 않습니다.",
-  "presentation-tweaks.option.explosion_light_fade": "폭발 빛: 서서히 사라짐",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "켜짐: 폭발의 빛이 몇 단계에 걸쳐 약해집니다. 꺼짐: 한 번에 꺼지며, 다시 그리는 블록이 줄어듭니다. 폭발 빛이 켜져 있을 때만 적용됩니다."
+  "presentation-tweaks.option.explosion_light.tooltip": "켜짐: TNT나 크리퍼 같은 큰 폭발이 잠깐 주변을 밝힙니다. LambDynamicLights 모드가 필요합니다. 꺼짐: 폭발은 빛을 내지 않습니다."
 }

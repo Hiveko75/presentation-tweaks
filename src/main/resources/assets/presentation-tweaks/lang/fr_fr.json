@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Lueur : textures lumineuses des packs de ressources",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Activé : les textures lumineuses ajoutées par les packs de ressources, comme les minerais lumineux, luisent aussi. Désactivé : seules les sources de lumière luisent. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.explosion_light": "Lumière d'explosion",
-  "presentation-tweaks.option.explosion_light.tooltip": "Activé : une grande explosion, comme celle de la TNT ou d'un Creeper, éclaire ses alentours pendant un instant. Nécessite LambDynamicLights. Désactivé : les explosions ne donnent pas de lumière.",
-  "presentation-tweaks.option.explosion_light_fade": "Lumière d'explosion : fondu",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Activé : la lumière d'une explosion faiblit en quelques paliers. Désactivé : elle s'éteint d'un coup, ce qui redessine moins de blocs. N'a d'effet que si Lumière d'explosion est activé."
+  "presentation-tweaks.option.explosion_light.tooltip": "Activé : une grande explosion, comme celle de la TNT ou d'un Creeper, éclaire ses alentours pendant un instant. Nécessite LambDynamicLights. Désactivé : les explosions ne donnent pas de lumière."
 }

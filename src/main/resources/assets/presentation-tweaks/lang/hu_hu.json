@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Ragyogás: forráscsomagok világító textúrái",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "BE: a forráscsomagok világító textúrái, például a világító ércek is ragyognak. KI: csak a fényforrások ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.explosion_light": "Robbanás fénye",
-  "presentation-tweaks.option.explosion_light.tooltip": "BE: egy nagy robbanás, például a TNT-é vagy egy Creeperé, egy pillanatra megvilágítja a környezetét. Kell hozzá a LambDynamicLights. KI: a robbanások nem adnak fényt.",
-  "presentation-tweaks.option.explosion_light_fade": "Robbanás fénye: elhalványulás",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "BE: a robbanás fénye néhány lépésben halványul el. KI: egyszerre alszik ki, így kevesebb blokkot kell újrarajzolni. Csak bekapcsolt Robbanás fénye mellett van hatása."
+  "presentation-tweaks.option.explosion_light.tooltip": "BE: egy nagy robbanás, például a TNT-é vagy egy Creeperé, egy pillanatra megvilágítja a környezetét. Kell hozzá a LambDynamicLights. KI: a robbanások nem adnak fényt."
 }

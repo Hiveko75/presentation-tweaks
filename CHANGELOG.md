@@ -13,7 +13,7 @@ First version (20 Dec 2026).
   explosion) has not been tried yet.
 - **Explosion light** (`explosion_light`, on at first; 28 Dec; Minecraft 26.4 and 26.3 only; needs
   LambDynamicLights): a big explosion lights up its surroundings for a moment. One light per explosion at the
-  highest level, which then dims in four steps (`explosion_light_fade`, on at first) or goes out at once. Close
+  highest level, which then dims in four steps. Close
   explosions share a light. Not tried in the game yet.
 - Texts of both in all 17 languages (28 Dec).
 - **Moved to the mod Atmosphere** (25 Dec; in a test build only, not in the released files yet): the haze ring of

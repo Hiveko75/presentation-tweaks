@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Parıltı: kaynak paketlerinin ışıklı dokuları",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Açık: kaynak paketlerinin eklediği ışıklı dokular, örneğin ışıklı cevherler de parlar. Kapalı: yalnızca ışık kaynakları parlar. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.explosion_light": "Patlama ışığı",
-  "presentation-tweaks.option.explosion_light.tooltip": "Açık: TNT ya da bir Creeper gibi büyük bir patlama çevresini bir an için aydınlatır. LambDynamicLights gerekir. Kapalı: patlamalar ışık vermez.",
-  "presentation-tweaks.option.explosion_light_fade": "Patlama ışığı: sönümlenme",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Açık: bir patlamanın ışığı birkaç adımda zayıflar. Kapalı: bir anda söner, böylece daha az blok yeniden çizilir. Yalnızca Patlama ışığı açıkken etkilidir."
+  "presentation-tweaks.option.explosion_light.tooltip": "Açık: TNT ya da bir Creeper gibi büyük bir patlama çevresini bir an için aydınlatır. LambDynamicLights gerekir. Kapalı: patlamalar ışık vermez."
 }

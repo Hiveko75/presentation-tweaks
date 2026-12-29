@@ -65,7 +65,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Resplendor: texturas luminosas de pacotes de recursos",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Ligado: texturas luminosas adicionadas por pacotes de recursos, como minérios luminosos, também resplandecem. Desligado: só as fontes de luz resplandecem. Só tem efeito com o Resplendor ligado.",
   "presentation-tweaks.option.explosion_light": "Luz de explosão",
-  "presentation-tweaks.option.explosion_light.tooltip": "Ligado: uma explosão grande, como a de uma TNT ou de um Creeper, ilumina os arredores por um instante. Precisa do LambDynamicLights. Desligado: as explosões não dão luz.",
-  "presentation-tweaks.option.explosion_light_fade": "Luz de explosão: esmaecer",
-  "presentation-tweaks.option.explosion_light_fade.tooltip": "Ligado: a luz de uma explosão enfraquece em poucos passos. Desligado: ela se apaga de uma vez, o que redesenha menos blocos. Só tem efeito com a Luz de explosão ligada."
+  "presentation-tweaks.option.explosion_light.tooltip": "Ligado: uma explosão grande, como a de uma TNT ou de um Creeper, ilumina os arredores por um instante. Precisa do LambDynamicLights. Desligado: as explosões não dão luz."
 }
