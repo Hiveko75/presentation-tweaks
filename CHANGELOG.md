@@ -4,6 +4,11 @@
 
 First version (20 Dec 2026).
 
+- **Smooth clouds in the horizon fade on Minecraft 26.2, 26.1.2, 1.21.11 and 1.21.1** (29 Dec; not tried in the game
+  yet): "Clouds show through" has the values Smooth, Pattern and Off there too. Until now Smooth worked on 26.3 only
+  and the others used the pattern. Smooth is the default, so these versions change to it unless Pattern or Off was
+  chosen. It draws the game's clouds a second time. While another mod draws the clouds (Better Clouds, for example) it
+  uses the pattern, as on 26.3.
 - **Fixes after a review of the whole mod** (29 Dec; not tried in the game yet):
   - No floating fire works without Sodium too when Fabric API is installed (Minecraft 1.21.11 and later). Before, only
     the frame around the fire moved and the flames stayed where they were.

@@ -9,12 +9,16 @@ import org.lwjgl.opengl.GL30;
  * The copy of the sky for the Sodium versions that draw terrain with their own OpenGL code (Sodium
  * 0.8.x, and 0.9.x on Minecraft 26.1): a plain OpenGL texture the size of the game's main colour
  * buffer, filled once per frame right after the sky was drawn and read by Sodium's terrain shader on
- * texture unit {@value #UNIT}. Everything here is direct OpenGL, and every piece of OpenGL state that
- * is changed is put back, so the game's own bookkeeping of that state stays right.
+ * texture unit {@value #UNIT}, with the cloud picture ({@link CloudTexture}) on the two units after it.
+ * Everything here is direct OpenGL, and every piece of OpenGL state that is changed is put back, so
+ * the game's own bookkeeping of that state stays right.
  */
 public final class SkyGl {
     /** Texture unit of the sky texture: above the units the game and Sodium use. */
     public static final int UNIT = 13;
+    /** Texture units of the cloud picture and its depth. */
+    private static final int CLOUDS_UNIT = 14;
+    private static final int CLOUDS_DEPTH_UNIT = 15;
 
     private static int texture;
     private static int width;
@@ -73,19 +77,35 @@ public final class SkyGl {
     /**
      * Called when Sodium has set up its terrain shader: if that shader has the sky texture (it does unless
      * the shader could not be changed), points it at unit {@value #UNIT} and puts the sky there, or the
-     * 1x1 texture while the fade is paused or there is no fresh sky picture.
+     * 1x1 texture while the fade is paused or there is no fresh sky picture. The same for the cloud picture and its
+     * depth, which the shader only has with the smooth way of showing clouds through the fade; the 1x1 texture tells it
+     * to use the pattern.
      */
     public static void bind() {
         int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         if (program == 0) return;
         int location = GL20.glGetUniformLocation(program, ShaderPatch.SAMPLER);
         if (location < 0) return;
-        int bound = !failed && texture != 0 && SkyFade.skyReady() ? texture : paused();
+        boolean sky = !failed && texture != 0 && SkyFade.skyReady();
         int previousUnit = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
-        GL13.glActiveTexture(GL13.GL_TEXTURE0 + UNIT);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound);
+        put(location, UNIT, sky ? texture : paused());
+
+        int cloudsLocation = GL20.glGetUniformLocation(program, ShaderPatch.CLOUDS);
+        int depthLocation = GL20.glGetUniformLocation(program, ShaderPatch.CLOUDS_DEPTH);
+        if (cloudsLocation >= 0 && depthLocation >= 0) {
+            int clouds = CloudTexture.colorId();
+            int depth = CloudTexture.depthId();
+            boolean picture = sky && clouds != 0 && depth != 0;
+            put(cloudsLocation, CLOUDS_UNIT, picture ? clouds : paused());
+            put(depthLocation, CLOUDS_DEPTH_UNIT, picture ? depth : paused());
+        }
         GL13.glActiveTexture(previousUnit);
-        GL20.glUniform1i(location, UNIT);
+    }
+
+    private static void put(int location, int unit, int bound) {
+        GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, bound);
+        GL20.glUniform1i(location, unit);
     }
 
     private static void ensure(int wantedWidth, int wantedHeight) {

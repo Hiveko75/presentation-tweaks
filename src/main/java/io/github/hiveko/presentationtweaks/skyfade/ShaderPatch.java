@@ -32,7 +32,7 @@ import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
  * texture size and uses Sodium's original line.
  *
  * <p>Clouds behind the fading terrain show through it in one of two ways. The pattern ({@link #through}) leaves
- * pixels out so the clouds drawn afterwards fill them in. The smooth way ({@link #withClouds}, Minecraft 26.3)
+ * pixels out so the clouds drawn afterwards fill them in. The smooth way ({@link #withClouds}, not on 26.4)
  * reads a picture of the clouds drawn before the terrain ({@value #CLOUDS}, {@value #CLOUDS_DEPTH}) and makes the
  * clouds part of what the terrain fades into; while that picture is missing it falls back to the pattern.
  *
@@ -93,22 +93,28 @@ public final class ShaderPatch {
      * For the smooth way ({@link SkyFadeConfig#cloudsSmoothActive()}): the game's clouds of this frame, drawn on
      * their own before the terrain. The colour is stored times its alpha (what the game's blending leaves on an
      * empty picture), so it is divided by the alpha again. A cloud counts where it lies behind this pixel's
-     * terrain; the game's depth grows towards the camera, and where there is no cloud the depth is 0 and the alpha 0.
-     * While there is no cloud picture a 1x1 texture is bound, and the pattern is used.
+     * terrain. Where there is no cloud the alpha is 0. While there is no cloud picture a 1x1 texture is bound, and the
+     * pattern is used.
+     *
+     * @param depthGrowsAway true where the game's depth is 0 at the camera and 1 far away (before Minecraft 26.2), false
+     *                       where it is the other way round
      */
-    private static final String CLOUD_DECLARATION = String.join("\n",
-            "uniform sampler2D " + CLOUDS + "; // Sky Fade: the game's clouds of this frame (colour times alpha, alpha)",
-            "uniform sampler2D " + CLOUDS_DEPTH + "; // Sky Fade: their depth",
-            "// Sky Fade: the sky with the clouds that lie behind this pixel's terrain drawn over it",
-            "vec3 sf_withClouds(vec3 sky, ivec2 p, float depth) {",
-            "    ivec2 sf_max = textureSize(" + CLOUDS + ", 0) - 1;",
-            "    p = clamp(p, ivec2(0), sf_max);",
-            "    vec4 c = texelFetch(" + CLOUDS + ", p, 0);",
-            "    if (c.a <= 0.0) return sky;",
-            "    float behind = step(texelFetch(" + CLOUDS_DEPTH + ", p, 0).r, depth);",
-            "    return mix(sky, c.rgb / c.a, min(c.a, 1.0) * behind);",
-            "}",
-            "");
+    private static String cloudDeclaration(boolean depthGrowsAway) {
+        String cloudDepth = "texelFetch(" + CLOUDS_DEPTH + ", p, 0).r";
+        return String.join("\n",
+                "uniform sampler2D " + CLOUDS + "; // Sky Fade: the game's clouds of this frame (colour times alpha, alpha)",
+                "uniform sampler2D " + CLOUDS_DEPTH + "; // Sky Fade: their depth",
+                "// Sky Fade: the sky with the clouds that lie behind this pixel's terrain drawn over it",
+                "vec3 sf_withClouds(vec3 sky, ivec2 p, float depth) {",
+                "    ivec2 sf_max = textureSize(" + CLOUDS + ", 0) - 1;",
+                "    p = clamp(p, ivec2(0), sf_max);",
+                "    vec4 c = texelFetch(" + CLOUDS + ", p, 0);",
+                "    if (c.a <= 0.0) return sky;",
+                "    float behind = step(" + (depthGrowsAway ? "depth, " + cloudDepth : cloudDepth + ", depth") + ");",
+                "    return mix(sky, c.rgb / c.a, min(c.a, 1.0) * behind);",
+                "}",
+                "");
+    }
 
     private static boolean warned;
 
@@ -122,11 +128,16 @@ public final class ShaderPatch {
 
     /** The shader source with the sky fade, or the source unchanged when it does not look as expected. */
     public static String apply(String source) {
-        if (source == null || source.contains(SAMPLER)) return source;
-        return HorizonReload.trackTerrainSource(source, ShaderPatch::patchTerrain);
+        return apply(source, false);
     }
 
-    private static String patchTerrain(String source) {
+    /** As {@link #apply(String)}; for {@code depthGrowsAway} see {@link #cloudDeclaration}. */
+    public static String apply(String source, boolean depthGrowsAway) {
+        if (source == null || source.contains(SAMPLER)) return source;
+        return HorizonReload.trackTerrainSource(source, original -> patchTerrain(original, depthGrowsAway));
+    }
+
+    private static String patchTerrain(String source, boolean depthGrowsAway) {
         Matcher texture = BLOCK_TEXTURE.matcher(source);
         if (!texture.find()) return unexpected(source);
 
@@ -146,8 +157,7 @@ public final class ShaderPatch {
         StringBuilder out = new StringBuilder(source.length() + 1536);
         out.append(source, 0, texture.end());
         out.append(DECLARATION);
-        // only with two fogs: the jars that draw the cloud picture all have them
-        if (SkyFadeConfig.cloudsSmoothActive() && fade.contains("sf_withClouds(")) out.append(CLOUD_DECLARATION);
+        if (SkyFadeConfig.cloudsSmoothActive()) out.append(cloudDeclaration(depthGrowsAway));
         out.append(source, texture.end(), fog.start());
         out.append(fade);
         out.append(source, fog.end(), source.length());
@@ -242,10 +252,10 @@ public final class ShaderPatch {
     }
 
     /**
-     * The smooth way of showing clouds through the fade ({@link SkyFadeConfig#cloudsSmoothActive()}, Minecraft 26.3):
-     * what the terrain fades into is the sky with the clouds behind this pixel drawn over it, as Minecraft 26.4's
-     * Improved Fog does. No pixel is left out, so there is no pattern on the fading terrain. Also in the Improved
-     * Transparency passes: there it only changes a colour.
+     * The smooth way of showing clouds through the fade ({@link SkyFadeConfig#cloudsSmoothActive()}, not on
+     * Minecraft 26.4): what the terrain fades into is the sky with the clouds behind this pixel drawn over it, as
+     * Minecraft 26.4's Improved Fog does. No pixel is left out, so there is no pattern on the fading terrain. Also in
+     * the Improved Transparency passes: there it only changes a colour.
      */
     private static String withClouds(String in) {
         if (!SkyFadeConfig.cloudsSmoothActive()) return in + "        // Sky Fade: clouds mixed into the fade: off";
@@ -261,13 +271,21 @@ public final class ShaderPatch {
      * render distance (64 blocks at most) before it, so only a fog whose game start lies in the last quarter
      * before its end counts. The fog weight is cut to one half through the fog colour's alpha, which
      * {@code _linearFog} uses as a weight.
+     *
+     * <p>The smooth way counts for the same fog only: the clouds behind this pixel become part of the colour it fades
+     * into (as in {@link #withClouds}), and the pattern is only used while there is no cloud picture.
      */
     private static String oneFogThrough(String in, String distance, String fogColor, String fogStart, String fogEnd,
                                         String start) {
         if (!SkyFadeConfig.cloudsThroughFadeActive()) return in + "    // Sky Fade: clouds show through the fade: off";
+        String fading = fogEnd + " - " + fogStart + " < 0.25 * " + fogEnd;
         return String.join("\n",
                 "#ifdef USE_FOG",
-                in + "    if (" + fogEnd + " - " + fogStart + " < 0.25 * " + fogEnd + ") {",
+                !SkyFadeConfig.cloudsSmoothActive() ? in + "    if (" + fading + ") {" : String.join("\n",
+                        in + "    if (" + fading + " && textureSize(" + CLOUDS + ", 0).x > 1) {",
+                        in + "        // Sky Fade: the clouds behind this pixel are part of what it fades into",
+                        in + "        sf_fog.rgb = sf_withClouds(sf_fog.rgb, ivec2(gl_FragCoord.xy), gl_FragCoord.z);",
+                        in + "    } else if (" + fading + ") {"),
                 in + "        // Sky Fade: clouds show through the far half of the fade",
                 in + "        float sf_mix = (" + distance + " < " + fogEnd + " ? smoothstep(" + start + ", " + fogEnd + ", "
                         + distance + ") : 1.0) * " + fogColor + ".a;",

@@ -50,7 +50,7 @@ public final class HorizonFadeRows {
     private static final boolean VANILLA_FOG = SkyFade.vanillaFog();
     /** The Voxy hook is omitted when Atmospherics is installed. */
     private static final boolean ATMOSPHERICS = FabricLoader.getInstance().isModLoaded("atmospherics");
-    /** Jars that can mix the clouds into the fade (26.3): the clouds row has three values there. */
+    /** Jars that can mix the clouds into the fade (all but 26.4): the clouds row has three values there. */
     private static final boolean CLOUD_PICTURE = SkyFade.cloudPicture();
     /** The Voxy pause row is only shown with Voxy installed. */
     private static final boolean VOXY = FabricLoader.getInstance().isModLoaded("voxy");

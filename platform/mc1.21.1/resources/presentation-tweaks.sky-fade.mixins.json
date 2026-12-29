@@ -10,6 +10,7 @@
     "FogRendererMixin",
     "LevelRendererMixin",
     "SkyRendererMixin",
+    "SodiumCloudRendererMixin",
     "gl.DefaultShaderInterfaceMixin",
     "gl.ShaderLoaderMixin"
   ],

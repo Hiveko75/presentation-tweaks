@@ -131,7 +131,7 @@ public final class SkyFade {
 
     /**
      * True in the jars that draw the game's clouds into a picture of their own before the terrain, for the smooth
-     * way of showing clouds through the fade (the class CloudTexture: Minecraft 26.3).
+     * way of showing clouds through the fade (the class CloudTexture: every version but 26.4).
      */
     public static boolean cloudPicture() {
         if (cloudPicture == null) {
