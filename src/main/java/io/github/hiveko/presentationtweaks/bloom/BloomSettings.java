@@ -127,7 +127,7 @@ public final class BloomSettings {
         // own, and Sodium writes every block face through the one method that is hooked, with or without it. Only
         // a resource pack's glow textures on blocks need Continuity, which is what flags those faces as emissive.
         return loader.isModLoaded("cbbg")
-                && ((mc.equals("26.3") && sodium.equals("0.9.3-beta.1+mc26.3"))
+                && ((mc.equals("26.3") && (sodium.equals("0.9.3-beta.1+mc26.3") || sodium.equals("0.9.4+mc26.3")))
                 || ((mc.equals("26.4") || mc.equals("26.4.1")) && sodium.equals("0.9.4+mc26.4")));
     }
     public static boolean available() { return SUPPORTED; }

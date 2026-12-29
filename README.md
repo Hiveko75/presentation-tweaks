@@ -112,7 +112,7 @@ explosion light have not been tried in the game yet.
 
 **Bloom** makes light sources glow: a soft halo around what is bright, and small bright dots for lights far away.
 
-- **What it needs.** Minecraft 26.3 with Sodium 0.9.3-beta.1 or Minecraft 26.4 / 26.4.1 with Sodium 0.9.4,
+- **What it needs.** Minecraft 26.3 with Sodium 0.9.3-beta.1 or 0.9.4, or Minecraft 26.4 / 26.4.1 with Sodium 0.9.4,
   and cbbg with its 16-bit (or 32-bit) picture. With anything else the slider is greyed out. Continuity is not
   needed for the bloom itself, only for the glow textures a resource pack puts on blocks (until 29 December 2026
   the bloom asked for it). It is also
@@ -334,7 +334,8 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 - **Sodium versions.** The change to Sodium's shader is made only for the Sodium versions listed in
   `platform/mc<version>/resources/presentation-tweaks.sky-fade.versions.properties`. With other versions the shader
   stays unchanged. The horizon cover still works. Fog occlusion is handled separately on any Sodium
-  version that reads the same option when choosing which chunks to draw.
+  version that reads the same option when choosing which chunks to draw. On Minecraft 26.3 the list ends with
+  Sodium 0.9.4, the newest release (added 29 December 2026; its three betas are not on the list).
 - **Horizon cover.** From 1° below the horizon down, the sky is covered in the fog colour, so sun, moon and stars do
   not show there. Under water and below the world the cover rises. Minecraft 26.4 does this itself.
 - **Haze ring: moved.** The band of haze around the horizon that resource packs describe in

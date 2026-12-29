@@ -56,6 +56,16 @@ public final class ShaderPatch {
     private static final Pattern FOG_ONE = Pattern.compile(
             "([ \\t]*)(return\\s+|fragColor\\s*=\\s*)_linearFog\\(" + ARG + "," + ARG + "," + ARG + "," + ARG + "," + ARG + "\\)\\s*;");
 
+    /**
+     * How Sodium names the chunk fade-in value from 0.9.3-beta.3 for Minecraft 26.3 on ("fadeFactor" before). Sodium
+     * compiled its fog only with the define USE_FOG, which it always set, until 0.9.4-beta.2 took the define out:
+     * the fog is simply always there since. The fade written here stood behind the same define, so with a Sodium
+     * that no longer sets it the fade would be left out, and with it the render distance fog (it is taken out of
+     * Sodium's own call on purpose). A shader with this name therefore gets the fade without the condition. Read in
+     * all twelve Sodium builds for 26.3 (0.9.2 to 0.9.4): every one that still asks for USE_FOG also sets it.
+     */
+    private static final String FOG_ALWAYS = "float v_fadeFactor;";
+
     private static final String DECLARATION = String.join("\n",
             "uniform sampler2D " + SAMPLER + "; // Sky Fade: the sky as drawn this frame, before the terrain",
             "// Sky Fade: the sky behind this pixel without the stars. Stars are small bright dots, so the darkest of",
@@ -119,7 +129,8 @@ public final class ShaderPatch {
         Matcher fog = FOG_TWO.matcher(source);
         if (fog.find(texture.end())) {
             fade = twoFogs(fog.group(1), fog.group(2).trim().equals("return") ? "return " : "fragColor = ",
-                    fog.group(3), fog.group(4), fog.group(5), fog.group(6), fog.group(7), fog.group(8));
+                    fog.group(3), fog.group(4), fog.group(5), fog.group(6), fog.group(7), fog.group(8),
+                    source.contains(FOG_ALWAYS));
         } else {
             fog = FOG_ONE.matcher(source);
             if (!fog.find(texture.end())) return unexpected(source);
@@ -139,7 +150,7 @@ public final class ShaderPatch {
     }
 
     private static String twoFogs(String in, String set, String color, String distance, String fogColor,
-                                  String environmentFog, String renderFog, String fade) {
+                                  String environmentFog, String renderFog, String fade, boolean fogAlways) {
         String original = "_linearFog(" + String.join(", ", color, distance, fogColor, environmentFog, renderFog, fade) + ")";
         return String.join("\n",
                 in + "if (textureSize(" + SAMPLER + ", 0).x <= 1) {",
@@ -148,7 +159,7 @@ public final class ShaderPatch {
                 in + "} else {",
                 in + "    // Sky Fade: the normal fog as before (render distance fog left out), then fade from that into the sky",
                 in + "    vec4 sf_color = _linearFog(" + String.join(", ", color, distance, fogColor, environmentFog, "vec2(1.0e30, 2.0e30)", fade) + ");",
-                "#ifdef USE_FOG",
+                fogAlways ? "#if 1 // this Sodium has no USE_FOG: its fog is always there" : "#ifdef USE_FOG",
                 in + "    float sf_edge = linear_fog_value(" + distance + ".x, " + start(renderFog + ".x", renderFog + ".y", false) + ", " + renderFog + ".y);",
                 thick(in, distance, environmentFog),
                 in + "    if (sf_edge > 0.0) {",

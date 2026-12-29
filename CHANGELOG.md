@@ -4,6 +4,10 @@
 
 First version (20 Dec 2026).
 
+- **Sodium 0.9.4 on Minecraft 26.3** (29 Dec; not tried in the game yet): the horizon fade and the bloom also work
+  with the newest Sodium release for 26.3, next to the versions they worked with before (the 26.3 pack still has
+  0.9.3-beta.1). Without this change the horizon fade would have done nothing with it, and the terrain would have
+  lost its fog at the edge of the render distance.
 - **Settings screen in groups** (29 Dec; not tried in the game yet): four headings (Picture, Light, Bloom, Horizon
   fade), two columns. The sky fade is called "Horizon fade" on the screen and has no screen of its own any more: one
   slider (Off, 8, 16, 24 or 32 blocks) stands for its switch and its fade width, and its other settings are rows
@@ -13,7 +17,7 @@ First version (20 Dec 2026).
   fade no longer have a button. The names of the settings in the file did not change.
 - **Bloom (experimental)** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only): light sources
   glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
-  26.4, 0.9.3-beta.1 on 26.3) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
+  26.4, 0.9.3-beta.1 on 26.3; on 26.3 also Sodium 0.9.4) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
   on blocks); off with a shader pack and with
   Improved Transparency. Six switches, all on at first: distant lights, sun and moon, only in the dark, held and
   dropped items, particles, and resource pack glow textures. The explosion glows while it is a fireball. The

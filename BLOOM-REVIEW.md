@@ -974,3 +974,51 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     it. Texts in all 17 languages: the "requires" line and the slider's tooltip no longer name Continuity; the
     tooltip of "Emissive resource packs" says blocks need it. README and changelog. 26.2, 26.3 and 26.4 compile;
     check_terms 0 errors and 0 warnings. Not built, and never run without Continuity.
+
+55. **Sodium 0.9.4 on Minecraft 26.3** (Hiveko, 29 December 08:31: "make it work with the newest sodium release as
+    well"; the 26.3 pack has 0.9.3-beta.1, the newest release for 26.3 is 0.9.4 of 7 December). The 26.3 jar is
+    compiled against 0.9.3-beta.1, so the two Sodium jars were compared first (javap and the shader files; no
+    Sodium code was run). All twelve Sodium builds for 26.3 on Modrinth were fetched for the shader part.
+    - What is the same in both: `BlockRenderer`, `DefaultFluidRenderer`, `AbstractBlockRenderContext`,
+      `ChunkMeshBufferBuilder`, `Material`, `DefaultMaterials`, `CompactChunkVertex`, `MutableQuadViewImpl` and
+      `SpriteFinderCache` are the same code method for method, apart from a `sodium$` prefix on the quad getters
+      (none of which this mod calls). The same four classes name `ChunkMeshBufferBuilder`'s `push` in both jars. `DefaultChunkRenderer.render` has
+      the same arguments and still holds the two calls the hooks sit on (`getCompiledPipeline`, the first
+      `setUniform(String, GpuBuffer)`); the first bind group in `ShaderChunkRenderer`'s static part is still the
+      one with the block atlas. `chunk_material.glsl` is the same file; `chunk_vertex.glsl` lost only a condition.
+    - What differs, and what was done:
+      1. The shader no longer has `USE_FOG`. Sodium set it always and compiled its fog only with it; 0.9.4-beta.2
+         took it out. The horizon fade's patch wrote its fade behind the same condition, so with 0.9.4 the fade
+         would have been left out, and the render distance fog with it (the patch takes that out of Sodium's own
+         call). `ShaderPatch.twoFogs` now writes the fade without the condition for a shader that names the fade-in
+         value `v_fadeFactor` (0.9.3-beta.3 and later), the same test `BloomShaderSource` already used. In every
+         build that still asks for `USE_FOG`, Sodium sets it (read in `createShaderConstants` of each), so nothing
+         changes there. `0.9.4` is on the 26.3 list of the horizon fade.
+      2. `VertexBufferWriter.tryOf` and `push` are `sodium$tryOf` and `sodium$push` (since 0.9.3-beta.2). The 26.3
+         `BloomCreatureMarkMesh` looks the two up by either name once (method handles, in a class of its own so
+         nothing of Sodium is touched before a model is drawn). `BufferBuilderMixin`'s side of `push` is the same
+         code in both jars: one memory copy when the format is the same object.
+      3. `ShaderChunkRenderer.compileProgram` takes a third argument (a record with the new "spherical render
+         distance fog" setting, with a constructor only Sodium can call), and the programs are built again when the
+         setting changes. The 26.3 `BloomTerrainPreload` has a second set of class fingerprints for 0.9.4 and calls
+         `begin(pass, stage)` there (a method handle found from its own subclass), which makes the record, asks for
+         the program and keeps it in `activeProgram`, nothing else. `BloomTerrainPipeline` keeps its variants by the
+         original pipeline in weak maps, so Sodium's rebuilt programs get new variants by themselves.
+      4. `BloomSettings.supported()` accepts `0.9.4+mc26.3` on 26.3.
+    - Checks. 26.1.2, 26.2, 26.3 and 26.4 compile. The hook checker against the 26.3 game with each Sodium: with
+      0.9.3-beta.1 only the two known misses (cbbg and Voxy are not on the test class path); with 0.9.4 the same
+      two and the old `compileProgram` call, which is in the branch 0.9.4 never takes. Of the members of Sodium the
+      jar names directly, that call is the only one 0.9.4 does not have. The two changed classes were run as compiled
+      against stand-ins shaped like each Sodium: the writer is found under both names and pushes; the preload
+      takes the right call in each, and with the wrong one it throws an error its caller catches (the preload is
+      then skipped with a log line). The terrain shader of 0.9.3-beta.1, 0.9.3-beta.3, 0.9.3 and 0.9.4 was patched
+      with the mod's real patch code (fade only, bloom only, both in either order; four settings of the fade) and
+      compiled with glslangValidator for OpenGL and Vulkan, with and without the bloom's defines, the alpha
+      cutout, spherical fog and the game's three Improved Transparency stages: 2,016 compiles, none failed, and a
+      broken copy fails. For 0.9.2 to 0.9.3-beta.2 the patch output is the same text as before the change; from
+      0.9.3-beta.3 on it differs in the one condition line.
+    - Not checked: nothing was built or run in the game, so the look of the fade and the bloom with Sodium 0.9.4
+      is not seen yet. With Iris the preload stays off under 0.9.4 (its fingerprint is for Iris 1.11.7, which
+      Sodium 0.9.4 refuses; Iris 1.12.3 for 26.3 was not read); the bloom then compiles its terrain variant at the
+      first draw. Sodium 0.9.4's three betas for 26.3 are not accepted (not asked). Whether Voxy, More Culling and
+      the other mods of the 26.3 pack run with Sodium 0.9.4 was not looked at; the pack is unchanged.
