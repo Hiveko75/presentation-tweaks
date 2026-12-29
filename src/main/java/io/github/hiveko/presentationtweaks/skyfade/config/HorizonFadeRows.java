@@ -223,7 +223,7 @@ public final class HorizonFadeRows {
      */
     public void apply() {
         if (this.why != null) return;
-        var before = HorizonReload.inputs();
+        var before = HorizonReload.beforeEdit();
         boolean on = this.steps > 0;
         if (on != this.onBefore) Tweaks.setSkyFadeOnly(on);
         int width = on && this.steps != this.stepsBefore ? this.steps * SkyFadeConfig.STEP_BLOCKS : this.widthBefore;

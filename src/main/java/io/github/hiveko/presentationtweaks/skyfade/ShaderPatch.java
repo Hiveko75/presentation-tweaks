@@ -3,6 +3,7 @@ package io.github.hiveko.presentationtweaks.skyfade;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import io.github.hiveko.presentationtweaks.skyfade.config.HorizonReload;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 
 /**
@@ -122,6 +123,10 @@ public final class ShaderPatch {
     /** The shader source with the sky fade, or the source unchanged when it does not look as expected. */
     public static String apply(String source) {
         if (source == null || source.contains(SAMPLER)) return source;
+        return HorizonReload.trackTerrainSource(source, ShaderPatch::patchTerrain);
+    }
+
+    private static String patchTerrain(String source) {
         Matcher texture = BLOCK_TEXTURE.matcher(source);
         if (!texture.find()) return unexpected(source);
 

@@ -4,6 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import io.github.hiveko.presentationtweaks.Tweaks;
+import io.github.hiveko.presentationtweaks.skyfade.config.HorizonReload;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import net.minecraft.client.renderer.fog.FogData;
 
@@ -77,8 +78,13 @@ public final class VanillaFogAddon {
      * no gaps. A source that does not look as expected is left as it is.
      */
     public static String patch(String source) {
-        if (!Tweaks.skyFade()) return source; // a change of the switch loads the resources again
         if (source == null || !source.contains("SkySampler") || !source.contains("calculateFinalColor")) return source;
+        // Even the unmodified shader can be cached while a deferred edit has the fade switched off.
+        return HorizonReload.trackTerrainSource(source, VanillaFogAddon::patchTerrain);
+    }
+
+    private static String patchTerrain(String source) {
+        if (!Tweaks.skyFade()) return source;
         Matcher sampler = SKY_SAMPLER.matcher(source);
         Matcher read = SKY_READ.matcher(source);
         Matcher fog = RENDER_FOG.matcher(source);
