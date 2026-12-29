@@ -33,9 +33,9 @@ import net.minecraft.network.chat.MutableComponent;
  * out while the slider is at Off. If the sky fade cannot work here (no Sodium, or the separate Sky Fade mod is still
  * installed) only the greyed-out slider is shown, with the reason.
  *
- * <p>The slider's value is used when the screen closes ({@link #apply}), because a changed width, like a changed
- * thick fog blend or cloud mode, is part of Sodium's terrain shader and needs the resources loaded again; that
- * happens once ({@link #reloadIfNeeded}). The other rows are saved and count at once, as before. They show and
+ * <p>Keep width, thick fog blend and cloud mode on this screen until it closes ({@link #apply}). A resource
+ * reload while the screen is open must never compile an intermediate choice into Sodium's terrain shader.
+ * The final changes share one reload ({@link #reloadIfNeeded}). The other rows take effect at once. They show and
  * switch what is set, also while the fade itself is still off; which of them can be clicked goes by where the
  * slider stands.
  */
@@ -68,6 +68,8 @@ public final class HorizonFadeRows {
     private int stepsBefore;
     private boolean blendBefore;
     private int cloudBefore;
+    private boolean blend;
+    private int cloudMode;
     /**
      * A written change still needs the resources loaded again. Not kept on the screen's own rows: a screen that is
      * replaced without being closed (the player dies, the server ends the connection) is thrown away, and the
@@ -92,8 +94,8 @@ public final class HorizonFadeRows {
         // a width from the file that is none of the slider's four is shown as the nearest of them
         this.stepsBefore = !this.onBefore ? 0
                 : Math.max(1, Math.min(STEPS, (this.widthBefore + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS));
-        this.blendBefore = SkyFadeConfig.thickFogBlendActive();
-        this.cloudBefore = SkyFadeConfig.cloudsMode();
+        this.blendBefore = this.blend = SkyFadeConfig.thickFogBlend();
+        this.cloudBefore = this.cloudMode = SkyFadeConfig.cloudsMode();
     }
 
     /** Adds the group's rows to the list. Called again whenever the screen is built anew. */
@@ -119,7 +121,7 @@ public final class HorizonFadeRows {
         if (VANILLA_FOG) {
             // Minecraft 26.4: the game fades the terrain, covers the horizon and blends thick fog by itself.
             Button clouds = Button.builder(cloudLabel(), b -> {
-                SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
+                cycleClouds();
                 b.setMessage(cloudLabel());
             }).width(width).tooltip(Tooltip.create(tr("tooltip.clouds_improved_fog", "With Improved Transparency on, the "
                     + "game already shows the clouds in the fade, and this changes nothing."))).build();
@@ -128,19 +130,14 @@ public final class HorizonFadeRows {
             boolean sky = SkyFade.skyExtras();
             if (extras) {
                 this.thickFogButton = Button.builder(blendLabel(), b -> {
-                    SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
+                    this.blend = !this.blend;
                     b.setMessage(blendLabel());
                 }).width(width).build();
                 halves.add(this.thickFogButton);
             }
             if (sky) {
                 Button.Builder clouds = Button.builder(cloudLabel(), b -> {
-                    if (CLOUD_PICTURE) {
-                        // smooth -> pattern -> off -> smooth
-                        SkyFadeConfig.setCloudsMode((SkyFadeConfig.cloudsMode() + 2) % 3);
-                    } else {
-                        SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
-                    }
+                    cycleClouds();
                     b.setMessage(cloudLabel());
                 }).width(width);
                 if (CLOUD_PICTURE) {
@@ -244,7 +241,12 @@ public final class HorizonFadeRows {
             // 26.4: the width goes into the fog data of each frame and counts at once
             if (!VANILLA_FOG) reloadPending = true;
         }
-        if (SkyFadeConfig.thickFogBlendActive() != this.blendBefore || SkyFadeConfig.cloudsMode() != this.cloudBefore) {
+        if (this.blend != this.blendBefore) {
+            SkyFadeConfig.setThickFogBlend(this.blend);
+            reloadPending = true;
+        }
+        if (this.cloudMode != this.cloudBefore) {
+            SkyFadeConfig.setCloudsMode(this.cloudMode);
             reloadPending = true;
         }
         remember();
@@ -310,8 +312,8 @@ public final class HorizonFadeRows {
     }
 
     /** The last tenth of thick normal fog fades into the sky as well; only with the horizon cover. */
-    private static Component blendLabel() {
-        return CommonComponents.optionStatus(blendName(), SkyFadeConfig.thickFogBlend());
+    private Component blendLabel() {
+        return CommonComponents.optionStatus(blendName(), this.blend);
     }
 
     private static Component cloudName() {
@@ -324,17 +326,28 @@ public final class HorizonFadeRows {
                 : new Component[] {CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF};
     }
 
-    /** Clouds behind the fading terrain show through it; part of the terrain shader, so closing reloads the resources. */
-    private static Component cloudLabel() {
+    private void cycleClouds() {
+        if (CLOUD_PICTURE) {
+            // smooth -> pattern -> off -> smooth
+            this.cloudMode = (this.cloudMode + 2) % 3;
+        } else if (this.cloudMode != SkyFadeConfig.CLOUDS_OFF) {
+            this.cloudMode = SkyFadeConfig.CLOUDS_OFF;
+        } else {
+            // On/off screens can share a settings file with a version that supports Smooth.
+            this.cloudMode = this.cloudBefore == SkyFadeConfig.CLOUDS_OFF ? SkyFadeConfig.CLOUDS_PATTERN : this.cloudBefore;
+        }
+    }
+
+    private Component cloudLabel() {
         Component name = cloudName();
         if (CLOUD_PICTURE) {
-            int mode = SkyFadeConfig.cloudsMode();
+            int mode = this.cloudMode;
             return CommonComponents.optionNameValue(name,
                     mode == SkyFadeConfig.CLOUDS_SMOOTH ? tr("value.clouds_smooth", "Smooth")
                             : mode == SkyFadeConfig.CLOUDS_PATTERN ? tr("value.clouds_pattern", "Pattern")
                             : CommonComponents.OPTION_OFF);
         }
-        return CommonComponents.optionStatus(name, SkyFadeConfig.cloudsThroughFade());
+        return CommonComponents.optionStatus(name, this.cloudMode != SkyFadeConfig.CLOUDS_OFF);
     }
 
     /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */
