@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.hiveko.presentationtweaks.Tweaks;
+import io.github.hiveko.presentationtweaks.skyfade.compat.AtmosphereAirFog;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -39,7 +40,7 @@ import org.joml.Vector4f;
  * <p>Minecraft 1.21.1: the sky is drawn straight into the main framebuffer, so this draws there too, right
  * after the sun, moon and stars (SkyRendererMixin, inside LevelRenderer.renderSky), with the game's
  * position-colour shader and one static vertex buffer per shape. Same shapes and colours as in the 26.x
- * jars. The Distant Horizons parts are not in this jar.
+ * jars. The biome fog for Distant Horizons works in its own way here ({@link #terrainFog}).
  */
 public final class SkyExtras {
     private static final int SEGMENTS = 16;
@@ -132,6 +133,61 @@ public final class SkyExtras {
             failed = true;
             SkyFade.LOGGER.error("Sky Fade could not draw the horizon cover; it is off until the game restarts", e);
         }
+    }
+
+    /** Fog distances above this are another mod's "no fog" (Distant Horizons uses about 4e14). */
+    private static final float NO_FOG = 1.0e10f;
+    private static boolean gameFogNoted;
+    private static float gameFogStart, gameFogEnd, gameFogView;
+    private static float dhFogStart, dhFogEnd;
+    private static long dhFogAt;
+
+    /** The fog the game has just set up for the terrain, before Distant Horizons takes it away (FogRenderer.setupFog). */
+    public static void gameFog(float start, float end, float viewDistance) {
+        gameFogStart = start;
+        gameFogEnd = end;
+        gameFogView = viewDistance;
+        gameFogNoted = true;
+    }
+
+    /**
+     * Called once a frame when the fog for the terrain is set. Distant Horizons removes the game's fog while it
+     * renders. With "biome fog with Distant Horizons" on, its distant terrain gets the fog of the open air here, so
+     * that the fog runs on from the real terrain ({@link #dhBiomeFog()}).
+     *
+     * <p>Minecraft 1.21.1 has a single fog. In the open air that is the one that hides the edge of the render distance,
+     * and it stays removed. Two others count: thick fog (the Nether, some boss fights, a fog mod), which is put back
+     * on the real terrain, and the one Atmosphere Tweaks draws besides the game's, which was never gone from there.
+     * With both, Distant Horizons gets the one that ends nearer.
+     */
+    public static void terrainFog() {
+        boolean noted = gameFogNoted;
+        gameFogNoted = false;
+        dhFogAt = 0;
+        if (!noted || !SkyFadeConfig.dhBiomeFog() || RenderSystem.getShaderFogStart() < NO_FOG) return;
+        boolean thick = gameFogEnd > gameFogStart && gameFogEnd < NO_FOG && !edgeFog(gameFogStart, gameFogEnd, gameFogView);
+        if (thick) {
+            RenderSystem.setShaderFogStart(gameFogStart);
+            RenderSystem.setShaderFogEnd(gameFogEnd);
+        }
+        float[] air = AtmosphereAirFog.distances();
+        if (air != null && !(air[1] > air[0])) air = null;
+        if (!thick && air == null) return;
+        boolean fromAir = air != null && (!thick || air[1] < gameFogEnd);
+        dhFogStart = fromAir ? air[0] : gameFogStart;
+        dhFogEnd = fromAir ? air[1] : gameFogEnd;
+        dhFogAt = System.nanoTime();
+    }
+
+    /** The fog at the edge of the render distance ends there and is narrow (the game's: at most an eighth of the way). */
+    static boolean edgeFog(float start, float end, float viewDistance) {
+        return end >= 0.95f * viewDistance && end - start < 0.25f * end;
+    }
+
+    /** Start and end (blocks) of the fog to give to Distant Horizons, or null when there is none right now. */
+    public static float[] dhBiomeFog() {
+        if (dhFogAt == 0 || System.nanoTime() - dhFogAt > 1_000_000_000L) return null;
+        return new float[] {dhFogStart, dhFogEnd};
     }
 
     private record Fan(VertexBuffer buffer, Matrix4f transform, Vector4f color) {}

@@ -185,7 +185,7 @@ The sky fade beside other sky and terrain mods:
 | Voxy, drawing | The terrain fade pauses, because Voxy's distant terrain continues behind the edge. The horizon cover stays. |
 | Atmospherics, switched on | Only the terrain fade and the horizon cover. Voxy's distant terrain is left to Atmospherics. |
 | Both | Sky Fade draws nothing. Fog occlusion stays off for Voxy. |
-| Distant Horizons (not on 26.4 and 1.21.1) | On request (`sky_fade_dh_biome_fog`) the biome fog runs on into its terrain. |
+| Distant Horizons (not on 26.4) | On request (`sky_fade_dh_biome_fog`) the biome fog runs on into its terrain. Minecraft 1.21.1 has no biome fog of its own: there it is the fog Atmosphere Tweaks adds, and thick fog as in the Nether. |
 
 The two switches from Convenience Tweaks have no such list. Next to an older Convenience Tweaks build that still has the two
 switches, both mods hook the same place and the tweak is on while either mod has it on.
@@ -360,7 +360,7 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 | `sky_fade_sodium_fog_occlusion_off` | Ignores Sodium's "Use Fog Occlusion" during the terrain fade so close fog does not leave chunks out. While Voxy renders, fog occlusion stays off even if the fade is paused or switched off. Sodium's saved preference stays unchanged. |
 | `sky_fade_voxy_keep_distant_terrain` | Voxy draws its distant terrain also when the fog ends inside the render distance (Overworld, not in a fluid). Not on 26.4 and 1.21.1. |
 | `sky_fade_voxy_pause` | When the terrain fade pauses with Voxy: `auto` (while Voxy draws), `always` or `never`. |
-| `sky_fade_dh_biome_fog`, `sky_fade_dh_biome_fog_max` | The Distant Horizons parts: biome fog on its terrain (off at first), and how thick that may get (0 to 1). |
+| `sky_fade_dh_biome_fog`, `sky_fade_dh_biome_fog_max` | The Distant Horizons parts: biome fog on its terrain (off at first), and how thick that may get (0 to 1). Not on 26.4. |
 
 ## Credits and Licences
 

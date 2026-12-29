@@ -3,6 +3,7 @@ package io.github.hiveko.presentationtweaks.skyfade.mixin;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.hiveko.presentationtweaks.skyfade.CloudTexture;
+import io.github.hiveko.presentationtweaks.skyfade.SkyExtras;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import io.github.hiveko.presentationtweaks.skyfade.SkyGl;
 import net.minecraft.client.Camera;
@@ -26,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <p>For the smooth way of showing clouds through the fade, the clouds are also drawn into a picture of their own
  * ({@link CloudTexture}), once the fog for the terrain is set: the game draws its clouds later with that same fog.
+ * Just before that, the fog for Distant Horizons is worked out ({@link SkyExtras#terrainFog}).
  */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
@@ -52,8 +54,9 @@ public abstract class LevelRendererMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/FogRenderer;setupFog(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/FogRenderer$FogMode;FZF)V",
                     shift = At.Shift.AFTER))
-    private void skyFade$drawClouds(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
+    private void skyFade$terrainFogSet(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
                                     LightTexture lightTexture, Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
+        SkyExtras.terrainFog();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.getCloudsType() == CloudStatus.OFF) return;
         CloudTexture.draw(minecraft.getMainRenderTarget(), picture -> {

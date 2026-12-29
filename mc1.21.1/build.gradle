@@ -62,6 +62,8 @@ dependencies {
     modCompileOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     // Mod Menu's API for the Configure button (Modrinth version 6lgOkclV; not bundled)
     modCompileOnly("maven.modrinth:modmenu:6lgOkclV") { transitive = false }
+    // Distant Horizons 3.3.3, only to compile the sky fade's fog hook (optional at run time)
+    modCompileOnly("maven.modrinth:distanthorizons:9w34y8ai") { transitive = false }
     lambDynLightsJar("maven.modrinth:lambdynamiclights:bOIG2u1l") { transitive = false }
     compileOnly files(lambDynLightsApiDir.map { it.file('lambdynamiclights-api.jar') }) { builtBy lambDynLightsApi }
 }

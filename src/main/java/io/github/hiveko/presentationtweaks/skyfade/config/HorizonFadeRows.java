@@ -23,11 +23,11 @@ import net.minecraft.network.chat.MutableComponent;
  * <ul>
  *   <li>one slider over the full width: Off, then the fade width, 8 to 32 blocks. It stands for the switch
  *       {@code sky_fade} and for {@code sky_fade_width};</li>
- *   <li>in two columns: the thick fog blend (jars with DhFog), the clouds (jars with SkyExtras, and 26.4), and with
- *       Distant Horizons its biome fog switch and the slider for how thick that may get. The first two get a
+ *   <li>in two columns: the thick fog blend (jars with the Voxy hook), the clouds (jars with SkyExtras, and 26.4), and
+ *       with Distant Horizons its biome fog switch and the slider for how thick that may get. The first two get a
  *       full-width row each where one of their labels is too long for a column in the game's language;</li>
  *   <li>over the full width, because their values are long: Sodium fog occlusion, Voxy's terrain in close fog (jars
- *       with DhFog) and, with Voxy installed, whether the terrain fade pauses with Voxy.</li>
+ *       with the Voxy hook) and, with Voxy installed, whether the terrain fade pauses with Voxy.</li>
  * </ul>
  * Only the rows that exist in this jar and with the installed mods are added. All rows but the slider are greyed
  * out while the slider is at Off. If the sky fade cannot work here (no Sodium, or the separate Sky Fade mod is still
@@ -143,7 +143,7 @@ public final class HorizonFadeRows {
                 }
                 halves.add(clouds.build());
             }
-            if (extras && DISTANT_HORIZONS) {
+            if (SkyFade.dhFog() && DISTANT_HORIZONS) {
                 // always a row of their own: the switch and, beside it, how thick the fog may get
                 dhPair.add(Button.builder(dhLabel(), b -> {
                     SkyFadeConfig.setDhBiomeFog(!SkyFadeConfig.dhBiomeFogSet());

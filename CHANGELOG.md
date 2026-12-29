@@ -4,6 +4,11 @@
 
 First version (20 Dec 2026).
 
+- **Biome fog with Distant Horizons on Minecraft 1.21.1** (29 Dec; not tried in the game yet): the switch "Biome fog
+  with DH" and its slider "At most" are there too when Distant Horizons is installed; off at first, as on the other
+  versions. Minecraft 1.21.1 has no biome fog of its own, so it hands on the fog that Atmosphere Tweaks adds for
+  biomes and rain. Thick fog as in the Nether, which Distant Horizons removes, comes back on the near terrain and goes
+  on into the distant terrain.
 - **Smooth clouds in the horizon fade on Minecraft 26.2, 26.1.2, 1.21.11 and 1.21.1** (29 Dec; not tried in the game
   yet): "Clouds show through" has the values Smooth, Pattern and Off there too. Until now Smooth worked on 26.3 only
   and the others used the pattern. Smooth is the default, so these versions change to it unless Pattern or Off was

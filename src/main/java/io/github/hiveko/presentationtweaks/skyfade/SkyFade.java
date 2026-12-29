@@ -92,7 +92,7 @@ public final class SkyFade {
         }
         // Distant Horizons: its far terrain can get the game's fog distances. The class is only
         // touched when Distant Horizons is installed, because it extends one of its classes.
-        if (fullExtras() && FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+        if (dhFog() && FabricLoader.getInstance().isModLoaded("distanthorizons")) {
             try {
                 Class.forName("io.github.hiveko.presentationtweaks.skyfade.compat.DhFog").getMethod("register").invoke(null);
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
@@ -158,14 +158,24 @@ public final class SkyFade {
 
     /**
      * True in the jar with the features that go with the horizon cover in the terrain shader and with other
-     * mods: the thick fog blend, Voxy's terrain in close fog and the Distant Horizons fog (the class
-     * compat.DhFog: Minecraft 26.3, 26.2, 26.1.2 and 1.21.11; not 1.21.1, which has a single fog).
+     * mods: the thick fog blend and Voxy's terrain in close fog (known by the Voxy hook's class: Minecraft 26.3,
+     * 26.2, 26.1.2 and 1.21.11; not 1.21.1, which has a single fog and no Voxy).
      */
     public static boolean fullExtras() {
         if (fullExtras == null) {
-            fullExtras = skyExtras() && SkyFade.class.getResource("/io/github/hiveko/presentationtweaks/skyfade/compat/DhFog.class") != null;
+            fullExtras = skyExtras() && SkyFade.class.getResource("/io/github/hiveko/presentationtweaks/skyfade/mixin/VoxyFogCutoffMixin.class") != null;
         }
         return fullExtras;
+    }
+
+    private static Boolean dhFog;
+
+    /** True in the jars that can hand the biome fog to Distant Horizons (the class compat.DhFog: all but Minecraft 26.4). */
+    public static boolean dhFog() {
+        if (dhFog == null) {
+            dhFog = skyExtras() && SkyFade.class.getResource("/io/github/hiveko/presentationtweaks/skyfade/compat/DhFog.class") != null;
+        }
+        return dhFog;
     }
 
     /**
