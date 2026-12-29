@@ -333,7 +333,7 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 | Setting | What it does |
 |---|---|
 | `sky_fade_width` | How many blocks before the edge of the render distance the fade starts, up to 64. 0 is the game's own: a tenth of the render distance, 4 to 64 blocks. |
-| `sky_fade_horizon_cover` | Switches the horizon cover. |
+| `sky_fade_horizon_cover` | Switches the horizon cover. In the settings file only: it has no button (on at first). |
 | `sky_fade_thick_fog_blend` | The last tenth of thick normal fog (rain, a foggy biome) fades into the sky as well. Needs the horizon cover. Not on 26.4 and 1.21.1. |
 | `sky_fade_clouds_through_fade` | Clouds behind the fading terrain show through it: `smooth` (26.3; draws the game's clouds a second time), `pattern` (leaves out pixels in a fine pattern) or `off`. Where `smooth` is not available it works as `pattern`. |
 | `sky_fade_sodium_fog_occlusion_off` | Ignores Sodium's "Use Fog Occlusion" during the terrain fade so close fog does not leave chunks out. While Voxy renders, fog occlusion stays off even if the fade is paused or switched off. Sodium's saved preference stays unchanged. |

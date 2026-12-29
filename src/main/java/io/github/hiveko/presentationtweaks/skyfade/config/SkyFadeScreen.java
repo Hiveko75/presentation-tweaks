@@ -14,9 +14,9 @@ import net.minecraft.network.chat.Component;
 /**
  * The sky fade's settings screen (the button beside its switch on the Presentation Tweaks screen), made of Minecraft's own widgets: the fade
  * width slider and Done. When the width changed, Done saves it and reloads resources, so Sodium's terrain
- * shader is made again with the new width. In the jars that draw into the sky there are also two
- * a button for the horizon cover, saved and counting at once, and one for the thick fog
- * blend, which is part of the terrain shader and so also needs the reload on Done. With Voxy installed there
+ * shader is made again with the new width. In the jars with the full extras there is also a button for the thick
+ * fog blend, which is part of the terrain shader and so also needs the reload on Done. The horizon cover has no
+ * button: it is on unless the settings file has {@code sky_fade_horizon_cover=false}. With Voxy installed there
  * is one more row: whether the terrain fade pauses with Voxy.
  */
 public class SkyFadeScreen extends Screen {
@@ -78,25 +78,18 @@ public class SkyFadeScreen extends Screen {
                     .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
             return;
         }
-        // Rows from the bottom: horizon cover (jars with SkyExtras), then the thick fog blend
-        // (jars with DhFog), then Sodium fog occlusion (with Voxy in jars with DhFog), clouds through the fade
-        // (jars with SkyExtras) and the DH row (jars with DhFog).
+        // Rows from the bottom: the thick fog blend (jars with DhFog), then Sodium fog occlusion (with Voxy in jars
+        // with DhFog), clouds through the fade (jars with SkyExtras) and the DH row (jars with DhFog). The horizon
+        // cover has no button any more (Hiveko, 29 December): it is on unless the settings file says otherwise.
         boolean sky = io.github.hiveko.presentationtweaks.skyfade.SkyFade.skyExtras();
         boolean extras = io.github.hiveko.presentationtweaks.skyfade.SkyFade.fullExtras();
-        if (sky) {
-            int by = this.height - 64;
-            addRenderableWidget(Button.builder(coverLabel(), b -> {
-                SkyFadeConfig.setHorizonCover(!SkyFadeConfig.horizonCover());
-                b.setMessage(coverLabel());
-            }).bounds(x, by, w, 20).build());
-            if (extras) {
-                addRenderableWidget(Button.builder(blendLabel(), b -> {
-                    SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
-                    b.setMessage(blendLabel());
-                }).bounds(x, by - 24, w, 20).build());
-            }
+        if (extras) {
+            addRenderableWidget(Button.builder(blendLabel(), b -> {
+                SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
+                b.setMessage(blendLabel());
+            }).bounds(x, this.height - 64, w, 20).build());
         }
-        int oy = extras ? this.height - 112 : sky ? this.height - 88 : this.height - 64;
+        int oy = extras ? this.height - 88 : this.height - 64;
         if (extras && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons")) {
             addRenderableWidget(Button.builder(dhLabel(), b -> {
                 SkyFadeConfig.setDhBiomeFog(!SkyFadeConfig.dhBiomeFog());
@@ -185,11 +178,6 @@ public class SkyFadeScreen extends Screen {
      */
     private static Component tr(String key, String english, Object... args) {
         return Component.translatableWithFallback("presentation-tweaks.sky_fade." + key, english, args);
-    }
-
-    /** Hides sun, moon and stars below the horizon. */
-    private static Component coverLabel() {
-        return CommonComponents.optionStatus(tr("option.horizon_cover", "Horizon cover"), SkyFadeConfig.horizonCover());
     }
 
     /** Minecraft 26.4: Sky Fade as an add-on to the game's Improved Fog. */
