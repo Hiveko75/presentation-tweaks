@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,7 +65,8 @@ public final class SkyExtras {
     private static float fogR = 0.7f, fogG = 0.8f, fogB = 1f;
     private static boolean underWater;
     private static boolean belowWorld;
-    private static Object lastLevel;
+    /** The world of the last frame, held weakly: a world that was left is not kept in memory. */
+    private static WeakReference<Object> lastLevel = new WeakReference<>(null);
     private static long lastFrame;
 
     /** Band going down from y = 0 (clear) to y = -1 (solid). */
@@ -92,8 +94,9 @@ public final class SkyExtras {
         boolean plain = camera.getFluidInCamera() == FogType.NONE && level.dimension() == Level.OVERWORLD;
         if (plain) {
             Entity viewer = Minecraft.getInstance().getCameraEntity();
-            plain = viewer instanceof LivingEntity living
-                    && !living.hasEffect(MobEffects.BLINDNESS) && !living.hasEffect(MobEffects.DARKNESS);
+            // only a living viewer can have these effects; a camera on anything else sees the plain fog
+            plain = viewer != null && !(viewer instanceof LivingEntity living
+                    && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS)));
         }
         plainFog = plain;
         plainFogAt = System.nanoTime();
@@ -109,8 +112,8 @@ public final class SkyExtras {
         fogB = fog.color.z();
         underWater = camera.getFluidInCamera() == FogType.WATER;
         belowWorld = camera.position().y < level.getMinY();
-        if (level != lastLevel) {
-            lastLevel = level;
+        if (level != lastLevel.get()) {
+            lastLevel = new WeakReference<>(level);
             STATE.reset();
         }
     }
@@ -189,6 +192,8 @@ public final class SkyExtras {
     private static void restoreBiomeFog(FogData fog) {
         boolean noted = biomeFogNoted;
         biomeFogNoted = false;
+        // set again below when the fog is put back this time; otherwise Distant Horizons keeps its own fog at once
+        dhFogAt = 0;
         if (!noted || !SkyFadeConfig.dhBiomeFog()) return;
         if (fog.environmentalStart < NO_FOG || biomeFogStart >= NO_FOG || biomeFogEnd >= NO_FOG) return;
         if (!(biomeFogEnd > biomeFogStart)) return;

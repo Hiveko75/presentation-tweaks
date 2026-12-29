@@ -219,6 +219,7 @@ copy, so it must not be read from there. The world therefore comes from the rend
 | Who asks | World used |
 |---|---|
 | The game's block renderer (`ModelBlockRenderer.tesselateBlock`) | the one it was handed: the chunk builder's copy while a chunk is built |
+| Fabric API's block renderer, which builds the chunks when Fabric API is installed and Sodium is not | the one it was handed: the chunk builder's copy |
 | Sodium's chunk builder (`BlockRenderer.renderModel`) | its own copy of the chunk section and its neighbours |
 | Anything else on the game's own thread | the live world, which is safe there |
 | Anything else on another thread | none: fire keeps the game's height there, and the log says so once |
@@ -226,11 +227,11 @@ copy, so it must not be read from there. The world therefore comes from the rend
 On 1.21 and 1.21.1 the game hands the world to the function, so the function is all that is needed.
 
 The Sodium hook is only applied when Sodium is installed. It sits on the one call Sodium makes for blocks that have
-an offset function (read in Sodium 0.8.12, 0.9.1, 0.9.3-beta.1 and 0.9.4), and it is the one hook of this mod that
-may find nothing: if a Sodium build has no such call, or its builder's world cannot be read, fire in the chunks
+an offset function (read in Sodium 0.8.12, 0.9.1, 0.9.3-beta.1 and 0.9.4), and it may find nothing: if a Sodium build has no such call, or its builder's world cannot be read, fire in the chunks
 Sodium builds keeps the game's height and the frame around it stays there too. The log says why, as long as
 that Sodium build still asks for the shift. Nothing else breaks. When the hook works, the log has the line
-"Sodium's chunk builder is hooked" after the first fire it placed.
+"Sodium's chunk builder is hooked" after the first fire it placed. The hook into Fabric API's renderer may find nothing
+in the same way; fire and frame then keep the game's height.
 
 What it costs:
 
@@ -246,8 +247,8 @@ changed, so what the crosshair hits, clicks, and everything the game's rules ask
 and on servers. You therefore aim at the game's own spot, which on a slab lies half a block above the foot of the
 flames, and the frame shows at the flames. With Sodium on 1.21.11 and later, the frame follows from the
 first fire block Sodium's hook has placed, and not at all when the hook does not fit that Sodium build or the
-builder's world cannot be read: frame and flames then both keep the game's height. Without Sodium, and on 1.21.1,
-the frame always follows.
+builder's world cannot be read: frame and flames then both keep the game's height. Without Sodium it follows from
+the first fire block the hook into the game's or Fabric API's renderer has placed. On 1.21.1 it always follows.
 
 Not covered: fire that touches both a wall and a ceiling is not moved up, and fire between two opposite walls is
 not moved sideways (one shift cannot serve both sides).
@@ -297,7 +298,8 @@ it is the same on OpenGL and on Vulkan. The points below describe those versions
   again, without noise, and shows as bands. So in a frame where FXAA runs and the HUD holds the game's one
   full-screen vignette, the FXAA pass multiplies the picture with that vignette's own texture and colour before it
   rounds, and the HUD leaves that one element out. Setting, resource pack texture, brightness and world border tint
-  stay the game's. In any other case the game draws the vignette itself.
+  stay the game's. In any other case the game draws the vignette itself, also when another mod has put something into
+  the HUD before the vignette, because the vignette has to darken that too.
 - **With and without cbbg.** With cbbg the main picture has more colour depth than 8 bits, and the small noise
   FXAA rounds with is what keeps smooth gradients free of colour bands. Without cbbg the main picture is 8 bit
   already, and the rounding only touches the pixels FXAA changed. The code does not ask which of the two it is.

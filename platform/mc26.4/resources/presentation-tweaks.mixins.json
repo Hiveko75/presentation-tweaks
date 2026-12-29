@@ -36,6 +36,7 @@
     "bloom.BloomWorldFrameMixin",
     "bloom.RenderTypeAccessor",
     "fire.BlockStateOffsetAccessor",
+    "fire.FabricFireOffsetMixin",
     "fire.FireOffsetMixin",
     "fire.FireOutlineMixin",
     "fire.SodiumFireOffsetMixin",

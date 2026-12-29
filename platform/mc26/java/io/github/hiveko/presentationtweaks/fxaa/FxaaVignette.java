@@ -24,8 +24,8 @@ import org.slf4j.LoggerFactory;
  * multiplies the scene with it before rounding, and the game's HUD drawer leaves that one element out
  * ({@code FxaaGuiRendererMixin}). The Vignette setting, the resource pack's texture, the brightness and the world
  * border's red tint are the game's own, since they are read from the element the game made. Anything else (no
- * vignette, two of them, one that another mod placed differently, a fxaa.json without the vignette entries, FXAA off
- * or failed) is left to the game as before.
+ * vignette, two of them, one that another mod placed differently or drew something before, a fxaa.json without the
+ * vignette entries, FXAA off or failed) is left to the game as before.
  * <p>
  * Reading the collected HUD, not the place where the game collects it, also keeps this independent of mods that
  * collect the HUD less often than every frame (Gnetum hands the vignette on every frame, read in 4.7.0).
@@ -81,6 +81,19 @@ final class FxaaVignette {
             }
             return;
         }
+    }
+
+    /**
+     * For a chain that turned out not to write the mod's result (a resource pack's own fxaa.json), called before it is
+     * drawn: the game's HUD goes on drawing the vignette then, so the chain must not apply it as well.
+     */
+    void giveBack(PostChain chain) {
+        if (taken == null) return;
+        for (PostPass pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
+            FxaaUniforms.write(((PostPassAccessor) pass).presentationTweaks$customUniforms(), UNIFORM,
+                    0.0F, 0.0F, 0.0F, 0.0F);
+        }
+        finish(false);
     }
 
     /** After the pass was drawn, or was not: the texture is let go, and a pass that failed gives the vignette back. */

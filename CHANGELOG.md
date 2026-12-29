@@ -4,6 +4,17 @@
 
 First version (20 Dec 2026).
 
+- **Fixes after a review of the whole mod** (29 Dec; not tried in the game yet):
+  - No floating fire works without Sodium too when Fabric API is installed (Minecraft 1.21.11 and later). Before, only
+    the frame around the fire moved and the flames stayed where they were.
+  - Anti-aliasing: when another mod draws something into the HUD before the vignette, the game draws the vignette
+    itself, so that it darkens that as well. A resource pack with its own `fxaa.json` no longer gets the vignette
+    twice.
+  - Horizon fade: a world you have left is no longer kept in memory (all versions but 26.4). After a window resize the
+    terrain no longer fades into an empty picture if the sky could not be copied (26.2, 26.3). The normal fog is
+    recognised when the camera follows something that is not a living creature, and Distant Horizons gets its own fog
+    back at once when the biome fog ends (1.21.11 to 26.3).
+  - Spaces at the start or end of a value in the settings file are kept.
 - **Horizon fade settings, fixes after Codex's review** (29 Dec; not tried in the game yet):
   - "Clouds show through" works again on Minecraft 26.4 and 26.4.1. It had done nothing there since 25 Dec.
   - A change of the fade is no longer left half done when the settings screen is replaced by another screen

@@ -13,6 +13,8 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 public final class SkyTexture {
     private static TextureTarget target;
     private static GpuFormat format;
+    /** Whether the texture holds a sky picture; a new one is empty until the first copy worked. */
+    private static boolean filled;
     private static TextureTarget pausedTarget;
 
     private SkyTexture() {}
@@ -25,6 +27,7 @@ public final class SkyTexture {
             if (sky == null) return;
             RenderSystem.getDevice().createCommandEncoder()
                     .copyTextureToTexture(source, sky, 0, 0, 0, 0, 0, source.getWidth(0), source.getHeight(0));
+            filled = true;
             SkyFade.skyCopied();
         } catch (RuntimeException e) {
             fail(e);
@@ -33,7 +36,7 @@ public final class SkyTexture {
 
     /** The sky texture for the terrain shader, or null if the sky has not been copied yet. */
     public static GpuTextureView view() {
-        return target == null ? null : target.getColorTextureView();
+        return target == null || !filled ? null : target.getColorTextureView();
     }
 
     /** A 1x1 texture: bound while the fade is paused, which the shader recognises by its size. */
@@ -56,6 +59,7 @@ public final class SkyTexture {
             target = null;
         }
         if (target == null) {
+            filled = false;
             target = new TextureTarget("Sky Fade sky copy", width, height, wanted, null);
             format = wanted;
         }

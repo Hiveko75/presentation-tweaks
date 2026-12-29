@@ -201,6 +201,7 @@ final class FxaaPostEffect {
             // was marked; should one not write the result all the same, it is not run.
             boolean wroteResult = targets.get(RESULT_TARGET) != resultBefore;
             if (kind != Kind.ORDINARY && !wroteResult) throw new IllegalStateException(kind + " does not write " + RESULT_TARGET);
+            if (!wroteResult) vignette.giveBack(postChain);
             frame.execute(resourcePool);
             drawn = true;
             if (wroteResult) {

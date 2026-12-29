@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * Leaves a tweak's mixins out when a mod that clashes with it is installed ({@link Overlaps}): glowing trims with
  * another glowing trims mod, no floating fire with Tightfire, anti-aliasing with Salt's Anti Aliasing. Every other
  * tweak is applied whatever else is installed. The hook into Sodium's chunk builder is only let in when Sodium (mod
- * id {@code sodium}, read in the packs' Sodium 0.8.12 to 0.9.4) is installed, the one into cbbg only when cbbg is.
+ * id {@code sodium}, read in the packs' Sodium 0.8.12 to 0.9.4) is installed, the one into cbbg only when cbbg is, the
+ * one into Fabric API's block renderer only when that part of Fabric API ({@code fabric-renderer-indigo}) is.
  */
 public class MixinPlugin implements IMixinConfigPlugin {
     @Override
@@ -32,6 +33,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
         }
         if (mixinClassName.contains(".mixin.trims.")) return Overlaps.installed(Overlaps.GLOWING_TRIMS) == null;
         if (mixinClassName.endsWith(".SodiumFireOffsetMixin") && !FabricLoader.getInstance().isModLoaded("sodium")) {
+            return false;
+        }
+        if (mixinClassName.endsWith(".FabricFireOffsetMixin")
+                && !FabricLoader.getInstance().isModLoaded("fabric-renderer-indigo")) {
             return false;
         }
         if (mixinClassName.endsWith(".CbbgLastStepMixin") && !FabricLoader.getInstance().isModLoaded("cbbg")) {

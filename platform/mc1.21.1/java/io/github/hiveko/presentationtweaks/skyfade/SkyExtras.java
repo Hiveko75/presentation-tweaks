@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,7 +53,8 @@ public final class SkyExtras {
     private static float fogR = 0.7f, fogG = 0.8f, fogB = 1f;
     private static boolean underWater;
     private static boolean belowWorld;
-    private static Object lastLevel;
+    /** The world of the last frame, held weakly: a world that was left is not kept in memory. */
+    private static WeakReference<Object> lastLevel = new WeakReference<>(null);
     private static long lastFrame;
 
     /** Band going down from y = 0 (clear) to y = -1 (solid). */
@@ -71,8 +73,8 @@ public final class SkyExtras {
         fogB = blue;
         underWater = camera.getFluidInCamera() == FogType.WATER;
         belowWorld = camera.getPosition().y < level.getMinBuildHeight();
-        if (level != lastLevel) {
-            lastLevel = level;
+        if (level != lastLevel.get()) {
+            lastLevel = new WeakReference<>(level);
             STATE.reset();
         }
     }

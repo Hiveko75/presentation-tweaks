@@ -155,7 +155,8 @@ public final class TweaksSettings {
 
     /**
      * One {@code key=value} line that {@link Properties#load} reads back as the same key and value: backslashes, line
-     * breaks and, in the key, the characters that would end it are escaped. The mod's own keys and values need none.
+     * breaks, a leading space in the value and, in the key, the characters that would end it are escaped. The mod's own
+     * keys and values need none.
      */
     static String line(String key, String value) {
         StringBuilder out = new StringBuilder();
@@ -165,10 +166,9 @@ public final class TweaksSettings {
             appendEscaped(out, c);
         }
         out.append('=');
-        String v = value.trim();
-        for (int i = 0; i < v.length(); i++) {
-            char c = v.charAt(i);
-            if (c == '\\') out.append('\\');
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\' || (i == 0 && c == ' ')) out.append('\\');
             appendEscaped(out, c);
         }
         return out.append('\n').toString();

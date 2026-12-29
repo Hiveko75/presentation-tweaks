@@ -24,6 +24,6 @@ public abstract class FireOffsetMixin {
                     + "Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 presentationTweaks$fireOffset(BlockState state, BlockPos pos, Operation<Vec3> original,
             @Local(argsOnly = true) BlockAndTintGetter level) {
-        return TightFire.shifts(state) ? TightFire.offset(state, level, pos) : original.call(state, pos);
+        return TightFire.shifts(state) ? TightFire.offsetFromRenderer(state, level, pos) : original.call(state, pos);
     }
 }

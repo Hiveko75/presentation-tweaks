@@ -34,19 +34,27 @@ public final class FxaaGame {
         return new TextureTarget(label, width, height, GpuFormat.RGBA8_UNORM, null);
     }
 
-    /** The one vignette picture of this frame's HUD if it is drawn the way the game draws it, otherwise null. */
+    /**
+     * The one vignette picture of this frame's HUD if it is drawn the way the game draws it, otherwise null. The game
+     * draws it before everything else. When another mod has put an element before it, that element has to be darkened
+     * by it too, which the FXAA pass cannot do: then the game draws the vignette itself.
+     */
     static HudVignette fullScreenVignette(GameRenderer renderer) {
         GuiRenderState hud = renderer.gameRenderState().guiRenderState;
         BlitRenderState[] found = new BlitRenderState[1];
         int[] count = new int[1];
+        boolean[] first = new boolean[1];
+        boolean[] any = new boolean[1];
         hud.forEachElement(element -> {
             if (element instanceof BlitRenderState blit && blit.pipeline() == GuiPipeline.VIGNETTE) {
                 found[0] = blit;
                 count[0]++;
+                if (!any[0]) first[0] = true;
             }
+            any[0] = true;
         }, GuiRenderState.TraverseRange.ALL);
         BlitRenderState blit = found[0];
-        if (count[0] != 1 || blit == null) return null;
+        if (count[0] != 1 || blit == null || !first[0]) return null;
         GpuTextureView texture = blit.textureSetup().texure0();
         if (texture == null || texture.isClosed() || blit.scissorArea() != null) return null;
         var window = Minecraft.getInstance().getWindow();

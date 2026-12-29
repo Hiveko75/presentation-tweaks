@@ -34,8 +34,9 @@ import org.slf4j.LoggerFactory;
  * read from there: it can be a step ahead of that copy, which would shift the fire by what the copy does not show.
  * So the world comes from the renderer that asks:
  * <ul>
- *   <li>the game's block renderer and Sodium's chunk builder are hooked at the one place where they call the
- *       offset function, and the shift is worked out from the world copy they hold ({@code mixin.fire});</li>
+ *   <li>the game's block renderer, Fabric API's (which builds the chunks when Fabric API is there and Sodium is not)
+ *       and Sodium's chunk builder are hooked at the one place where they call the offset function, and the shift is
+ *       worked out from the world copy they hold ({@code mixin.fire});</li>
  *   <li>any other caller on the game's own thread gets the shift from the live world, which is safe there;</li>
  *   <li>any other caller on another thread gets no shift: the fire keeps the game's height there (logged once).</li>
  * </ul>
@@ -47,8 +48,8 @@ import org.slf4j.LoggerFactory;
  * The frame must not move away from flames that were not moved. Where Sodium builds the chunks and needs the hook
  * (Sodium installed, 1.21.11 and later), the frame therefore follows only once that hook has really worked out a
  * shift, and not when the builder's world cannot be read at all ({@link #chunksKeepGameHeight()}). Without Sodium
- * the game's own renderer is hooked and must match, and on 1.21.1 the world is handed over, so the frame always
- * follows there. One neighbour that cannot be read does not count.
+ * it follows once the hook into the game's or Fabric API's renderer has worked out one. On 1.21.1 the world is handed
+ * over, so the frame always follows there. One neighbour that cannot be read does not count.
  * <p>
  * The shift, from the fire's own state:
  * <ul>
@@ -72,12 +73,18 @@ public final class TightFire {
     private static final boolean EXPECT_SODIUM_HOOK =
             FireCompat.SODIUM_HOOK && FabricLoader.getInstance().isModLoaded("sodium");
 
+    /** The same without Sodium: the shift comes from the hook into the game's or Fabric API's block renderer. */
+    private static final boolean EXPECT_GAME_HOOK =
+            FireCompat.SODIUM_HOOK && !FabricLoader.getInstance().isModLoaded("sodium");
+
     /** Whether the fire block's states carry the offset function right now. */
     private static volatile boolean installed;
     /** Sodium's hook has worked out a shift from the builder's own world at least once. */
     private static volatile boolean chunkBuilderAnswers;
     /** Sodium's hook is in, but the builder's world cannot be read at all. */
     private static volatile boolean chunkBuilderHasNoWorld;
+    /** The hook into the game's or Fabric API's block renderer has worked out a shift at least once. */
+    private static volatile boolean gameRendererAnswers;
     /** The offset function was asked from a thread that is not the game's own (only for the one log line). */
     private static volatile boolean askedFromOtherThread;
 
@@ -142,14 +149,22 @@ public final class TightFire {
 
     /**
      * Whether fire in chunks keeps the game's height although the switch is on: Sodium builds the chunks, and its
-     * hook has not worked out a shift yet or cannot read the builder's world at all. The frame then stays where
-     * the game draws it. A hook that does not fit the Sodium build never answers, so this stays true with it.
+     * hook has not worked out a shift yet or cannot read the builder's world at all; or, without Sodium, neither the
+     * hook into the game's renderer nor the one into Fabric API's has worked out a shift yet. The frame then stays
+     * where the game draws it. A hook that does not fit never answers, so this stays true with it.
      * <p>
      * It does not go by who else asks the offset function: a question from some other mod's thread says nothing
-     * about the chunks. Always false without Sodium and on 1.21.1.
+     * about the chunks. Always false on 1.21.1.
      */
     public static boolean chunksKeepGameHeight() {
-        return EXPECT_SODIUM_HOOK && (chunkBuilderHasNoWorld || !chunkBuilderAnswers);
+        if (EXPECT_SODIUM_HOOK) return chunkBuilderHasNoWorld || !chunkBuilderAnswers;
+        return EXPECT_GAME_HOOK && !gameRendererAnswers;
+    }
+
+    /** The shift for the hooks into the game's and Fabric API's block renderers, from the world they were handed. */
+    public static Vec3 offsetFromRenderer(BlockState fire, BlockGetter level, BlockPos pos) {
+        if (!gameRendererAnswers) gameRendererAnswers = true;
+        return offset(fire, level, pos);
     }
 
     /** From Sodium's hook, each time it has the builder's world for a fire block. Logs the first time. */
