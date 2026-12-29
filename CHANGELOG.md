@@ -4,6 +4,9 @@
 
 First version (20 Dec 2026).
 
+- **Bloom is prepared again after a reload inside a world on Minecraft 26.3** (29 Dec; not tried in the game yet): with
+  cbbg installed and anti-aliasing or bloom on, reloading the resources in a world, or moving the bloom slider up from
+  Off, left that step out. The picture was right, but the first glowing frame could stutter.
 - **More Sodium releases** (29 Dec; not tried in the game yet): the horizon fade also works with the newest Sodium
   releases for the older versions, 0.9.4 on Minecraft 26.2 and 26.1.2, 0.8.15 on 1.21.11, and 0.8.14 and 0.8.15 on
   1.21.1. Before, the terrain did not fade into the sky with them. On 26.3 the bloom also works with Sodium 0.9.2 and

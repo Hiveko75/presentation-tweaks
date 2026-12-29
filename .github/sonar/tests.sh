@@ -34,6 +34,7 @@ for mc in 26.1.2 26.2 26.3 26.4; do
     run_test skyfade.CloudTargetTest
   else
     run_test fxaa.BloomPassTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
+    run_test bloom.BloomTerrainChecksTest
   fi
   if [[ $mc == 26.1.2 ]]; then
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true

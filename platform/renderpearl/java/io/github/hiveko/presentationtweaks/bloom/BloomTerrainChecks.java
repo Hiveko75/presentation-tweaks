@@ -52,10 +52,18 @@ public final class BloomTerrainChecks {
                 || mc.gameRenderer.useImprovedTransparency() || ShaderPacks.inUse()
                 || "false".equalsIgnoreCase(System.getProperty("cbbg.floatPipelineWarmUp"))) return false;
         String backend = RenderSystem.getDevice().getDeviceInfo().backendName();
-        if (!"Vulkan".equalsIgnoreCase(backend) && !"OpenGL".equalsIgnoreCase(backend)) return false;
+        return ("Vulkan".equalsIgnoreCase(backend) || "OpenGL".equalsIgnoreCase(backend)) && cbbgOn();
+    }
+
+    /**
+     * Whether cbbg is on, by its own mode ("DISABLED" also stands for active shaders). Not asked through its
+     * {@code isEnabled()}: on 26.3 CbbgLastStepMixin answers "no" there between two frames while the FXAA result is
+     * shown, and a reload inside a world ends between two frames.
+     */
+    static boolean cbbgOn() {
         try {
-            return Boolean.TRUE.equals(Class.forName("com.qb20nh.cbbg.CbbgClient")
-                    .getMethod("isEnabled").invoke(null));
+            return Class.forName("com.qb20nh.cbbg.CbbgClient").getMethod("getEffectiveMode").invoke(null)
+                    instanceof Enum<?> mode && !"DISABLED".equals(mode.name());
         } catch (ReflectiveOperationException | LinkageError | RuntimeException unavailable) {
             return false;
         }
