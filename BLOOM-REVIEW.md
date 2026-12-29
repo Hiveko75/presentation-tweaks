@@ -821,3 +821,45 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       `BloomShaderSource` and compiled with glslangValidator with no define, PT_BLOOM, PT_BLOOM_DARK and USE_FOG in
       combination, and a broken copy fails; 26.3 and 26.4 compile. Not run in the game.
 
+49. **Glowing parts of creatures** (Hiveko, 29 December: "some emissive textures on entities would be nice, like
+    spider eyes, or the ones added by fresh animations emissive"; "For 3 do you need a hook? There should be an
+    api."; "Ok write this"). Plan and what was read for it: project note
+    `claude/bloom-creature-glow-plan-29-dec-00h45.md`.
+    - *Which parts.* The game's own: a model handed on with the draw type `eyes` or `entity_translucent_emissive`
+      (the names are the same on 26.3 and 26.4.1); that draw type's texture is the glow texture. A pack's: for every
+      other model with a draw type named `entity_...` or `armor_...`, Entity Texture Features is asked through
+      `ETFApi.getCurrentETFEmissiveTextureOfEntityOrNull(Entity, Identifier)` (the same in 7.2.11 for 26.3 and for
+      26.4, `ETFApiVersion` 12). Looked up by name through a method handle, so nothing of that mod is compiled
+      against or hooked; if the lookup or a call fails, only that part stays off.
+    - *One hook where models are buffered.* `ModelFeatureRenderer.prepareModel` (same shape on both versions): after
+      the game has put a model into its buffers, a model with a glow texture is put once more into a mark draw type
+      for that texture (`BloomCreatureFeatureMixin`; the pose and the model's posing are still the entry's). Entries
+      with a sheet mapping or a breaking overlay get none. The mark draw type is never merged into an earlier draw,
+      like the item's.
+    - *The mark draw* (`BloomCreaturePipeline`, one per version as for items; `core/bloom_creature_mark.fsh`): from
+      the pipeline of `RenderTypes.entityCutout`, so the game's creature vertex stage; own fragment stage; only alpha
+      written; no blending; depth test without depth write; no culling. Weight: the texel's alpha times
+      smoothstep(0.10, 0.45) of its brightest channel, times the fog's share.
+    - *"Only in the dark".* The mark draw is given the creature's sky light and no block light
+      (`EntityRenderState.lightCoords`), so the vertex stage's own light map read (`lightMapColor`, location 4) is
+      the value the terrain's test uses. No shader of the game is patched for it.
+    - *Which creature.* The interface wants the creature; models are drawn from a state. The state notes the
+      creature's id where the game fills it (`EntityRenderer.createRenderState(T, float)`, a field added to
+      `EntityRenderState`), and the creature is looked up in the world by that id when a model is buffered.
+    - *Draw type textures.* Three small accessors: `RenderType.name` and `.state`, `RenderSetup.textures`,
+      `RenderSetup$TextureBinding.location`.
+    - *Switch.* `bloom_creatures`, on unless the settings file says false. No button and no texts yet; they come
+      with all 17 languages when the feature has been tried in the game.
+    - *Guards.* The three new hooks are optional (`require = 0`). A mark pipeline that did not compile is found
+      before its draw (the item's guard in `BloomItemDrawMixin`, extended); an error while buffering switches the
+      creature glow off until the resources are loaded again.
+    - *Open, not checked:* whether the texture of a model's draw type is still the game's own when Entity Texture
+      Features has swapped in a variant, and what its interface answers then; Entity Model Features' models; armor;
+      the order of the mark draw against that mod's own emissive draw; strength; cost with many creatures (one more
+      model per glowing part, and one question to the other mod per creature model per frame); the first use
+      compiles the pipeline (no preload). Breeze eyes and creatures that are simply bright are not covered.
+    - Checks: the mark shader compiles with glslangValidator against the game's shader includes of 26.3 and 26.4.1,
+      with and without the defines, and its four inputs match the creature vertex stage's outputs by location and
+      type; a broken copy fails. 26.2, 26.3 and 26.4 compile. Hook check on the compiled classes: 60 mixins on
+      26.3, 55 on 26.4 and 26.4.1, only the known cbbg and Voxy targets missing. Not built, not run in the game.
+

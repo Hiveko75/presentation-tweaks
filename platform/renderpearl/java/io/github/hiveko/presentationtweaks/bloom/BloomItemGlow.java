@@ -116,6 +116,9 @@ public final class BloomItemGlow {
         return before;
     }
 
+    /** Whether the world or the hand is being drawn (and not a menu). */
+    public static boolean inWorld() { return world; }
+
     /** The resources were loaded again (not: a shader source was read): everything is tried again. */
     public static void reloaded() {
         failure = false;

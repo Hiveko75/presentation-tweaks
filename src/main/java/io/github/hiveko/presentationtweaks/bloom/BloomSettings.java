@@ -52,6 +52,14 @@ public final class BloomSettings {
     public static final String ITEMS_KEY = "bloom_items";
     private static volatile boolean items = true;
     public static boolean items() { return items; }
+    /**
+     * The glowing parts of creatures (spider and enderman eyes, a pack's emissive creature textures). For now a line
+     * in the settings file only, {@code bloom_creatures=false} switches it off; the button and its texts in all
+     * languages come when the feature has been tried in the game.
+     */
+    public static final String CREATURES_KEY = "bloom_creatures";
+    private static volatile boolean creatures = true;
+    public static boolean creatures() { return creatures; }
     /** The switch for glowing particles (flames, sparks, fireflies). Off: particles are drawn by the game's own pipelines. */
     public static final String PARTICLES_KEY = "bloom_particles";
     private static volatile boolean particles = true;
@@ -129,6 +137,7 @@ public final class BloomSettings {
         sunAndMoon = !"false".equalsIgnoreCase(TweaksSettings.get(SKY_KEY, "true").trim());
         onlyInTheDark = !"false".equalsIgnoreCase(TweaksSettings.get(DARK_KEY, "true").trim());
         items = !"false".equalsIgnoreCase(TweaksSettings.get(ITEMS_KEY, "true").trim());
+        creatures = !"false".equalsIgnoreCase(TweaksSettings.get(CREATURES_KEY, "true").trim());
         particles = !"false".equalsIgnoreCase(TweaksSettings.get(PARTICLES_KEY, "true").trim());
         packTextures = !"false".equalsIgnoreCase(TweaksSettings.get(PACK_KEY, "true").trim());
         int[] filter = parseFilter(TweaksSettings.get(FILTER_KEY, Integer.toString(NEWEST_FILTER)));

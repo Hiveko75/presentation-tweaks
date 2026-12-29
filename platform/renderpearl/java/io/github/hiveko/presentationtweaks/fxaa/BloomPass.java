@@ -101,6 +101,7 @@ public final class BloomPass {
         cleanUp = null;
         retry();
         io.github.hiveko.presentationtweaks.bloom.BloomItemGlow.reloaded();
+        io.github.hiveko.presentationtweaks.bloom.BloomCreatureGlow.reloaded();
         io.github.hiveko.presentationtweaks.bloom.BloomParticles.reloaded();
     }
     PostChain cleanUpChain() { return cleanUp; }

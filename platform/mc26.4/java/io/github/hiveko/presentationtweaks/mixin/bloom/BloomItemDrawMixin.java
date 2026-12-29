@@ -4,6 +4,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import io.github.hiveko.presentationtweaks.bloom.BloomCreatureGlow;
+import io.github.hiveko.presentationtweaks.bloom.BloomCreaturePipeline;
 import io.github.hiveko.presentationtweaks.bloom.BloomItemGlow;
 import io.github.hiveko.presentationtweaks.bloom.BloomItemPipeline;
 import net.minecraft.client.renderer.StagedVertexBuffer;
@@ -25,6 +27,8 @@ public abstract class BloomItemDrawMixin {
         // error caught around it would leave the render pass with a group open. A mark pipeline that is not there is
         // found here, by the lookup that answers null, and its draw is left out; nothing of the draw itself is caught.
         if (pipeline instanceof BloomItemPipeline && (BloomItemGlow.failure() || !BloomItemPipeline.ready(pipeline, pass.activeSubpass()))) return;
+        // the creature mark draw is guarded the same way
+        if (pipeline instanceof BloomCreaturePipeline && (BloomCreatureGlow.failure() || !BloomCreaturePipeline.ready(pipeline, pass.activeSubpass()))) return;
         original.call(info, pass, pipeline);
     }
 }

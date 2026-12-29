@@ -116,6 +116,7 @@ explosion light have not been tried in the game yet.
 | `bloom_sun_moon` | The sun and the moon glow. |
 | `bloom_dark_only` | Lights glow in caves, at night and in dim rooms, not in daylight. The End always counts as dark, also while its sky flashes. The sun and the moon are not affected. |
 | `bloom_items` | A light source glows as an item too: in the hand, dropped and in an item frame. Never in the inventory. |
+| `bloom_creatures` | The glowing parts of creatures glow: the eyes of spiders, endermen and phantoms, and the emissive creature textures of resource packs (through Entity Texture Features). Not on the settings screen yet: a line in the settings file, `bloom_creatures=false`, switches it off. Not tried in the game yet. |
 | `bloom_particles` | Flames, lava sparks, glow and portal particles, fireflies, end rod particles, firework sparks and explosions glow. |
 | `bloom_pack_textures` | Glow textures that resource packs add through Continuity (glowing ores, for example) glow too. Off: only light sources. Changing it draws the world again. |
 
