@@ -79,6 +79,23 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(analysis.inventory(), [("java", "Build.java", "FIL"), ("py", "tools/test_x.py", "UTS")])
             self.assertEqual(api.call_args.kwargs["p"], 2)
 
+    def assert_analysis_rejected(self, candidate):
+        with (
+            patch.object(analysis, "tracked_files", return_value=["A.java"]),
+            patch.object(analysis, "latest", return_value=candidate),
+            patch.object(analysis.time, "sleep"),
+            patch.object(analysis, "inventory", return_value=[("java", "A.java", "FIL")]) as inventory,
+            self.assertRaisesRegex(SystemExit, "No new"),
+        ):
+            analysis.verify()
+        inventory.assert_not_called()
+
+    def test_rejects_new_analysis_for_wrong_revision(self):
+        self.assert_analysis_rejected({**self.current, "revision": "other"})
+
+    def test_rejects_previous_analysis_for_current_revision(self):
+        self.assert_analysis_rejected({**self.current, "key": self.previous["key"]})
+
     def test_revision_and_classification(self):
         files = ["src/main/java/Test.java", ".github/sonar/analysis.py", "tools/test_analysis.py"]
         rows = [("java", files[0], "FIL"), ("py", files[1], "FIL"), ("py", files[2], "UTS")]
