@@ -42,7 +42,7 @@ import net.minecraft.network.chat.MutableComponent;
 public final class HorizonFadeRows {
     private static final int FULL = 310;
     private static final int HALF = 155;
-    private static final int STEPS = SkyFadeConfig.MAX_BLOCKS / SkyFadeConfig.STEP_BLOCKS;
+    private static final int MAX_STEPS = SkyFadeConfig.MAX_BLOCKS / SkyFadeConfig.STEP_BLOCKS;
     /** In 5 % steps: the thickest the biome fog may get on Distant Horizons' terrain. */
     private static final int DH_MAX_STEPS = 20;
 
@@ -60,7 +60,7 @@ public final class HorizonFadeRows {
 
     /** Why the sky fade cannot work in this game, or null. */
     private final Component why = Tweaks.unavailable(Tweaks.SKY_FADE);
-    /** The slider: 0 is Off, 1 to {@link #STEPS} the width in half chunks. Kept over a rebuilt screen (window resized). */
+    /** The slider: 0 is Off, 1 to {@link #MAX_STEPS} the width in half chunks. Kept over a rebuilt screen (window resized). */
     private int steps;
     private boolean onBefore;
     private int widthBefore;
@@ -87,7 +87,7 @@ public final class HorizonFadeRows {
         this.widthBefore = SkyFadeConfig.fadeWidth();
         // a width from the file that is none of the slider's four is shown as the nearest of them
         this.stepsBefore = !this.onBefore ? 0
-                : Math.max(1, Math.min(STEPS, (this.widthBefore + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS));
+                : Math.max(1, Math.min(MAX_STEPS, (this.widthBefore + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS));
         this.blendBefore = this.blend = SkyFadeConfig.thickFogBlend();
         this.cloudBefore = this.cloudMode = SkyFadeConfig.cloudsMode();
     }
@@ -401,7 +401,7 @@ public final class HorizonFadeRows {
     /** Off, then 8 to 32 blocks. Used when the screen closes ({@link HorizonFadeRows#apply}). */
     private class WidthSlider extends AbstractSliderButton {
         WidthSlider(int width) {
-            super(0, 0, width, 20, sliderLabel(HorizonFadeRows.this.steps), HorizonFadeRows.this.steps / (double) STEPS);
+            super(0, 0, width, 20, sliderLabel(HorizonFadeRows.this.steps), HorizonFadeRows.this.steps / (double) MAX_STEPS);
             setTooltip(Tooltip.create(sliderTooltip()));
         }
 
@@ -412,7 +412,7 @@ public final class HorizonFadeRows {
 
         @Override
         protected void applyValue() {
-            int now = (int) Math.round(this.value * STEPS);
+            int now = (int) Math.round(this.value * MAX_STEPS);
             if (now == HorizonFadeRows.this.steps) return;
             HorizonFadeRows.this.steps = now;
             refresh();

@@ -121,6 +121,9 @@ public final class BloomItemGlow {
 
     /** The resources were loaded again (not: a shader source was read): everything is tried again. */
     public static void reloaded() {
+        // Release the render thread's scratch slots here so nested item draws can reuse them between reloads.
+        CURRENT.remove();
+        SUBMITTING.remove();
         failure = false;
     }
 

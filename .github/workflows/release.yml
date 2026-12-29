@@ -30,7 +30,7 @@ jobs:
             21
             25
           distribution: 'temurin'
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
       - name: Build
         run: |
           chmod +x ./gradlew
@@ -46,16 +46,18 @@ jobs:
           ls -l dist
       - name: Create release
         env:
+          TAG: ${{ inputs.tag }}
+          REPLACE: ${{ inputs.replace }}
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
-          TAG="${{ inputs.tag }}"
           [ -n "$TAG" ] || TAG="$VERSION"
+          if [[ "$TAG" == -* ]]; then echo "Invalid release tag"; exit 1; fi
           # Notes: the "## <version>" section of CHANGELOG.md
           awk -v v="$VERSION" '/^## /{f = (index($0, "## " v " ") == 1 || $0 == "## " v)} f' CHANGELOG.md | tail -n +2 > notes.md
           [ -s notes.md ] || { echo "No CHANGELOG section for $VERSION"; exit 1; }
           if gh release view "$TAG" >/dev/null 2>&1; then
-            if [ "${{ inputs.replace }}" != "true" ]; then echo "release $TAG exists"; exit 1; fi
+            if [ "$REPLACE" != "true" ]; then echo "release $TAG exists"; exit 1; fi
             gh release delete "$TAG" --yes --cleanup-tag
           fi
           gh release create "$TAG" dist/*.jar --target "$GITHUB_SHA" --title "Presentation Tweaks $TAG" --notes-file notes.md

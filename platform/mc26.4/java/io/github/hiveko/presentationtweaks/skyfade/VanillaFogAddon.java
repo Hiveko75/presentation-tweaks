@@ -35,7 +35,7 @@ public final class VanillaFogAddon {
     private static final Pattern SKY_READ = Pattern.compile(
             "vec3\\s+skyColor\\s*=\\s*texelFetch\\(\\s*SkySampler\\s*,\\s*pixelCoords\\s*,\\s*0\\s*\\)\\.rgb\\s*;");
     private static final Pattern RENDER_FOG = Pattern.compile(
-            "([ \\t]*)float\\s+renderDistanceValue\\s*=\\s*linear_fog_value\\([^;]*\\)\\s*;[^\\n]*\\n");
+            "(?m)^([ \\t]*+)float\\s+renderDistanceValue\\s*=\\s*linear_fog_value\\([^;]*\\)\\s*;[^\\n]*\\n");
 
     private static final String HELPERS = String.join("\n",
             "// Sky Fade: the sky behind this pixel without the stars. Stars are small bright dots, so the darkest of",

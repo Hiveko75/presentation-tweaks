@@ -55,7 +55,6 @@ public final class BloomCreaturePipeline extends RenderPipeline {
     private static Rules rules(boolean dark, RenderType source, GpuFormat format) {
         if (source == null) return new Rules(dark, false, PACK_CUTOUT, format);
         RenderPipeline from = source.pipeline();
-        if (from == null) return null;
         // Only the two cases the game's glowing layers have: no limit, or 0.1 (however it is spelled). Anything
         // else gets no mark, so the pipelines stay a handful whatever other mods name.
         String cutout = from.getShaderDefines().values().get("ALPHA_CUTOUT");

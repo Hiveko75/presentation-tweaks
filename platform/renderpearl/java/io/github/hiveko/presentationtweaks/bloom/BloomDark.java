@@ -15,8 +15,7 @@ public final class BloomDark {
 
     public static boolean test() {
         if (!BloomSettings.onlyInTheDark()) return false;
-        Minecraft mc = Minecraft.getInstance();
-        ClientLevel level = mc == null ? null : mc.level;
+        ClientLevel level = Minecraft.getInstance().level;
         return level == null || level.endFlashState() == null;
     }
 }

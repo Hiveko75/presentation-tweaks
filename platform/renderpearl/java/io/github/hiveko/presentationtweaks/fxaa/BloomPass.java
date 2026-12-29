@@ -34,14 +34,14 @@ import java.util.Set;
  */
 public final class BloomPass {
     private static final Logger LOG = LoggerFactory.getLogger("Presentation Tweaks / Bloom");
-    private static final Identifier CHAIN = id("bloom_fxaa");
-    private static final Identifier EXTRACT = id("bloom_extract"), NEAR = id("bloom_near"), WIDE = id("bloom_wide"),
-            WIDER = id("bloom_wider"), WIDEST = id("bloom_widest");
+    private static final Identifier CHAIN_ID = id("bloom_fxaa");
+    private static final Identifier EXTRACT_ID = id("bloom_extract"), NEAR_ID = id("bloom_near"), WIDE_ID = id("bloom_wide"),
+            WIDER_ID = id("bloom_wider"), WIDEST_ID = id("bloom_widest");
     private static final Identifier RESULT = id("fxaa_result");
     private static final Identifier CLEAN_UP = id("bloom_cleanup");
     private static final Set<Identifier> CLEAN_UP_TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT);
-    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT, EXTRACT, NEAR, WIDE,
-            WIDER, WIDEST);
+    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT, EXTRACT_ID, NEAR_ID, WIDE_ID,
+            WIDER_ID, WIDEST_ID);
     /** The value block of the bloom passes: six rows of four floats. */
     private static final int CONFIG_BYTES = 6 * 4 * Float.BYTES;
     private static final GpuFormat GLOW_FORMAT = GpuFormat.RGBA16_FLOAT;
@@ -111,7 +111,7 @@ public final class BloomPass {
         if (!RenderSystem.isOnRenderThread() || failed || !BloomSettings.available()
                 || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) return false;
         if (mc.options != null && mc.options.improvedTransparency().get()) return false;
-        PostChain glow = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
+        PostChain glow = mc.getShaderManager().getPostChain(CHAIN_ID, TARGETS);
         PostChain fallback = mc.getShaderManager().getPostChain(CLEAN_UP, CLEAN_UP_TARGETS);
         if (glow == null || fallback == null) return false;
         if (GLOW_FORMAT == GpuFormat.RGBA16_FLOAT && BloomTerrainChecks.allowed(mc)
@@ -183,7 +183,7 @@ public final class BloomPass {
         format = main.getColorTexture().getFormat();
         if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) { releaseTargets(); return; }
         try {
-            chain = mc.getShaderManager().getPostChain(CHAIN, TARGETS);
+            chain = mc.getShaderManager().getPostChain(CHAIN_ID, TARGETS);
             if (chain == null) {
                 unloadable = true;
                 throw new IllegalStateException("Missing bloom post chain");
@@ -234,11 +234,11 @@ public final class BloomPass {
         before.put(PostChain.MAIN_TARGET_ID, frame.importExternal("main", main));
         // the result picture belongs to FxaaPostEffect; for a layout that is never run any picture stands in for it
         before.put(RESULT, frame.importExternal("result", extract));
-        before.put(EXTRACT, frame.importExternal("bloom extract", extract));
-        before.put(NEAR, frame.importExternal("bloom near", near));
-        before.put(WIDE, frame.importExternal("bloom wide", wide));
-        before.put(WIDER, frame.importExternal("bloom wider", wider));
-        before.put(WIDEST, frame.importExternal("bloom widest", widest));
+        before.put(EXTRACT_ID, frame.importExternal("bloom extract", extract));
+        before.put(NEAR_ID, frame.importExternal("bloom near", near));
+        before.put(WIDE_ID, frame.importExternal("bloom wide", wide));
+        before.put(WIDER_ID, frame.importExternal("bloom wider", wider));
+        before.put(WIDEST_ID, frame.importExternal("bloom widest", widest));
         handles.putAll(before);
         chain.addToFrame(frame, main.width, main.height, bundle);
         for (Identifier id : before.keySet()) {
@@ -262,9 +262,9 @@ public final class BloomPass {
         }
         // Every pass must read and write exactly what this code expects, in this order. That also rules out a pass
         // that samples the picture it writes, which the layout check below cannot see.
-        Identifier[] writes = {EXTRACT, NEAR, WIDE, WIDER, WIDEST, EXTRACT, RESULT};
-        List<Set<Identifier>> reads = List.of(Set.of(PostChain.MAIN_TARGET_ID), Set.of(EXTRACT), Set.of(NEAR), Set.of(WIDE),
-                Set.of(WIDER), Set.of(NEAR, WIDE, WIDER, WIDEST), Set.of(PostChain.MAIN_TARGET_ID, EXTRACT));
+        Identifier[] writes = {EXTRACT_ID, NEAR_ID, WIDE_ID, WIDER_ID, WIDEST_ID, EXTRACT_ID, RESULT};
+        List<Set<Identifier>> reads = List.of(Set.of(PostChain.MAIN_TARGET_ID), Set.of(EXTRACT_ID), Set.of(NEAR_ID), Set.of(WIDE_ID),
+                Set.of(WIDER_ID), Set.of(NEAR_ID, WIDE_ID, WIDER_ID, WIDEST_ID), Set.of(PostChain.MAIN_TARGET_ID, EXTRACT_ID));
         for (int index = 0; index < writes.length; index++) {
             PostPassAccessor pass = (PostPassAccessor) passes.get(index);
             Set<Identifier> read = new HashSet<>();
@@ -312,11 +312,11 @@ public final class BloomPass {
 
     void importTargets(FrameGraphBuilder frame, PostChain.TargetBundle bundle) {
         if (!active()) return;
-        bundle.replace(EXTRACT, frame.importExternal("bloom extract", extract));
-        bundle.replace(NEAR, frame.importExternal("bloom near", near));
-        bundle.replace(WIDE, frame.importExternal("bloom wide", wide));
-        bundle.replace(WIDER, frame.importExternal("bloom wider", wider));
-        bundle.replace(WIDEST, frame.importExternal("bloom widest", widest));
+        bundle.replace(EXTRACT_ID, frame.importExternal("bloom extract", extract));
+        bundle.replace(NEAR_ID, frame.importExternal("bloom near", near));
+        bundle.replace(WIDE_ID, frame.importExternal("bloom wide", wide));
+        bundle.replace(WIDER_ID, frame.importExternal("bloom wider", wider));
+        bundle.replace(WIDEST_ID, frame.importExternal("bloom widest", widest));
     }
 
     /** Inverse CAMERA projection for depth reconstruction. Supports both device clip-depth conventions. */

@@ -33,7 +33,7 @@ import org.slf4j.LoggerFactory;
 final class FxaaPass {
     private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
     /** In the game's own folder, because this version only looks for such shaders there. */
-    private static final String SHADER = "presentation_tweaks_fxaa";
+    private static final String SHADER_NAME = "presentation_tweaks_fxaa";
 
     private ShaderInstance shader;
     private TextureTarget picture;
@@ -130,7 +130,7 @@ final class FxaaPass {
 
     private ShaderInstance shader() throws IOException {
         if (shader == null) {
-            shader = new ShaderInstance(Minecraft.getInstance().getResourceManager(), SHADER,
+            shader = new ShaderInstance(Minecraft.getInstance().getResourceManager(), SHADER_NAME,
                     DefaultVertexFormat.POSITION);
         }
         return shader;
