@@ -20,6 +20,33 @@ import org.junit.jupiter.api.Test;
 
 class PipelineTest {
     @Test
+    void markCompilationDistinguishesMissingResultsFromDriverErrors() throws ReflectiveOperationException {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var ready = java.util.Arrays.stream(MarkSetup.class.getDeclaredMethods())
+                .filter(m -> m.getName().equals("ready")).findFirst().orElseThrow();
+        var failures = new java.util.ArrayList<RuntimeException>();
+        java.util.function.Consumer<RuntimeException> record = failures::add;
+        // Only 26.4 needs a separate render subpass.
+        var pipeline = mock(ready.getParameterTypes()[0]);
+        Object[] args = ready.getParameterCount() == 3 ? new Object[]{pipeline, "item", record}
+                : new Object[]{pipeline, null, "item", record};
+        var failure = new IllegalArgumentException("driver");
+        try (var render = mockStatic(RenderSystem.class)) {
+            assertEquals(false, ready.invoke(null, args));
+            assertInstanceOf(IllegalStateException.class, failures.getFirst());
+        }
+        try (var render = mockStatic(RenderSystem.class, call -> { throw failure; })) {
+            assertEquals(false, ready.invoke(null, args));
+            assertSame(failure, failures.getLast());
+        }
+        try (var render = mockStatic(RenderSystem.class, RETURNS_DEEP_STUBS)) {
+            assertEquals(true, ready.invoke(null, args));
+            assertEquals(2, failures.size());
+        }
+    }
+
+    @Test
     void variantsPreserveTheVertexLayoutAndAlterOnlyTheirOwnShaderFlags() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();

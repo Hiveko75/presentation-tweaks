@@ -18,7 +18,6 @@ sha256sum -c <<'CHECKSUMS'
 811c7f8c6b358c5d68a8973cfa867f6892be7a671b697a4b13c4b447e6daf75c  build/sonar/cli.jar
 CHECKSUMS
 
-failures=()
 run_test() {
   local name=$1
   shift
@@ -31,7 +30,8 @@ run_test() {
     --select-class "io.github.hiveko.presentationtweaks.$name" || failures+=("$mc $name $*")
 }
 
-for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
+run_version() {
+  local mc=$1 out
   out="$dir/$mc"
   : > "$out/tests.exec"
   if [[ $mc != 26.4 ]]; then
@@ -76,10 +76,13 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   fi
   if [[ $mc == 1.21.11 || $mc == 26.1.2 ]]; then
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
+  elif [[ $mc == 26.2 ]]; then
+    run_test skyfade.TerrainShaderTest
   elif [[ $mc == 26.3 ]]; then
     run_test bloom.WorldFormatTest
     run_test skyfade.CloudRenderTest
     run_test skyfade.SkyExtrasTest
+    run_test skyfade.DistantFogTest
     # The supported version and preload route are cached once at class initialization.
     for version in 0.9.2 0.9.3-beta.1 0.9.3 0.9.4 unsupported; do
       run_test bloom.SodiumPreloadTest "-Dbloom.sodium=$version"
@@ -106,9 +109,29 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test skyfade.VanillaFogAddonTest
   fi
   java -jar "$dir/cli.jar" report "$out/tests.exec" --classfiles "$out/main" --xml "$out/jacoco.xml"
-done
+}
 
-if (( ${#failures[@]} )); then
-  printf 'Failed suite %s\n' "${failures[@]}" >&2
+# Separate JVMs already isolate globals. Keep a single writer per execution file and
+# capture each group's output together so failures still show their full context.
+run_group() {
+  local failures=() version
+  for version in "$@"; do
+    run_version "$version"
+  done
+  if (( ${#failures[@]} )); then
+    printf 'Failed suite %s\n' "${failures[@]}" >&2
+    return 1
+  fi
+}
+
+run_group 1.21.1 26.4 > "$dir/current-tests.log" 2>&1 &
+current=$!
+run_group 1.21.11 26.1.2 26.2 26.3 > "$dir/previous-tests.log" 2>&1 &
+previous=$!
+failed=0
+wait "$current" || failed=1
+wait "$previous" || failed=1
+cat "$dir/current-tests.log" "$dir/previous-tests.log"
+if (( failed )); then
   exit 1
 fi

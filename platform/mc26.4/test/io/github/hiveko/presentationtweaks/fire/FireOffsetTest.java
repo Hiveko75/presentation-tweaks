@@ -23,7 +23,7 @@ class FireOffsetTest {
     }
 
     @Test
-    void acceptsAnInheritedBlockGetterAndStopsTrustingUnrelatedWorldTypes() {
+    void acceptsAnInheritedBlockGetterAndStopsTrustingUnrelatedWorldTypes() throws ReflectiveOperationException {
         Renderer renderer = new Renderer() {};
         var world = mock(BlockGetter.class);
         try (var fabric = mockStatic(FabricLoader.class)) {
@@ -36,6 +36,17 @@ class FireOffsetTest {
             assertNull(RendererWorld.of(renderer));
             renderer.level = world;
             assertNull(RendererWorld.of(renderer));
+
+            var lookup = MethodHandles.privateLookupIn(RendererWorld.class, MethodHandles.lookup());
+            var failed = lookup.findStaticVarHandle(RendererWorld.class, "failed", boolean.class);
+            var getter = lookup.findStaticVarHandle(RendererWorld.class, "getter", java.lang.invoke.MethodHandle.class);
+            failed.set(false);
+            assertNull(RendererWorld.of(new Object()));
+            assertTrue((boolean) failed.get());
+            failed.set(false);
+            getter.set(null);
+            assertNull(RendererWorld.of(new Object()));
+            assertTrue((boolean) failed.get());
         }
     }
 

@@ -12,6 +12,8 @@ import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
 import io.github.hiveko.presentationtweaks.fxaa.ShaderPacks;
 import io.github.hiveko.presentationtweaks.light.ExplosionLightSettings;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
+import io.github.hiveko.presentationtweaks.fire.FireCompat;
+import net.minecraft.client.Minecraft;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
@@ -35,13 +37,17 @@ class SettingsTest {
     }
 
     @Test
-    void clientSession(@TempDir Path dir) throws IOException {
+    void clientSession(@TempDir Path dir) throws IOException, ReflectiveOperationException {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
         var loader = mock(FabricLoader.class);
         when(loader.getConfigDir()).thenReturn(dir);
         try (var fabric = mockStatic(FabricLoader.class)) {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
             migrate(dir);
+            coldReads();
             switches();
+            packGlow(loader);
             skyOptions();
             visualEffects(loader);
             mixinSelection(loader);
@@ -68,6 +74,42 @@ class SettingsTest {
         assertNull(TweaksSettings.fromOtherFile("absent", "unknown"));
         Files.writeString(dir.resolve("sky-fade.properties"), "fade_width=\\uXXXX");
         assertNull(TweaksSettings.fromOtherFile("sky-fade.properties", "fade_width"));
+    }
+
+    private static void coldReads() throws ReflectiveOperationException {
+        var loaded = Tweaks.class.getDeclaredField("loaded");
+        loaded.setAccessible(true);
+        for (String method : new String[]{"cleanNameTags", "hideOwnEffectParticles", "tightFire", "skyFade", "fxaaLevel"}) {
+            loaded.setBoolean(null, false);
+            var getter = Tweaks.class.getDeclaredMethod(method);
+            var first = getter.invoke(null);
+            assertTrue(loaded.getBoolean(null));
+            assertEquals(first, getter.invoke(null));
+        }
+    }
+
+    private static void packGlow(FabricLoader loader) {
+        assertNotNull(Tweaks.unavailable(BloomSettings.KEY));
+        assertNotNull(Tweaks.unavailable(ExplosionLightSettings.KEY));
+        var mc = mock(Minecraft.class);
+        try (var client = mockStatic(Minecraft.class); var redraw = mockStatic(FireCompat.class);
+             var settings = mockStatic(BloomSettings.class, CALLS_REAL_METHODS)) {
+            client.when(Minecraft::getInstance).thenReturn(mc);
+            settings.when(BloomSettings::available).thenReturn(true);
+            assertNull(Tweaks.unavailable(BloomSettings.KEY));
+            when(loader.isModLoaded("salts_anti_aliasing")).thenReturn(true);
+            assertNotNull(Tweaks.unavailable(BloomSettings.KEY));
+            when(loader.isModLoaded("salts_anti_aliasing")).thenReturn(false);
+            settings.when(BloomSettings::percent).thenReturn(50);
+            Tweaks.set(BloomSettings.PACK_KEY, false);
+            mc.level = mock(net.minecraft.client.multiplayer.ClientLevel.class);
+            settings.when(BloomSettings::percent).thenReturn(0);
+            Tweaks.set(BloomSettings.PACK_KEY, true);
+            redraw.verifyNoInteractions();
+            settings.when(BloomSettings::percent).thenReturn(50);
+            Tweaks.set(BloomSettings.PACK_KEY, false);
+            assertCalls(redraw, () -> FireCompat.redrawWorld(mc));
+        }
     }
 
     private static void switches() {
@@ -192,6 +234,7 @@ class SettingsTest {
         when(container.getMetadata()).thenReturn(metadata);
         when(loader.getModContainer("glowing_trims")).thenReturn(Optional.of(container));
         assertEquals("Glowing Trims", Overlaps.installedName(Overlaps.GLOWING_TRIMS));
+        assertNotNull(Tweaks.unavailable(Overlaps.GLOWING_TRIMS));
         when(loader.isModLoaded("sky-fade")).thenReturn(true);
         SkyFade.start();
         assertEquals(SkyFade.skyExtras(), SkyFade.dhFog());

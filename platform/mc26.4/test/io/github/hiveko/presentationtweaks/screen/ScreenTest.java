@@ -47,6 +47,7 @@ class ScreenTest {
         when(loader.isModLoaded("distanthorizons")).thenReturn(true);
         var mc = mock(Minecraft.class);
         setField(Minecraft.class, mc, "options", mock(net.minecraft.client.Options.class));
+        setField(Minecraft.class, mc, "gui", mock(net.minecraft.client.gui.Gui.class));
         try (var fabric = mockStatic(FabricLoader.class); var game = mockStatic(Minecraft.class);
              var sky = mockStatic(SkyFade.class); var effect = mockStatic(FxaaCompat.class)) {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);

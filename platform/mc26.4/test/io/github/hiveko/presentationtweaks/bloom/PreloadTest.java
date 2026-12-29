@@ -149,9 +149,38 @@ class PreloadTest {
                 assertFalse(BloomTerrainChecks.allowed(mc));
                 assertTrue(BloomTerrainChecks.allowed(mc));
                 assertTrue(BloomTerrainChecks.allowed(mc));
+                settings.when(BloomSettings::sunAndMoon).thenReturn(false);
                 var prepared = new AtomicInteger();
                 BloomTerrainChecks.afterLoad(prepared::incrementAndGet);
                 assertEquals(1, prepared.get());
+                try (var effects = mockStatic(io.github.hiveko.presentationtweaks.fxaa.FxaaCompat.class)) {
+                    var all = new java.util.concurrent.atomic.AtomicReference<Runnable>();
+                    var justSky = new java.util.concurrent.atomic.AtomicReference<Runnable>();
+                    settings.when(() -> BloomSettings.whenEnabled(any(), any())).thenAnswer(call -> {
+                        all.set(call.getArgument(0));
+                        justSky.set(call.getArgument(1));
+                        return null;
+                    });
+                    settings.when(BloomSettings::sunAndMoon).thenReturn(true);
+                    var calls = new AtomicInteger();
+                    BloomTerrainChecks.afterLoad(calls::incrementAndGet);
+                    justSky.get().run();
+                    assertEquals(1, calls.get());
+                    render.when(RenderSystem::isOnRenderThread).thenReturn(false);
+                    all.get().run();
+                    assertEquals(1, calls.get());
+                    render.when(RenderSystem::isOnRenderThread).thenReturn(true);
+                    all.get().run();
+                    assertEquals(2, calls.get());
+                    assertCalls(effects, () -> io.github.hiveko.presentationtweaks.fxaa.FxaaCompat.preloadBloom(mc));
+                    assertCalls(warm, () -> BloomPreload.sky(mc), times(3));
+                    policy.when(() -> PreloadOptions.allowed("terrainPipelines")).thenReturn(false);
+                    all.get().run();
+                    assertEquals(2, calls.get());
+                    policy.when(() -> PreloadOptions.allowed("terrainPipelines")).thenReturn(true);
+                    BloomTerrainChecks.afterLoad(() -> { throw new LinkageError("missing optional renderer"); });
+                    assertCalls(warm, () -> BloomPreload.sky(mc), times(4));
+                }
                 TerrainFadePreload.run(mc);
                 assertFalse(TerrainFadePreload.warmFloat(null, null));
                 when(options.improvedFog().get()).thenReturn(true);

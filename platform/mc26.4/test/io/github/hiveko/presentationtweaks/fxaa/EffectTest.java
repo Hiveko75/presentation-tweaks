@@ -359,7 +359,9 @@ class EffectTest {
         var chainId = Identifier.parse("presentation-tweaks:bloom_fxaa");
         var cleanId = Identifier.parse("presentation-tweaks:bloom_cleanup");
         when(shader.getPostChain(eq(chainId), anySet())).thenReturn(glow);
-        when(shader.getPostChain(eq(cleanId), anySet())).thenReturn(clean);
+        var malformed = mock(PostChain.class, withSettings().extraInterfaces(PostChainAccessor.class));
+        when(((PostChainAccessor) malformed).presentationTweaks$passes()).thenReturn(java.util.List.of());
+        when(shader.getPostChain(eq(cleanId), anySet())).thenReturn(malformed, malformed, clean);
         var loader = mock(FabricLoader.class);
         try (var fabric = mockStatic(FabricLoader.class)) {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
@@ -384,6 +386,9 @@ class EffectTest {
                 checks.when(() -> BloomTerrainChecks.allowed(mc)).thenReturn(true);
                 policy.when(() -> PreloadOptions.allowed("fxaaPreload")).thenReturn(true);
                 var pass = new BloomPass();
+                assertFalse(pass.preload(mc));
+                assertFalse(pass.preload(mc));
+                assertFalse(pass.active());
                 assertTrue(pass.preload(mc));
                 pass.beginFrame();
                 assertTrue(BloomPass.marking());
@@ -414,6 +419,18 @@ class EffectTest {
                 pass.beginFrame();
                 assertEquals(5, targets.constructed().size());
                 verify(glow).addToFrame(any(), eq(640), eq(360), any());
+                settings.when(BloomSettings::distantLights).thenReturn(true);
+                settings.when(BloomSettings::filterSplit).thenReturn(true);
+                when(RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()).thenReturn(true);
+                values.clear();
+                pass.configure(renderer, Fxaa.OFF);
+                assertEquals(7, values.size());
+                for (var block : values) {
+                    assertEquals(0f, block[1]);
+                    assertEquals(1f, block[2]);
+                    assertEquals(1f, block[20]);
+                    assertEquals(1f, block[23]);
+                }
                 matrix.zero();
                 assertThrows(IllegalStateException.class, () -> pass.configure(renderer, Fxaa.OFF));
                 pass.release();

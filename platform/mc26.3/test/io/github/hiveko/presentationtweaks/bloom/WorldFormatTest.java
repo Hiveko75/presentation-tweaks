@@ -13,7 +13,6 @@ import java.util.List;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkMeshFormats;
 import net.fabricmc.loader.api.FabricLoader;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomPostPassAccessor;
-import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostPass;

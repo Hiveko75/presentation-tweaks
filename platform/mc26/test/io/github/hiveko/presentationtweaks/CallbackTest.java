@@ -47,6 +47,36 @@ class CallbackTest {
     }
 
     @Test
+    void otherEntitiesStillEmitParticlesWithTheLocalFilterEnabled() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.mixin.particles.OwnEffectParticlesMixin.class;
+        var filter = callback(owner, mock(owner), "hideOwn");
+        var level = mock(net.minecraft.world.level.Level.class);
+        var mc = mock(Minecraft.class);
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        Operation<Void> emit = args -> {
+            assertSame(level, args[0]);
+            assertSame(ParticleTypes.FLAME, args[1]);
+            assertEquals(6d, args[7]);
+            calls.incrementAndGet();
+            return null;
+        };
+        var loader = mock(FabricLoader.class);
+        try (var fabric = mockStatic(FabricLoader.class); var client = mockStatic(Minecraft.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            client.when(Minecraft::getInstance).thenReturn(mc);
+            try (var settings = mockStatic(Tweaks.class)) {
+                settings.when(Tweaks::hideOwnEffectParticles).thenReturn(false, true);
+                when(level.isClientSide()).thenReturn(false, true);
+                for (int i = 0; i < 4; i++) {
+                    if (i == 3) mc.player = mock(net.minecraft.client.player.LocalPlayer.class);
+                    filter.invoke(level, ParticleTypes.FLAME, 1d, 2d, 3d, 4d, 5d, 6d, emit);
+                }
+                assertEquals(4, calls.get());
+            }
+        }
+    }
+
+    @Test
     void fogAndLastStepHooksCanOnlyTurnAnExistingOptionOff() throws Throwable {
         var owner = io.github.hiveko.presentationtweaks.skyfade.mixin.FogOcclusionMixin.class;
         var fog = callback(owner, mock(owner), "useFogOcclusion");

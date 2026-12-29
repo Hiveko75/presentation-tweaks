@@ -16,6 +16,10 @@ import com.mojang.renderpearl.api.pipeline.ShaderType;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomQuadMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomShaderSourceMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.CelestialBodyMixin;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.DefaultMaterials;
+import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.loader.api.FabricLoader;
 import java.lang.invoke.MethodHandles;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomSpriteContentsMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFluidMixin;
@@ -214,6 +218,62 @@ class ShaderHooksTest {
         lookup.findVirtual(CelestialBodyMixin.class, "pt$moon", signature).invoke(owner, null);
         lookup.findVirtual(CelestialBodyMixin.class, "pt$flash", signature).invoke(owner, null);
         assertEquals(CelestialMark.NONE, CelestialMark.take());
+    }
+
+    @Test
+    void translucentTorchesAndPackedSkyLightRespectSpriteOpacityAndPackSettings() throws Throwable {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var owner = BloomQuadMixin.class;
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var renderer = mock(BloomQuadMixin.class);
+        var layer = lookup.findVirtual(owner, "pt$torchLayer",
+                MethodType.methodType(Material.class, Material.class, MutableQuadViewImpl.class)).bindTo(renderer);
+        var mark = lookup.findVirtual(owner, "pt$markEmission", MethodType.methodType(int.class,
+                int.class, MutableQuadViewImpl.class, Material.class, TextureAtlasSprite.class)).bindTo(renderer);
+        var torch = lookup.findVarHandle(owner, "pt$torch", boolean.class);
+        var light = owner.getSuperclass().getDeclaredField("quadLightData");
+        light.setAccessible(true);
+        var data = light.getType().getDeclaredConstructor().newInstance();
+        light.set(renderer, data);
+        int[] values = (int[]) light.getType().getField("lm").get(data);
+        values[2] = 14 << 20;
+        var quad = mock(MutableQuadViewImpl.class);
+        var material = mock(Material.class);
+        var cutout = mock(Material.class);
+        var sprite = mock(TextureAtlasSprite.class, RETURNS_DEEP_STUBS);
+        var loader = mock(FabricLoader.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            try (var pass = mockStatic(BloomPass.class); var settings = mockStatic(BloomSettings.class);
+                 var atlas = mockStatic(SpriteFinderCache.class); var sprites = mockStatic(BloomSprites.class);
+                 var defaults = mockStatic(DefaultMaterials.class)) {
+                pass.when(BloomPass::meshTagging).thenReturn(true);
+                defaults.when(() -> DefaultMaterials.forChunkLayer(ChunkSectionLayer.CUTOUT)).thenReturn(cutout);
+                assertSame(material, layer.invoke(material, quad));
+                torch.set(renderer, true);
+                assertSame(material, layer.invoke(material, quad));
+                when(material.isTranslucent()).thenReturn(true);
+                assertSame(material, layer.invoke(material, quad));
+                when(quad.baseColor(anyInt())).thenReturn(-1);
+                assertSame(material, layer.invoke(material, quad));
+                when(quad.sprite(any())).thenReturn(sprite);
+                assertSame(material, layer.invoke(material, quad));
+                var contents = sprite.contents();
+                sprites.when(() -> BloomSprites.nearlyOpaque(contents)).thenReturn(true);
+                assertSame(cutout, layer.invoke(material, quad));
+                torch.set(renderer, false);
+                lookup.findVarHandle(owner, "pt$tagBlock", boolean.class).set(renderer, true);
+                when(material.isTranslucent()).thenReturn(false);
+                when(quad.emissive()).thenReturn(true);
+                when(contents.name()).thenReturn(Identifier.parse("test:stone"));
+                assertEquals(5, (int) mark.invoke(5, quad, material, sprite));
+                when(contents.name()).thenReturn(Identifier.withDefaultNamespace("block/firefly_bush_emissive"));
+                assertEquals(0x9d, (int) mark.invoke(5, quad, material, sprite));
+                settings.when(BloomSettings::packTextures).thenReturn(true);
+                assertEquals(0x9d, (int) mark.invoke(5, quad, material, null));
+            }
+        }
     }
 
     @Test

@@ -36,6 +36,28 @@ class MarkMeshTest {
     }
 
     @Test
+    void writerFailuresReachTheCallerAndUnknownMethodsAreRejected() throws ReflectiveOperationException {
+        var failure = new IllegalArgumentException("bad geometry");
+        var writer = mock(VertexBufferWriter.class, call -> { throw failure; });
+        try (var stack = org.lwjgl.system.MemoryStack.stackPush()) {
+            assertSame(failure, assertThrows(IllegalArgumentException.class, () -> MeshWriter.push(writer, stack, 0, 0)));
+        }
+        var state = mock(MeshData.DrawState.class);
+        var compatibility = java.util.Arrays.stream(MeshWriter.class.getDeclaredMethods())
+                .filter(method -> method.getName().equals("find")).findFirst();
+        if (compatibility.isPresent()) {
+            var find = compatibility.get();
+            find.setAccessible(true);
+            assertNull(find.invoke(null, false, new String[]{"missing", "unknown"}));
+            assertNull(find.invoke(null, true, new String[]{"missing"}));
+            assertFalse(MeshWriter.entityFormat(state));
+            when(MeshData.DrawState.class.getMethod("format").invoke(state))
+                    .thenReturn(com.mojang.blaze3d.vertex.DefaultVertexFormat.ENTITY);
+        }
+        assertTrue(MeshWriter.entityFormat(state));
+    }
+
+    @Test
     void neverCopiesAPartialQuadAndAlwaysClosesTheTemporaryMesh() {
         var output = mock(VertexConsumer.class);
         var sink = mock(VertexBufferWriter.class);

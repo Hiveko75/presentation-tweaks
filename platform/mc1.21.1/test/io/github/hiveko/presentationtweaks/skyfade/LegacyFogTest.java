@@ -34,11 +34,95 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.hiveko.atmospheretweaks.AirFog;
 import net.fabricmc.loader.api.FabricLoader;
 
+import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
+import io.github.hiveko.presentationtweaks.light.ExplosionLightHook;
+import io.github.hiveko.presentationtweaks.mixin.fxaa.FxaaGameRendererMixin;
+import io.github.hiveko.presentationtweaks.mixin.light.ExplosionPacketMixin;
+import io.github.hiveko.presentationtweaks.skyfade.mixin.FogRendererMixin;
+import io.github.hiveko.presentationtweaks.skyfade.mixin.SkyRendererMixin;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundExplodePacket;
+import net.minecraft.world.level.Explosion;
+
 class LegacyFogTest {
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+    }
+
+    @Test
+    void capturesTerrainFogAndUsesTheCurrentSunAngleOnlyInAWorld() throws Throwable {
+        var owner = FogRendererMixin.class;
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var fog = lookup.findStatic(owner, "skyFade$fog", MethodType.methodType(void.class,
+                Camera.class, float.class, ClientLevel.class, int.class, float.class, CallbackInfo.class));
+        var distance = lookup.findStatic(owner, "skyFade$distances", MethodType.methodType(void.class,
+                Camera.class, FogRenderer.FogMode.class, float.class, boolean.class, float.class, CallbackInfo.class));
+        var draw = MethodHandles.privateLookupIn(SkyRendererMixin.class, MethodHandles.lookup())
+                .findVirtual(SkyRendererMixin.class, "skyFade$horizon", MethodType.methodType(void.class,
+                        Matrix4f.class, Matrix4f.class, float.class, Camera.class, boolean.class, Runnable.class,
+                        CallbackInfo.class)).bindTo(new SkyRendererMixin() {});
+        var mc = mock(Minecraft.class);
+        var camera = mock(Camera.class);
+        var world = mock(ClientLevel.class);
+        var matrix = new Matrix4f();
+        try (var sky = mockStatic(SkyExtras.class); var render = mockStatic(RenderSystem.class);
+             var client = mockStatic(Minecraft.class)) {
+            client.when(Minecraft::getInstance).thenReturn(mc);
+            render.when(RenderSystem::getShaderFogStart).thenReturn(4f);
+            render.when(RenderSystem::getShaderFogEnd).thenReturn(32f);
+            distance.invoke(camera, FogRenderer.FogMode.FOG_SKY, 64f, false, 0f, null);
+            draw.invoke(matrix, matrix, 0.5f, camera, false, null, null);
+            sky.verifyNoInteractions();
+            mc.level = world;
+            when(world.getSunAngle(0.5f)).thenReturn(2f);
+            fog.invoke(camera, 0f, world, 4, 0f, null);
+            distance.invoke(camera, FogRenderer.FogMode.FOG_TERRAIN, 64f, false, 0f, null);
+            draw.invoke(matrix, matrix, 0.5f, camera, false, null, null);
+            assertCalls(sky, () -> SkyExtras.fog(camera, world, 0f, 0f, 0f));
+            assertCalls(sky, () -> SkyExtras.gameFog(4f, 32f, 64f));
+            assertCalls(sky, () -> SkyExtras.draw(matrix, matrix, 2f));
+        }
+    }
+
+    @Test
+    void ignoresSmallNonDestructiveAndCustomExplosions() throws Throwable {
+        var owner = ExplosionPacketMixin.class;
+        var hook = MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVirtual(owner,
+                "pt$explosionLight", MethodType.methodType(void.class, ClientboundExplodePacket.class,
+                        CallbackInfo.class)).bindTo(new ExplosionPacketMixin() {});
+        var packet = mock(ClientboundExplodePacket.class);
+        var mc = mock(Minecraft.class);
+        when(packet.getPower()).thenReturn(1f, 2f);
+        when(packet.getBlockInteraction()).thenReturn(Explosion.BlockInteraction.KEEP, Explosion.BlockInteraction.DESTROY);
+        when(packet.getLargeExplosionParticles()).thenReturn(ParticleTypes.FLAME, ParticleTypes.EXPLOSION_EMITTER);
+        when(packet.getY()).thenReturn(64d);
+        try (var light = mockStatic(ExplosionLightHook.class); var client = mockStatic(Minecraft.class)) {
+            client.when(Minecraft::getInstance).thenReturn(mc);
+            for (int i = 0; i < 3; i++) hook.invoke(packet, null);
+            light.verifyNoInteractions();
+            hook.invoke(packet, null);
+            assertCalls(light, () -> ExplosionLightHook.explosion(null, 0d, 64d, 0d));
+        }
+    }
+
+    @Test
+    void forwardsEachStageOfTheLegacyFrame() throws Throwable {
+        var owner = FxaaGameRendererMixin.class;
+        var renderer = new FxaaGameRendererMixin() {};
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var signature = MethodType.methodType(void.class, CallbackInfo.class);
+        try (var effects = mockStatic(FxaaCompat.class)) {
+            for (var stage : new String[]{"beginFrame", "worldDrawn", "fxaa", "releaseOnClose"}) {
+                lookup.findVirtual(owner, "presentationTweaks$" + stage, signature).invoke(renderer, null);
+            }
+            assertCalls(effects, FxaaCompat::beginFrame);
+            assertCalls(effects, FxaaCompat::worldDrawn);
+            assertCalls(effects, FxaaCompat::afterWorld);
+            assertCalls(effects, FxaaCompat::close);
+        }
     }
 
     @Test
