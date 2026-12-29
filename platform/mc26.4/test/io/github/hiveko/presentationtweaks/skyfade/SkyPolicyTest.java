@@ -26,6 +26,25 @@ class SkyPolicyTest {
     }
 
     @Test
+    void horizonTransitionUsesElapsedTimeAndResetsBetweenWorlds() {
+        var state = new CoverState();
+        state.cover(40, 20, 0);
+        state.cover(-1, -8, 0);
+        assertEquals(40, state.coverStart);
+        assertEquals(20, state.coverEnd);
+        state.cover(-1, -8, 0.35f);
+        assertEquals(-1 + 41 * Math.exp(-1), state.coverStart, 0.0001);
+        assertEquals(-8 + 28 * Math.exp(-1), state.coverEnd, 0.0001);
+        state.cover(15, 10, 6);
+        assertEquals(15, state.coverStart);
+        assertEquals(10, state.coverEnd);
+        state.reset();
+        state.cover(-1, -8, 0);
+        assertEquals(-1, state.coverStart);
+        assertEquals(-8, state.coverEnd);
+    }
+
+    @Test
     void sodiumVersionsGuardTerrainButNotTheIndependentHooks() throws Exception {
         var loader = mock(FabricLoader.class);
         var plugin = new SkyFadeMixinPlugin();

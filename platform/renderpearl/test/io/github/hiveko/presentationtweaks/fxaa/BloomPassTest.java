@@ -105,11 +105,12 @@ class BloomPassTest {
         assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
     }
 
-    private static List<PostPassAccessor> readPasses(Path path) throws IOException {
+    static List<PostPassAccessor> readPasses(Path path) throws IOException {
         var passes = new ArrayList<PostPassAccessor>();
         for (var entry : JsonParser.parseString(Files.readString(path)).getAsJsonObject().getAsJsonArray("passes")) {
             var json = entry.getAsJsonObject();
-            var pass = mock(PostPassAccessor.class);
+            var pass = (PostPassAccessor) mock(PostPass.class,
+                    org.mockito.Mockito.withSettings().extraInterfaces(PostPassAccessor.class));
             var inputs = new ArrayList<PostPass.Input>();
             for (var input : json.getAsJsonArray("inputs")) {
                 var object = input.getAsJsonObject();

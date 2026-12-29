@@ -22,6 +22,15 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.LightTexture;
+import io.github.hiveko.presentationtweaks.skyfade.mixin.LevelRendererMixin;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import io.github.hiveko.atmospheretweaks.AirFog;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -68,6 +77,63 @@ class LegacyFogTest {
             }
             assertCalls(render, RenderSystem::enableCull, times(3));
             assertEquals(new Matrix4f(), matrix);
+        }
+    }
+
+    @Test
+    void restoresTheGameCloudTargetWhenTheEarlyPassThrows() throws Throwable {
+        var owner = LevelRendererMixin.class;
+        var renderer = mock(owner);
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var copy = lookup.findVirtual(owner, "skyFade$copySky", MethodType.methodType(void.class, CallbackInfo.class));
+        var fog = lookup.findVirtual(owner, "skyFade$terrainFogSet", MethodType.methodType(void.class,
+                DeltaTracker.class, boolean.class, Camera.class, GameRenderer.class, LightTexture.class,
+                Matrix4f.class, Matrix4f.class, CallbackInfo.class)).bindTo(renderer);
+        var frame = lookup.findVarHandle(owner, "cloudsTarget", RenderTarget.class);
+        var main = mock(RenderTarget.class);
+        main.width = 800;
+        main.height = 600;
+        main.frameBufferId = 12;
+        var original = mock(RenderTarget.class);
+        var early = mock(RenderTarget.class);
+        frame.set(renderer, original);
+        var camera = mock(Camera.class);
+        when(camera.getPosition()).thenReturn(Vec3.ZERO);
+        var timing = mock(DeltaTracker.class);
+        var mc = mock(Minecraft.class);
+        var options = mock(Options.class);
+        var setting = Minecraft.class.getDeclaredField("options");
+        setting.setAccessible(true);
+        setting.set(mc, options);
+        when(mc.getMainRenderTarget()).thenReturn(main);
+        when(options.getCloudsType()).thenReturn(CloudStatus.OFF, CloudStatus.FANCY);
+        try (var client = mockStatic(Minecraft.class); var cloud = mockStatic(CloudTexture.class);
+             var sky = mockStatic(SkyFade.class); var gl = mockStatic(SkyGl.class); var extras = mockStatic(SkyExtras.class)) {
+            client.when(Minecraft::getInstance).thenReturn(mc);
+            copy.invoke(renderer, null);
+            gl.verifyNoInteractions();
+            sky.when(SkyFade::active).thenReturn(true);
+            copy.invoke(renderer, null);
+            assertCalls(gl, () -> SkyGl.copyFromFramebuffer(12, 800, 600));
+            fog.invoke(timing, false, camera, null, null, null, null, null);
+            cloud.when(() -> CloudTexture.draw(eq(main), any())).thenAnswer(call -> {
+                java.util.function.Consumer<RenderTarget> draw = call.getArgument(1);
+                draw.accept(early);
+                return null;
+            });
+            var failure = new IllegalStateException("pack failed");
+            doAnswer(call -> {
+                assertSame(early, frame.get(renderer));
+                throw failure;
+            }).when(renderer).renderClouds(any(), any(), any(), anyFloat(), anyDouble(), anyDouble(), anyDouble());
+            var error = assertThrows(IllegalStateException.class, () -> {
+                fog.invoke(timing, false, camera, null, null, null, null, null);
+            });
+            assertSame(failure, error);
+            assertSame(original, frame.get(renderer));
+            lookup.findVirtual(owner, "skyFade$cloudsDrawn", MethodType.methodType(void.class, CallbackInfo.class))
+                    .invoke(renderer, null);
+            assertCalls(cloud, CloudTexture::gameDrew);
         }
     }
 

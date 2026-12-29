@@ -23,6 +23,11 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
+import io.github.hiveko.presentationtweaks.mixin.fxaa.PostChainAccessor;
+import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
+import io.github.hiveko.presentationtweaks.mixin.fxaa.RenderTargetAccessor;
+import java.nio.file.Path;
+import net.minecraft.client.renderer.PostPass;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -244,11 +249,13 @@ class EffectTest {
                 when(main.getColorTexture().getFormat()).thenReturn(GpuFormat.RGBA16_FLOAT);
                 pass.beginFrame();
                 assertTrue(BloomPass.meshTagging());
-                verify(shader, never()).getPostChain(eq(id), anySet());
+                // Only the explicit preload above may have requested the chain before depth is available.
+                verify(shader, times(1)).getPostChain(eq(id), anySet());
                 when(main.hasDepth()).thenReturn(true);
                 pass.beginFrame();
                 assertFalse(pass.active());
                 pass.retry();
+                verify(shader, times(2)).getPostChain(eq(id), anySet());
                 when(shader.getPostChain(eq(id), anySet())).thenReturn(glow);
                 assertFalse(pass.preload(mc));
                 pass.reloaded();
@@ -268,6 +275,150 @@ class EffectTest {
                 assertFalse(BloomPass.marking());
                 assertFalse(pass.active());
                 pass.release();
+            }
+        }
+    }
+
+    @Test
+    void swapsBothColorObjectsAndRestoresBeforeDestroyingTheOriginal() {
+        var scene = new ResolvedScene();
+        var main = mock(RenderTarget.class, withSettings().extraInterfaces(RenderTargetAccessor.class)
+                .defaultAnswer(RETURNS_DEEP_STUBS));
+        var target = mock(TextureTarget.class, withSettings().extraInterfaces(RenderTargetAccessor.class)
+                .defaultAnswer(RETURNS_DEEP_STUBS));
+        var picture = (RenderTargetAccessor) main;
+        var output = (RenderTargetAccessor) target;
+        var originalTexture = main.getColorTexture();
+        var originalView = main.getColorTextureView();
+        var resultTexture = target.getColorTexture();
+        var resultView = target.getColorTextureView();
+        try (var game = mockStatic(FxaaGame.class)) {
+            game.when(() -> FxaaGame.newResultTarget(anyString(), anyInt(), anyInt())).thenReturn(target);
+            scene.showOn(main);
+            assertFalse(scene.shown());
+            scene.prepare(main);
+            scene.prepare(main);
+            verify(target, never()).resize(anyInt(), anyInt());
+            scene.showOn(main);
+            scene.showOn(main);
+            assertTrue(scene.shown());
+            assertSame(target, scene.colorOwner(main));
+            verify(picture).presentationTweaks$setColorTexture(resultTexture);
+            verify(picture).presentationTweaks$setColorTextureView(resultView);
+            verify(output).presentationTweaks$setColorTexture(originalTexture);
+            verify(output).presentationTweaks$setColorTextureView(originalView);
+            when(main.getColorTexture()).thenReturn(resultTexture);
+            when(main.getColorTextureView()).thenReturn(resultView);
+            when(target.getColorTexture()).thenReturn(originalTexture);
+            when(target.getColorTextureView()).thenReturn(originalView);
+            scene.beforeDestroy(main);
+            assertFalse(scene.shown());
+            verify(picture).presentationTweaks$setColorTexture(originalTexture);
+            verify(picture).presentationTweaks$setColorTextureView(originalView);
+            verify(output).presentationTweaks$setColorTexture(resultTexture);
+            verify(output).presentationTweaks$setColorTextureView(resultView);
+            verify(target).destroyBuffers();
+        }
+    }
+
+    private static PostChain readChain(Path path) throws Exception {
+        var chain = mock(PostChain.class, withSettings().extraInterfaces(PostChainAccessor.class));
+        var entries = BloomPassTest.readPasses(path);
+        var passes = entries.stream().map(PostPass.class::cast).toList();
+        when(((PostChainAccessor) chain).presentationTweaks$passes()).thenReturn(passes);
+        doAnswer(call -> {
+            FrameGraphBuilder frame = call.getArgument(0);
+            PostChain.TargetBundle bundle = call.getArgument(3);
+            for (var entry : entries) {
+                var output = entry.presentationTweaks$outputTargetId();
+                assertNotNull(bundle.get(output));
+                bundle.replace(output, frame.importExternal(output.toString(), mock(RenderTarget.class)));
+            }
+            return null;
+        }).when(chain).addToFrame(any(), anyInt(), anyInt(), any());
+        return chain;
+    }
+
+    @Test
+    void shippedBloomChainsEnableMarkingOnlyDuringAnEligibleWorldFrame() throws Exception {
+        var path = Path.of(System.getProperty("bloom.chain"));
+        var glow = readChain(path);
+        var clean = readChain(path.resolveSibling("bloom_cleanup.json"));
+        var mc = mock(Minecraft.class, RETURNS_DEEP_STUBS);
+        var renderer = mock(GameRenderer.class);
+        var main = mock(RenderTarget.class, RETURNS_DEEP_STUBS);
+        var state = GameRenderer.class.getMethod("gameRenderState").getReturnType();
+        doReturn(state.getDeclaredConstructor().newInstance()).when(renderer).gameRenderState();
+        install(mc, "gameRenderer", renderer);
+        mc.level = mock(ClientLevel.class);
+        main.width = 640;
+        main.height = 360;
+        when(main.hasDepth()).thenReturn(true);
+        when(main.getColorTexture().getFormat()).thenReturn(GpuFormat.RGBA16_FLOAT);
+        var shader = mc.getShaderManager();
+        var chainId = Identifier.parse("presentation-tweaks:bloom_fxaa");
+        var cleanId = Identifier.parse("presentation-tweaks:bloom_cleanup");
+        when(shader.getPostChain(eq(chainId), anySet())).thenReturn(glow);
+        when(shader.getPostChain(eq(cleanId), anySet())).thenReturn(clean);
+        var loader = mock(FabricLoader.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            try (var client = mockStatic(Minecraft.class);
+                 var settings = mockStatic(BloomSettings.class);
+                 var packs = mockStatic(ShaderPacks.class);
+                 var render = mockStatic(RenderSystem.class, RETURNS_DEEP_STUBS);
+                 var preload = mockStatic(io.github.hiveko.presentationtweaks.bloom.BloomPreload.class);
+                 var checks = mockStatic(BloomTerrainChecks.class);
+                 var policy = mockStatic(PreloadOptions.class);
+                 var fx = mockStatic(FxaaGame.class); var redraw = mockStatic(FireCompat.class);
+                 var uniforms = mockStatic(FxaaUniforms.class);
+                 var targets = mockConstruction(TextureTarget.class, (target, call) -> {
+                     target.width = (int) call.arguments().get(1);
+                     target.height = (int) call.arguments().get(2);
+                 })) {
+                client.when(Minecraft::getInstance).thenReturn(mc);
+                fx.when(() -> FxaaGame.mainTarget(renderer)).thenReturn(main);
+                settings.when(BloomSettings::available).thenReturn(true);
+                settings.when(BloomSettings::strength).thenReturn(0.75f);
+                render.when(RenderSystem::isOnRenderThread).thenReturn(true);
+                checks.when(() -> BloomTerrainChecks.allowed(mc)).thenReturn(true);
+                policy.when(() -> PreloadOptions.allowed("fxaaPreload")).thenReturn(true);
+                var pass = new BloomPass();
+                assertTrue(pass.preload(mc));
+                pass.beginFrame();
+                assertTrue(BloomPass.marking());
+                assertSame(glow, pass.chain());
+                assertSame(clean, pass.cleanUpChain());
+                assertEquals(5, targets.constructed().size());
+                var camera = renderer.gameRenderState().levelRenderState.cameraRenderState;
+                var projection = camera.getClass().getField("projectionMatrix");
+                var matrix = new org.joml.Matrix4f();
+                projection.set(camera, matrix);
+                var values = new java.util.ArrayList<float[]>();
+                uniforms.when(() -> FxaaUniforms.write(any(PostPassAccessor.class), eq("BloomConfig"), any(float[].class)))
+                        .thenAnswer(call -> {
+                            values.add((float[]) call.getRawArguments()[2]);
+                            return null;
+                        });
+                pass.configure(renderer, Fxaa.HIGH);
+                assertEquals(7, values.size());
+                for (var block : values) {
+                    assertEquals(24, block.length);
+                    assertEquals(0.75f, block[0]);
+                    assertEquals(1f, block[1]);
+                    assertEquals(1f, block[4]);
+                }
+                pass.finish();
+                assertFalse(BloomPass.marking());
+                assertFalse(pass.active());
+                pass.beginFrame();
+                assertEquals(5, targets.constructed().size());
+                verify(glow).addToFrame(any(), eq(640), eq(360), any());
+                matrix.zero();
+                assertThrows(IllegalStateException.class, () -> pass.configure(renderer, Fxaa.OFF));
+                pass.release();
+                assertFalse(BloomPass.marking());
+                for (var target : targets.constructed()) verify(target).destroyBuffers();
             }
         }
     }

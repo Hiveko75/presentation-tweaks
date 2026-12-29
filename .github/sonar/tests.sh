@@ -83,10 +83,12 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test screen.ScreenTest -Dscreen.vanilla=true
     run_test screen.ScreenTest -Dscreen.vanilla=false
     run_test bloom.PreloadTest
-    run_test fxaa.EffectTest
+    run_test fxaa.EffectTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
     run_test skyfade.SkyPolicyTest
     run_test light.ExplosionLightTest
     run_test gui.ButtonFocusTest
+    run_test skyfade.config.ColdSettingsTest
+    run_test fxaa.ShaderPackTest
     run_test SettingsTest
     run_test fire.FireOffsetTest
     run_test fire.TightFireTest

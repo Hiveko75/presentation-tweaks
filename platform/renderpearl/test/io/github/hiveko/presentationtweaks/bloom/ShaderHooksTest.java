@@ -17,6 +17,18 @@ import io.github.hiveko.presentationtweaks.mixin.bloom.BloomQuadMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomShaderSourceMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.CelestialBodyMixin;
 import java.lang.invoke.MethodHandles;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomSpriteContentsMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFluidMixin;
+import io.github.hiveko.presentationtweaks.skyfade.mixin.ShaderManagerConfigsMixin;
+import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
+import io.github.hiveko.presentationtweaks.skyfade.ShaderPatch;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.Transparency;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.builder.ChunkMeshBufferBuilder;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.material.FluidState;
 import java.lang.invoke.MethodType;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
@@ -24,6 +36,84 @@ import org.junit.jupiter.api.Test;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 class ShaderHooksTest {
+    @Test
+    void patchesOnlySodiumOpaqueFragments() throws Throwable {
+        var owner = ShaderManagerConfigsMixin.class;
+        var patch = MethodHandles.privateLookupIn(owner, MethodHandles.lookup())
+                .findVirtual(owner, "skyFade$patchTerrainShader", MethodType.methodType(String.class, String.class,
+                        Identifier.class, ShaderType.class)).bindTo(new ShaderManagerConfigsMixin() {});
+        var id = Identifier.parse("sodium:blocks/block_layer_opaque");
+        var fragment = ShaderType.FRAGMENT;
+        var addon = SkyFade.vanillaFog() ? Class.forName("io.github.hiveko.presentationtweaks.skyfade.VanillaFogAddon")
+                : ShaderPatch.class;
+        try (var source = mockStatic(addon, call -> "patched")) {
+            assertNull(patch.invoke(null, id, fragment));
+            assertEquals("base", patch.invoke("base", id, ShaderType.VERTEX));
+            assertEquals("base", patch.invoke("base", Identifier.parse("test:block_layer_opaque"), fragment));
+            assertEquals("base", patch.invoke("base", Identifier.parse("sodium:block_layer_translucent"), fragment));
+            assertEquals("patched", patch.invoke("base", id, fragment));
+        }
+    }
+
+    @Test
+    void scansOnlyTranslucentCopiesAndSkipsUnreadablePixels() throws Throwable {
+        var owner = BloomSpriteContentsMixin.class;
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var classify = lookup.findVirtual(owner, "presentationTweaks$classify",
+                MethodType.methodType(void.class, CallbackInfo.class));
+        var opacity = lookup.findVarHandle(owner, "transparency", Transparency.class);
+        var contents = lookup.findVarHandle(owner, "originalImage", NativeImage.class);
+        var transparent = mock(Transparency.class);
+        var image = mock(NativeImage.class);
+        when(image.getPixelsABGR()).thenReturn(new int[]{0xfc123456}).thenThrow(new IllegalStateException());
+        when(transparent.hasTranslucent()).thenReturn(false, true);
+        for (int i = 0; i < 5; i++) {
+            var sprite = new BloomSpriteContentsMixin() {};
+            if (i > 0) opacity.set(sprite, transparent);
+            if (i != 2) contents.set(sprite, image);
+            classify.invoke(sprite, null);
+            classify.invoke(sprite, null);
+            assertEquals(i == 3, sprite.presentationTweaks$nearlyOpaque());
+        }
+        verify(image, times(2)).getPixelsABGR();
+    }
+
+    @Test
+    void lavaTagsPreserveAllMaterialBitsAndTranslucentFluidsUseTheOriginal() throws Throwable {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var owner = BloomFluidMixin.class;
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var renderer = new BloomFluidMixin() {};
+        var select = lookup.findVirtual(owner, "pt$fluid", MethodType.methodType(void.class,
+                CallbackInfo.class, FluidState.class)).bindTo(renderer);
+        var mark = lookup.findVirtual(owner, "pt$markLava", MethodType.methodType(void.class,
+                ChunkMeshBufferBuilder.class, ChunkVertexEncoder.Vertex[].class, Material.class,
+                Operation.class)).bindTo(renderer);
+        var fluid = mock(FluidState.class);
+        var buffer = mock(ChunkMeshBufferBuilder.class);
+        var material = mock(Material.class);
+        var vertices = new ChunkVertexEncoder.Vertex[4];
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        Operation<Void> original = args -> {
+            calls.incrementAndGet();
+            return null;
+        };
+        when(material.bits()).thenReturn(3);
+        when(fluid.is(FluidTags.LAVA)).thenReturn(false, true);
+        try (var pass = mockStatic(BloomPass.class)) {
+            pass.when(BloomPass::meshTagging).thenReturn(false, true);
+            for (int i = 0; i < 3; i++) {
+                select.invoke(null, fluid);
+                mark.invoke(buffer, vertices, material, original);
+            }
+            when(material.isTranslucent()).thenReturn(true);
+            mark.invoke(buffer, vertices, material, original);
+            assertEquals(3, calls.get());
+            verify(buffer).push(vertices, 0xc3);
+        }
+    }
+
     @Test
     void distinguishesTorchFacesPackSpritesAndGameEmissionWithoutChangingOtherMaterialBits() throws Throwable {
         net.minecraft.SharedConstants.tryDetectVersion();

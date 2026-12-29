@@ -37,7 +37,7 @@ class ScreenTest {
     }
 
     @Test
-    void groupsScaleWithLabelsAndChangesSurviveClosing(@TempDir Path config) throws Exception {
+    void groupsScaleWithLabelsAndChangesSurviveClosing(@TempDir Path config) throws Throwable {
         boolean vanilla = Boolean.getBoolean("screen.vanilla");
         var loader = mock(FabricLoader.class);
         when(loader.getConfigDir()).thenReturn(config);
@@ -87,6 +87,9 @@ class ScreenTest {
             assertEquals(0, BloomSettings.percent());
             move(bloom, 0.6);
             assertEquals(60, BloomSettings.percent());
+            move(bloom, 0.6);
+            move(bloom, 0.55);
+            assertEquals(55, BloomSettings.percent());
             if (!vanilla) {
                 move(sliders.getLast(), 0.35);
                 assertEquals(0.35f, SkyFadeConfig.dhBiomeFogMax());
@@ -112,12 +115,37 @@ class ScreenTest {
             horizon.apply();
             horizon.apply();
             assertEquals(24, SkyFadeConfig.fadeWidth());
+            var reload = java.lang.invoke.MethodHandles.privateLookupIn(TweaksScreen.class, java.lang.invoke.MethodHandles.lookup())
+                    .findStatic(TweaksScreen.class, "reloadAfterReplaced", java.lang.invoke.MethodType.methodType(void.class));
+            try (var pending = mockStatic(HorizonFadeRows.class)) {
+                reload.invokeExact();
+                mc.level = mock(net.minecraft.client.multiplayer.ClientLevel.class);
+                reload.invokeExact();
+                mc.player = mock(net.minecraft.client.player.LocalPlayer.class);
+                reload.invokeExact();
+                mc.gameMode = mock(net.minecraft.client.multiplayer.MultiPlayerGameMode.class);
+                reload.invokeExact();
+                mc.level = null;
+                reload.invokeExact();
+                mc.player = null;
+                mc.gameMode = null;
+                io.github.hiveko.presentationtweaks.StaticCalls.assertCalls(pending, HorizonFadeRows::reloadIfNeeded, times(2));
+            }
             assertTrue(HorizonFadeRows.reloadPending());
             rows.clear();
             when(font.width(any(Component.class))).thenReturn(200);
             screen.addOptions();
             assertEquals(1, rows.getFirst().size());
             assertEquals(310, rows.getFirst().getFirst().getWidth());
+            int horizonStart = java.util.stream.IntStream.range(0, rows.size())
+                    .filter(i -> rows.get(i).getFirst() instanceof AbstractSliderButton).skip(1).findFirst().orElseThrow();
+            for (int click = 0; click < 3; click++) {
+                for (var row : rows.subList(horizonStart + 1, rows.size())) {
+                    for (var widget : row) {
+                        if (widget instanceof Button button && button.active) button.onPress(null);
+                    }
+                }
+            }
             when(loader.isModLoaded("sodium")).thenReturn(false);
             rows.clear();
             new HorizonFadeRows().add(list, font);
