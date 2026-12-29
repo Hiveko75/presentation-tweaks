@@ -62,7 +62,8 @@ public final class BloomCreaturePipeline extends RenderPipeline {
         if (cutout == null) cutout = "";
         else {
             try {
-                if (Math.abs(Float.parseFloat(cutout) - 0.1F) > 1.0e-6F) return null;
+                // written so that "NaN" does not pass
+                if (!(Math.abs(Float.parseFloat(cutout) - 0.1F) <= 1.0e-6F)) return null;
             } catch (NumberFormatException notANumber) {
                 return null;
             }

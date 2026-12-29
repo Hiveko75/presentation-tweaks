@@ -352,7 +352,11 @@ public final class BloomPass {
         finish();
         releaseTargets();
     }
-    void release() { finish(); releaseTargets(); }
+    void release() {
+        finish();
+        releaseTargets();
+        io.github.hiveko.presentationtweaks.bloom.BloomCreatureGlow.released();
+    }
     private void releaseTargets() {
         if (extract != null) extract.destroyBuffers();
         if (near != null) near.destroyBuffers();

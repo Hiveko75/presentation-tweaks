@@ -30,8 +30,13 @@ public abstract class BloomCreatureFeatureMixin extends RenderTypeFeatureRendere
             // the colour the model was handed on with: its alpha is how strongly a fading layer is drawn right now
             if (!BloomCreatureGlow.record(submit.model(), submit.pose(),
                     BloomCreatureGlow.markLight(submit.state(), submit.lightCoords()), submit.overlayCoords(), submit.tintedColor())) return;
-            VertexConsumer marks = this.getVertexBuilder(type);
-            BloomCreatureGlow.copyTo(marks);
+            try {
+                VertexConsumer marks = this.getVertexBuilder(type);
+                BloomCreatureGlow.copyTo(marks);
+            } finally {
+                // the recorded model is let go of also when the game's buffer could not be had or the copy failed
+                BloomCreatureGlow.discard();
+            }
         } catch (RuntimeException failure) {
             BloomCreatureGlow.failed(failure);
         }

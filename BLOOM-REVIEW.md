@@ -1028,3 +1028,29 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     and the log line at the first frame reads "Bloom active: ...". Two code comments that call the alpha mark an
     experimental payload describe the method and were left. check_terms and check_json clean; 26.3 and 26.4
     compile. What has not been tried in the game is still listed in `claude/to-test.md`.
+
+57. **Codex's review 103d6076 of points 53 to 56 and the settings screen: its findings, fixed** (29 December).
+    Codex's verdict was "Fix the horizon settings"; no startup blocker, and the mob glow keeps Sodium's fast path.
+    - Mob glow, the low findings:
+      1. A recorded model is let go of in a `finally` after the copy (`BloomCreatureFeatureMixin`), so it is not
+         kept when the game's buffer cannot be had or the copy fails. `begin` no longer gives a new buffer while a
+         finished model waits (it used to throw the waiting one away).
+      2. `copyTo` with no model left (the resources were loaded in between) no longer counts as "Sodium's writer
+         is missing", which had switched the mob glow off for good.
+      3. The recording buffer is given back when the renderer lets go of the bloom's pictures
+         (`BloomPass.release`, also every frame without a world).
+      4. The size check multiplies in `long`. A cutout value of `NaN` no longer passes as 0.1.
+      5. An emissive question to Entity Texture Features that throws stops the pack textures only. The gate for
+         its layer overrides no longer looks at that flag (it reads the overrides another way and answers "cannot
+         be told" itself), so the game's own glowing layers go on, as the comment and the log line already said.
+    - The horizon fade settings (three medium findings and a low one) are in the changelog and in
+      `claude/presentation-tweaks-sodium-0.9.4-on-26.3-29-dec-09h20.md` of the project.
+    - Left as they are (suggestions, not asked for): deciding the missing `USE_FOG` by a list of known shaders,
+      the old `compileProgram` call in a class of its own, and the note that a resource reload while the settings
+      screen is open can make the reload at closing one too many or one too few.
+    - Checks. 26.1.2, 26.2, 26.3 and 26.4 compile; the hook checker shows the same known misses as in point 55.
+      Sodium 0.9.4's terrain shader for 26.4 was patched with the mod's real add-on (fade off; fade on with the
+      clouds switch off and on) and compiled with glslangValidator against the include files of 26.4 and of
+      26.4.1: 480 compiles each, 336 fine, none broken by the patch, and a broken copy fails. The other 144 are the
+      transparency stages under OpenGL, where Sodium's own shader does not compile in this test either (they read
+      Vulkan subpass inputs); the same stages compile for Vulkan. Nothing was built or run in the game.

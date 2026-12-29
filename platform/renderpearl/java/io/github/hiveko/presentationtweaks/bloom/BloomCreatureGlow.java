@@ -101,7 +101,9 @@ public final class BloomCreatureGlow {
         // With Entity Texture Features: while one of its per-mob layer overrides is in force it hands out another
         // draw type than the one asked for (its hook on the game's getVertexBuilder), and the mark would land in a
         // layer that is drawn. No mark for such a mob, and none where that cannot be told.
-        if (ETF_INSTALLED && (etf() == null || etfFailure || layerOverridden(state))) return null;
+        // (An emissive question that failed does not count here: the overrides are read another way, which answers
+        // "cannot be told" by itself. The game's own glowing layers go on; only the pack textures stop.)
+        if (ETF_INSTALLED && (etf() == null || layerOverridden(state))) return null;
         // A layer of the game: the mark follows that layer's own draw type (which faces it leaves out, below which
         // texture alpha it draws nothing; both differ between the two kinds and between game versions). A pack's
         // texture: the other mod's draw type is not known here, so its usual one is taken.
@@ -138,10 +140,24 @@ public final class BloomCreatureGlow {
 
     /**
      * Copies the model drawn by {@link #record} into the mark draw's buffer, in one block. If that buffer has no
-     * writer of Sodium's, nothing is written and the mob glow stays off: there is no slower way round.
+     * writer of Sodium's, nothing is written and the mob glow stays off: there is no slower way round. A model that
+     * is not there any more (the resources were loaded in between) is not that case.
      */
     public static void copyTo(VertexConsumer marks) {
         if (!BloomCreatureMarkMesh.copyTo(marks)) noWriter();
+    }
+
+    /**
+     * Lets go of a recorded model that was not copied on: the game's buffer could not be had, or the copy failed.
+     * Nothing to do after a copy.
+     */
+    public static void discard() {
+        BloomCreatureMarkMesh.discard();
+    }
+
+    /** The renderer is closed, or no world is there: the buffer the models are recorded into is given back. */
+    public static void released() {
+        BloomCreatureMarkMesh.abandon();
     }
 
     private static void noWriter() {

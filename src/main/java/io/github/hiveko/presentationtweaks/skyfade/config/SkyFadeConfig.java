@@ -127,6 +127,16 @@ public final class SkyFadeConfig {
         return Tweaks.skyFade() && voxyKeepTerrain;
     }
 
+    /**
+     * What is set, whether the sky fade is on or not: for the settings screen. Its rows show and switch the setting
+     * itself. With the getter above, a row that is clicked while the switch is still off (the slider was moved up and
+     * is used only when the screen closes) read "off" every time and wrote "on" every time.
+     */
+    public static boolean voxyKeepTerrainSet() {
+        if (fadeWidth < 0) Tweaks.reload();
+        return voxyKeepTerrain;
+    }
+
     public static void setVoxyKeepTerrain(boolean on) {
         if (fadeWidth < 0) Tweaks.reload();
         voxyKeepTerrain = on;
@@ -153,6 +163,12 @@ public final class SkyFadeConfig {
         return Tweaks.skyFade() && sodiumFogOcclusionOff;
     }
 
+    /** What is set, whether the sky fade is on or not: for the settings screen (see {@link #voxyKeepTerrainSet}). */
+    public static boolean sodiumFogOcclusionOffSet() {
+        if (fadeWidth < 0) Tweaks.reload();
+        return sodiumFogOcclusionOff;
+    }
+
     public static void setSodiumFogOcclusionOff(boolean on) {
         if (fadeWidth < 0) Tweaks.reload();
         sodiumFogOcclusionOff = on;
@@ -166,6 +182,12 @@ public final class SkyFadeConfig {
     public static boolean dhBiomeFog() {
         if (fadeWidth < 0) Tweaks.reload();
         return Tweaks.skyFade() && dhBiomeFog;
+    }
+
+    /** What is set, whether the sky fade is on or not: for the settings screen (see {@link #voxyKeepTerrainSet}). */
+    public static boolean dhBiomeFogSet() {
+        if (fadeWidth < 0) Tweaks.reload();
+        return dhBiomeFog;
     }
 
     public static void setDhBiomeFog(boolean on) {
@@ -187,8 +209,9 @@ public final class SkyFadeConfig {
     }
 
     /**
-     * Clouds behind the fading terrain show through it (jars with the horizon cover: 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1;
-     * part of the terrain shader, so a change needs a resource reload). True for both ways of doing it.
+     * Clouds behind the fading terrain show through it (jars with the horizon cover: 26.3, 26.2, 26.1.2, 1.21.11 and
+     * 1.21.1; and 26.4, where it is the pattern and only counts with Improved Transparency off). Part of the terrain
+     * shader, so a change needs a resource reload. True for both ways of doing it.
      */
     public static boolean cloudsThroughFade() {
         return cloudsMode() != CLOUDS_OFF;
@@ -216,9 +239,13 @@ public final class SkyFadeConfig {
         setCloudsMode(!on ? CLOUDS_OFF : io.github.hiveko.presentationtweaks.skyfade.SkyFade.cloudPicture() ? CLOUDS_SMOOTH : CLOUDS_PATTERN);
     }
 
-    /** True when that is built into the terrain shader: switched on, in a jar that has the setting's button. */
+    /**
+     * True when that is built into the terrain shader: switched on, in a jar that has the setting's button. Those are
+     * the jars with the horizon cover and the 26.4 jar. (26.4 lost the horizon cover's class on 25 December 2026, and
+     * with only that asked here its clouds button did nothing until 29 December; Codex's review 103d6076.)
+     */
     public static boolean cloudsThroughFadeActive() {
-        return io.github.hiveko.presentationtweaks.skyfade.SkyFade.skyExtras() && cloudsThroughFade();
+        return (SkyFade.skyExtras() || SkyFade.vanillaFog()) && cloudsThroughFade();
     }
 
     /** True when the smooth way is built into the terrain shader: chosen, in a jar that draws the cloud picture. */

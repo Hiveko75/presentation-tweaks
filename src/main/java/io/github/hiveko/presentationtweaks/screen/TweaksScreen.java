@@ -37,10 +37,10 @@ import net.minecraft.network.chat.MutableComponent;
  * </ul>
  * Each button's tooltip says what the setting does. A button that names what the tweak takes away shows OFF while
  * the tweak is on ({@link Tweaks#SHOWN_INVERTED}). A change is written to the settings file and used at once, except
- * the two sliders: the bloom's value is written and the horizon fade's used when the screen closes. A setting whose
- * tweak cannot work here is greyed out with the reason ({@link Tweaks#unavailable}). Opened from Mod Menu's
- * Configure button ({@link ModMenuEntry}). Only the game's own widgets are used, so the screen follows resource
- * packs.
+ * the two sliders: the bloom's value is written and the horizon fade's used when the screen closes (or is replaced
+ * by another screen). A setting whose tweak cannot work here is greyed out with the reason
+ * ({@link Tweaks#unavailable}). Opened from Mod Menu's Configure button ({@link ModMenuEntry}). Only the game's own
+ * widgets are used, so the screen follows resource packs.
  */
 public class TweaksScreen extends OptionsSubScreen {
     /** As wide as the game's own full-width option buttons (two columns and the gap between them). */
@@ -58,6 +58,8 @@ public class TweaksScreen extends OptionsSubScreen {
             BloomSettings.ITEMS_KEY, BloomSettings.PARTICLES_KEY, BloomSettings.CREATURES_KEY, BloomSettings.PACK_KEY);
 
     private final HorizonFadeRows horizonFade = new HorizonFadeRows();
+    /** Done or Esc was used: {@link #onClose} loads the resources itself if a change needs it. */
+    private boolean closing;
     private final List<AbstractWidget> bloomRows = new ArrayList<>();
 
     public TweaksScreen(Screen parent) {
@@ -143,18 +145,36 @@ public class TweaksScreen extends OptionsSubScreen {
 
     @Override
     public void onClose() {
+        this.closing = true;
         super.onClose();
         // after the screen is gone: the horizon fade's slider is used now, with one resource reload if it needs one
         this.horizonFade.apply();
-        this.horizonFade.reloadIfNeeded();
+        HorizonFadeRows.reloadIfNeeded();
     }
 
     @Override
     public void removed() {
         BloomSettings.save();
-        // also when the screen goes without being closed (the world is left): written, the reload left out
+        // also when the screen goes without being closed: written here
         this.horizonFade.apply();
         super.removed();
+        // Another screen took this one's place (the player died, the server ended the connection). The reload a
+        // change needs is not done from inside that switch of screens: it is queued, and looked at again when the
+        // game next runs its queued work.
+        if (!this.closing && HorizonFadeRows.reloadPending()) Minecraft.getInstance().schedule(TweaksScreen::reloadAfterReplaced);
+    }
+
+    /**
+     * The reload that a screen which was replaced, not closed, left behind. Done in a world that is being played and
+     * in the menus. Not while a world is being left (in every game version this jar is built for, the game lets go
+     * of the game mode and the world before it shows the next screen, and of the player after it): the change stays
+     * noted, and the next settings screen that closes loads the resources.
+     */
+    private static void reloadAfterReplaced() {
+        Minecraft mc = Minecraft.getInstance();
+        boolean playing = mc.level != null && mc.player != null && mc.gameMode != null;
+        boolean menus = mc.level == null && mc.player == null;
+        if (playing || menus) HorizonFadeRows.reloadIfNeeded();
     }
 
     /**

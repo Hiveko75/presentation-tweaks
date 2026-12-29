@@ -54,8 +54,7 @@ preloads that require their policy stay off. Standalone installs need no pack po
 
 ## The tweaks
 
-Every switch is on at first, and anti-aliasing is on High. The bloom is the exception: it is off until its
-strength is set above 0.
+Every switch is on at first, anti-aliasing is on High, and the bloom is at 50.
 
 | Switch | What it does |
 |---|---|
@@ -65,7 +64,7 @@ strength is set above 0.
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
 | `sky_fade` | "Horizon fade" (the sky fade): the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. On the settings screen it is the left end, Off, of the Horizon fade slider; its other settings are the rows under it. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
-| `bloom_strength` | "Bloom", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its six switches. |
+| `bloom_strength` | "Bloom", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its seven switches. |
 | `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Minecraft 26.4 and 26.3 only; needs LambDynamicLights. The light dims in a few steps. |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
@@ -86,7 +85,7 @@ The settings are in four groups, each under a heading, in two columns:
   version and the installed mods, greyed out while the slider is at Off.
 
 A change counts at once, except the Horizon fade slider: it is used when the screen closes, with one reload of the
-resources where the change needs it. Where a label is too long for a column in the game's language, that pair of
+resources where the change needs it. The rows under the slider show what is set also while the slider is at Off. Where a label is too long for a column in the game's language, that pair of
 settings gets a full-width row each. Two buttons name what the tweak takes away and show OFF while the tweak is on:
 Name tag background (`clean_name_tags`) and Own effect particles (`hide_own_effect_particles`).
 
@@ -348,7 +347,7 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 
 | Setting | What it does |
 |---|---|
-| `sky_fade_width` | How many blocks before the edge of the render distance the fade starts: 1 to 32, 8 at first; the settings screen offers 8, 16, 24 and 32. A file from before 29 December 2026 that has 0 (then "the game's own") is read as 8, one with more than 32 as 32. |
+| `sky_fade_width` | How many blocks before the edge of the render distance the fade starts: 1 to 32, 8 at first; the settings screen offers 8, 16, 24 and 32. A value in between set in the file is kept until the slider is moved to another step; the slider shows the nearest of its four. A file from before 29 December 2026 that has 0 (then "the game's own") is read as 8, one with more than 32 as 32. |
 | `sky_fade_horizon_cover` | Switches the horizon cover. In the settings file only: it has no button (on at first). |
 | `sky_fade_thick_fog_blend` | The last tenth of thick normal fog (rain, a foggy biome) fades into the sky as well. Needs the horizon cover. Not on 26.4 and 1.21.1. |
 | `sky_fade_clouds_through_fade` | Clouds behind the fading terrain show through it: `smooth` (26.3; draws the game's clouds a second time), `pattern` (leaves out pixels in a fine pattern) or `off`. Where `smooth` is not available it works as `pattern`. |

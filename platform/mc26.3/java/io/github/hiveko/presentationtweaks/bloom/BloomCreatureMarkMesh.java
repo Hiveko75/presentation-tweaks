@@ -51,12 +51,12 @@ public final class BloomCreatureMarkMesh {
     private BloomCreatureMarkMesh() {}
 
     /**
-     * A fresh buffer for one model. Null if one is still open (a model drawn from inside another's drawing) or if
-     * Sodium's writer is not there for it; {@link #supported} tells the two apart.
+     * A fresh buffer for one model. Null if one is still open (a model drawn from inside another's drawing), if a
+     * finished one still waits to be copied on (it keeps its place until {@link #copyTo} or {@link #discard}), or if
+     * Sodium's writer is not there for it; {@link #supported} tells the last case apart.
      */
     public static VertexConsumer begin() {
-        if (open != null || Boolean.FALSE.equals(supported)) return null;
-        release();
+        if (open != null || mesh != null || Boolean.FALSE.equals(supported)) return null;
         if (storage == null) storage = new ByteBufferBuilder(EntityVertex.STRIDE * 4 * 256);
         BufferBuilder builder = new BufferBuilder(storage, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
         if (supported == null) supported = Writer.FOUND && Writer.of(builder) != null;
@@ -88,7 +88,7 @@ public final class BloomCreatureMarkMesh {
         ByteBuffer data = built.vertexBuffer();
         int count = state.vertexCount();
         if (count <= 0 || count % 4 != 0 || state.primitiveTopology() != PrimitiveTopology.QUADS || state.format() != DefaultVertexFormat.ENTITY
-                || data == null || data.remaining() != count * EntityVertex.STRIDE) {
+                || data == null || data.remaining() != (long) count * EntityVertex.STRIDE) {
             built.close();
             return false;
         }
@@ -98,12 +98,13 @@ public final class BloomCreatureMarkMesh {
 
     /**
      * Copies the finished model into the mark draw's buffer, in one block, and lets it go. False, with nothing
-     * written, if that buffer has no writer of Sodium's.
+     * written, if that buffer has no writer of Sodium's. True also when there is no finished model (it was given
+     * back when the resources were loaded in between): that says nothing about the writer.
      */
     public static boolean copyTo(VertexConsumer destination) {
         MeshData built = mesh;
         mesh = null;
-        if (built == null) return false;
+        if (built == null) return true;
         try {
             VertexBufferWriter writer = Writer.FOUND ? Writer.of(destination) : null;
             if (writer == null) return false;
@@ -165,7 +166,11 @@ public final class BloomCreatureMarkMesh {
         }
     }
 
-    /** Lets go of a finished model that was not copied on. */
+    /** Lets go of a finished model that was not copied on. Nothing to do after a copy. */
+    public static void discard() {
+        release();
+    }
+
     private static void release() {
         if (mesh != null) {
             mesh.close();

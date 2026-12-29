@@ -35,7 +35,9 @@ import net.minecraft.network.chat.MutableComponent;
  *
  * <p>The slider's value is used when the screen closes ({@link #apply}), because a changed width, like a changed
  * thick fog blend or cloud mode, is part of Sodium's terrain shader and needs the resources loaded again; that
- * happens once ({@link #reloadIfNeeded}). The other rows are saved and count at once, as before.
+ * happens once ({@link #reloadIfNeeded}). The other rows are saved and count at once, as before. They show and
+ * switch what is set, also while the fade itself is still off; which of them can be clicked goes by where the
+ * slider stands.
  */
 public final class HorizonFadeRows {
     private static final int FULL = 310;
@@ -62,9 +64,16 @@ public final class HorizonFadeRows {
     private int steps;
     private boolean onBefore;
     private int widthBefore;
+    /** Where the slider stands for {@link #onBefore} and {@link #widthBefore}. */
+    private int stepsBefore;
     private boolean blendBefore;
     private int cloudBefore;
-    private boolean reload;
+    /**
+     * A written change still needs the resources loaded again. Not kept on the screen's own rows: a screen that is
+     * replaced without being closed (the player dies, the server ends the connection) is thrown away, and the
+     * reload went with it (Codex's review 103d6076).
+     */
+    private static boolean reloadPending;
     /** The rows that are greyed out at Off. */
     private final List<AbstractWidget> rows = new ArrayList<>();
     private Button thickFogButton;
@@ -74,13 +83,15 @@ public final class HorizonFadeRows {
 
     public HorizonFadeRows() {
         remember();
-        this.steps = !this.onBefore ? 0
-                : Math.max(1, Math.min(STEPS, (this.widthBefore + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS));
+        this.steps = this.stepsBefore;
     }
 
     private void remember() {
         this.onBefore = Tweaks.skyFade();
         this.widthBefore = SkyFadeConfig.fadeWidth();
+        // a width from the file that is none of the slider's four is shown as the nearest of them
+        this.stepsBefore = !this.onBefore ? 0
+                : Math.max(1, Math.min(STEPS, (this.widthBefore + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS));
         this.blendBefore = SkyFadeConfig.thickFogBlendActive();
         this.cloudBefore = SkyFadeConfig.cloudsMode();
     }
@@ -144,7 +155,7 @@ public final class HorizonFadeRows {
             if (extras && DISTANT_HORIZONS) {
                 // always a row of their own: the switch and, beside it, how thick the fog may get
                 dhPair.add(Button.builder(dhLabel(), b -> {
-                    SkyFadeConfig.setDhBiomeFog(!SkyFadeConfig.dhBiomeFog());
+                    SkyFadeConfig.setDhBiomeFog(!SkyFadeConfig.dhBiomeFogSet());
                     b.setMessage(dhLabel());
                 }).width(HALF).build());
                 dhPair.add(new DhMaxSlider(HALF));
@@ -162,13 +173,13 @@ public final class HorizonFadeRows {
         }
 
         this.occlusionButton = Button.builder(Component.empty(), b -> {
-            SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
+            SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOffSet());
             updateOcclusion();
         }).width(FULL).build();
         full(list, this.occlusionButton);
         if (extras) {
             this.voxyButton = Button.builder(voxyLabel(), b -> {
-                SkyFadeConfig.setVoxyKeepTerrain(!SkyFadeConfig.voxyKeepTerrain());
+                SkyFadeConfig.setVoxyKeepTerrain(!SkyFadeConfig.voxyKeepTerrainSet());
                 b.setMessage(voxyLabel());
             }).width(FULL).build();
             if (ATMOSPHERICS) {
@@ -214,8 +225,10 @@ public final class HorizonFadeRows {
     }
 
     /**
-     * Writes the slider's value: the switch, and the width unless the slider is at Off (the width then stays what
-     * it was). Notes whether the resources have to be loaded again. Does nothing the second time.
+     * Writes the slider's value: the switch, and the width if the slider was moved to another step and is not at Off
+     * (otherwise the width stays what it was, also one set in the file that is none of the slider's four: opening
+     * and closing the screen changes nothing). Notes whether the resources have to be loaded again. Does nothing
+     * the second time.
      */
     public void apply() {
         if (this.why != null) return;
@@ -223,24 +236,29 @@ public final class HorizonFadeRows {
         if (on != this.onBefore) {
             Tweaks.setSkyFadeOnly(on);
             // 26.4: what the sky fade adds to Sodium's terrain shader is written into it when the resources are loaded
-            if (VANILLA_FOG) this.reload = true;
+            if (VANILLA_FOG) reloadPending = true;
         }
-        int width = on ? this.steps * SkyFadeConfig.STEP_BLOCKS : this.widthBefore;
+        int width = on && this.steps != this.stepsBefore ? this.steps * SkyFadeConfig.STEP_BLOCKS : this.widthBefore;
         if (width != this.widthBefore) {
             SkyFadeConfig.setFadeWidth(width);
             // 26.4: the width goes into the fog data of each frame and counts at once
-            if (!VANILLA_FOG) this.reload = true;
+            if (!VANILLA_FOG) reloadPending = true;
         }
         if (SkyFadeConfig.thickFogBlendActive() != this.blendBefore || SkyFadeConfig.cloudsMode() != this.cloudBefore) {
-            this.reload = true;
+            reloadPending = true;
         }
         remember();
     }
 
-    /** Loads the resources again if {@link #apply} found that a change needs it. */
-    public void reloadIfNeeded() {
-        if (!this.reload) return;
-        this.reload = false;
+    /** True while a change that {@link #apply} wrote still waits for the resources to be loaded again. */
+    public static boolean reloadPending() {
+        return reloadPending;
+    }
+
+    /** Loads the resources again if {@link #apply} found that a change needs it, of this screen or of one before it. */
+    public static void reloadIfNeeded() {
+        if (!reloadPending) return;
+        reloadPending = false;
         Minecraft.getInstance().reloadResourcePacks();
     }
 
@@ -321,7 +339,7 @@ public final class HorizonFadeRows {
 
     /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */
     private static Component dhLabel() {
-        return CommonComponents.optionStatus(tr("option.dh_biome_fog", "Biome fog with DH"), SkyFadeConfig.dhBiomeFog());
+        return CommonComponents.optionStatus(tr("option.dh_biome_fog", "Biome fog with DH"), SkyFadeConfig.dhBiomeFogSet());
     }
 
     private static Component dhMaxLabel(int steps) {
@@ -334,13 +352,14 @@ public final class HorizonFadeRows {
         Component name = tr("option.voxy_terrain", "Voxy terrain in close fog");
         if (ATMOSPHERICS) return CommonComponents.optionNameValue(name, Component.literal("Atmospherics"));
         return CommonComponents.optionNameValue(name,
-                SkyFadeConfig.voxyKeepTerrain() ? tr("value.shown", "Shown") : tr("value.voxy_decides", "Voxy decides"));
+                SkyFadeConfig.voxyKeepTerrainSet() ? tr("value.shown", "Shown") : tr("value.voxy_decides", "Voxy decides"));
     }
 
-    private static Occlusion occlusionState() {
+    /** What the fog occlusion row shows, with the fade on or off as the slider stands (it is used when the screen closes). */
+    private Occlusion occlusionState() {
         if (SkyFade.voxyNeedsChunks()) return Occlusion.VOXY;
-        if (!SkyFade.active()) return Occlusion.PAUSED;
-        return SkyFade.suppressFogOcclusion() ? Occlusion.KEPT_OFF : Occlusion.UNCHANGED;
+        if (!SkyFade.activeWith(this.steps > 0)) return Occlusion.PAUSED;
+        return SkyFadeConfig.sodiumFogOcclusionOffSet() ? Occlusion.KEPT_OFF : Occlusion.UNCHANGED;
     }
 
     private void updateOcclusion() {

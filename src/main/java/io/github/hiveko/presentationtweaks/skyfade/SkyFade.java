@@ -180,6 +180,15 @@ public final class SkyFade {
     }
 
     /**
+     * What {@link #active} would answer if the switch were {@code on}: for the settings screen, whose slider is used
+     * only when the screen closes, so its rows go by where the slider stands.
+     */
+    public static boolean activeWith(boolean on) {
+        refresh();
+        return on && !shaderPack && !voxyPaused(voxyDrawing);
+    }
+
+    /**
      * True while Atmospherics is installed and switched on (its master switch). It draws its own sky
      * and takes care of Voxy's distant terrain, so Sky Fade then keeps to the terrain fade and the
      * horizon cover, and only while Voxy is off. Read from Atmospherics' settings object through its public

@@ -4,6 +4,17 @@
 
 First version (20 Dec 2026).
 
+- **Horizon fade settings, fixes after Codex's review** (29 Dec; not tried in the game yet):
+  - "Clouds show through" works again on Minecraft 26.4 and 26.4.1. It had done nothing there since 25 Dec.
+  - A change of the fade is no longer left half done when the settings screen is replaced by another screen
+    without Done or Esc (the player dies, the server ends the connection): the resources are loaded again
+    afterwards. While a world is being left that waits until a settings screen is next closed.
+  - With the slider moved up from Off, the rows for Voxy's terrain, Sodium's fog occlusion and the Distant Horizons
+    biome fog switch what they show. Before, each click wrote "on" and the row went on showing off.
+  - A fade width set in the file that is none of the slider's four (12, say) is no longer rounded by opening and
+    closing the screen.
+  - Mob glow: an error from Entity Texture Features stops only the resource packs' mob textures, and the eyes of
+    spiders, endermen and phantoms go on glowing; three rare error paths were tidied.
 - **Sodium 0.9.4 on Minecraft 26.3** (29 Dec; not tried in the game yet): the horizon fade and the bloom also work
   with the newest Sodium release for 26.3, next to the versions they worked with before (the 26.3 pack still has
   0.9.3-beta.1). Without this change the horizon fade would have done nothing with it, and the terrain would have
@@ -20,8 +31,8 @@ First version (20 Dec 2026).
   glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
   26.4, 0.9.3-beta.1 on 26.3; on 26.3 also Sodium 0.9.4) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
   on blocks); off with a shader pack and with
-  Improved Transparency. Six switches, all on at first: distant lights, sun and moon, only in the dark, held and
-  dropped items, particles, and resource pack glow textures. The explosion glows while it is a fireball. The
+  Improved Transparency. Seven switches, all on at first: distant lights, sun and moon, only in the dark, held and
+  dropped items, particles, mobs, and resource pack glow textures. The explosion glows while it is a fireball. The
   twelfth test build was tried in the game; what came after it (the items, the particles, only in the dark, the
   explosion) has not been tried yet.
 - **Explosion light** (`explosion_light`, on at first; 28 Dec; Minecraft 26.4 and 26.3 only; needs
