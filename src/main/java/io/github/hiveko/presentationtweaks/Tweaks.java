@@ -144,7 +144,7 @@ public final class Tweaks {
      * to this mod's own file, so the other file is asked only once per switch.
      */
     public static String defaultValue(String key) {
-        if (BloomSettings.KEY.equals(key)) return "0";
+        if (BloomSettings.KEY.equals(key)) return BloomSettings.DEFAULT;
         if (FXAA.equals(key)) return Fxaa.VALUES.get(Fxaa.HIGH);
         if (SkyFadeConfig.KEYS.contains(key)) return SkyFadeConfig.defaultValue(key);
         if (FROM_CONVENIENCE_TWEAKS.contains(key)) {

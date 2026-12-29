@@ -9,9 +9,10 @@ public final class BloomSettings {
     /**
      * The slider's value while the settings file has none: 50. (Hiveko, 28 December: "the default should be 50%";
      * it was 0, off, from the time the bloom was an experiment on a branch.) It only does anything on the
-     * supported set-up, see {@link #available}.
+     * supported set-up, see {@link #available}. Also the value the settings file is given for the key the first
+     * time the game starts ({@code Tweaks.defaultValue}).
      */
-    private static final String DEFAULT = "50";
+    public static final String DEFAULT = "50";
     /**
      * Up to this value the slider raises the glow's brightness, from nothing to full. Above it the brightness stays
      * and the glow reaches wider. (Hiveko, 27 Dec: a bigger number should mean a bigger halo, not a burnt-out one.)

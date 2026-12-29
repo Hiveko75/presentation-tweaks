@@ -916,3 +916,9 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     and for deciding whether a value has to be written (a slider set to 0 is written; one left at 50 is not). The
     bloom still only runs on the supported set-up. The slider's texts do not name a default, so no language file
     changed. README and changelog say "at 50 at first". 26.2, 26.3 and 26.4 compile; not built.
+    - *Correction, same morning.* The first commit of this point (7202bc0) changed only the value used while the
+      file has no line. But the mod writes every missing key into the settings file at the first start
+      (`TweaksSettings.writeMissing` with `Tweaks.defaultValue`), and that still said 0, so a new profile would have
+      been given `bloom_strength=0` all the same. `Tweaks.defaultValue` now hands on `BloomSettings.DEFAULT`. A
+      profile that was already started once with a bloom build has `bloom_strength=0` in its file and keeps it:
+      that line cannot be told from a player's own choice.
