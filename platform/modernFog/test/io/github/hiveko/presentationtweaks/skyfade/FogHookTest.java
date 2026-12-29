@@ -17,6 +17,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 class FogHookTest {
     @Test
+    void horizonUsesTheGamesSunAngleAcrossRenderApis() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.skyfade.mixin.SkyRendererMixin.class;
+        var method = Arrays.stream(owner.getDeclaredMethods()).filter(m -> m.getName().equals("skyFade$horizon"))
+                .findFirst().orElseThrow();
+        var draw = MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).unreflect(method).bindTo(mock(owner));
+        var angles = new java.util.ArrayList<Float>();
+        try (var horizon = mockStatic(HorizonRenderer.class, call -> {
+            if (call.getMethod().getName().equals("draw")) {
+                angles.add((Float) call.getArguments()[call.getArguments().length - 1]);
+            }
+            return null;
+        })) {
+            if (method.getParameterCount() == 4) {
+                var state = method.getParameterTypes()[1];
+                var frame = mock(state);
+                state.getField("sunAngle").setFloat(frame, 0.25f);
+                draw.invoke(null, frame, null, null);
+            } else {
+                draw.invoke(null, 0.25f, 0.5f, 0.75f, null, 1f, 0f, null);
+            }
+            assertEquals(java.util.List.of(0.25f), angles);
+        }
+    }
+
+    @Test
     void keepsDistantTerrainOnlyInPlainFogWithoutAShaderPack() throws Throwable {
         var owner = VoxyFogCutoffMixin.class;
         var keep = MethodHandles.privateLookupIn(owner, MethodHandles.lookup())

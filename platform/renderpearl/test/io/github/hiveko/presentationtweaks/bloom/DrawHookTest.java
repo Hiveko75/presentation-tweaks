@@ -40,6 +40,25 @@ class DrawHookTest {
     }
 
     @Test
+    void shaderReloadOnlyPublishesTheInstalledCandidate() throws Throwable {
+        var before = io.github.hiveko.presentationtweaks.mixin.bloom.BloomShaderActiveMixin.class;
+        var after = io.github.hiveko.presentationtweaks.mixin.bloom.BloomShaderInstalledMixin.class;
+        var candidate = hook(before, "pt$candidate").bindTo(mock(before));
+        var install = hook(after, "pt$installed").bindTo(mock(after));
+        var configType = candidate.type().parameterType(1);
+        var first = mock(configType);
+        var next = mock(configType);
+        BloomShaderGate.result(first, BloomShaderGate.ITEM_VERTEX, true);
+        candidate.invoke(null, first, null);
+        install.invoke(null);
+        assertTrue(BloomShaderGate.itemVertex());
+        candidate.invoke(null, next, null);
+        assertTrue(BloomShaderGate.itemVertex());
+        install.invoke(null);
+        assertFalse(BloomShaderGate.itemVertex());
+    }
+
+    @Test
     void leavesResourcePackRecoveryEnabledForEveryOtherChain() throws Throwable {
         var owner = io.github.hiveko.presentationtweaks.mixin.fxaa.FxaaShaderRecoveryMixin.class;
         var recover = hook(owner, "presentationTweaks$keepResourcePacks").bindTo(mock(owner));

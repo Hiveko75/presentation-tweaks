@@ -34,6 +34,7 @@ run_version() {
   local mc=$1 out
   out="$dir/$mc"
   : > "$out/tests.exec"
+  run_test ClientAdapterTest
   if [[ $mc != 26.4 ]]; then
     run_test skyfade.HorizonGeometryTest
   fi

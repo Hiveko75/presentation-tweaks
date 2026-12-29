@@ -190,6 +190,24 @@ class CallbackTest {
     }
 
     @Test
+    void ticksLightSourcesAndTracksTheExactReloadFuture() throws Throwable {
+        var lights = io.github.hiveko.presentationtweaks.mixin.light.ExplosionTickMixin.class;
+        var level = mock(lights);
+        try (var hook = mockStatic(ExplosionLightHook.class)) {
+            callback(lights, level, "explosionLights").invoke(null, null);
+            assertCalls(hook, () -> ExplosionLightHook.tick(level));
+        }
+        var owner = Class.forName("io.github.hiveko.presentationtweaks.skyfade.mixin.HorizonReloadMixin");
+        var future = new java.util.concurrent.CompletableFuture<Void>();
+        var result = new org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<>(
+                "reloadResourcePacks", false, future);
+        try (var reload = mockStatic(io.github.hiveko.presentationtweaks.skyfade.config.HorizonReload.class)) {
+            callback(owner, mock(owner), "reloadRequested").invoke(result);
+            assertCalls(reload, () -> io.github.hiveko.presentationtweaks.skyfade.config.HorizonReload.requested(future));
+        }
+    }
+
+    @Test
     void onlyLargeExplosionParticlesForwardTheirCenter() throws Throwable {
         var packet = mock(ClientboundExplodePacket.class);
         var client = mock(Minecraft.class);

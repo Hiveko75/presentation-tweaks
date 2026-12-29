@@ -3,6 +3,8 @@ package io.github.hiveko.presentationtweaks.bloom;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomTypeInfoAccessor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.Map;
@@ -19,6 +21,19 @@ import traben.entity_texture_features.config.ETFConfig;
 import traben.entity_texture_features.features.state.ETFEntityRenderState;
 
 class PackEmissionTest {
+    private static void skipIncompleteOrAlreadyMarkedLayers(Object creature) {
+        var type = mock(RenderType.class, withSettings().extraInterfaces(BloomTypeInfoAccessor.class));
+        var info = (BloomTypeInfoAccessor) type;
+        when(type.isOutline()).thenReturn(true, false);
+        assertNull(BloomCreatureGlow.markType(type, creature));
+        assertNull(BloomCreatureGlow.markType(type, creature));
+        when(info.presentationTweaks$name()).thenReturn("pt_bloom_mark", "eyes");
+        assertNull(BloomCreatureGlow.markType(type, creature));
+        verify(info, never()).presentationTweaks$setup();
+        assertNull(BloomCreatureGlow.markType(type, creature));
+        verify(info).presentationTweaks$setup();
+    }
+
     @Test
     void honorsCreatureOverridesAndFailsClosedUntilReload() throws Throwable {
         SharedConstants.tryDetectVersion();
@@ -38,6 +53,7 @@ class PackEmissionTest {
         try (var fabric = mockStatic(FabricLoader.class); var game = mockStatic(Minecraft.class)) {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
             game.when(Minecraft::getInstance).thenReturn(mc);
+            skipIncompleteOrAlreadyMarkedLayers(creature);
             assertTrue((boolean) redirected.invoke(creature));
             assertNull(pack.invoke(new Object(), base));
             assertNull(pack.invoke(creature, base));

@@ -14,8 +14,35 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import org.junit.jupiter.api.Test;
 
 class OptionalFogTest {
+    private static void checkDelayedHookWarning() throws Throwable {
+        // Simulate the half-second polls without sleeping or depending on the wall clock.
+        var owner = SkyFade.class;
+        var lookup = java.lang.invoke.MethodHandles.privateLookupIn(owner, java.lang.invoke.MethodHandles.lookup());
+        var watch = lookup.findStatic(owner, "watchVoxyHook",
+                java.lang.invoke.MethodType.methodType(void.class, boolean.class));
+        var warned = lookup.findStaticVarHandle(owner, "voxyHookReported", boolean.class);
+        var bundled = lookup.findStaticVarHandle(owner, "voxyHookInJar", Boolean.class);
+        var elapsed = lookup.findStaticVarHandle(owner, "voxyHookWaited", long.class);
+        warned.set(false);
+        bundled.set(Boolean.TRUE);
+        elapsed.set(0L);
+        watch.invoke(false);
+        for (int i = 0; i < 29; i++) watch.invoke(true);
+        assertFalse((boolean) warned.get());
+        assertEquals(14500L, (long) elapsed.get());
+        watch.invoke(true);
+        watch.invoke(true);
+        assertTrue((boolean) warned.get());
+        assertEquals(15000L, (long) elapsed.get());
+        warned.set(false);
+        bundled.set(Boolean.FALSE);
+        watch.invoke(true);
+        assertTrue((boolean) warned.get());
+        assertEquals(15000L, (long) elapsed.get());
+    }
+
     @Test
-    void followsLiveOverridesAndHandlesMissingSettingsConservatively() {
+    void followsLiveOverridesAndHandlesMissingSettingsConservatively() throws Throwable {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         var loader = mock(FabricLoader.class);
@@ -63,6 +90,7 @@ class OptionalFogTest {
                 packs.when(ShaderPacks::inUse).thenReturn(true);
                 SkyFade.invalidatePause();
                 assertTrue(SkyFade.shaderPack());
+                checkDelayedHookWarning();
                 SkyFade.voxyHookRan();
                 SkyFade.voxyHookRan();
             }

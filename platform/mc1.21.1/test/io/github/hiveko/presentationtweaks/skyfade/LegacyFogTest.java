@@ -109,6 +109,27 @@ class LegacyFogTest {
     }
 
     @Test
+    void trimsAndNameTagsFollowIndependentPreferences() throws Throwable {
+        var armor = io.github.hiveko.presentationtweaks.mixin.trims.GlowingTrimsMixin.class;
+        var names = io.github.hiveko.presentationtweaks.mixin.nametags.NameTagBackgroundMixin.class;
+        var trim = MethodHandles.privateLookupIn(armor, MethodHandles.lookup()).findVirtual(armor,
+                "presentationTweaks$trimLight", MethodType.methodType(int.class, int.class)).bindTo(mock(armor));
+        var opacity = MethodHandles.privateLookupIn(names, MethodHandles.lookup()).findVirtual(names,
+                "presentationTweaks$noBackground", MethodType.methodType(float.class, Options.class, float.class,
+                        com.llamalad7.mixinextras.injector.wrapoperation.Operation.class)).bindTo(mock(names));
+        com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original = args -> (Float) args[1];
+        try (var settings = mockStatic(Tweaks.class)) {
+            assertEquals(11, (int) trim.invoke(11));
+            assertEquals(0.25f, (float) opacity.invoke(null, 0.25f, original));
+            settings.when(Tweaks::glowingTrims).thenReturn(true);
+            assertEquals(Tweaks.FULL_BRIGHT, (int) trim.invoke(11));
+            assertEquals(0.25f, (float) opacity.invoke(null, 0.25f, original));
+            settings.when(Tweaks::cleanNameTags).thenReturn(true);
+            assertEquals(0f, (float) opacity.invoke(null, 0.25f, original));
+        }
+    }
+
+    @Test
     void forwardsEachStageOfTheLegacyFrame() throws Throwable {
         var owner = FxaaGameRendererMixin.class;
         var renderer = new FxaaGameRendererMixin() {};
@@ -160,6 +181,12 @@ class LegacyFogTest {
                 verify(buffer, times(3)).drawWithShader(any(), same(matrix), isNull());
             }
             assertCalls(render, RenderSystem::enableCull, times(3));
+            var band = buffers.constructed().getFirst();
+            doThrow(new IllegalStateException("driver")).when(band).drawWithShader(any(), same(matrix), isNull());
+            SkyExtras.draw(matrix, matrix, 0);
+            SkyExtras.draw(matrix, matrix, 0);
+            verify(band, times(4)).drawWithShader(any(), same(matrix), isNull());
+            assertCalls(render, RenderSystem::enableCull, times(4));
             assertEquals(new Matrix4f(), matrix);
         }
     }
@@ -222,7 +249,7 @@ class LegacyFogTest {
     }
 
     @Test
-    void followsLiveAtmosphereSettingsAfterLookingUpTheFieldsOnce() {
+    void followsLiveAtmosphereSettingsAfterLookingUpTheFieldsOnce() throws ReflectiveOperationException {
         var loader = mock(FabricLoader.class);
         when(loader.isModLoaded("atmosphere-tweaks")).thenReturn(true);
         try (var fabric = mockStatic(FabricLoader.class)) {
@@ -235,6 +262,16 @@ class LegacyFogTest {
             AirFog.set(false, 8, 18);
             assertNull(AtmosphereAirFog.distances());
             verify(loader).isModLoaded("atmosphere-tweaks");
+            var owner = AtmosphereAirFog.class;
+            var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+            var master = lookup.findStaticVarHandle(owner, "on", java.lang.reflect.Field.class);
+            master.set(AirFog.class.getDeclaredField("from"));
+            assertNull(AtmosphereAirFog.distances());
+            assertNull(AtmosphereAirFog.distances());
+            lookup.findStaticVarHandle(owner, "looked", boolean.class).set(false);
+            when(loader.isModLoaded("atmosphere-tweaks")).thenReturn(false);
+            assertNull(AtmosphereAirFog.distances());
+            verify(loader, times(2)).isModLoaded("atmosphere-tweaks");
         }
     }
 

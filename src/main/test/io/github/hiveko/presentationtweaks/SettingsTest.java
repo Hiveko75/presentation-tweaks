@@ -171,6 +171,24 @@ class SettingsTest {
             Tweaks.reload();
             assertEquals(mode == 9 ? VOXY_PAUSE_AUTO : mode, voxyPause());
         }
+        try (var sky = mockStatic(SkyFade.class)) {
+            sky.when(SkyFade::fullExtras).thenReturn(true);
+            assertTrue(thickFogBlendActive());
+            setHorizonCover(false);
+            assertFalse(thickFogBlendActive());
+            setHorizonCover(true);
+            assertFalse(cloudsThroughFadeActive());
+            sky.when(SkyFade::skyExtras).thenReturn(true);
+            assertTrue(cloudsThroughFadeActive());
+            sky.when(SkyFade::cloudPicture).thenReturn(true);
+            setCloudsMode(CLOUDS_SMOOTH);
+            assertTrue(cloudsSmoothActive());
+            Tweaks.setSkyFadeOnly(false);
+            assertFalse(voxyKeepTerrain());
+            assertFalse(sodiumFogOcclusionOff());
+            assertFalse(dhBiomeFog());
+            Tweaks.setSkyFadeOnly(true);
+        }
         setCloudsMode(CLOUDS_PATTERN);
         setDhBiomeFogMax(3f);
         setFadeWidth(-8);

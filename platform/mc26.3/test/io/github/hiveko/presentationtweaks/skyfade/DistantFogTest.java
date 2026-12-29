@@ -22,8 +22,7 @@ class DistantFogTest {
         var value = mock(DhApiBeforeFogRenderEvent.EventParam.class);
         var far = mock(DhApiMutableFogRenderParam.class);
         when(value.getFogRenderParam()).thenReturn(far);
-        var event = mock(DhApiCancelableEventParam.class);
-        DhApiCancelableEventParam.class.getField("value").set(event, value);
+        var event = new DhApiCancelableEventParam<>(value);
         try (var sky = mockStatic(SkyExtras.class); var settings = mockStatic(SkyFadeConfig.class)) {
             config.set(null, null);
             hook.beforeRender(event);

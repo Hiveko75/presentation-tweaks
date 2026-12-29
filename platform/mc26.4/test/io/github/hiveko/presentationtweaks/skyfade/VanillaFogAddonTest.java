@@ -18,6 +18,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VanillaFogAddonTest {
     @Test
+    void adjustsTheReturnedFogDataInsteadOfCreatingAReplacement() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.skyfade.mixin.FogRendererMixin.class;
+        var method = java.util.Arrays.stream(owner.getDeclaredMethods())
+                .filter(m -> m.getName().equals("skyFade$fog")).findFirst().orElseThrow();
+        var hook = MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).unreflect(method).bindTo(mock(owner));
+        var data = mock(FogData.class);
+        var event = new org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<>("fog", false, data);
+        try (var addon = mockStatic(VanillaFogAddon.class)) {
+            hook.invoke(null, 16, null, 0f, null, false, event);
+            io.github.hiveko.presentationtweaks.StaticCalls.assertCalls(addon, () -> VanillaFogAddon.fadeWidth(data));
+            assertSame(data, event.getReturnValue());
+        }
+    }
+
+    @Test
     void adjustsOnlyFiniteActiveFogAndPreservesPackOverrides() {
         var loader = mock(FabricLoader.class);
         var data = mock(FogData.class);
