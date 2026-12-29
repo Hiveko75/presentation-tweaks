@@ -33,6 +33,7 @@ for mc in 26.1.2 26.2 26.3 26.4; do
   if [[ $mc == 26.1.2 || $mc == 26.2 ]]; then
     run_test skyfade.CloudTargetTest
   else
+    run_test bloom.MarkShadersTest
     run_test fxaa.BloomPassTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
     run_test bloom.BloomTerrainChecksTest
   fi

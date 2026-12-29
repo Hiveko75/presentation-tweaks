@@ -6,14 +6,9 @@ import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.ShaderType;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.Optional;
-import net.minecraft.client.renderer.ShaderDefines;
-import net.minecraft.resources.Identifier;
 
 /**
  * A particle pipeline of the game with shader defines that switch on the bloom's mark in {@code core/particle}
@@ -21,22 +16,14 @@ import net.minecraft.resources.Identifier;
  * and the glow layer's, the see-through pipeline with a blend that adds colour and alpha. See {@link BloomParticles}.
  */
 public final class BloomParticlePipeline extends RenderPipeline {
-    private static final Identifier GAME_SHADER = Identifier.withDefaultNamespace("core/particle");
     /** Colour added to the picture, alpha added to the picture's: the mark goes on top of what is there. */
     private static final BlendFunction ADD = new BlendFunction(BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ONE);
-    /** By kind and "only in the dark" (and format where the pipeline names it). Render thread only. */
     private final RenderPipeline base;
-    @SuppressWarnings("unchecked")
-    private static final Map<RenderPipeline, RenderPipeline>[] VARIANTS = new Map[8];
-    static {
-        for (int i = 0; i < VARIANTS.length; i++) VARIANTS[i] = new IdentityHashMap<>();
-    }
-    /** The variants that compiled since the resources were last loaded. Render thread only, like the maps. */
-    private static final java.util.Set<RenderPipeline> CHECKED = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final ParticleVariants<RenderPipeline> VARIANTS = new ParticleVariants<>(2);
 
     private BloomParticlePipeline(RenderPipeline base, boolean glow, boolean dark, GpuFormat format) {
         super(base.getLocation().withSuffix((glow ? "_pt_bloom_glow" : "_pt_bloom") + (dark ? "_dark_" : "_") + format.name().toLowerCase(java.util.Locale.ROOT)),
-                base.getShaders(), base.getShaderDefines().withOverrides(defines(glow, dark)), base.getBindGroupLayouts(),
+                base.getShaders(), base.getShaderDefines().withOverrides(MarkShaders.particle(glow, dark)), base.getBindGroupLayouts(),
                 new ColorTargetState[]{new ColorTargetState(glow ? Optional.of(ADD) : base.getColorTargetStates().getFirst().blendFunction(),
                         format, base.getColorTargetStates().getFirst().writeMask())},
                 base.getDepthStencilState(), base.getPolygonMode(), base.isCull(),
@@ -66,24 +53,13 @@ public final class BloomParticlePipeline extends RenderPipeline {
      * making new ones at each reload would pile them up there. Only the test of each variant is done again.
      */
     public static void reloaded() {
-        CHECKED.clear();
-    }
-
-    private static ShaderDefines defines(boolean glow, boolean dark) {
-        var defines = ShaderDefines.builder().define("PT_BLOOM_PARTICLE");
-        if (glow) defines.define("PT_BLOOM_PARTICLE_ADD");
-        if (dark) defines.define("PT_BLOOM_DARK");
-        return defines.build();
+        VARIANTS.reloaded();
     }
 
     /** Only the pipelines the shader patch was written for: the game's particle shader, one colour target. */
     private static boolean eligible(RenderPipeline base, boolean glow) {
         if (base.getColorTargetStates().size() != 1) return false;
-        ColorTargetState state = base.getColorTargetStates().getFirst();
-        return state.writeAlpha() && GAME_SHADER.equals(base.getShaders().get(ShaderType.FRAGMENT))
-                && GAME_SHADER.equals(base.getShaders().get(ShaderType.VERTEX))
-                && (glow ? state.blendFunction().map(BlendFunction.TRANSLUCENT::equals).orElse(false)
-                         : state.blendFunction().isEmpty());
+        return MarkShaders.acceptsParticle(base.getColorTargetStates().getFirst(), base.getShaders(), glow);
     }
 
     /**
@@ -94,26 +70,20 @@ public final class BloomParticlePipeline extends RenderPipeline {
         if (base == null || !BloomParticles.on() || !RenderSystem.isOnRenderThread()) return base;
         try {
             boolean dark = BloomDark.test();
-            int slot = (glow ? 2 : 0) + (dark ? 1 : 0);
             GpuFormat format = BloomPass.format();
             if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return base;
-            slot += format == GpuFormat.RGBA32_FLOAT ? 4 : 0;
-            RenderPipeline variant = VARIANTS[slot].get(base);
-            if (variant == null) {
-                if (!eligible(base, glow)) return base;
-                variant = new BloomParticlePipeline(base, glow, dark, format);
-                VARIANTS[slot].put(base, variant);
-            }
-            if (!CHECKED.contains(variant)) {
-                // compiled once here, guarded, as a test of the shader: a variant that does not compile is never handed
-                // out. The draw looks up its own key (and AsyncParticles its own copy); see BloomParticleDrawMixin
-                if (RenderSystem.getCompiledPipelineNullable(variant) == null) throw new IllegalStateException("The bloom's particle pipeline did not compile: " + variant.getLocation());
-                CHECKED.add(variant);
-            }
-            return variant;
+            return VARIANTS.select(base, glow, dark, format == GpuFormat.RGBA32_FLOAT ? 1 : 0,
+                    () -> eligible(base, glow) ? new BloomParticlePipeline(base, glow, dark, format) : null,
+                    BloomParticlePipeline::compile);
         } catch (RuntimeException failure) {
             BloomParticles.failed(failure);
             return base;
+        }
+    }
+
+    private static void compile(RenderPipeline variant) {
+        if (RenderSystem.getCompiledPipelineNullable(variant) == null) {
+            throw new IllegalStateException("The bloom's particle pipeline did not compile: " + variant.getLocation());
         }
     }
 }

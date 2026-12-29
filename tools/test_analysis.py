@@ -44,6 +44,8 @@ class AnalysisTests(unittest.TestCase):
                 (folder / "test-libraries").write_text("/fixtures.jar")
                 (folder / "jacoco.xml").touch()
             roots = ["src/main/java", f"platform/mc{version}/java"]
+            if version in ("26.2", "26.3"):
+                roots.append("platform/skyCopy/java")
             if version != "1.21.1":
                 roots.append("platform/mc26/java")
                 graphics = "renderpearl" if version in ("26.3", "26.4") else "blaze3d"
@@ -65,11 +67,11 @@ class AnalysisTests(unittest.TestCase):
         settings = dict(line.split("=", 1) for line in write.call_args_list[0].args[0].splitlines())
         self.assertEqual(settings["sonar.tests"], "tools/test_analysis.py")
         self.assertEqual(settings["sonar.sources"], ".github")
-        self.assertEqual(len(settings["sonar.modules"].split(",")), 14)
+        self.assertEqual(len(settings["sonar.modules"].split(",")), 15)
         for module, version in (("main", "26.4"), ("gl", "26.1.2"), ("blaze3d", "26.2"),
                                 ("mc1_21_1", "1.21.1"), ("mc1_21_11", "1.21.11"), ("mc26_3", "26.3"),
                                 ("renderpearl", "26.4"), ("mc26", "26.4"),
-                                ("horizon", "26.3"), ("modernFog", "26.3"), ("glCloud", "26.1.2")):
+                                ("horizon", "26.3"), ("modernFog", "26.3"), ("skyCopy", "26.3"), ("glCloud", "26.1.2")):
             prefix = module + ".sonar."
             self.assertEqual(settings[prefix + "java.jdkHome"], "/jdk21" if version.startswith("1.") else "/jdk25")
             self.assertEqual(settings[prefix + "java.libraries"], f"/{version}.jar")

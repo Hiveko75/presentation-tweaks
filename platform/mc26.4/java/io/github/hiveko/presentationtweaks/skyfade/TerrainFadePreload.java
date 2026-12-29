@@ -61,9 +61,10 @@ public final class TerrainFadePreload {
         boolean spherical = SodiumClientMod.options().performance.useSphericalRenderFog;
         var base = RenderPassLayouts.COLOR_DEPTH.subpass(0);
         int ready = 0, variants = 0;
-        for (var pass : List.of(DefaultTerrainRenderPasses.SOLID, DefaultTerrainRenderPasses.CUTOUT,
-                DefaultTerrainRenderPasses.TRANSLUCENT)) {
-            if (bloom && pass == DefaultTerrainRenderPasses.TRANSLUCENT) continue;
+        var passes = bloom
+                ? List.of(DefaultTerrainRenderPasses.SOLID, DefaultTerrainRenderPasses.CUTOUT)
+                : List.of(DefaultTerrainRenderPasses.SOLID, DefaultTerrainRenderPasses.CUTOUT, DefaultTerrainRenderPasses.TRANSLUCENT);
+        for (var pass : passes) {
             for (boolean mask : new boolean[]{false, true}) {
                 var parameters = new ShaderCompilationParameters(pass, null, fog, false, mask, spherical, format);
                 var plain = SodiumTerrainPipelines.compileProgram(parameters);

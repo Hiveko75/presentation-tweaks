@@ -7,7 +7,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import io.github.hiveko.presentationtweaks.skyfade.CloudTexture;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
-import io.github.hiveko.presentationtweaks.skyfade.SkyTexture;
+import io.github.hiveko.presentationtweaks.skyfade.SkyCopy;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.CloudRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -57,7 +57,7 @@ public abstract class LevelRendererMixin {
         FramePass pass = frame.addPass("sky_fade_copy_sky");
         this.targets.main = pass.readsAndWrites(this.targets.main);
         ResourceHandle<RenderTarget> main = this.targets.main;
-        pass.executes(() -> SkyTexture.copyFrom(main.get().getColorTexture()));
+        pass.executes(() -> SkyCopy.copyFrom(main.get()));
     }
 
     @Inject(method = "prepareTranslucents", at = @At("RETURN"), require = 0)

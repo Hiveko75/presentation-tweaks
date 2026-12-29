@@ -5,14 +5,12 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 
 /**
- * What {@link FxaaPostEffect} and {@link FxaaVignette} need from the game and Minecraft 26.4 names in its own way.
+ * What {@link FxaaPostEffect} and {@link FxaaVignette} need from the game and RenderPearl names in its own way.
  */
 public final class FxaaGame {
     private FxaaGame() {}
@@ -41,7 +39,7 @@ public final class FxaaGame {
         GuiRenderState hud = renderer.gameRenderState().guiRenderState;
         var search = new VignetteFinder<BlitRenderState>();
         hud.forEachElement(element -> search.visit(
-                element instanceof BlitRenderState blit && blit.pipeline() == GuiPipeline.VIGNETTE ? blit : null),
+                element instanceof BlitRenderState blit && HudPipeline.vignette(blit) ? blit : null),
                 GuiRenderState.TraverseRange.ALL);
         return search.firstOnly();
     }

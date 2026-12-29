@@ -1,13 +1,11 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
 import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 
@@ -16,7 +14,7 @@ import org.joml.Vector4fc;
  *
  * <p>The game draws the clouds after the terrain, so the terrain shader cannot know what cloud lies behind a
  * pixel. Here the game's own cloud renderer is run once more, before the terrain, into a colour and depth texture
- * of the size of the main picture ({@link #draw}). The terrain shader reads both and makes the clouds behind a
+ * of the size of the main picture ({@link CloudPass#draw}). The terrain shader reads both and makes the clouds behind a
  * fading pixel part of what it fades into (ShaderPatch.withClouds). It is the game's own drawing with the
  * game's cloud shader, so resource packs that change the clouds and mods that change their colour or shape apply to
  * the picture as well.
@@ -31,69 +29,31 @@ public final class CloudTexture {
 
     private static TextureTarget target;
     private static GpuFormat format;
-    /** True from the moment this frame's clouds were drawn until the next frame starts its terrain. */
-    private static boolean drawn;
-    private static boolean failed;
 
     private CloudTexture() {}
 
-    /** Called once per frame before the terrain is drawn: the picture of the frame before no longer counts. */
-    public static void newFrame() {
-        drawn = false;
+    static void copySky(RenderTarget target) {
+        SkyCopy.copyFrom(target);
     }
 
-    /** True when the smooth way is switched on, the fade is drawing and the game drew its clouds a moment ago. */
-    private static boolean wanted() {
-        return !failed && SkyFadeConfig.cloudsSmoothActive() && SkyFade.skyReady()
-                && CloudTarget.INSTANCE.recent();
-    }
-
-    /**
-     * Draws this frame's clouds into the picture. To be called between the sky and the terrain, while no render pass
-     * is open.
-     *
-     * @param fog    the fog the game draws the terrain and the clouds with
-     * @param clouds the game's own call that draws this frame's clouds, or null when it draws none
-     */
-    public static void draw(RenderTarget main, GpuBufferSlice fog, Runnable clouds) {
-        if (main == null || clouds == null || !wanted()) return;
+    static TextureTarget prepare(RenderTarget main) {
         GpuTexture color = main.getColorTexture();
-        if (color == null || color.isClosed()) return;
-        try {
-            if (!ensure(color.getWidth(0), color.getHeight(0), color.getFormat())) return;
-            // this version's depth grows towards the camera: empty is 0
-            RenderSystem.getDevice().createCommandEncoder()
-                    .clearColorAndDepthTextures(target.getColorTexture(), EMPTY, target.getDepthTexture(), 0.0);
-            GpuBufferSlice fogBefore = RenderSystem.getShaderFog();
-            RenderSystem.setShaderFog(fog);
-            try {
-                CloudTarget.INSTANCE.draw(target, clouds);
-            } finally {
-                RenderSystem.setShaderFog(fogBefore);
-            }
-            drawn = true;
-        } catch (RuntimeException e) {
-            fail(e);
-        }
-    }
-
-    /** Switches the cloud picture off for this session after an error (logged once); the shader then uses the pattern. */
-    private static void fail(RuntimeException e) {
-        drawn = false;
-        if (!failed) {
-            failed = true;
-            SkyFade.LOGGER.error("Could not draw the clouds for Sky Fade's smooth cloud fade; the pattern is used instead", e);
-        }
+        if (color == null || color.isClosed()) return null;
+        if (!ensure(color.getWidth(0), color.getHeight(0), color.getFormat())) return null;
+        // this version's depth grows towards the camera: empty is 0
+        RenderSystem.getDevice().createCommandEncoder()
+                .clearColorAndDepthTextures(target.getColorTexture(), EMPTY, target.getDepthTexture(), 0.0);
+        return target;
     }
 
     /** The cloud colours of this frame (colour times alpha, alpha), or null when there is no picture. */
     public static GpuTextureView color() {
-        return drawn && target != null ? target.getColorTextureView() : null;
+        return CloudPass.drawn() && target != null ? target.getColorTextureView() : null;
     }
 
     /** The cloud depth of this frame, or null when there is no picture. */
     public static GpuTextureView depth() {
-        return drawn && target != null ? target.getDepthTextureView() : null;
+        return CloudPass.drawn() && target != null ? target.getDepthTextureView() : null;
     }
 
     private static boolean ensure(int width, int height, GpuFormat wanted) {

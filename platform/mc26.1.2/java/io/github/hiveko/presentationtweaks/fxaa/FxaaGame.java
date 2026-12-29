@@ -13,21 +13,10 @@ import net.minecraft.client.renderer.state.gui.GuiRenderState;
 /**
  * What {@link FxaaPostEffect} and {@link FxaaVignette} need from the game and Minecraft 26.1.2 names in its own way.
  */
-public final class FxaaGame {
+public final class FxaaGame extends FxaaFrame {
     public static final String BEFORE_HUD = "Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V";
-    private static boolean worldDrawn;
 
     private FxaaGame() {}
-
-    /** Set by the hooks: false before a frame is drawn, true once the game draws the world in it. */
-    public static void setWorldDrawn(boolean drawn) {
-        worldDrawn = drawn;
-    }
-
-    /** Whether this frame draws the world. */
-    static boolean worldDrawn(GameRenderer renderer) {
-        return worldDrawn;
-    }
 
     /** The game's main picture. */
     static RenderTarget mainTarget(GameRenderer renderer) {

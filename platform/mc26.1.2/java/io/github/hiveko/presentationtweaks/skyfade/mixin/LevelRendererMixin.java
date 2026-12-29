@@ -3,13 +3,7 @@ package io.github.hiveko.presentationtweaks.skyfade.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
-import com.mojang.blaze3d.framegraph.FramePass;
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.resource.ResourceHandle;
-import io.github.hiveko.presentationtweaks.skyfade.CloudTexture;
-import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
-import io.github.hiveko.presentationtweaks.skyfade.SkyGl;
+import io.github.hiveko.presentationtweaks.skyfade.CloudPass;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.CloudRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -28,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * the finished sky (with everything other mods drew into it) and nothing else, and it is copied.
  *
  * <p>For the smooth way of showing clouds through the fade, the same step also draws the clouds into a picture of their
- * own ({@link CloudTexture}). The game plans all steps of a frame first and runs them afterwards, so the values it
+ * own ({@link CloudPass}). The game plans all steps of a frame first and runs them afterwards, so the values it
  * planned its clouds with are known by then: they are noted where it adds its cloud step, which it only does when
  * clouds are on and their colour is not invisible.
  */
@@ -51,19 +45,8 @@ public abstract class LevelRendererMixin {
                     target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/culling/Frustum;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;ZLnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;)V"))
     private void skyFade$copySky(CallbackInfo ci, @Local FrameGraphBuilder frame,
                                  @Local(argsOnly = true) GpuBufferSlice terrainFog) {
-        CloudTexture.newFrame();
         this.skyFade$clouds = null;
-        if (!SkyFade.active()) return;
-        FramePass pass = frame.addPass("sky_fade_copy_sky");
-        this.targets.main = pass.readsAndWrites(this.targets.main);
-        ResourceHandle<RenderTarget> main = this.targets.main;
-        pass.executes(() -> {
-            RenderTarget target = main.get();
-            if (target.getColorTexture() instanceof GlTexture color) {
-                SkyGl.copyFromTexture(color.glId(), target.width, target.height);
-            }
-            CloudTexture.draw(target, terrainFog, this.skyFade$clouds);
-        });
+        CloudPass.add(frame, this.targets, terrainFog, () -> this.skyFade$clouds);
     }
 
     @Inject(method = "addCloudsPass", at = @At("HEAD"), require = 0)

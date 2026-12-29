@@ -95,9 +95,7 @@ public final class BloomCreatureGlow {
         Identifier texture = texture(type);
         if (texture == null) return null;
         boolean layer = name.equals("eyes") || name.equals("entity_translucent_emissive");
-        if (!layer && !name.startsWith("entity_") && !name.startsWith("armor_")) return null;
-        // "Emissive resource packs" off: no pack's texture glows, on mobs as on blocks
-        if (!layer && !BloomSettings.packTextures()) return null;
+        if (!layer && !allowsPackMark(name)) return null;
         // With Entity Texture Features: while one of its per-mob layer overrides is in force it hands out another
         // draw type than the one asked for (its hook on the game's getVertexBuilder), and the mark would land in a
         // layer that is drawn. No mark for such a mob, and none where that cannot be told.
@@ -171,6 +169,10 @@ public final class BloomCreatureGlow {
      * the game's drawing state. Yes also where that cannot be told (a list with entries, and no state or key for
      * this mob, or anything that is not as expected).
      */
+    private static boolean allowsPackMark(String name) {
+        return (name.startsWith("entity_") || name.startsWith("armor_")) && BloomSettings.packTextures();
+    }
+
     private static boolean redirectedLayer(Object state) {
         return ETF_INSTALLED && (etf() == null || layerOverridden(state));
     }
