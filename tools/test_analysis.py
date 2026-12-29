@@ -1,7 +1,10 @@
 """Exercise the actual scanner configuration and inventory checks without network access."""
+from contextlib import chdir
 import importlib.util
 import io
+import os
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -94,6 +97,25 @@ class AnalysisTests(unittest.TestCase):
             with patch.object(analysis, "latest", return_value=self.current), patch.object(
                     analysis, "inventory", return_value=wrong), self.assertRaisesRegex(SystemExit, "mismatch"):
                 analysis.verify()
+
+    def test_verify_command(self):
+        script = Path(analysis.__file__).resolve()
+        summary = self.out / "summary"
+        latest = b'{"analyses":[{"key":"scan","revision":"abc"}]}'
+        tree = b'{"paging":{"total":1},"components":[{"language":"java","path":"A.java","qualifier":"FIL"}]}'
+        with (
+            chdir(self.out),
+            patch.dict(os.environ, GITHUB_SHA="abc", GITHUB_STEP_SUMMARY=str(summary)),
+            patch("sys.argv", [str(script), "verify"]),
+            patch("subprocess.check_output", return_value="A.java\0") as git,
+            patch("urllib.request.urlopen", side_effect=[io.BytesIO(b) for b in (latest, tree, latest)]),
+        ):
+            Path("build/sonar").mkdir(parents=True)
+            Path("build/sonar/previous").write_text("old")
+            runpy.run_path(str(script), run_name="__main__")
+        self.assertEqual(git.call_args.args[0][-1], "abc")
+        self.assertIn("analysis scan verified 1 Java files", summary.read_text())
+        self.assertIn("at abc.", summary.read_text())
 
     def test_api(self):
         with patch.object(analysis, "urlopen", return_value=io.BytesIO(b'{"analyses":[{"key":"a"}]}')) as get:
