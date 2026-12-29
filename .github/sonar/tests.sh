@@ -24,23 +24,30 @@ run_test() {
     --select-class "io.github.hiveko.presentationtweaks.$name" || failures+=("$mc $name $*")
 }
 
-for mc in 26.1.2 26.2 26.3 26.4; do
+for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   out="$dir/$mc"
   : > "$out/tests.exec"
   if [[ $mc != 26.4 ]]; then
     run_test skyfade.HorizonGeometryTest
   fi
-  run_test fxaa.VignetteInputTest
-  run_test fxaa.VignetteFinderTest
-  if [[ $mc == 26.1.2 || $mc == 26.2 ]]; then
+  if [[ $mc == 1.21.1 ]]; then
+    run_test skyfade.LegacyFogTest -Dorg.lwjgl.opengl.explicitInit=true
+    run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
+  else
+    run_test fxaa.VignetteInputTest
+    run_test fxaa.VignetteFinderTest
+  fi
+  if [[ $mc == 1.21.11 || $mc == 26.1.2 || $mc == 26.2 ]]; then
+    run_test fxaa.FxaaFrameTest
     run_test skyfade.CloudPassTest
     run_test skyfade.CloudTargetTest
-  else
+  elif [[ $mc == 26.3 || $mc == 26.4 ]]; then
     run_test bloom.MarkShadersTest
+    run_test bloom.BloomShaderTest
     run_test fxaa.BloomPassTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
     run_test bloom.BloomTerrainChecksTest
   fi
-  if [[ $mc == 26.1.2 ]]; then
+  if [[ $mc == 1.21.11 || $mc == 26.1.2 ]]; then
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
   elif [[ $mc == 26.3 ]]; then
     run_test skyfade.SkyCopyTest

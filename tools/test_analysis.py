@@ -38,11 +38,10 @@ class AnalysisTests(unittest.TestCase):
             (folder / "main/example.class").touch()
             (folder / "libraries").write_text(f"/{version}.jar")
             (folder / "release").write_text("21" if version.startswith("1.") else "25")
-            if version in ("26.1.2", "26.2", "26.3", "26.4"):
-                (folder / "test").mkdir()
-                (folder / "test/example.class").touch()
-                (folder / "test-libraries").write_text("/fixtures.jar")
-                (folder / "jacoco.xml").touch()
+            (folder / "test").mkdir()
+            (folder / "test/example.class").touch()
+            (folder / "test-libraries").write_text("/fixtures.jar")
+            (folder / "jacoco.xml").touch()
             roots = ["src/main/java", f"platform/mc{version}/java"]
             if version in ("26.2", "26.3"):
                 roots.append("platform/skyCopy/java")
@@ -76,11 +75,8 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(settings[prefix + "java.jdkHome"], "/jdk21" if version.startswith("1.") else "/jdk25")
             self.assertEqual(settings[prefix + "java.libraries"], f"/{version}.jar")
             self.assertEqual(Path(settings[prefix + "java.binaries"]), self.out / version / "main")
-            if version in ("26.1.2", "26.2", "26.3", "26.4"):
-                self.assertEqual(Path(settings[prefix + "coverage.jacoco.xmlReportPaths"]),
-                                 self.out / version / "jacoco.xml")
-            else:
-                self.assertNotIn(prefix + "coverage.jacoco.xmlReportPaths", settings)
+            self.assertEqual(Path(settings[prefix + "coverage.jacoco.xmlReportPaths"]),
+                             self.out / version / "jacoco.xml")
         self.assertEqual(settings["renderpearl.sonar.tests"], "test")
         self.assertEqual(settings["renderpearl.sonar.java.test.libraries"], "/26.4.jar,/fixtures.jar")
         for module in ("main", "gl", "blaze3d", "horizon", "mc26"):

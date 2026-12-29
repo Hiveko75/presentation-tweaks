@@ -1,0 +1,82 @@
+package io.github.hiveko.presentationtweaks.skyfade;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import io.github.hiveko.presentationtweaks.skyfade.compat.AtmosphereAirFog;
+import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
+import org.junit.jupiter.api.Test;
+
+class LegacyFogTest {
+    @Test
+    void distantTerrainUsesTheCloserValidRangeButNotRenderDistanceFog() {
+        assertTrue(SkyExtras.edgeFog(95, 100, 100));
+        assertFalse(SkyExtras.edgeFog(20, 100, 100));
+        assertFalse(SkyExtras.edgeFog(75, 80, 100));
+        try (var config = mockStatic(SkyFadeConfig.class);
+             var render = mockStatic(RenderSystem.class);
+             var air = mockStatic(AtmosphereAirFog.class)) {
+            SkyExtras.terrainFog();
+            assertNull(SkyExtras.dhBiomeFog());
+            config.when(SkyFadeConfig::dhBiomeFog).thenReturn(true);
+            render.when(RenderSystem::getShaderFogStart).thenReturn(1e10f);
+            SkyExtras.gameFog(95, 100, 100);
+            SkyExtras.terrainFog();
+            assertNull(SkyExtras.dhBiomeFog());
+            for (float[] range : new float[][] {{10, 5}, {20, 60}, {2, 12}}) {
+                air.when(AtmosphereAirFog::distances).thenReturn(range);
+                SkyExtras.gameFog(4, 20, 100);
+                SkyExtras.terrainFog();
+                assertArrayEquals(range[0] == 2 ? range : new float[] {4, 20}, SkyExtras.dhBiomeFog());
+            }
+            SkyExtras.gameFog(0, 1e10f, 100);
+            SkyExtras.terrainFog();
+            assertArrayEquals(new float[] {2, 12}, SkyExtras.dhBiomeFog());
+            SkyExtras.terrainFog();
+            assertNull(SkyExtras.dhBiomeFog());
+        }
+    }
+
+    @Test
+    void earlyCloudFramesReuseTargetsAndStopAfterFailure() {
+        var main = mock(RenderTarget.class);
+        try (var sky = mockStatic(SkyFade.class);
+             var config = mockStatic(SkyFadeConfig.class);
+             var render = mockStatic(RenderSystem.class);
+             var targets = mockConstruction(TextureTarget.class, (target, call) -> {
+                 target.width = (int) call.arguments().get(0);
+                 target.height = (int) call.arguments().get(1);
+                 when(target.getColorTextureId()).thenReturn(17);
+                 when(target.getDepthTextureId()).thenReturn(23);
+             })) {
+            sky.when(SkyFade::skyReady).thenReturn(true);
+            config.when(SkyFadeConfig::cloudsSmoothActive).thenReturn(true);
+            render.when(RenderSystem::getShaderFogColor).thenReturn(new float[] {1, 1, 1, 1});
+            CloudTexture.newFrame();
+            CloudTexture.draw(null, t -> fail());
+            CloudTexture.draw(main, t -> fail());
+            CloudTexture.gameDrew();
+            CloudTexture.draw(main, t -> fail());
+            assertEquals(0, CloudTexture.colorId());
+            main.width = 200;
+            main.height = 100;
+            CloudTexture.gameDrew();
+            CloudTexture.draw(main, t -> assertSame(targets.constructed().getFirst(), t));
+            assertEquals(17, CloudTexture.colorId());
+            assertEquals(23, CloudTexture.depthId());
+            CloudTexture.newFrame();
+            assertEquals(0, CloudTexture.depthId());
+            CloudTexture.gameDrew();
+            CloudTexture.draw(main, t -> assertEquals(1, targets.constructed().size()));
+            main.height++;
+            CloudTexture.gameDrew();
+            CloudTexture.draw(main, t -> { throw new IllegalStateException("simulated failure"); });
+            verify(targets.constructed().getFirst()).destroyBuffers();
+            assertEquals(0, CloudTexture.colorId());
+            CloudTexture.draw(main, t -> fail());
+        }
+    }
+}

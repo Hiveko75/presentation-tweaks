@@ -258,11 +258,16 @@ public final class BloomPass {
     /** Check the pass contracts without a frame graph or any target allocation. */
     private static List<PostPass> checkPasses(PostChain chain) {
         var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
+        validatePasses(passes.stream().map(PostPassAccessor.class::cast).toList());
+        return passes;
+    }
+
+    static void validatePasses(List<PostPassAccessor> passes) {
         if (passes.size() != 7) throw new IllegalStateException("Unexpected bloom post chain: " + passes.size() + " passes");
         // every pass reads the settings block (the four blur passes since the test chains), so an old file for any
         // one of them, from a resource pack, is found here and not by a half-set block in the shader
         for (int index = 0; index < passes.size(); index++) {
-            var block = ((PostPassAccessor) passes.get(index)).presentationTweaks$customUniforms().get("BloomConfig");
+            var block = passes.get(index).presentationTweaks$customUniforms().get("BloomConfig");
             if (block == null || block.size() < CONFIG_BYTES)
                 throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " has no full BloomConfig");
         }
@@ -272,7 +277,7 @@ public final class BloomPass {
         List<Set<Identifier>> reads = List.of(Set.of(PostChain.MAIN_TARGET_ID), Set.of(EXTRACT_ID), Set.of(NEAR_ID), Set.of(WIDE_ID),
                 Set.of(WIDER_ID), Set.of(NEAR_ID, WIDE_ID, WIDER_ID, WIDEST_ID), Set.of(PostChain.MAIN_TARGET_ID, EXTRACT_ID));
         for (int index = 0; index < writes.length; index++) {
-            PostPassAccessor pass = (PostPassAccessor) passes.get(index);
+            PostPassAccessor pass = passes.get(index);
             Set<Identifier> read = new HashSet<>();
             for (PostPass.Input input : pass.presentationTweaks$inputs()) {
                 if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
@@ -282,14 +287,17 @@ public final class BloomPass {
                 throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " reads " + read
                         + " and writes " + written);
         }
-        return passes;
     }
 
     /** The clean-up chain: one pass that reads the main picture and nothing else, and writes the result. */
     private static void checkCleanUp(PostChain chain) {
         var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
+        validateCleanUp(passes.stream().map(PostPassAccessor.class::cast).toList());
+    }
+
+    static void validateCleanUp(List<PostPassAccessor> passes) {
         if (passes.size() != 1) throw new IllegalStateException("Unexpected bloom clean-up chain: " + passes.size() + " passes");
-        PostPassAccessor pass = (PostPassAccessor) passes.getFirst();
+        PostPassAccessor pass = passes.getFirst();
         Set<Identifier> read = new HashSet<>();
         for (PostPass.Input input : pass.presentationTweaks$inputs()) {
             if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
@@ -300,7 +308,7 @@ public final class BloomPass {
     }
 
     /** Quarter size for the extract and the near glow, then half of the size before for each wider level. */
-    private void prepare(RenderTarget main) {
+    void prepare(RenderTarget main) {
         int x = part(main.width, 4), y = part(main.height, 4);
         if (extract == null || extract.width != x || extract.height != y) {
             releaseTargets();

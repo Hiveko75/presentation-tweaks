@@ -6,6 +6,10 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import io.github.hiveko.presentationtweaks.bloom.BloomItemGlow;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
+import net.minecraft.client.renderer.PostPass;
+import java.util.ArrayList;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
@@ -22,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /** Use a real frame graph with distinct texture identities but no graphics device. */
 class BloomPassTest {
@@ -71,6 +78,91 @@ class BloomPassTest {
         BloomPass.checkWrites(before, after);
         after.put(PostChain.MAIN_TARGET_ID, replacement);
         assertThrows(IllegalStateException.class, () -> BloomPass.checkWrites(before, after));
+    }
+
+    @Test
+    void checksTheShippedChainAndRejectsBrokenPackOverrides() throws IOException {
+        var path = Path.of(System.getProperty("bloom.chain"));
+        var passes = readPasses(path);
+        BloomPass.validatePasses(passes);
+        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes.subList(1, 7)));
+        var clean = readPasses(path.resolveSibling("bloom_cleanup.json"));
+        BloomPass.validateCleanUp(clean);
+        assertThrows(IllegalStateException.class, () -> BloomPass.validateCleanUp(passes));
+        assertThrows(IllegalStateException.class, () -> BloomPass.validateCleanUp(passes.subList(0, 1)));
+
+        var last = passes.getLast();
+        var output = last.presentationTweaks$outputTargetId();
+        when(last.presentationTweaks$outputTargetId()).thenReturn(PostChain.MAIN_TARGET_ID);
+        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+        when(last.presentationTweaks$outputTargetId()).thenReturn(output);
+        when(last.presentationTweaks$inputs()).thenReturn(List.of());
+        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+        var uniform = last.presentationTweaks$customUniforms().get("BloomConfig");
+        when(uniform.size()).thenAnswer(call -> 16L);
+        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+        when(last.presentationTweaks$customUniforms()).thenReturn(Map.of());
+        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+    }
+
+    private static List<PostPassAccessor> readPasses(Path path) throws IOException {
+        var passes = new ArrayList<PostPassAccessor>();
+        for (var entry : JsonParser.parseString(Files.readString(path)).getAsJsonObject().getAsJsonArray("passes")) {
+            var json = entry.getAsJsonObject();
+            var pass = mock(PostPassAccessor.class);
+            var inputs = new ArrayList<PostPass.Input>();
+            for (var input : json.getAsJsonArray("inputs")) {
+                var object = input.getAsJsonObject();
+                if (object.has("target")) {
+                    var target = mock(PostPass.TargetInput.class);
+                    when(target.targetId()).thenReturn(Identifier.parse(object.get("target").getAsString()));
+                    inputs.add(target);
+                }
+            }
+            when(pass.presentationTweaks$inputs()).thenReturn(inputs);
+            when(pass.presentationTweaks$outputTargetId()).thenReturn(Identifier.parse(json.get("output").getAsString()));
+            if (json.has("uniforms") && json.getAsJsonObject("uniforms").has("BloomConfig")) {
+                var buffer = mock(GpuBuffer.class);
+                var config = json.getAsJsonObject("uniforms").getAsJsonArray("BloomConfig");
+                when(buffer.size()).thenAnswer(call -> config.size() * 16L);
+                when(pass.presentationTweaks$customUniforms()).thenReturn(Map.of("BloomConfig", buffer));
+            }
+            passes.add(pass);
+        }
+        return passes;
+    }
+
+    @Test
+    void resizesAndReleasesAllFiveTargetsAndRecoversAfterFailure() {
+        var bloom = new BloomPass();
+        var main = mock(RenderTarget.class);
+        main.width = 129;
+        main.height = 65;
+        try (var targets = mockConstruction(TextureTarget.class, (target, call) -> {
+            target.width = (int) call.arguments().get(1);
+            target.height = (int) call.arguments().get(2);
+        })) {
+            bloom.prepare(main);
+            bloom.prepare(main);
+            assertEquals(5, targets.constructed().size());
+            assertEquals(33, targets.constructed().getFirst().width);
+            assertEquals(3, targets.constructed().getLast().height);
+            main.width = 1;
+            main.height = 1;
+            bloom.prepare(main);
+            assertEquals(10, targets.constructed().size());
+            assertEquals(1, targets.constructed().getLast().height);
+            var failure = new IllegalStateException("simulated render failure");
+            BloomPass.skyFailed(failure);
+            BloomPass.terrainFailed(failure);
+            assertTrue(BloomPass.skyFailure());
+            assertFalse(BloomPass.marking());
+            bloom.fail(failure);
+            assertFalse(bloom.active());
+            for (var target : targets.constructed()) verify(target).destroyBuffers();
+            bloom.retry();
+            assertFalse(BloomPass.skyFailure());
+        }
     }
 
     private static final class Bindings implements PostChain.TargetBundle {
