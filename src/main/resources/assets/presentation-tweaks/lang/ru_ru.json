@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Плавно",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Узор",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Плавно: облака за исчезающей местностью подмешиваются в переход, как это делает Minecraft 26.4. Для этого облака игры рисуются второй раз, а пока облака рисует другой мод, используется узор. Узор: часть пикселей местности пропускается, и облака видны между ними.",
-  "presentation-tweaks.option.bloom_strength": "Свечение (экспериментально)",
+  "presentation-tweaks.option.bloom_strength": "Свечение",
   "presentation-tweaks.option.bloom_strength.tooltip": "Выборочное свечение светящихся поверхностей рядом с вами и небольшие ореолы вокруг далёких огней. Требуется CBBG с изображением в формате с плавающей запятой и поддерживаемая версия Sodium. Отключено, пока используется набор шейдеров Iris.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Требуется проверенное сочетание Sodium и CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Далёкие огни",

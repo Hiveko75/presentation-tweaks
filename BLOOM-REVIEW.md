@@ -1022,3 +1022,9 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       Sodium 0.9.4 refuses; Iris 1.12.3 for 26.3 was not read); the bloom then compiles its terrain variant at the
       first draw. Sodium 0.9.4's three betas for 26.3 are not accepted (not asked). Whether Voxy, More Culling and
       the other mods of the 26.3 pack run with Sodium 0.9.4 was not looked at; the pack is unchanged.
+
+56. **No longer called experimental** (Hiveko, 29 December 09:45: "The bloom is not experimental any more I guess").
+    The slider is "Bloom" in all 17 languages (the bracket is gone from each), in the README and the changelog,
+    and the log line at the first frame reads "Bloom active: ...". Two code comments that call the alpha mark an
+    experimental payload describe the method and were left. check_terms and check_json clean; 26.3 and 26.4
+    compile. What has not been tried in the game is still listed in `claude/to-test.md`.

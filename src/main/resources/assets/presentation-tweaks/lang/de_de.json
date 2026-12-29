@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Weich",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Muster",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Weich: die Wolken hinter dem verblassenden Gelände werden in den Übergang gemischt, wie es Minecraft 26.4 tut. Dafür werden die Wolken des Spiels ein zweites Mal gezeichnet; zeichnet ein anderer Mod die Wolken, wird das Muster verwendet. Muster: Pixel des Geländes werden ausgelassen, sodass die Wolken dazwischen zu sehen sind.",
-  "presentation-tweaks.option.bloom_strength": "Glühen (experimentell)",
+  "presentation-tweaks.option.bloom_strength": "Glühen",
   "presentation-tweaks.option.bloom_strength.tooltip": "Gezieltes Glühen leuchtender Flächen in deiner Nähe und kleine Lichthöfe um ferne Lichter. Benötigt CBBG mit Gleitkomma-Bild sowie unterstütztes Sodium. Aus, solange ein Iris-Shaderpaket verwendet wird.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Benötigt die getestete Kombination aus Sodium und CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Ferne Lichter",

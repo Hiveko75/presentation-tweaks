@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Zacht",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Patroon",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Zacht: de wolken achter het vervagende terrein worden in de overgang gemengd, zoals Minecraft 26.4 dat doet. Daarvoor worden de wolken van het spel een tweede keer getekend; zolang een andere mod de wolken tekent, wordt het patroon gebruikt. Patroon: een deel van de pixels van het terrein wordt weggelaten, zodat de wolken ertussen te zien zijn.",
-  "presentation-tweaks.option.bloom_strength": "Gloed (experimenteel)",
+  "presentation-tweaks.option.bloom_strength": "Gloed",
   "presentation-tweaks.option.bloom_strength.tooltip": "Gerichte gloed van lichtgevende vlakken bij jou in de buurt en kleine lichtkransen rond verre lichten. Vereist CBBG met een zwevendekommabeeld en een ondersteunde versie van Sodium. Uit zolang er een Iris-shaderpakket in gebruik is.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Vereist de geteste combinatie van Sodium en CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Verre lichten",

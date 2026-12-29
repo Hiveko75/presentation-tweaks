@@ -207,7 +207,7 @@ public final class BloomPass {
             marking = true;
             if (!announced) {
                 announced = true;
-                LOG.info("Experimental bloom active: {}, world {}x{}, near buffer {}x{}; strength {}",
+                LOG.info("Bloom active: {}, world {}x{}, near buffer {}x{}; strength {}",
                         format, main.width, main.height, extract.width, extract.height, BloomSettings.strength());
             }
         } catch (RuntimeException error) {

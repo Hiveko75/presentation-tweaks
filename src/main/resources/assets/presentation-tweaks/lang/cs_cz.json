@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Plynulé",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Vzorek",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Plynulé: mraky za mizejícím terénem se přimíchají do prolínání, jak to dělá Minecraft 26.4. Mraky hry se proto kreslí podruhé, a když mraky kreslí jiný mod, použije se vzorek. Vzorek: část pixelů terénu se vynechá, takže mezi nimi prosvítají mraky.",
-  "presentation-tweaks.option.bloom_strength": "Záře (experimentální)",
+  "presentation-tweaks.option.bloom_strength": "Záře",
   "presentation-tweaks.option.bloom_strength.tooltip": "Výběrová záře svítících ploch ve tvé blízkosti a malé světelné kruhy kolem vzdálených světel. Vyžaduje CBBG s obrazem v plovoucí čárce a podporované Sodium. Při použití balíčku shaderů Iris je vypnuto.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Vyžaduje otestovanou sestavu Sodium a CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Vzdálená světla",

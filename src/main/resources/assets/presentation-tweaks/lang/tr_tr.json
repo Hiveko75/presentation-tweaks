@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Yumuşak",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Desen",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Yumuşak: kaybolan arazinin ardındaki bulutlar, Minecraft 26.4'ün yaptığı gibi geçişe karıştırılır. Bunun için oyunun bulutları ikinci kez çizilir; bulutları başka bir mod çizerken desen kullanılır. Desen: arazinin piksellerinin bir kısmı atlanır, böylece bulutlar aralarından görünür.",
-  "presentation-tweaks.option.bloom_strength": "Parıltı (deneysel)",
+  "presentation-tweaks.option.bloom_strength": "Parıltı",
   "presentation-tweaks.option.bloom_strength.tooltip": "Yakınındaki ışıklı yüzeylerde seçici parıltı ve uzak ışıkların çevresinde küçük haleler. Kayan noktalı görüntüyle CBBG ve desteklenen bir Sodium sürümü gerekir. Bir Iris shader paketi kullanılırken kapalıdır.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Denenmiş Sodium ve CBBG kurulumu gerekir.",
   "presentation-tweaks.option.bloom_distant_lights": "Uzak ışıklar",

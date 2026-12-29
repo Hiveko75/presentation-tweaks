@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Doux",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Motif",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Doux : les nuages derrière le terrain qui s'efface sont mêlés au fondu, comme le fait Minecraft 26.4. Les nuages du jeu sont alors dessinés une seconde fois, et le motif est utilisé quand un autre mod dessine les nuages. Motif : une partie des pixels du terrain est omise pour que les nuages apparaissent entre eux.",
-  "presentation-tweaks.option.bloom_strength": "Lueur (expérimental)",
+  "presentation-tweaks.option.bloom_strength": "Lueur",
   "presentation-tweaks.option.bloom_strength.tooltip": "Lueur sélective des surfaces lumineuses proches de vous et petits halos autour des lumières lointaines. Nécessite CBBG avec une image en virgule flottante ainsi qu'une version prise en charge de Sodium. Désactivé tant qu'un pack de shaders Iris est utilisé.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Nécessite la combinaison testée de Sodium et CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Lumières lointaines",

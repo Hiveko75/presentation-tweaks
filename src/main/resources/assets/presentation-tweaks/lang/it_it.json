@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Morbida",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Motivo",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Morbida: le nuvole dietro il terreno che svanisce vengono mescolate alla dissolvenza, come fa Minecraft 26.4. Per farlo disegna le nuvole del gioco una seconda volta, e usa il motivo quando le nuvole le disegna un'altra mod. Motivo: alcuni pixel del terreno vengono tralasciati, così le nuvole si vedono in mezzo.",
-  "presentation-tweaks.option.bloom_strength": "Bagliore (sperimentale)",
+  "presentation-tweaks.option.bloom_strength": "Bagliore",
   "presentation-tweaks.option.bloom_strength.tooltip": "Bagliore selettivo delle superfici luminose vicino a te e piccoli aloni attorno alle luci lontane. Richiede CBBG con immagine in virgola mobile e una versione supportata di Sodium. Disattivato mentre è in uso un pacchetto di shader di Iris.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Richiede la combinazione testata di Sodium e CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Luci lontane",

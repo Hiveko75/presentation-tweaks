@@ -15,7 +15,8 @@ First version (20 Dec 2026).
   their "Bloom:" prefix; new on the screen: "Mobs" (`bloom_creatures`). "Emissive resource packs"
   (`bloom_pack_textures`) now also covers packs' glow textures on mobs. The horizon cover and the explosion light's
   fade no longer have a button. The names of the settings in the file did not change.
-- **Bloom (experimental)** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only): light sources
+- **Bloom** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only; called "Bloom (experimental)"
+  until 29 Dec): light sources
   glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
   26.4, 0.9.3-beta.1 on 26.3; on 26.3 also Sodium 0.9.4) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
   on blocks); off with a shader pack and with

@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Płynne",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Wzór",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Płynne: chmury za zanikającym terenem są wmieszane w przejście, tak jak robi to Minecraft 26.4. W tym celu chmury gry są rysowane drugi raz, a gdy chmury rysuje inny mod, używany jest wzór. Wzór: część pikseli terenu zostaje pominięta, więc chmury widać między nimi.",
-  "presentation-tweaks.option.bloom_strength": "Poświata (eksperymentalna)",
+  "presentation-tweaks.option.bloom_strength": "Poświata",
   "presentation-tweaks.option.bloom_strength.tooltip": "Wybiórcza poświata świecących powierzchni w pobliżu i małe aureole wokół odległych świateł. Wymaga CBBG z obrazem zmiennoprzecinkowym oraz obsługiwanej wersji Sodium. Wyłączone, gdy używany jest pakiet shaderów Iris.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Wymaga sprawdzonego zestawu Sodium i CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Odległe światła",

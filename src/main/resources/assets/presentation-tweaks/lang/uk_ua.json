@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Плавно",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Візерунок",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Плавно: хмари за місцевістю, що зникає, домішуються до переходу, як це робить Minecraft 26.4. Для цього хмари гри малюються вдруге, а поки хмари малює інший мод, використовується візерунок. Візерунок: частина пікселів місцевості пропускається, і хмари видно між ними.",
-  "presentation-tweaks.option.bloom_strength": "Сяйво (експериментально)",
+  "presentation-tweaks.option.bloom_strength": "Сяйво",
   "presentation-tweaks.option.bloom_strength.tooltip": "Вибіркове сяйво світних поверхонь поруч із вами та невеликі ореоли навколо далеких вогнів. Потрібен CBBG із зображенням у форматі з рухомою комою та підтримувана версія Sodium. Вимкнено, поки використовується пакет шейдерів Iris.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Потрібне перевірене поєднання Sodium і CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Далекі вогні",

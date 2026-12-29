@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "平滑",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "图案",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "平滑：渐隐地形后面的云会混入渐隐中，与Minecraft 26.4的做法相同。为此会再绘制一次游戏的云；其他模组绘制云时则使用图案。图案：省略地形的一部分像素，让云从中间显示出来。",
-  "presentation-tweaks.option.bloom_strength": "泛光（实验性）",
+  "presentation-tweaks.option.bloom_strength": "泛光",
   "presentation-tweaks.option.bloom_strength.tooltip": "让你附近的发光表面有选择地泛光，并为远处的光源加上小光晕。需要使用浮点画面的CBBG，以及受支持的Sodium。使用Iris光影包时关闭。",
   "presentation-tweaks.option.bloom_strength.unavailable": "需要经过测试的Sodium和CBBG组合。",
   "presentation-tweaks.option.bloom_distant_lights": "远处的光源",

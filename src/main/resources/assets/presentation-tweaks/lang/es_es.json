@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "Suave",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Patrón",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Suave: las nubes que hay detrás del terreno que se desvanece se mezclan en el difuminado, como hace Minecraft 26.4. Para ello dibuja las nubes del juego una segunda vez, y usa el patrón mientras otro mod dibuja las nubes. Patrón: se omiten píxeles del terreno para que las nubes se vean entre ellos.",
-  "presentation-tweaks.option.bloom_strength": "Resplandor (experimental)",
+  "presentation-tweaks.option.bloom_strength": "Resplandor",
   "presentation-tweaks.option.bloom_strength.tooltip": "Resplandor selectivo de las superficies luminosas cercanas y pequeños halos en las luces lejanas. Necesita CBBG con imagen en coma flotante y una versión compatible de Sodium. Desactivado mientras se usa un paquete de shaders de Iris.",
   "presentation-tweaks.option.bloom_strength.unavailable": "Necesita la combinación probada de Sodium y CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Luces lejanas",

@@ -47,7 +47,7 @@
   "presentation-tweaks.sky_fade.value.clouds_smooth": "なめらか",
   "presentation-tweaks.sky_fade.value.clouds_pattern": "パターン",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "なめらか：消えていく地形の後ろの雲を、Minecraft 26.4と同じようにフェードに混ぜます。そのためにゲームの雲をもう一度描き、ほかのModが雲を描いている間はパターンを使います。パターン：地形のピクセルを一部抜いて、その間から雲が見えるようにします。",
-  "presentation-tweaks.option.bloom_strength": "ブルーム（実験的）",
+  "presentation-tweaks.option.bloom_strength": "ブルーム",
   "presentation-tweaks.option.bloom_strength.tooltip": "近くの発光面だけを光らせ、遠くの光には小さな光の輪を付けます。浮動小数点画像のCBBGと、対応するSodiumが必要です。Irisのシェーダーパックの使用中はオフになります。",
   "presentation-tweaks.option.bloom_strength.unavailable": "検証済みのSodiumとCBBGの組み合わせが必要です。",
   "presentation-tweaks.option.bloom_distant_lights": "遠くの光",
