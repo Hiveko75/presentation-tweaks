@@ -253,7 +253,9 @@ public final class BloomPass {
     private static List<PostPass> checkPasses(PostChain chain) {
         var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
         if (passes.size() != 7) throw new IllegalStateException("Unexpected bloom post chain: " + passes.size() + " passes");
-        for (int index : new int[] {0, 5, 6}) {
+        // every pass reads the settings block (the four blur passes since the test chains), so an old file for any
+        // one of them, from a resource pack, is found here and not by a half-set block in the shader
+        for (int index = 0; index < passes.size(); index++) {
             var block = ((PostPassAccessor) passes.get(index)).presentationTweaks$customUniforms().get("BloomConfig");
             if (block == null || block.size() < CONFIG_BYTES)
                 throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " has no full BloomConfig");

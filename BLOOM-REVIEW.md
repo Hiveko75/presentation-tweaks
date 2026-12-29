@@ -863,3 +863,48 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       type; a broken copy fails. 26.2, 26.3 and 26.4 compile. Hook check on the compiled classes: 60 mixins on
       26.3, 55 on 26.4 and 26.4.1, only the known cbbg and Voxy targets missing. Not built, not run in the game.
 
+50. **Fixes after Codex's review 60834d56** (of points 44 to 49; Hiveko, 29 December 06:13: "Yes and send it to
+    codex", to fixing its findings 1 to 5 without a build). Each finding was first confirmed in the code and in the
+    jars (javap: 26.3 and 26.4.1 clients, Entity Texture Features 7.2.11 for both, Sodium 0.9.4).
+    - *High 1, a pack's glow texture where the other mod draws none.* Entity Texture Features' own emissive draw
+      asks `ETFConfig.canDoEmissiveTextures()` first; its texture question does not. The same rule is now asked
+      before the question, through the same public class: `ETFApi.getETFConfigObject()`, its public fields
+      `enableEmissiveTextures` and `entityEmissiveOverrides`, and for the per-creature list the state that mod keeps
+      on the game's drawing state (`ETFApi.stateOfEntityOrEntityState(Object)`, `entityKey()`). The list decides
+      where it has the creature's key, otherwise the general switch, as in that mod's method. All handles are looked
+      up together; if one is missing, packs' textures do not glow at all. The game's own eyes do not depend on it.
+      `bloom_pack_textures` still covers block faces only; whether it should also cover creatures is Hiveko's call.
+    - *High 2, a fading layer kept a full mark.* The mark draw is handed `submit.tintedColor()` (it was white), and
+      the mark shader multiplies by that colour's alpha. It reads location 2 of the creature vertex stage, which is
+      `vertexPerFaceColorBack` in this pipeline (per-face lighting; `vertexColor` without it): the lighting changes
+      red, green and blue only (`minecraft_mix_light_separate` in `light.glsl`, the same file in both versions). A
+      model handed on with alpha 0 gets no mark draw.
+    - *High 2, the layer's own limits.* The mark pipeline is now made per set of rules read from the glowing layer's
+      own pipeline: back-face culling (`isCull()`) and the texture alpha below which nothing is drawn (its
+      `ALPHA_CUTOUT` define, passed on as `PT_SOURCE_CUTOUT`). Read, not written down per version, because they
+      differ: the eyes pipeline culls and has no limit on 26.3 but a limit of 0.1 on 26.4 and 26.4.1; the other
+      emissive layer does not cull and has 0.1 on all three. A pack's texture takes what Entity Texture Features
+      draws with in the packs' setting (the game's translucent creature draw: no culling, 0.1). A limit that is not
+      a number between 0 and 1, or a layer without a pipeline, gets no mark.
+    - *Medium 3, a model that fails half-way.* The second drawing no longer touches the game's pose stack or
+      buffer. The model is drawn with a pose stack of this mod, set from the entry's own pose, into a list
+      (`BloomCreatureMarkBuffer`); only a model that came through whole is copied into the mark draw's buffer, as
+      complete vertices, and that buffer is asked for only then. The hook's shadow of the game's pose stack is
+      gone, so the optional hook is all this class needs from the game. A side effect, not checked: the other
+      mod's hook inside `ModelPart.render` now meets a consumer of this mod there, not a buffer of the game.
+    - *Medium 4, the collecting step at the border.* `bloom_extract.fsh` (chain 6) divides by the weights that were
+      inside the picture; that is 1024 everywhere but at the border. An even glow keeps its brightness up to the
+      edge; a single light near the edge counts a little more than once there.
+    - *Low 5.* `BloomPass.checkPasses` checks the size of the settings block on all seven passes.
+    - Not changed, from the same reply: an emissive overlay on a block that gives light itself may still read as
+      daylight (Sodium's flat light path, to be tried on magma); a pack that makes glow lichen's own quads emissive
+      still gets a mark; the variant texture question to Entity Texture Features; the two extra ideas for a cheaper
+      chain 6; the halving passes at odd sizes.
+    - Checks: the mark shader with the game's creature vertex stage of 26.3 and 26.4.1, in the four combinations of
+      "only in the dark" and the alpha limit, each stage alone and both linked, and `bloom_extract.fsh` for OpenGL
+      and Vulkan: 15 glslangValidator runs a version, none failed, a broken copy fails. The rule for the other
+      mod's switch, copied out with its lookups and run against a stand-in of the same shape (8 cases: list empty,
+      creature on or off in the list, no key, no state, no settings object). The vertex list with 1000 random
+      vertices against both versions' `VertexConsumer`: all come out equal. 26.2, 26.3 and 26.4 compile. Hook check
+      on the compiled classes: 60 mixins on 26.3, 55 on 26.4 and 26.4.1, only the known cbbg and Voxy targets
+      missing. Entity Texture Features itself was not loaded or run. Not built, not run in the game.

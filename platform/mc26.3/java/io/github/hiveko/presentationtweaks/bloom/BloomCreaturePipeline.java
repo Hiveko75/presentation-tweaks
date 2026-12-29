@@ -24,23 +24,56 @@ import net.minecraft.resources.Identifier;
  * pipeline: the same vertex stage (the game's creature shader, or a resource pack's version of it), vertex format
  * and bindings, so a part lands where the creature's own draw put it. Its own: the fragment stage
  * ({@code core/bloom_creature_mark}), which writes only the mark; a colour mask that lets only the alpha through;
- * no blending; the depth test of the original, but no depth write; both sides of a face. On this version the
- * pipeline names the picture's format itself, as the terrain's variant does: one pipeline per format, without and
- * with "only in the dark", and one draw type per glow texture for each.
+ * no blending; the depth test of the original, but no depth write. Which faces are left out and below which texture
+ * alpha nothing is drawn follow the glowing layer's own pipeline (the eyes layer leaves out back faces, the other
+ * emissive layer does not; the eyes layer has an alpha limit on 26.4 and none on 26.3), so the mark covers what
+ * the layer covers. For a resource pack's texture the other mod's usual draw is taken: both sides, limit 0.1.
+ * On this version the pipeline names the picture's format itself, as the terrain's variant does: one pipeline for
+ * each format and set of these rules that comes up, without and with "only in the dark", and one draw type per glow
+ * texture for each.
  */
 public final class BloomCreaturePipeline extends RenderPipeline {
     private static final Identifier GAME_SHADER = Identifier.withDefaultNamespace("core/entity");
     private static final Identifier MARK_SHADER = Identifier.fromNamespaceAndPath("presentation-tweaks", "core/bloom_creature_mark");
-    /** By format (16-bit, then 32-bit) and "only in the dark" (without, then with). Render thread only. */
-    private static final BloomCreaturePipeline[] PIPELINES = new BloomCreaturePipeline[4];
-    @SuppressWarnings("unchecked")
-    private static final Map<Identifier, RenderType>[] TYPES = new Map[] {new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>()};
+    /** The pipelines by their rules, and the mark draw types of each by glow texture. Render thread only. */
+    private static final Map<Rules, BloomCreaturePipeline> PIPELINES = new HashMap<>();
+    private static final Map<Rules, Map<Identifier, RenderType>> TYPES = new HashMap<>();
 
-    private BloomCreaturePipeline(RenderPipeline base, boolean dark, GpuFormat format) {
-        super(base.getLocation().withSuffix((dark ? "_pt_bloom_creature_mark_dark_" : "_pt_bloom_creature_mark_") + format.name().toLowerCase(java.util.Locale.ROOT)),
-                shaders(base), base.getShaderDefines().withOverrides(defines(dark)), base.getBindGroupLayouts(),
-                new ColorTargetState[]{new ColorTargetState(Optional.empty(), format, ColorTargetState.WRITE_ALPHA)},
-                new DepthStencilState(base.getDepthStencilState().depthTest(), false), base.getPolygonMode(), false,
+    /** What one mark pipeline is made for. {@code cutout} is the texture alpha below which nothing is drawn, as the shader text of the source has it, or "". */
+    private record Rules(boolean dark, boolean cull, String cutout, GpuFormat format) {
+        String suffix() {
+            String name = "_pt_bloom_creature_mark" + (this.dark ? "_dark" : "") + (this.cull ? "_cull" : "");
+            if (!this.cutout.isEmpty()) name += "_cutout_" + this.cutout.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "_");
+            return name + "_" + this.format.name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /** A resource pack's glow texture: Entity Texture Features draws it with the game's translucent creature draw (alpha limit 0.1, both sides) in the packs' setting. */
+    private static final String PACK_CUTOUT = "0.1";
+
+    /** The rules for a mark that follows {@code source}, the glowing layer's own draw type, or null for a pack's texture. Null if they cannot be read. */
+    private static Rules rules(boolean dark, RenderType source, GpuFormat format) {
+        if (source == null) return new Rules(dark, false, PACK_CUTOUT, format);
+        RenderPipeline from = source.pipeline();
+        if (from == null) return null;
+        String cutout = from.getShaderDefines().values().get("ALPHA_CUTOUT");
+        if (cutout == null) cutout = "";
+        else {
+            try {
+                float limit = Float.parseFloat(cutout);
+                if (!(limit >= 0.0F && limit <= 1.0F)) return null;
+            } catch (NumberFormatException notANumber) {
+                return null;
+            }
+        }
+        return new Rules(dark, from.isCull(), cutout, format);
+    }
+
+    private BloomCreaturePipeline(RenderPipeline base, Rules rules) {
+        super(base.getLocation().withSuffix(rules.suffix()),
+                shaders(base), base.getShaderDefines().withOverrides(defines(rules)), base.getBindGroupLayouts(),
+                new ColorTargetState[]{new ColorTargetState(Optional.empty(), rules.format(), ColorTargetState.WRITE_ALPHA)},
+                new DepthStencilState(base.getDepthStencilState().depthTest(), false), base.getPolygonMode(), rules.cull(),
                 base.getVertexFormatBindings().toArray(VertexFormat[]::new), base.getPrimitiveTopology(),
                 base.pushConstantSize(), base.getSortKey());
     }
@@ -52,9 +85,10 @@ public final class BloomCreaturePipeline extends RenderPipeline {
         return shaders;
     }
 
-    private static ShaderDefines defines(boolean dark) {
+    private static ShaderDefines defines(Rules rules) {
         var defines = ShaderDefines.builder().define("PT_BLOOM_CREATURE");
-        if (dark) defines.define("PT_BLOOM_DARK");
+        if (rules.dark()) defines.define("PT_BLOOM_DARK");
+        if (!rules.cutout().isEmpty()) defines.define("PT_SOURCE_CUTOUT", rules.cutout());
         return defines.build();
     }
 
@@ -86,25 +120,32 @@ public final class BloomCreaturePipeline extends RenderPipeline {
 
     /** New draw types for the textures after the resources were loaded again. The pipelines stay. */
     public static void reset() {
-        for (Map<Identifier, RenderType> types : TYPES) types.clear();
+        TYPES.clear();
     }
 
-    /** The mark draw type for a glow texture, or null if it cannot be made here. */
-    public static RenderType type(Identifier texture, boolean dark) {
+    /**
+     * The mark draw type for a glow texture, or null if it cannot be made here. {@code source} is the glowing
+     * layer's own draw type, which the mark follows, or null for a resource pack's texture.
+     */
+    public static RenderType type(Identifier texture, boolean dark, RenderType source) {
         GpuFormat format = BloomPass.format();
         if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return null;
-        int slot = (dark ? 1 : 0) + (format == GpuFormat.RGBA32_FLOAT ? 2 : 0);
-        RenderType type = TYPES[slot].get(texture);
+        Rules rules = rules(dark, source, format);
+        if (rules == null) return null;
+        Map<Identifier, RenderType> types = TYPES.computeIfAbsent(rules, made -> new HashMap<>());
+        RenderType type = types.get(texture);
         if (type == null) {
-            if (PIPELINES[slot] == null) {
+            BloomCreaturePipeline pipeline = PIPELINES.get(rules);
+            if (pipeline == null) {
                 RenderPipeline base = RenderTypes.entityCutout(texture).pipeline();
                 if (!eligible(base)) return null;
-                PIPELINES[slot] = new BloomCreaturePipeline(base, dark, format);
+                pipeline = new BloomCreaturePipeline(base, rules);
+                PIPELINES.put(rules, pipeline);
             }
-            type = RenderTypeAccessor.pt$create("pt_bloom_creature_mark_" + slot, RenderSetup.builder(PIPELINES[slot])
+            type = RenderTypeAccessor.pt$create("pt_bloom_creature_mark", RenderSetup.builder(pipeline)
                     .withTexture("Sampler0", texture).useLightmap().useOverlay().createRenderSetup());
             ((BloomMarkType) (Object) type).presentationTweaks$markOnly();
-            TYPES[slot].put(texture, type);
+            types.put(texture, type);
         }
         return type;
     }
