@@ -123,7 +123,10 @@ public final class BloomSettings {
         var loader = FabricLoader.getInstance();
         String mc = loader.getModContainer("minecraft").map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
         String sodium = loader.getModContainer("sodium").map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
-        return loader.isModLoaded("continuity") && loader.isModLoaded("cbbg")
+        // Continuity is not asked for (it was until 29 December 2026): the list of light sources is this mod's
+        // own, and Sodium writes every block face through the one method that is hooked, with or without it. Only
+        // a resource pack's glow textures on blocks need Continuity, which is what flags those faces as emissive.
+        return loader.isModLoaded("cbbg")
                 && ((mc.equals("26.3") && sodium.equals("0.9.3-beta.1+mc26.3"))
                 || ((mc.equals("26.4") || mc.equals("26.4.1")) && sodium.equals("0.9.4+mc26.4")));
     }

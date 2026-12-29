@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Patroon",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Zacht: de wolken achter het vervagende terrein worden in de overgang gemengd, zoals Minecraft 26.4 dat doet. Daarvoor worden de wolken van het spel een tweede keer getekend; zolang een andere mod de wolken tekent, wordt het patroon gebruikt. Patroon: een deel van de pixels van het terrein wordt weggelaten, zodat de wolken ertussen te zien zijn.",
   "presentation-tweaks.option.bloom_strength": "Gloed (experimenteel)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Gerichte gloed van lichtgevende vlakken bij jou in de buurt en kleine lichtkransen rond verre lichten. Vereist CBBG met een zwevendekommabeeld en ondersteunde versies van Sodium en Continuity. Uit zolang er een Iris-shaderpakket in gebruik is.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Vereist de geteste combinatie van Sodium, Continuity en CBBG.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Gerichte gloed van lichtgevende vlakken bij jou in de buurt en kleine lichtkransen rond verre lichten. Vereist CBBG met een zwevendekommabeeld en een ondersteunde versie van Sodium. Uit zolang er een Iris-shaderpakket in gebruik is.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Vereist de geteste combinatie van Sodium en CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Verre lichten",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Aan: lichten die verder dan ongeveer 60 blokken weg zijn, worden als kleine heldere punten getekend. Uit: ze gloeien helemaal niet. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_sun_moon": "Zon en maan",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Wezens",
   "presentation-tweaks.option.bloom_creatures.tooltip": "Aan: de lichtgevende delen van wezens gloeien, zoals de ogen van een spin of een Enderman. Uit: wezens gloeien niet. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_pack_textures": "Lichtgevende bronpakketten",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Aan: lichtgevende texturen uit bronpakketten gloeien ook: op blokken, zoals lichtgevende ertsen, en op wezens (met Entity Texture Features). Uit: ze gloeien niet. Werkt alleen als Gloed aan staat.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Aan: lichtgevende texturen uit bronpakketten gloeien ook: op blokken (met Continuity), zoals lichtgevende ertsen, en op wezens (met Entity Texture Features). Uit: ze gloeien niet. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.explosion_light": "Explosielicht",
   "presentation-tweaks.option.explosion_light.tooltip": "Aan: een grote explosie, zoals van TNT of een Creeper, verlicht even de omgeving. Heeft LambDynamicLights nodig. Uit: explosies geven geen licht."
 }

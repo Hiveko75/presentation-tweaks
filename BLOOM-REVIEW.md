@@ -963,3 +963,14 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       vertex first; Sodium's `push` copies memory in one piece for an equal format and adds to the vertex count;
       `tryOf` answers null unless the consumer is a writer that can use it. The new class was not run: it needs the
       game's native memory and Sodium's mixin in a running game. Not built, not run in the game.
+
+54. **The bloom no longer asks for Continuity** (Hiveko, 29 December 08:20: "Bloom should work without continuity,
+    just not the emissive textures"). `BloomSettings.supported()` asked for Continuity since Codex's first patch,
+    where its emissive overlays were the main source; no code of the bloom uses a Continuity class. Checked before
+    taking the condition out: in both Sodium builds `BlockRenderer.bufferQuad` is the only method of that class
+    that writes block vertices, reached through `processQuad` for every face, and the two hooks of
+    `BloomQuadMixin` sit on `renderModel` and `bufferQuad`; the list of light sources is the mod's own. Without
+    Continuity nothing flags a pack's overlay as emissive, so those faces get no mark; everything else is as with
+    it. Texts in all 17 languages: the "requires" line and the slider's tooltip no longer name Continuity; the
+    tooltip of "Emissive resource packs" says blocks need it. README and changelog. 26.2, 26.3 and 26.4 compile;
+    check_terms 0 errors and 0 warnings. Not built, and never run without Continuity.

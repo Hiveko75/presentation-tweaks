@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Pattern",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Smooth: the clouds behind the fading terrain are mixed into the fade, as Minecraft 26.4 does. It draws the game's clouds a second time, and uses the pattern while another mod draws the clouds. Pattern: pixels of the terrain are left out so the clouds show between them.",
   "presentation-tweaks.option.bloom_strength": "Bloom (experimental)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Selective emissive glow near you, small distant light halos. Requires CBBG float and supported Sodium/Continuity. Off while an Iris shader pack is active.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Requires the tested Sodium, Continuity and CBBG setup.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Selective emissive glow near you, small distant light halos. Requires CBBG float and supported Sodium. Off while an Iris shader pack is active.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Requires the tested Sodium and CBBG setup.",
   "presentation-tweaks.option.bloom_distant_lights": "Distant lights",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "On: lights farther than about 60 blocks are drawn as small bright dots. Off: they do not glow at all. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_sun_moon": "Sun and moon",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Mobs",
   "presentation-tweaks.option.bloom_creatures.tooltip": "On: the glowing parts of mobs glow, such as the eyes of a Spider or an Enderman. Off: mobs do not glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_pack_textures": "Emissive resource packs",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "On: glowing textures added by resource packs glow too: on blocks, such as glowing ores, and on mobs (with Entity Texture Features). Off: they do not glow. Only has an effect while Bloom is on.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "On: glowing textures added by resource packs glow too: on blocks (with Continuity), such as glowing ores, and on mobs (with Entity Texture Features). Off: they do not glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.explosion_light": "Explosion light",
   "presentation-tweaks.option.explosion_light.tooltip": "On: a big explosion, such as TNT or a Creeper, lights up its surroundings for a moment. Needs LambDynamicLights. Off: explosions give no light."
 }

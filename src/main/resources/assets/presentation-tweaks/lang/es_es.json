@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Patrón",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Suave: las nubes que hay detrás del terreno que se desvanece se mezclan en el difuminado, como hace Minecraft 26.4. Para ello dibuja las nubes del juego una segunda vez, y usa el patrón mientras otro mod dibuja las nubes. Patrón: se omiten píxeles del terreno para que las nubes se vean entre ellos.",
   "presentation-tweaks.option.bloom_strength": "Resplandor (experimental)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Resplandor selectivo de las superficies luminosas cercanas y pequeños halos en las luces lejanas. Necesita CBBG con imagen en coma flotante y versiones compatibles de Sodium y Continuity. Desactivado mientras se usa un paquete de shaders de Iris.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Necesita la combinación probada de Sodium, Continuity y CBBG.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Resplandor selectivo de las superficies luminosas cercanas y pequeños halos en las luces lejanas. Necesita CBBG con imagen en coma flotante y una versión compatible de Sodium. Desactivado mientras se usa un paquete de shaders de Iris.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Necesita la combinación probada de Sodium y CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Luces lejanas",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Activado: las luces a más de unos 60 bloques se dibujan como pequeños puntos brillantes. Desactivado: no resplandecen en absoluto. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_sun_moon": "Sol y luna",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Criaturas",
   "presentation-tweaks.option.bloom_creatures.tooltip": "Activado: las partes luminosas de las criaturas resplandecen, como los ojos de una araña o de un Enderman. Desactivado: las criaturas no resplandecen. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_pack_textures": "Paquetes de recursos luminosos",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Activado: las texturas luminosas que añaden los paquetes de recursos también resplandecen: en bloques, como las menas luminosas, y en criaturas (con Entity Texture Features). Desactivado: no resplandecen. Solo tiene efecto con Resplandor activado.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Activado: las texturas luminosas que añaden los paquetes de recursos también resplandecen: en bloques (con Continuity), como las menas luminosas, y en criaturas (con Entity Texture Features). Desactivado: no resplandecen. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.explosion_light": "Luz de explosión",
   "presentation-tweaks.option.explosion_light.tooltip": "Activado: una explosión grande, como la de la dinamita o un Creeper, ilumina por un momento lo que la rodea. Necesita LambDynamicLights. Desactivado: las explosiones no dan luz."
 }

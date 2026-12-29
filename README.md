@@ -4,8 +4,8 @@ Small changes to how Minecraft looks (Fabric, client side), each with its own sw
 modpacks. Versions: 26.4, 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1, one jar each. No other mod is needed besides
 Fabric Loader.
 
-Two parts need other mods and exist for Minecraft 26.4 and 26.3 only: the experimental bloom (Sodium, Continuity
-and cbbg) and the explosion light (LambDynamicLights). See [Bloom and explosion light](#bloom-and-explosion-light).
+Two parts need other mods and exist for Minecraft 26.4 and 26.3 only: the experimental bloom (Sodium and
+cbbg; Continuity only for resource packs' glow textures on blocks) and the explosion light (LambDynamicLights). See [Bloom and explosion light](#bloom-and-explosion-light).
 
 It is the sister mod of [Convenience Tweaks](https://github.com/Hiveko75/convenience-tweaks): that one holds the
 tweaks that change how the game is used, this one the tweaks that only change how it looks.
@@ -65,7 +65,7 @@ strength is set above 0.
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
 | `sky_fade` | "Horizon fade" (the sky fade): the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. On the settings screen it is the left end, Off, of the Horizon fade slider; its other settings are the rows under it. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
-| `bloom_strength` | "Bloom (experimental)", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium, Continuity and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its six switches. |
+| `bloom_strength` | "Bloom (experimental)", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its six switches. |
 | `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Minecraft 26.4 and 26.3 only; needs LambDynamicLights. The light dims in a few steps. |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
@@ -113,7 +113,9 @@ explosion light have not been tried in the game yet.
 **Bloom** makes light sources glow: a soft halo around what is bright, and small bright dots for lights far away.
 
 - **What it needs.** Minecraft 26.3 with Sodium 0.9.3-beta.1 or Minecraft 26.4 / 26.4.1 with Sodium 0.9.4,
-  Continuity, and cbbg with its 16-bit (or 32-bit) picture. With anything else the slider is greyed out. It is also
+  and cbbg with its 16-bit (or 32-bit) picture. With anything else the slider is greyed out. Continuity is not
+  needed for the bloom itself, only for the glow textures a resource pack puts on blocks (until 29 December 2026
+  the bloom asked for it). It is also
   off while an Iris shader pack is in use, with the game's Improved Transparency, and while another anti-aliasing
   mod replaces this mod's.
 - **What glows.** The game's light sources: torches, lanterns, candles, glowstone, sea lanterns, shroomlight,

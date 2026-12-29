@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "圖樣",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "平滑：淡出地形後方的雲會混入淡出中，與 Minecraft 26.4 的做法相同。為此會再繪製一次遊戲的雲；其他模組繪製雲時則使用圖樣。圖樣：省略地形的一部分像素，讓雲從中間顯露出來。",
   "presentation-tweaks.option.bloom_strength": "泛光（實驗性）",
-  "presentation-tweaks.option.bloom_strength.tooltip": "讓你附近的發光表面有選擇地泛光，並為遠處的光源加上小光暈。需要使用浮點畫面的CBBG，以及受支援的Sodium和Continuity。使用Iris光影包時關閉。",
-  "presentation-tweaks.option.bloom_strength.unavailable": "需要經過測試的Sodium、Continuity和CBBG組合。",
+  "presentation-tweaks.option.bloom_strength.tooltip": "讓你附近的發光表面有選擇地泛光，並為遠處的光源加上小光暈。需要使用浮點畫面的CBBG，以及受支援的Sodium。使用Iris光影包時關閉。",
+  "presentation-tweaks.option.bloom_strength.unavailable": "需要經過測試的Sodium和CBBG組合。",
   "presentation-tweaks.option.bloom_distant_lights": "遠處的光源",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "開啟：約60格方塊以外的光源繪製為小亮點。關閉：它們完全不泛光。僅在泛光開啟時有效。",
   "presentation-tweaks.option.bloom_sun_moon": "太陽和月亮",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "生物",
   "presentation-tweaks.option.bloom_creatures.tooltip": "開啟：生物身上發光的部分也會泛光，例如蜘蛛和終界使者的眼睛。關閉：生物不泛光。僅在泛光開啟時有效。",
   "presentation-tweaks.option.bloom_pack_textures": "發光資源包",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "開啟：資源包加入的發光材質也會泛光：方塊上的（例如發光的礦石）和生物身上的（需要 Entity Texture Features）。關閉：它們不泛光。僅在泛光開啟時有效。",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "開啟：資源包加入的發光材質也會泛光：方塊上的（需要 Continuity，例如發光的礦石）和生物身上的（需要 Entity Texture Features）。關閉：它們不泛光。僅在泛光開啟時有效。",
   "presentation-tweaks.option.explosion_light": "爆炸光照",
   "presentation-tweaks.option.explosion_light.tooltip": "開啟：TNT或苦力怕等造成的大爆炸會短暫照亮周圍。需要LambDynamicLights。關閉：爆炸不發光。"
 }

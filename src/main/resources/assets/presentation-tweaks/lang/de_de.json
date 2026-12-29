@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Muster",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Weich: die Wolken hinter dem verblassenden Gelände werden in den Übergang gemischt, wie es Minecraft 26.4 tut. Dafür werden die Wolken des Spiels ein zweites Mal gezeichnet; zeichnet ein anderer Mod die Wolken, wird das Muster verwendet. Muster: Pixel des Geländes werden ausgelassen, sodass die Wolken dazwischen zu sehen sind.",
   "presentation-tweaks.option.bloom_strength": "Glühen (experimentell)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Gezieltes Glühen leuchtender Flächen in deiner Nähe und kleine Lichthöfe um ferne Lichter. Benötigt CBBG mit Gleitkomma-Bild sowie unterstütztes Sodium und Continuity. Aus, solange ein Iris-Shaderpaket verwendet wird.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Benötigt die getestete Kombination aus Sodium, Continuity und CBBG.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Gezieltes Glühen leuchtender Flächen in deiner Nähe und kleine Lichthöfe um ferne Lichter. Benötigt CBBG mit Gleitkomma-Bild sowie unterstütztes Sodium. Aus, solange ein Iris-Shaderpaket verwendet wird.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Benötigt die getestete Kombination aus Sodium und CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Ferne Lichter",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "An: Lichter, die weiter als etwa 60 Blöcke entfernt sind, werden als kleine helle Punkte gezeichnet. Aus: Sie glühen gar nicht. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_sun_moon": "Sonne und Mond",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Kreaturen",
   "presentation-tweaks.option.bloom_creatures.tooltip": "An: Die leuchtenden Teile von Kreaturen glühen, etwa die Augen einer Spinne oder eines Endermans. Aus: Kreaturen glühen nicht. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_pack_textures": "Leuchtende Ressourcenpakete",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "An: Leuchtende Texturen aus Ressourcenpaketen glühen ebenfalls: auf Blöcken, etwa leuchtende Erze, und auf Kreaturen (mit Entity Texture Features). Aus: Sie glühen nicht. Wirkt nur, solange Glühen an ist.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "An: Leuchtende Texturen aus Ressourcenpaketen glühen ebenfalls: auf Blöcken (mit Continuity), etwa leuchtende Erze, und auf Kreaturen (mit Entity Texture Features). Aus: Sie glühen nicht. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.explosion_light": "Explosionslicht",
   "presentation-tweaks.option.explosion_light.tooltip": "An: Eine große Explosion, etwa von TNT oder einem Creeper, erhellt für einen Moment ihre Umgebung. Benötigt LambDynamicLights. Aus: Explosionen geben kein Licht."
 }

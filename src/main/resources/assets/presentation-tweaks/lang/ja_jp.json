@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "パターン",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "なめらか：消えていく地形の後ろの雲を、Minecraft 26.4と同じようにフェードに混ぜます。そのためにゲームの雲をもう一度描き、ほかのModが雲を描いている間はパターンを使います。パターン：地形のピクセルを一部抜いて、その間から雲が見えるようにします。",
   "presentation-tweaks.option.bloom_strength": "ブルーム（実験的）",
-  "presentation-tweaks.option.bloom_strength.tooltip": "近くの発光面だけを光らせ、遠くの光には小さな光の輪を付けます。浮動小数点画像のCBBGと、対応するSodiumおよびContinuityが必要です。Irisのシェーダーパックの使用中はオフになります。",
-  "presentation-tweaks.option.bloom_strength.unavailable": "検証済みのSodium、Continuity、CBBGの組み合わせが必要です。",
+  "presentation-tweaks.option.bloom_strength.tooltip": "近くの発光面だけを光らせ、遠くの光には小さな光の輪を付けます。浮動小数点画像のCBBGと、対応するSodiumが必要です。Irisのシェーダーパックの使用中はオフになります。",
+  "presentation-tweaks.option.bloom_strength.unavailable": "検証済みのSodiumとCBBGの組み合わせが必要です。",
   "presentation-tweaks.option.bloom_distant_lights": "遠くの光",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "オン：約60ブロックより遠くの光を小さな明るい点として描画します。オフ：まったく光りません。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.bloom_sun_moon": "太陽と月",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Mob",
   "presentation-tweaks.option.bloom_creatures.tooltip": "オン：クモやエンダーマンの目など、Mobの光る部分が光ります。オフ：Mobは光りません。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.bloom_pack_textures": "発光リソースパック",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "オン：リソースパックが追加する発光テクスチャも光ります。光る鉱石などのブロックと、Mob（Entity Texture Features使用時）が対象です。オフ：これらは光りません。ブルームがオンのときだけ効果があります。",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "オン：リソースパックが追加する発光テクスチャも光ります。光る鉱石などのブロック（Continuity使用時）と、Mob（Entity Texture Features使用時）が対象です。オフ：これらは光りません。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.explosion_light": "爆発の光",
   "presentation-tweaks.option.explosion_light.tooltip": "オン：TNTやクリーパーなどの大きな爆発が、周囲を一瞬照らします。LambDynamicLightsが必要です。オフ：爆発は光を出しません。"
 }

@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Wzór",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Płynne: chmury za zanikającym terenem są wmieszane w przejście, tak jak robi to Minecraft 26.4. W tym celu chmury gry są rysowane drugi raz, a gdy chmury rysuje inny mod, używany jest wzór. Wzór: część pikseli terenu zostaje pominięta, więc chmury widać między nimi.",
   "presentation-tweaks.option.bloom_strength": "Poświata (eksperymentalna)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Wybiórcza poświata świecących powierzchni w pobliżu i małe aureole wokół odległych świateł. Wymaga CBBG z obrazem zmiennoprzecinkowym oraz obsługiwanych wersji Sodium i Continuity. Wyłączone, gdy używany jest pakiet shaderów Iris.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Wymaga sprawdzonego zestawu Sodium, Continuity i CBBG.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Wybiórcza poświata świecących powierzchni w pobliżu i małe aureole wokół odległych świateł. Wymaga CBBG z obrazem zmiennoprzecinkowym oraz obsługiwanej wersji Sodium. Wyłączone, gdy używany jest pakiet shaderów Iris.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Wymaga sprawdzonego zestawu Sodium i CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Odległe światła",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Włączone: światła odległe o więcej niż około 60 bloków są rysowane jako małe jasne punkty. Wyłączone: nie świecą wcale. Działa tylko przy włączonej Poświacie.",
   "presentation-tweaks.option.bloom_sun_moon": "Słońce i księżyc",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Stworzenia",
   "presentation-tweaks.option.bloom_creatures.tooltip": "Włączone: świecące części stworzeń mają poświatę, na przykład oczy pająka lub Endermana. Wyłączone: stworzenia nie mają poświaty. Działa tylko przy włączonej Poświacie.",
   "presentation-tweaks.option.bloom_pack_textures": "Świecące paczki zasobów",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Włączone: świecące tekstury dodane przez paczki zasobów także mają poświatę: na blokach, na przykład świecące złoża, i na stworzeniach (z Entity Texture Features). Wyłączone: nie mają poświaty. Działa tylko przy włączonej Poświacie.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Włączone: świecące tekstury dodane przez paczki zasobów także mają poświatę: na blokach (z Continuity), na przykład świecące złoża, i na stworzeniach (z Entity Texture Features). Wyłączone: nie mają poświaty. Działa tylko przy włączonej Poświacie.",
   "presentation-tweaks.option.explosion_light": "Światło wybuchu",
   "presentation-tweaks.option.explosion_light.tooltip": "Włączone: duży wybuch, na przykład TNT albo Creepera, na chwilę oświetla otoczenie. Wymaga LambDynamicLights. Wyłączone: wybuchy nie dają światła."
 }

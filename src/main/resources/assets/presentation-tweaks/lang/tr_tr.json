@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Desen",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Yumuşak: kaybolan arazinin ardındaki bulutlar, Minecraft 26.4'ün yaptığı gibi geçişe karıştırılır. Bunun için oyunun bulutları ikinci kez çizilir; bulutları başka bir mod çizerken desen kullanılır. Desen: arazinin piksellerinin bir kısmı atlanır, böylece bulutlar aralarından görünür.",
   "presentation-tweaks.option.bloom_strength": "Parıltı (deneysel)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Yakınındaki ışıklı yüzeylerde seçici parıltı ve uzak ışıkların çevresinde küçük haleler. Kayan noktalı görüntüyle CBBG ve desteklenen Sodium ile Continuity sürümleri gerekir. Bir Iris shader paketi kullanılırken kapalıdır.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Denenmiş Sodium, Continuity ve CBBG kurulumu gerekir.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Yakınındaki ışıklı yüzeylerde seçici parıltı ve uzak ışıkların çevresinde küçük haleler. Kayan noktalı görüntüyle CBBG ve desteklenen bir Sodium sürümü gerekir. Bir Iris shader paketi kullanılırken kapalıdır.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Denenmiş Sodium ve CBBG kurulumu gerekir.",
   "presentation-tweaks.option.bloom_distant_lights": "Uzak ışıklar",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Açık: yaklaşık 60 bloktan uzaktaki ışıklar küçük parlak noktalar olarak çizilir. Kapalı: hiç parlamazlar. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.bloom_sun_moon": "Güneş ve ay",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Canlılar",
   "presentation-tweaks.option.bloom_creatures.tooltip": "Açık: canlıların ışıklı kısımları parlar, örneğin bir örümceğin ya da bir Enderman'in gözleri. Kapalı: canlılar parlamaz. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.bloom_pack_textures": "Işıklı kaynak paketleri",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Açık: kaynak paketlerinin eklediği ışıklı dokular da parlar: bloklarda, örneğin ışıklı cevherler, ve canlılarda (Entity Texture Features ile). Kapalı: parlamazlar. Yalnızca Parıltı açıkken etkilidir.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Açık: kaynak paketlerinin eklediği ışıklı dokular da parlar: bloklarda (Continuity ile), örneğin ışıklı cevherler, ve canlılarda (Entity Texture Features ile). Kapalı: parlamazlar. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.explosion_light": "Patlama ışığı",
   "presentation-tweaks.option.explosion_light.tooltip": "Açık: TNT ya da bir Creeper gibi büyük bir patlama çevresini bir an için aydınlatır. LambDynamicLights gerekir. Kapalı: patlamalar ışık vermez."
 }

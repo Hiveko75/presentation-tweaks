@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "패턴",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "부드럽게: 사라지는 지형 뒤의 구름을 Minecraft 26.4처럼 페이드에 섞습니다. 이를 위해 게임의 구름을 한 번 더 그리며, 다른 모드가 구름을 그리는 동안에는 패턴을 사용합니다. 패턴: 지형의 픽셀 일부를 빼서 그 사이로 구름이 보이게 합니다.",
   "presentation-tweaks.option.bloom_strength": "블룸 (실험적)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "가까이 있는 발광 면만 골라 빛나게 하고, 먼 불빛에는 작은 빛무리를 더합니다. 부동 소수점 화면을 쓰는 CBBG와 지원되는 Sodium, Continuity가 필요합니다. Iris 셰이더 팩을 사용하는 동안에는 꺼집니다.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "검증된 Sodium, Continuity, CBBG 조합이 필요합니다.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "가까이 있는 발광 면만 골라 빛나게 하고, 먼 불빛에는 작은 빛무리를 더합니다. 부동 소수점 화면을 쓰는 CBBG와 지원되는 Sodium이 필요합니다. Iris 셰이더 팩을 사용하는 동안에는 꺼집니다.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "검증된 Sodium, CBBG 조합이 필요합니다.",
   "presentation-tweaks.option.bloom_distant_lights": "먼 불빛",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "켜짐: 약 60블록보다 먼 불빛을 작고 밝은 점으로 그립니다. 꺼짐: 전혀 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_sun_moon": "해와 달",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "몹",
   "presentation-tweaks.option.bloom_creatures.tooltip": "켜짐: 거미나 엔더맨의 눈처럼 몹의 빛나는 부분이 빛납니다. 꺼짐: 몹은 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_pack_textures": "발광 리소스 팩",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "켜짐: 리소스 팩이 추가한 발광 텍스처도 빛납니다. 빛나는 광석 같은 블록과 몹(Entity Texture Features 사용 시)이 해당됩니다. 꺼짐: 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "켜짐: 리소스 팩이 추가한 발광 텍스처도 빛납니다. 빛나는 광석 같은 블록(Continuity 사용 시)과 몹(Entity Texture Features 사용 시)이 해당됩니다. 꺼짐: 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.explosion_light": "폭발 빛",
   "presentation-tweaks.option.explosion_light.tooltip": "켜짐: TNT나 크리퍼 같은 큰 폭발이 잠깐 주변을 밝힙니다. LambDynamicLights 모드가 필요합니다. 꺼짐: 폭발은 빛을 내지 않습니다."
 }

@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Візерунок",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Плавно: хмари за місцевістю, що зникає, домішуються до переходу, як це робить Minecraft 26.4. Для цього хмари гри малюються вдруге, а поки хмари малює інший мод, використовується візерунок. Візерунок: частина пікселів місцевості пропускається, і хмари видно між ними.",
   "presentation-tweaks.option.bloom_strength": "Сяйво (експериментально)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Вибіркове сяйво світних поверхонь поруч із вами та невеликі ореоли навколо далеких вогнів. Потрібен CBBG із зображенням у форматі з рухомою комою та підтримувані версії Sodium і Continuity. Вимкнено, поки використовується пакет шейдерів Iris.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Потрібне перевірене поєднання Sodium, Continuity і CBBG.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Вибіркове сяйво світних поверхонь поруч із вами та невеликі ореоли навколо далеких вогнів. Потрібен CBBG із зображенням у форматі з рухомою комою та підтримувана версія Sodium. Вимкнено, поки використовується пакет шейдерів Iris.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Потрібне перевірене поєднання Sodium і CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Далекі вогні",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Увімкнено: вогні далі ніж приблизно за 60 блоків малюються маленькими яскравими цятками. Вимкнено: вони не сяють зовсім. Діє лише коли Сяйво увімкнено.",
   "presentation-tweaks.option.bloom_sun_moon": "Сонце і місяць",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Моби",
   "presentation-tweaks.option.bloom_creatures.tooltip": "Увімкнено: світні частини мобів сяють, наприклад очі павука чи ендермена. Вимкнено: моби не сяють. Діє лише коли Сяйво увімкнено.",
   "presentation-tweaks.option.bloom_pack_textures": "Світні пакети ресурсів",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Увімкнено: світні текстури, додані пакетами ресурсів, теж сяють: на блоках, наприклад світні руди, і на мобах (з Entity Texture Features). Вимкнено: вони не сяють. Діє лише коли Сяйво увімкнено.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Увімкнено: світні текстури, додані пакетами ресурсів, теж сяють: на блоках (з Continuity), наприклад світні руди, і на мобах (з Entity Texture Features). Вимкнено: вони не сяють. Діє лише коли Сяйво увімкнено.",
   "presentation-tweaks.option.explosion_light": "Світло вибуху",
   "presentation-tweaks.option.explosion_light.tooltip": "Увімкнено: великий вибух, наприклад динаміту чи кріпера, на мить освітлює все довкола. Потрібен LambDynamicLights. Вимкнено: вибухи не дають світла."
 }

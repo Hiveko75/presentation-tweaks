@@ -13,7 +13,8 @@ First version (20 Dec 2026).
   fade no longer have a button. The names of the settings in the file did not change.
 - **Bloom (experimental)** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only): light sources
   glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
-  26.4, 0.9.3-beta.1 on 26.3), Continuity and cbbg with its 16-bit picture; off with a shader pack and with
+  26.4, 0.9.3-beta.1 on 26.3) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
+  on blocks); off with a shader pack and with
   Improved Transparency. Six switches, all on at first: distant lights, sun and moon, only in the dark, held and
   dropped items, particles, and resource pack glow textures. The explosion glows while it is a fireball. The
   twelfth test build was tried in the game; what came after it (the items, the particles, only in the dark, the

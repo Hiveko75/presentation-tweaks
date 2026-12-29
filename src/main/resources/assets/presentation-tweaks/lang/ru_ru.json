@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Узор",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Плавно: облака за исчезающей местностью подмешиваются в переход, как это делает Minecraft 26.4. Для этого облака игры рисуются второй раз, а пока облака рисует другой мод, используется узор. Узор: часть пикселей местности пропускается, и облака видны между ними.",
   "presentation-tweaks.option.bloom_strength": "Свечение (экспериментально)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Выборочное свечение светящихся поверхностей рядом с вами и небольшие ореолы вокруг далёких огней. Требуется CBBG с изображением в формате с плавающей запятой и поддерживаемые версии Sodium и Continuity. Отключено, пока используется набор шейдеров Iris.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Требуется проверенное сочетание Sodium, Continuity и CBBG.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Выборочное свечение светящихся поверхностей рядом с вами и небольшие ореолы вокруг далёких огней. Требуется CBBG с изображением в формате с плавающей запятой и поддерживаемая версия Sodium. Отключено, пока используется набор шейдеров Iris.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Требуется проверенное сочетание Sodium и CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Далёкие огни",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Включено: огни дальше примерно 60 блоков рисуются маленькими яркими точками. Выключено: они не светятся совсем. Действует только при включённом Свечении.",
   "presentation-tweaks.option.bloom_sun_moon": "Солнце и луна",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Мобы",
   "presentation-tweaks.option.bloom_creatures.tooltip": "Включено: светящиеся части мобов светятся, например глаза паука или эндермена. Выключено: мобы не светятся. Действует только при включённом Свечении.",
   "presentation-tweaks.option.bloom_pack_textures": "Светящиеся наборы ресурсов",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Включено: светящиеся текстуры, добавленные наборами ресурсов, тоже светятся: на блоках, например светящиеся руды, и на мобах (с Entity Texture Features). Выключено: они не светятся. Действует только при включённом Свечении.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Включено: светящиеся текстуры, добавленные наборами ресурсов, тоже светятся: на блоках (с Continuity), например светящиеся руды, и на мобах (с Entity Texture Features). Выключено: они не светятся. Действует только при включённом Свечении.",
   "presentation-tweaks.option.explosion_light": "Свет взрыва",
   "presentation-tweaks.option.explosion_light.tooltip": "Включено: большой взрыв, например динамита или крипера, на мгновение освещает всё вокруг. Требуется LambDynamicLights. Выключено: взрывы не дают света."
 }

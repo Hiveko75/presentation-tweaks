@@ -48,8 +48,8 @@
   "presentation-tweaks.sky_fade.value.clouds_pattern": "Vzorek",
   "presentation-tweaks.sky_fade.tooltip.clouds_modes": "Plynulé: mraky za mizejícím terénem se přimíchají do prolínání, jak to dělá Minecraft 26.4. Mraky hry se proto kreslí podruhé, a když mraky kreslí jiný mod, použije se vzorek. Vzorek: část pixelů terénu se vynechá, takže mezi nimi prosvítají mraky.",
   "presentation-tweaks.option.bloom_strength": "Záře (experimentální)",
-  "presentation-tweaks.option.bloom_strength.tooltip": "Výběrová záře svítících ploch ve tvé blízkosti a malé světelné kruhy kolem vzdálených světel. Vyžaduje CBBG s obrazem v plovoucí čárce a podporované Sodium a Continuity. Při použití balíčku shaderů Iris je vypnuto.",
-  "presentation-tweaks.option.bloom_strength.unavailable": "Vyžaduje otestovanou sestavu Sodium, Continuity a CBBG.",
+  "presentation-tweaks.option.bloom_strength.tooltip": "Výběrová záře svítících ploch ve tvé blízkosti a malé světelné kruhy kolem vzdálených světel. Vyžaduje CBBG s obrazem v plovoucí čárce a podporované Sodium. Při použití balíčku shaderů Iris je vypnuto.",
+  "presentation-tweaks.option.bloom_strength.unavailable": "Vyžaduje otestovanou sestavu Sodium a CBBG.",
   "presentation-tweaks.option.bloom_distant_lights": "Vzdálená světla",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Zapnuto: světla vzdálená více než asi 60 bloků se vykreslují jako malé jasné body. Vypnuto: nezáří vůbec. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.bloom_sun_moon": "Slunce a měsíc",
@@ -63,7 +63,7 @@
   "presentation-tweaks.option.bloom_creatures": "Stvoření",
   "presentation-tweaks.option.bloom_creatures.tooltip": "Zapnuto: svítící části stvoření září, například oči pavouka nebo endermana. Vypnuto: stvoření nezáří. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.bloom_pack_textures": "Svítící balíčky modifikací",
-  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Zapnuto: svítící textury přidané balíčky modifikací září také: na blocích, například svítící rudy, a na stvořeních (s Entity Texture Features). Vypnuto: nezáří. Projeví se jen při zapnuté Záři.",
+  "presentation-tweaks.option.bloom_pack_textures.tooltip": "Zapnuto: svítící textury přidané balíčky modifikací září také: na blocích (s Continuity), například svítící rudy, a na stvořeních (s Entity Texture Features). Vypnuto: nezáří. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.explosion_light": "Světlo exploze",
   "presentation-tweaks.option.explosion_light.tooltip": "Zapnuto: velká exploze, například TNT nebo creepera, na okamžik osvětlí své okolí. Vyžaduje LambDynamicLights. Vypnuto: exploze nedávají žádné světlo."
 }
