@@ -47,6 +47,30 @@ class CallbackTest {
     }
 
     @Test
+    void fogAndLastStepHooksCanOnlyTurnAnExistingOptionOff() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.skyfade.mixin.FogOcclusionMixin.class;
+        var fog = callback(owner, mock(owner), "useFogOcclusion");
+        var type = io.github.hiveko.presentationtweaks.mixin.fxaa.CbbgLastStepMixin.class;
+        var check = MethodHandles.privateLookupIn(type, MethodHandles.lookup()).findStatic(type,
+                "presentationTweaks$nothingLeftToRound", java.lang.invoke.MethodType.methodType(void.class,
+                        org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable.class));
+        var result = new org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean>("isEnabled", true, true);
+        try (var sky = mockStatic(io.github.hiveko.presentationtweaks.skyfade.SkyFade.class);
+             var rounding = mockStatic(io.github.hiveko.presentationtweaks.fxaa.CbbgLastStep.class)) {
+            assertFalse((boolean) fog.invoke(false));
+            assertTrue((boolean) fog.invoke(true));
+            sky.when(io.github.hiveko.presentationtweaks.skyfade.SkyFade::suppressFogOcclusion).thenReturn(true);
+            assertFalse((boolean) fog.invoke(true));
+            check.invoke(result);
+            assertFalse(result.isCancelled());
+            rounding.when(io.github.hiveko.presentationtweaks.fxaa.CbbgLastStep::unnecessary).thenReturn(true);
+            check.invoke(result);
+            assertTrue(result.isCancelled());
+            assertFalse(result.getReturnValue());
+        }
+    }
+
+    @Test
     void trimAndNameTagSettingsAreIndependent() throws Throwable {
         var trim = callback(GlowingTrimsMixin.class, mock(GlowingTrimsMixin.class), "trimLight");
         var background = callback(NameTagBackgroundMixin.class, mock(NameTagBackgroundMixin.class), "noBackground");
@@ -94,6 +118,43 @@ class CallbackTest {
                         assertSame(Vec3.ZERO, draw.invokeWithArguments(args));
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    void sodiumUsesOnlyTheRenderersSnapshotAndKeepsTheOriginalWhenItCannotRead() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.mixin.fire.SodiumFireOffsetMixin.class;
+        var renderer = mock(owner);
+        var draw = callback(owner, renderer, "fireOffset");
+        var outline = io.github.hiveko.presentationtweaks.mixin.fire.FireOutlineMixin.class;
+        var move = callback(outline, mock(outline), "moveFireOutline");
+        var world = mock(net.minecraft.world.level.BlockGetter.class);
+        var state = Blocks.FIRE.defaultBlockState();
+        var loader = mock(FabricLoader.class);
+        var pos = BlockPos.ZERO;
+        var shifted = new Vec3(0, -0.5, 0);
+        var original = new Vec3(1, 0, 0);
+        Operation<Vec3> vanilla = args -> original;
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            try (var fire = mockStatic(TightFire.class);
+                 var worlds = mockStatic(io.github.hiveko.presentationtweaks.fire.RendererWorld.class)) {
+                assertSame(original, draw.invoke(state, pos, vanilla));
+                worlds.verifyNoInteractions();
+                fire.when(() -> TightFire.shifts(state)).thenReturn(true);
+                assertSame(Vec3.ZERO, draw.invoke(state, pos, vanilla));
+                worlds.when(() -> io.github.hiveko.presentationtweaks.fire.RendererWorld.of(renderer)).thenReturn(world);
+                fire.when(() -> TightFire.offset(state, world, pos)).thenReturn(shifted)
+                        .thenThrow(new IllegalStateException("chunk unavailable"));
+                assertSame(shifted, draw.invoke(state, pos, vanilla));
+                assertSame(Vec3.ZERO, draw.invoke(state, pos, vanilla));
+                assertCalls(fire, TightFire::chunkBuilderAnswered, times(2));
+                var shape = net.minecraft.world.phys.shapes.Shapes.block();
+                var moved = shape.move(0, -0.5, 0);
+                Operation<net.minecraft.world.phys.shapes.VoxelShape> block = args -> shape;
+                fire.when(() -> TightFire.outline(shape, state, world, pos)).thenReturn(moved);
+                assertSame(moved, move.invoke(state, world, pos, null, block));
             }
         }
     }

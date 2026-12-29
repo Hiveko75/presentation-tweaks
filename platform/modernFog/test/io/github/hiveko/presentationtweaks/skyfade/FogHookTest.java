@@ -36,6 +36,21 @@ class FogHookTest {
     }
 
     @Test
+    void forwardsBiomeDistancesBeforeDistantHorizonsChangesThem() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.skyfade.mixin.AtmosphericFogMixin.class;
+        var method = Arrays.stream(owner.getDeclaredMethods()).filter(m -> m.getName().equals("skyFade$note"))
+                .findFirst().orElseThrow();
+        var note = MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).unreflect(method).bindTo(mock(owner));
+        var fog = mock(FogData.class);
+        fog.environmentalStart = 12f;
+        fog.environmentalEnd = 48f;
+        try (var sky = mockStatic(SkyExtras.class)) {
+            note.invoke(fog, null, null, 128f, null, null);
+            assertCalls(sky, () -> SkyExtras.biomeFog(12f, 48f));
+        }
+    }
+
+    @Test
     void passesTheExactFogInstanceAndHandlesMissingData() throws Throwable {
         var owner = FogRendererMixin.class;
         var method = Arrays.stream(owner.getDeclaredMethods()).filter(m -> m.getName().equals("skyFade$fog"))

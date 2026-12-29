@@ -10,6 +10,10 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
 import java.util.List;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkMeshFormats;
+import net.fabricmc.loader.api.FabricLoader;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomPostPassAccessor;
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostPass;
@@ -44,6 +48,32 @@ class WorldFormatTest {
             BloomPreload.sky(client);
             assertCalls(render, () -> RenderSystem.getCompiledPipelineNullable(moon));
             assertCalls(render, () -> RenderSystem.getCompiledPipelineNullable(sun));
+            var post = mock(PostPass.class, withSettings().extraInterfaces(BloomPostPassAccessor.class));
+            when(((BloomPostPassAccessor) post).presentationTweaks$bloomPipeline()).thenReturn(sun);
+            assertEquals(1, BloomPreload.post(client, List.of(passes.getFirst(), post)));
+            var loader = mock(FabricLoader.class);
+            try (var fabric = mockStatic(FabricLoader.class); var checks = mockStatic(BloomTerrainChecks.class);
+                 var variants = mockStatic(BloomTerrainPipeline.class)) {
+                fabric.when(FabricLoader::getInstance).thenReturn(loader);
+                checks.when(() -> BloomTerrainChecks.matches(eq("sodium"), eq("0.9.4+mc26.3"), anyMap())).thenReturn(true);
+                when(original.getColorTexture().getFormat()).thenReturn(GpuFormat.RGBA8_UNORM);
+                BloomTerrainPreload.run(client);
+                variants.verifyNoInteractions();
+                var programs = Class.forName(BloomTerrainPreload.class.getName() + "$Programs");
+                try (var formats = mockStatic(ChunkMeshFormats.class, RETURNS_DEEP_STUBS);
+                     var prepared = mockConstruction(programs, withSettings().defaultAnswer(call ->
+                             "of".equals(call.getMethod().getName()) ? moon : RETURNS_DEFAULTS.answer(call)))) {
+                    when(original.getColorTexture().getFormat()).thenReturn(GpuFormat.RGBA16_FLOAT, GpuFormat.RGBA32_FLOAT);
+                    variants.when(() -> BloomTerrainPipeline.variant(moon, GpuFormat.RGBA16_FLOAT)).thenReturn(sun);
+                    variants.when(() -> BloomTerrainPipeline.variant(moon, GpuFormat.RGBA32_FLOAT)).thenReturn(moon);
+                    BloomTerrainPreload.run(client);
+                    BloomTerrainPreload.run(client);
+                    assertEquals(2, prepared.constructed().size());
+                    assertCalls(variants, () -> BloomTerrainPipeline.variant(moon, GpuFormat.RGBA16_FLOAT), times(2));
+                    assertCalls(variants, () -> BloomTerrainPipeline.variant(moon, GpuFormat.RGBA32_FLOAT), times(2));
+                    assertCalls(render, () -> RenderSystem.getCompiledPipelineNullable(sun), times(3));
+                }
+            }
         }
     }
 }

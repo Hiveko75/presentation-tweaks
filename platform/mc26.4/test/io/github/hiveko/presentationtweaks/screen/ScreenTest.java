@@ -45,6 +45,7 @@ class ScreenTest {
         when(loader.isModLoaded("voxy")).thenReturn(true);
         when(loader.isModLoaded("distanthorizons")).thenReturn(true);
         var mc = mock(Minecraft.class);
+        setField(Minecraft.class, mc, "options", mock(net.minecraft.client.Options.class));
         try (var fabric = mockStatic(FabricLoader.class); var game = mockStatic(Minecraft.class);
              var sky = mockStatic(SkyFade.class); var effect = mockStatic(FxaaCompat.class)) {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
@@ -145,6 +146,15 @@ class ScreenTest {
                         if (widget instanceof Button button && button.active) button.onPress(null);
                     }
                 }
+            }
+            try (var pending = mockStatic(HorizonFadeRows.class)) {
+                pending.when(HorizonFadeRows::reloadPending).thenReturn(true);
+                screen.removed();
+                verify(mc).schedule(any(Runnable.class));
+                screen.onClose();
+                screen.removed();
+                verify(mc).schedule(any(Runnable.class));
+                io.github.hiveko.presentationtweaks.StaticCalls.assertCalls(pending, HorizonFadeRows::reloadIfNeeded);
             }
             when(loader.isModLoaded("sodium")).thenReturn(false);
             rows.clear();

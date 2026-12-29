@@ -9,6 +9,16 @@ import org.mockito.MockedStatic;
 
 
 record SkyAttachments(MockedStatic<BloomPass> pass) {
+    static com.mojang.renderpearl.api.pipeline.RenderPipeline particle(boolean glow) {
+        return glow ? net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_PARTICLE
+                : net.minecraft.client.renderer.RenderPipelines.OPAQUE_PARTICLE;
+    }
+
+    static com.mojang.renderpearl.api.pipeline.RenderPipeline celestial(boolean sun) {
+        return BloomSkyPipeline.variant(net.minecraft.client.renderer.RenderPipelines.CELESTIAL,
+                GpuFormat.RGBA16_FLOAT, sun);
+    }
+
     Object select(BloomItemPipeline base, boolean sun) {
         return sun ? BloomSkyPipeline.select(base, true) : BloomSkyPipeline.select(base);
     }

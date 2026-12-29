@@ -8,6 +8,10 @@ import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import org.mockito.MockedStatic;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import java.util.List;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.ParticleRenderPipelineVariant;
+import net.minecraft.client.renderer.SkyRenderer;
 
 final class SkyAttachments {
     private final RenderPassLayout.Subpass target = mock(RenderPassLayout.Subpass.class, RETURNS_DEEP_STUBS);
@@ -15,6 +19,16 @@ final class SkyAttachments {
     SkyAttachments(MockedStatic<BloomPass> pass) {
         // This release tracks precision per render pass, independently of the frame format.
         pass.when(BloomPass::format).thenReturn(GpuFormat.RGBA8_UNORM);
+    }
+
+    static RenderPipeline particle(boolean glow) {
+        var variant = glow ? ParticleRenderPipelineVariant.TRANSLUCENT : ParticleRenderPipelineVariant.OPAQUE;
+        return RenderPipelines.particle(new RenderPipelines.ParticleParameters(variant, null));
+    }
+
+    static RenderPipeline celestial(boolean sun) {
+        var base = RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL));
+        return BloomSkyPipeline.variant(base, sun);
     }
 
     Object select(BloomItemPipeline base, boolean sun) {

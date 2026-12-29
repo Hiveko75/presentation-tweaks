@@ -20,6 +20,45 @@ import org.junit.jupiter.api.Test;
 
 class PipelineTest {
     @Test
+    void variantsPreserveTheVertexLayoutAndAlterOnlyTheirOwnShaderFlags() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var solid = SkyAttachments.particle(false);
+        var format = GpuFormat.RGBA16_FLOAT;
+        var item = BloomItemPipeline.create(solid, 1, format);
+        var creature = new BloomCreaturePipeline(solid, new MarkShaders.Rules(true, true, "", format));
+        assertEquals(solid.getVertexFormatBindings(), item.getVertexFormatBindings());
+        assertEquals(solid.getVertexFormatBindings(), creature.getVertexFormatBindings());
+        assertTrue(item.getShaderDefines().flags().contains("PT_BLOOM_ITEM"));
+        assertTrue(creature.getShaderDefines().flags().contains("PT_BLOOM_CREATURE"));
+        assertTrue(creature.getShaderDefines().flags().contains("PT_BLOOM_DARK"));
+        assertFalse(solid.getShaderDefines().flags().contains("PT_BLOOM_ITEM"));
+        assertEquals(ColorTargetState.WRITE_ALPHA, item.getColorTargetStates().getFirst().writeMask());
+        assertEquals(ColorTargetState.WRITE_ALPHA, creature.getColorTargetStates().getFirst().writeMask());
+        var moon = SkyAttachments.celestial(false);
+        var sun = SkyAttachments.celestial(true);
+        assertFalse(moon.getShaderDefines().flags().contains("PT_SUN"));
+        assertTrue(sun.getShaderDefines().flags().contains("PT_SUN"));
+        assertNotSame(moon, sun);
+        var transparent = SkyAttachments.particle(true);
+        try (var pass = mockStatic(BloomPass.class); var dark = mockStatic(BloomDark.class);
+             var particles = mockStatic(BloomParticles.class);
+             var render = mockStatic(RenderSystem.class, RETURNS_DEEP_STUBS)) {
+            pass.when(BloomPass::format).thenReturn(format);
+            particles.when(BloomParticles::on).thenReturn(true);
+            render.when(RenderSystem::isOnRenderThread).thenReturn(true);
+            var ambient = BloomParticlePipeline.select(solid, false);
+            var glow = BloomParticlePipeline.select(transparent, true);
+            assertSame(solid, assertInstanceOf(BloomParticlePipeline.class, ambient).base());
+            assertSame(transparent, assertInstanceOf(BloomParticlePipeline.class, glow).base());
+            assertTrue(glow.getShaderDefines().flags().contains("PT_BLOOM_PARTICLE_ADD"));
+            assertFalse(ambient.getShaderDefines().flags().contains("PT_BLOOM_PARTICLE_ADD"));
+            BloomParticlePipeline.reloaded();
+            assertSame(ambient, BloomParticlePipeline.select(solid, false));
+        }
+    }
+
+    @Test
     void terrainRequiresOneOpaqueSodiumTargetAndRejectsBothKindsOfOitDefine() {
         var base = mock(BloomItemPipeline.class);
         var color = mock(ColorTargetState.class);

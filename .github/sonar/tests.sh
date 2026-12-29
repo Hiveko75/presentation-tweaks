@@ -89,6 +89,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test gui.ButtonFocusTest
     run_test skyfade.config.ColdSettingsTest
     run_test fxaa.ShaderPackTest
+    run_test skyfade.TerrainPassTest
     run_test SettingsTest
     run_test fire.FireOffsetTest
     run_test fire.TightFireTest

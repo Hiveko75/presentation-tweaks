@@ -13,6 +13,52 @@ import org.junit.jupiter.api.Test;
 
 class CloudPassTest {
     @Test
+    void schedulesTheGamesCloudParametersOnlyForTheCurrentFrame() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.skyfade.mixin.LevelRendererMixin.class;
+        var renderer = mock(owner);
+        var lookup = java.lang.invoke.MethodHandles.privateLookupIn(owner, java.lang.invoke.MethodHandles.lookup());
+        var methods = java.util.Arrays.asList(owner.getDeclaredMethods());
+        var copy = lookup.unreflect(methods.stream().filter(m -> m.getName().endsWith("$copySky"))
+                .findFirst().orElseThrow()).bindTo(renderer);
+        var note = lookup.unreflect(methods.stream().filter(m -> m.getName().endsWith("$noteClouds"))
+                .findFirst().orElseThrow()).bindTo(renderer);
+        var frame = mock(com.mojang.blaze3d.framegraph.FrameGraphBuilder.class);
+        var type = net.minecraft.client.renderer.CloudRenderer.class;
+        var calls = new java.util.ArrayList<java.util.List<Object>>();
+        var clouds = mock(type, invocation -> {
+            if (invocation.getMethod().getName().equals("render")) {
+                calls.add(java.util.Arrays.asList(invocation.getArguments()));
+            }
+            return RETURNS_DEFAULTS.answer(invocation);
+        });
+        lookup.findVarHandle(owner, "cloudRenderer", type).set(renderer, clouds);
+        var camera = net.minecraft.world.phys.Vec3.ZERO;
+        var status = net.minecraft.client.CloudStatus.OFF;
+        var pending = new java.util.concurrent.atomic.AtomicReference<java.util.function.Supplier<Runnable>>();
+        try (var pass = mockStatic(CloudPass.class)) {
+            pass.when(() -> CloudPass.add(eq(frame), isNull(), isNull(), any())).thenAnswer(call -> {
+                pending.set(call.getArgument(3));
+                return null;
+            });
+            copy.invoke(null, frame, null);
+            assertNull(pending.get().get());
+            if (note.type().parameterCount() == 9) {
+                note.invoke(frame, status, camera, 45L, 0.25f, 27, 128f, 12, null);
+            } else {
+                note.invoke(frame, status, camera, 45L, 0.25f, 27, 128f, null);
+            }
+            assertTrue(calls.isEmpty());
+            pending.get().get().run();
+            assertEquals(1, calls.size());
+            var expected = new java.util.ArrayList<Object>(java.util.List.of(27, status, 128f, camera, 45L, 0.25f));
+            if (note.type().parameterCount() == 9) expected.add(3, 12);
+            assertEquals(expected, calls.getFirst());
+            copy.invoke(null, frame, null);
+            assertNull(pending.get().get());
+        }
+    }
+
+    @Test
     void resolvesTheCloudCallbackOnlyAfterTheSkyCopyRuns() {
         var frame = mock(com.mojang.blaze3d.framegraph.FrameGraphBuilder.class);
         var pass = mock(com.mojang.blaze3d.framegraph.FramePass.class);

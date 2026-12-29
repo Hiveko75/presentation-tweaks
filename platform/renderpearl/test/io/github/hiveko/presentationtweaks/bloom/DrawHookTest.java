@@ -14,6 +14,15 @@ import io.github.hiveko.presentationtweaks.mixin.bloom.BloomSkyMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomParticleDrawMixin;
 import net.minecraft.client.particle.SingleQuadParticle;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomTerrainPipelineMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomWorldFrameMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomDepthMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomMarkTypeMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomCreatureStateMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemResolverMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemLayerMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemSubmitMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomExplosionMixin;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomParticleTagMixin;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
@@ -28,6 +37,138 @@ class DrawHookTest {
         var method = Arrays.stream(owner.getDeclaredMethods()).filter(m -> m.getName().equals(name))
                 .findFirst().orElseThrow();
         return MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).unreflect(method);
+    }
+
+    @Test
+    void leavesResourcePackRecoveryEnabledForEveryOtherChain() throws Throwable {
+        var owner = io.github.hiveko.presentationtweaks.mixin.fxaa.FxaaShaderRecoveryMixin.class;
+        var recover = hook(owner, "presentationTweaks$keepResourcePacks").bindTo(mock(owner));
+        var error = new IllegalStateException("unknown chain");
+        for (String id : List.of("fxaa", "bloom_fxaa", "bloom_cleanup")) {
+            assertFalse((boolean) recover.invoke(null, error,
+                    net.minecraft.resources.Identifier.parse("presentation-tweaks:" + id)));
+            assertTrue((boolean) recover.invoke(null, error, net.minecraft.resources.Identifier.parse("pack:" + id)));
+        }
+        assertTrue((boolean) recover.invoke(null, error, net.minecraft.resources.Identifier.parse("presentation-tweaks:other")));
+    }
+
+    @Test
+    void worldAndItemScopesUnwindEvenWhenTheWrappedDrawFails() throws Throwable {
+        var world = hook(BloomWorldFrameMixin.class, "pt$world").bindTo(new BloomWorldFrameMixin() {});
+        var depth = hook(BloomDepthMixin.class, "presentationTweaks$keepWorldDepth").bindTo(new BloomDepthMixin() {});
+        var resolve = hook(BloomItemResolverMixin.class, "pt$item").bindTo(new BloomItemResolverMixin() {});
+        var layer = new BloomItemLayerMixin() {};
+        var draw = hook(BloomItemLayerMixin.class, "pt$scope").bindTo(layer);
+        var note = hook(BloomItemSubmitMixin.class, "pt$note").bindTo(new BloomItemSubmitMixin() {});
+        var failure = new IllegalStateException("rejected draw");
+        try (var pass = mockStatic(BloomPass.class); var particles = mockStatic(BloomParticles.class)) {
+            assertFalse((boolean) depth.invoke(false));
+            assertTrue((boolean) depth.invoke(true));
+            pass.when(BloomPass::marking).thenReturn(true);
+            assertFalse((boolean) depth.invoke(true));
+            assertFalse(BloomItemGlow.inWorld());
+            Operation<Void> broken = args -> {
+                assertTrue(BloomItemGlow.inWorld());
+                throw failure;
+            };
+            assertSame(failure, assertThrows(IllegalStateException.class, () -> { world.invoke(broken); }));
+            assertFalse(BloomItemGlow.inWorld());
+            assertCalls(particles, () -> BloomParticles.frame(true));
+            BloomItemGlow.leave(BloomItemGlow.WEAK_RULE);
+            Operation<Void> inner = args -> {
+                assertEquals(BloomItemGlow.NONE, BloomItemGlow.current());
+                throw failure;
+            };
+            assertSame(failure, assertThrows(IllegalStateException.class, () -> {
+                resolve.invoke(null, null, null, null, null, 0, inner);
+            }));
+            assertEquals(BloomItemGlow.WEAK_RULE, BloomItemGlow.current());
+            layer.presentationTweaks$rule(BloomItemGlow.TORCH_RULE);
+            Operation<Void> submit = args -> {
+                assertEquals(BloomItemGlow.TORCH_RULE, BloomItemGlow.submitting(BloomItemGlow.TORCH_RULE));
+                throw failure;
+            };
+            assertSame(failure, assertThrows(IllegalStateException.class, () -> {
+                draw.invoke(null, null, 1, 2, 3, submit);
+            }));
+            assertEquals(BloomItemGlow.NONE, BloomItemGlow.submitting(BloomItemGlow.NONE));
+            note.invoke((Object) null);
+        } finally {
+            BloomItemGlow.reloaded();
+        }
+    }
+
+    @Test
+    void markedTypesDoNotInheritTheOriginalLayerAndEntityIdsStartUnset() throws Throwable {
+        var state = new BloomCreatureStateMixin() {};
+        assertEquals(-1, state.presentationTweaks$entityId());
+        state.presentationTweaks$entityId(314);
+        assertEquals(314, state.presentationTweaks$entityId());
+        var type = new BloomMarkTypeMixin() {};
+        var own = hook(BloomMarkTypeMixin.class, "pt$own").bindTo(type);
+        assertFalse((boolean) own.invoke(false));
+        assertTrue((boolean) own.invoke(true));
+        type.presentationTweaks$markOnly();
+        assertFalse((boolean) own.invoke(true));
+    }
+
+    private static java.lang.reflect.Field field(Class<?> owner, String name) throws NoSuchFieldException {
+        Class<?> current = owner;
+        while (current != null) {
+            for (var field : current.getDeclaredFields()) {
+                if (field.getName().equals(name)) {
+                    field.setAccessible(true);
+                    return field;
+                }
+            }
+            current = current.getSuperclass();
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    @Test
+    void explosionSmokeRestoresItsGreyAndLeavesTheOriginalLightAlone() throws Throwable {
+        var owner = BloomExplosionMixin.class;
+        var cloud = mock(owner);
+        var smoke = hook(owner, "pt$smoke").bindTo(cloud);
+        var sky = hook(owner, "pt$skyLight").bindTo(cloud);
+        var flame = field(owner, "pt$fire");
+        var alpha = field(owner, "alpha");
+        assertEquals(17, (int) sky.invoke(17));
+        smoke.invoke((Object) null);
+        flame.setBoolean(cloud, true);
+        field(owner, "pt$grey").setFloat(cloud, 0.4f);
+        field(owner, "lifetime").setInt(cloud, 15);
+        field(owner, "age").setInt(cloud, 7);
+        smoke.invoke((Object) null);
+        assertTrue(flame.getBoolean(cloud));
+        field(owner, "age").setInt(cloud, 8);
+        smoke.invoke((Object) null);
+        assertFalse(flame.getBoolean(cloud));
+        assertEquals(1f, alpha.getFloat(cloud));
+        for (String channel : List.of("rCol", "gCol", "bCol")) {
+            assertEquals(0.4f, field(owner, channel).getFloat(cloud));
+        }
+        assertEquals(17, (int) sky.invoke(17));
+    }
+
+    @Test
+    void onlyTagsFullyOpaqueParticlesWhileTheMeshPolicyIsEnabled() throws Throwable {
+        var owner = BloomParticleTagMixin.class;
+        var particle = mock(owner);
+        var alpha = field(owner, "alpha");
+        var tag = hook(owner, "pt$tag").bindTo(particle);
+        try (var glow = mockStatic(BloomParticles.class)) {
+            alpha.setFloat(particle, 0.5f);
+            tag.invoke((Object) null);
+            assertEquals(0.5f, alpha.getFloat(particle));
+            alpha.setFloat(particle, 1f);
+            tag.invoke((Object) null);
+            assertEquals(1f, alpha.getFloat(particle));
+            glow.when(BloomParticles::tagging).thenReturn(true);
+            tag.invoke((Object) null);
+            assertEquals(BloomParticles.TAG, alpha.getFloat(particle));
+        }
     }
 
     @Test
