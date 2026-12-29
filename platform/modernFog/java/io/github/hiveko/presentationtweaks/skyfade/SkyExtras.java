@@ -58,12 +58,17 @@ public final class SkyExtras {
     public static void fog(Camera camera, ClientLevel level, FogData fog, org.joml.Vector4fc color) {
         notePlainFog(camera, level);
         if (camera == null || level == null || fog == null || color == null) return;
+        update(level, fog, color, camera.getFluidInCamera() == FogType.WATER, camera.position().y < level.getMinY());
+    }
+
+    /** Retain only the level identity, fog and camera state needed for the horizon pass. */
+    static void update(Object level, FogData fog, org.joml.Vector4fc color, boolean water, boolean below) {
         restoreBiomeFog(fog);
         fogR = color.x();
         fogG = color.y();
         fogB = color.z();
-        underWater = camera.getFluidInCamera() == FogType.WATER;
-        belowWorld = camera.position().y < level.getMinY();
+        underWater = water;
+        belowWorld = below;
         if (level != lastLevel.get()) {
             lastLevel = new WeakReference<>(level);
             STATE.reset();

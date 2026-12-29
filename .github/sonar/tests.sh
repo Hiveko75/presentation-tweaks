@@ -12,6 +12,7 @@ sha256sum -c <<'CHECKSUMS'
 811c7f8c6b358c5d68a8973cfa867f6892be7a671b697a4b13c4b447e6daf75c  build/sonar/cli.jar
 CHECKSUMS
 
+failures=()
 run_test() {
   local name=$1
   shift
@@ -20,7 +21,7 @@ run_test() {
     "-javaagent:$dir/agent.jar=destfile=$out/tests.exec,includes=io.github.hiveko.presentationtweaks.*" \
     -cp "$(cat "$out/runtime")" org.junit.platform.console.ConsoleLauncher execute \
     --disable-banner --disable-ansi-colors --details=summary --fail-if-no-tests \
-    --select-class "io.github.hiveko.presentationtweaks.$name"
+    --select-class "io.github.hiveko.presentationtweaks.$name" || failures+=("$mc $name $*")
 }
 
 for mc in 26.1.2 26.2 26.3 26.4; do
@@ -29,6 +30,7 @@ for mc in 26.1.2 26.2 26.3 26.4; do
   if [[ $mc != 26.4 ]]; then
     run_test skyfade.HorizonGeometryTest
   fi
+  run_test fxaa.VignetteInputTest
   run_test fxaa.VignetteFinderTest
   if [[ $mc == 26.1.2 || $mc == 26.2 ]]; then
     run_test skyfade.CloudPassTest
@@ -41,6 +43,7 @@ for mc in 26.1.2 26.2 26.3 26.4; do
   if [[ $mc == 26.1.2 ]]; then
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
   elif [[ $mc == 26.3 ]]; then
+    run_test skyfade.SkyCopyTest
     run_test skyfade.SkyExtrasTest
     # The supported version and preload route are cached once at class initialization.
     for version in 0.9.2 0.9.3-beta.1 0.9.3 0.9.4 unsupported; do
@@ -56,3 +59,8 @@ for mc in 26.1.2 26.2 26.3 26.4; do
   fi
   java -jar "$dir/cli.jar" report "$out/tests.exec" --classfiles "$out/main" --xml "$out/jacoco.xml"
 done
+
+if (( ${#failures[@]} )); then
+  printf 'Failed suite %s\n' "${failures[@]}" >&2
+  exit 1
+fi

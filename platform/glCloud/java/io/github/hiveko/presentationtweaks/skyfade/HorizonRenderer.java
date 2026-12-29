@@ -22,32 +22,21 @@ import org.joml.Vector4f;
 
 /** GPU pass for the horizon band and bowl. */
 public final class HorizonRenderer {
-    private static final int SEGMENTS = HorizonGeometry.SEGMENTS;
-    private static final int FANS = SEGMENTS * HorizonGeometry.ROWS;
-    private static final float RADIUS = 50f;
-    private static GpuBuffer bandDown;
-    private static GpuBuffer bowl;
+    private static final HorizonMesh<GpuBuffer> MESH = new HorizonMesh<>();
 
     private HorizonRenderer() {}
 
     public static void draw(float sunAngle) {
         if (!SkyExtras.prepare()) return;
         try {
-            if (bandDown == null) {
-                bandDown = upload(true);
-                bowl = upload(false);
-            }
-            Matrix4f base = new Matrix4f(RenderSystem.getModelViewMatrix()).scale(RADIUS);
+            MESH.prepare(HorizonRenderer::upload);
+            Matrix4f base = new Matrix4f(RenderSystem.getModelViewMatrix());
             RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
             // Minecraft 26.1.2 does not allow writing uniforms while a render pass is open ("Close the existing
             // render pass before performing additional commands"), so every transform is written first and the
             // pass only draws.
             List<Fan> fans = new ArrayList<>();
-            {
-                Vector4f fog = SkyExtras.colour();
-                fans(fans, bandDown, FANS, 4, SkyExtras.bandTransform(base), fog);
-                fans(fans, bowl, 1, SEGMENTS + 2, SkyExtras.bowlTransform(base), fog);
-            }
+            MESH.draw(fans, base, HorizonRenderer::fans);
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Sky Fade horizon",
                     target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
                 pass.setPipeline(RenderPipelines.SUNRISE_SUNSET);

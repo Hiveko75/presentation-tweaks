@@ -43,6 +43,7 @@ class SettingsTest {
             switches();
             skyOptions();
             visualEffects(loader);
+            mixinSelection(loader);
             editsSurviveReadAndWriteErrors(dir);
         }
     }
@@ -194,6 +195,33 @@ class SettingsTest {
         SkyFade.start();
         assertEquals(SkyFade.skyExtras(), SkyFade.dhFog());
         assertNotEquals(SkyFade.skyExtras(), SkyFade.vanillaFog());
+    }
+
+    private static void mixinSelection(FabricLoader loader) {
+        var plugin = new MixinPlugin();
+        plugin.onLoad("presentationtweaks.mixin");
+        assertNull(plugin.getRefMapperConfig());
+        assertTrue(plugin.getMixins().isEmpty());
+        var targets = new java.util.HashSet<>(java.util.Set.of("Renderer"));
+        plugin.acceptTargets(targets, java.util.Set.of("Other"));
+        assertEquals(java.util.Set.of("Renderer"), targets);
+        assertTrue(plugin.shouldApplyMixin("Renderer", "pt.mixin.unrelated"));
+        assertFalse(plugin.shouldApplyMixin("Renderer", "pt.mixin.light.Explosion"));
+        assertFalse(plugin.shouldApplyMixin("Renderer", "pt.mixin.bloom.CelestialBodyMixin"));
+        assertFalse(plugin.shouldApplyMixin("Renderer", "pt.mixin.trims.Trim"));
+        for (String[] pair : new String[][] {
+                {"sodium", "SodiumFireOffsetMixin"}, {"fabric-renderer-indigo", "FabricFireOffsetMixin"},
+                {"cbbg", "CbbgLastStepMixin"}}) {
+            String name = "pt.mixin.fire." + pair[1];
+            assertFalse(plugin.shouldApplyMixin("Renderer", name));
+            when(loader.isModLoaded(pair[0])).thenReturn(true);
+            assertTrue(plugin.shouldApplyMixin("Renderer", name));
+        }
+        when(loader.isModLoaded("tightfire")).thenReturn(true);
+        assertFalse(plugin.shouldApplyMixin("Renderer", "pt.mixin.fire.FireOffset"));
+        assertTrue(plugin.shouldApplyMixin("Renderer", "pt.mixin.fxaa.Game"));
+        when(loader.isModLoaded("salts_anti_aliasing")).thenReturn(true);
+        assertFalse(plugin.shouldApplyMixin("Renderer", "pt.mixin.fxaa.Game"));
     }
 
     private static void editsSurviveReadAndWriteErrors(Path dir) throws IOException {
