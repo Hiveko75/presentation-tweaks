@@ -336,8 +336,9 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 - **Horizon cover.** From 1° below the horizon down, the sky is covered in the fog colour, so sun, moon and stars do
   not show there. Under water and below the world the cover rises. Minecraft 26.4 does this itself.
 - **Haze ring: moved.** The band of haze around the horizon that resource packs describe in
-  `assets/sky-fade/haze.json` was drawn here until 25 December 2026. The mod Atmosphere draws it now (Minecraft
-  26.4.1 only so far), together with "Sun and moon in the rain" and "Black rain", which moved there on the same day.
+  `assets/sky-fade/haze.json` was drawn here until 25 December 2026. The mod Atmosphere Tweaks draws it now, on
+  all six Minecraft versions it is made for ("Haze ring" on its settings screen), together with "Sun and moon in
+  the rain" and "Black rain", which moved there on the same day.
 - **Minecraft 26.4.** The game fades the terrain by itself with the video setting Improved Fog. The sky fade adds the
   fade width, the sky without stars, and clouds that show through the fade while Improved Transparency
   is off.
