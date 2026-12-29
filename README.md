@@ -63,7 +63,7 @@ strength is set above 0.
 | `clean_name_tags` | Name tags are drawn without their dark background, only the text. Chat and text displays keep the game's text background setting. |
 | `hide_own_effect_particles` | Your own potion effect particles are not drawn while you look through your own eyes (first person). Others, and you in third person, still show them. |
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
-| `sky_fade` | "Sky fade": the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. Its own settings are behind the button beside the switch. See "How the sky fade works". |
+| `sky_fade` | "Horizon fade" (the sky fade): the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. On the settings screen it is the left end, Off, of the Horizon fade slider; its other settings are the rows under it. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
 | `bloom_strength` | "Bloom (experimental)", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium, Continuity and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its six switches. |
 | `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Minecraft 26.4 and 26.3 only; needs LambDynamicLights. The light dims in a few steps. |
@@ -74,9 +74,21 @@ name tag stay in Convenience Tweaks.
 ## Settings
 
 Mod Menu's Configure button opens the settings screen (Mod Menu is optional; without it there is no button). It is
-the game's own options screen, the one Video Settings uses, with one button per switch and a tooltip that says what
-the switch does. A change there counts at once. Two buttons name what the tweak takes away and show OFF while the
-tweak is on: Name tag background (`clean_name_tags`) and Own effect particles (`hide_own_effect_particles`).
+the game's own options screen, the one Video Settings uses, with a tooltip on every setting that says what it does.
+The settings are in four groups, each under a heading, in two columns:
+
+- **Picture:** Anti-aliasing, No floating fire, Name tag background, Own effect particles.
+- **Light:** Glowing armor trims, Explosion light.
+- **Bloom:** its strength slider, then its switches (Only in the dark, Distant lights, Sun and moon, Items,
+  Particles, Mobs, Emissive resource packs). They are greyed out while the slider is at Off.
+- **Horizon fade:** one slider for the sky fade: Off, then how many blocks before the edge of the render distance
+  the fade starts (8, 16, 24 or 32). Under it the sky fade's other settings, only those that exist for the game
+  version and the installed mods, greyed out while the slider is at Off.
+
+A change counts at once, except the Horizon fade slider: it is used when the screen closes, with one reload of the
+resources where the change needs it. Where a label is too long for a column in the game's language, that pair of
+settings gets a full-width row each. Two buttons name what the tweak takes away and show OFF while the tweak is on:
+Name tag background (`clean_name_tags`) and Own effect particles (`hide_own_effect_particles`).
 
 The switches are also in `config/presentation-tweaks.properties`, written with every switch the first time the game
 starts. A change made in the file by hand counts after a restart.
@@ -116,9 +128,9 @@ explosion light have not been tried in the game yet.
 | `bloom_sun_moon` | The sun and the moon glow. |
 | `bloom_dark_only` | Lights glow in caves, at night and in dim rooms, not in daylight. The End always counts as dark, also while its sky flashes. The sun and the moon are not affected. |
 | `bloom_items` | A light source glows as an item too: in the hand, dropped and in an item frame. Never in the inventory. |
-| `bloom_creatures` | The glowing parts of creatures glow: the eyes of spiders, endermen and phantoms, and the emissive creature textures of resource packs (through Entity Texture Features, and only for creatures that mod itself draws them for: its own emissive switch and per-creature list count). Not on the settings screen yet: a line in the settings file, `bloom_creatures=false`, switches it off. Not tried in the game yet. |
+| `bloom_creatures` | The glowing parts of creatures glow: the eyes of spiders, endermen and phantoms, and the emissive creature textures of resource packs (through Entity Texture Features, and only for creatures that mod itself draws them for: its own emissive switch and per-creature list count; a pack's textures also need `bloom_pack_textures`). "Mobs" on the settings screen. Not tried in the game yet. |
 | `bloom_particles` | Flames, lava sparks, glow and portal particles, fireflies, end rod particles, firework sparks and explosions glow. |
-| `bloom_pack_textures` | Glow textures that resource packs add through Continuity (glowing ores, for example) glow too. Off: only light sources. Changing it draws the world again. |
+| `bloom_pack_textures` | "Emissive resource packs": glow textures that resource packs add glow too, on blocks through Continuity (glowing ores, for example) and on mobs through Entity Texture Features. Off: they do not. Changing it draws the world again. |
 
 - **How.** While the world is drawn, glowing pixels leave a mark in a part of cbbg's picture that the game does not
   use. After the world and before the HUD, the marked pixels are blurred in a few small pictures and added back.
@@ -332,7 +344,7 @@ than that nothing changes. The sky is read without its stars, so they do not shi
 
 | Setting | What it does |
 |---|---|
-| `sky_fade_width` | How many blocks before the edge of the render distance the fade starts, up to 64. 0 is the game's own: a tenth of the render distance, 4 to 64 blocks. |
+| `sky_fade_width` | How many blocks before the edge of the render distance the fade starts: 1 to 32, 8 at first; the settings screen offers 8, 16, 24 and 32. A file from before 29 December 2026 that has 0 (then "the game's own") is read as 8, one with more than 32 as 32. |
 | `sky_fade_horizon_cover` | Switches the horizon cover. In the settings file only: it has no button (on at first). |
 | `sky_fade_thick_fog_blend` | The last tenth of thick normal fog (rain, a foggy biome) fades into the sky as well. Needs the horizon cover. Not on 26.4 and 1.21.1. |
 | `sky_fade_clouds_through_fade` | Clouds behind the fading terrain show through it: `smooth` (26.3; draws the game's clouds a second time), `pattern` (leaves out pixels in a fine pattern) or `off`. Where `smooth` is not available it works as `pattern`. |

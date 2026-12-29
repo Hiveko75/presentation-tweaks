@@ -60,9 +60,8 @@ public final class BloomSettings {
     private static volatile boolean items = true;
     public static boolean items() { return items; }
     /**
-     * The glowing parts of creatures (spider and enderman eyes, a pack's emissive creature textures). For now a line
-     * in the settings file only, {@code bloom_creatures=false} switches it off; the button and its texts in all
-     * languages come when the feature has been tried in the game.
+     * The switch "Mobs": the glowing parts of mobs (spider and enderman eyes, a pack's emissive mob textures). A
+     * pack's textures also need {@link #packTextures}.
      */
     public static final String CREATURES_KEY = "bloom_creatures";
     private static volatile boolean creatures = true;
@@ -72,10 +71,11 @@ public final class BloomSettings {
     private static volatile boolean particles = true;
     public static boolean particles() { return particles; }
     /**
-     * The switch for the glow textures of resource packs (Continuity's emissive textures, such as glowing ores). On:
-     * every emissive face glows. Off: an emissive face glows only on a block that gives light itself, or with one of
-     * the game's own emissive textures, so only light sources glow. Read while chunk meshes are built, so the world
-     * is drawn again when it changes.
+     * The switch "Emissive resource packs": the glow textures of resource packs, on blocks (Continuity's emissive
+     * textures, such as glowing ores) and on mobs (through Entity Texture Features). On: every emissive face glows.
+     * Off: an emissive face glows only on a block that gives light itself, or with one of the game's own emissive
+     * textures, and no pack's mob texture glows. For blocks it is read while chunk meshes are built, so the world is
+     * drawn again when it changes.
      */
     public static final String PACK_KEY = "bloom_pack_textures";
     private static volatile boolean packTextures = true;

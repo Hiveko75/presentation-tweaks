@@ -4,6 +4,13 @@
 
 First version (20 Dec 2026).
 
+- **Settings screen in groups** (29 Dec; not tried in the game yet): four headings (Picture, Light, Bloom, Horizon
+  fade), two columns. The sky fade is called "Horizon fade" on the screen and has no screen of its own any more: one
+  slider (Off, 8, 16, 24 or 32 blocks) stands for its switch and its fade width, and its other settings are rows
+  under it. The fade width goes up to 32 blocks, 8 at first; "Game default" is gone. The bloom's switches lost
+  their "Bloom:" prefix; new on the screen: "Mobs" (`bloom_creatures`). "Emissive resource packs"
+  (`bloom_pack_textures`) now also covers packs' glow textures on mobs. The horizon cover and the explosion light's
+  fade no longer have a button. The names of the settings in the file did not change.
 - **Bloom (experimental)** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only): light sources
   glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
   26.4, 0.9.3-beta.1 on 26.3), Continuity and cbbg with its 16-bit picture; off with a shader pack and with

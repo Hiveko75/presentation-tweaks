@@ -97,6 +97,8 @@ public final class BloomCreatureGlow {
         if (name.equals("eyes") || name.equals("entity_translucent_emissive"))
             return BloomCreaturePipeline.type(texture, BloomDark.test(), type);
         if (!name.startsWith("entity_") && !name.startsWith("armor_")) return null;
+        // "Emissive resource packs" off: no pack's texture glows, on mobs as on blocks
+        if (!BloomSettings.packTextures()) return null;
         Identifier glow = packEmissive(state, texture);
         return glow == null ? null : BloomCreaturePipeline.type(glow, BloomDark.test(), null);
     }

@@ -50,11 +50,11 @@ public final class Tweaks {
      */
     public static final int FULL_BRIGHT = 0xF000F0;
 
-    /** All switches, in the order they are shown on the settings screen. */
+    /** All switches, in the order they are written to the settings file. The screen has its own groups ({@code TweaksScreen}). */
     public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
             TIGHT_FIRE, SKY_FADE, FXAA, BloomSettings.KEY, BloomSettings.FAR_KEY, BloomSettings.SKY_KEY,
-            BloomSettings.DARK_KEY, BloomSettings.ITEMS_KEY, BloomSettings.PARTICLES_KEY, BloomSettings.PACK_KEY,
-            ExplosionLightSettings.KEY);
+            BloomSettings.DARK_KEY, BloomSettings.ITEMS_KEY, BloomSettings.PARTICLES_KEY, BloomSettings.CREATURES_KEY,
+            BloomSettings.PACK_KEY, ExplosionLightSettings.KEY);
 
     /** Everything the settings file holds, in the order it is written: the switches, then the sky fade's settings. */
     public static final List<String> FILE_KEYS = Stream.concat(KEYS.stream(), SkyFadeConfig.KEYS.stream()).toList();
@@ -131,6 +131,7 @@ public final class Tweaks {
             case BloomSettings.DARK_KEY -> BloomSettings.onlyInTheDark();
             case BloomSettings.ITEMS_KEY -> BloomSettings.items();
             case BloomSettings.PARTICLES_KEY -> BloomSettings.particles();
+            case BloomSettings.CREATURES_KEY -> BloomSettings.creatures();
             case BloomSettings.PACK_KEY -> BloomSettings.packTextures();
             case ExplosionLightSettings.KEY -> ExplosionLightSettings.on();
             default -> false;
@@ -162,7 +163,8 @@ public final class Tweaks {
         if (other != null) return Component.translatable("presentation-tweaks.unavailable.other_mod", other);
         if ((BloomSettings.KEY.equals(key) || BloomSettings.FAR_KEY.equals(key) || BloomSettings.SKY_KEY.equals(key)
                 || BloomSettings.DARK_KEY.equals(key) || BloomSettings.ITEMS_KEY.equals(key)
-                || BloomSettings.PARTICLES_KEY.equals(key) || BloomSettings.PACK_KEY.equals(key))
+                || BloomSettings.PARTICLES_KEY.equals(key) || BloomSettings.CREATURES_KEY.equals(key)
+                || BloomSettings.PACK_KEY.equals(key))
                 && (!BloomSettings.available() || Overlaps.installed(Overlaps.FXAA) != null)) {
             return Component.translatable("presentation-tweaks.option.bloom_strength.unavailable");
         }
@@ -181,6 +183,16 @@ public final class Tweaks {
             return Component.translatable("presentation-tweaks.unavailable.needs_mod", "Sodium");
         }
         return null;
+    }
+
+    /**
+     * Sets the switch {@code sky_fade} without loading the resources again: the settings screen does that once when
+     * it closes, together with a changed fade width ({@code HorizonFadeRows}).
+     */
+    public static void setSkyFadeOnly(boolean on) {
+        TweaksSettings.set(SKY_FADE, Boolean.toString(on));
+        reload();
+        SkyFade.invalidatePause();
     }
 
     /** Steps the anti-aliasing setting to its next value (off, medium, high, off), writes and uses it. */

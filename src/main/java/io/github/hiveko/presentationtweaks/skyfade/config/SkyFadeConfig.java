@@ -14,9 +14,11 @@ import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
  * taken over once, when this file does not name the setting yet.
  *
  * <p>{@code sky_fade_width}: how many blocks before the edge of the render distance the fade into the sky
- * starts. 0 means the game's own render distance fog, which is a tenth of the render distance, between
- * 4 and 64 blocks. At most 64 blocks (4 chunks). The value is built into Sodium's terrain shader, so a change counts after the
- * shaders are made again (a resource reload, done by the settings screen).
+ * starts: 1 to 32, 8 at first; the settings screen offers 8, 16, 24 and 32. Until 29 December 2026 the value went up
+ * to 64, and 0 stood for the game's own render distance fog (a tenth of the render distance); a file that still has
+ * 0 is read as 8, one with more than 32 as 32 (Hiveko: "it should go to 2 chunks only", shown in blocks). The value
+ * is built into Sodium's terrain shader, so a change counts after the shaders are made again (a resource reload,
+ * done by the settings screen).
  *
  * <p>{@code sky_fade_horizon_cover} (true/false): the sky below the horizon is covered in the fog colour, so sun,
  * moon and stars do not show there. Only in the jars that draw into the sky
@@ -36,9 +38,11 @@ import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
  * is paused or off. Neither case changes Sodium's saved preference.
  */
 public final class SkyFadeConfig {
-    /** The widest fade: 4 chunks. The slider goes in half chunks (8 blocks). */
-    public static final int MAX_BLOCKS = 64;
+    /** The widest fade: 2 chunks. The slider goes in half chunks (8 blocks). */
+    public static final int MAX_BLOCKS = 32;
     public static final int STEP_BLOCKS = 8;
+    /** The width at first, and what an old file's 0 ("the game's own") is read as. */
+    public static final int DEFAULT_BLOCKS = 8;
     private static final String PREFIX = "sky_fade_";
     private static final String WIDTH = "sky_fade_width";
     private static final String COVER = "sky_fade_horizon_cover";
@@ -53,7 +57,7 @@ public final class SkyFadeConfig {
     public static final List<String> KEYS = List.of(WIDTH, COVER, THICK_FOG, CLOUDS, OCCLUSION, VOXY_TERRAIN,
             VOXY_PAUSE, DH_FOG, DH_FOG_MAX);
     /** What a setting starts with where that is not {@code true}. */
-    private static final Map<String, String> DEFAULTS = Map.of(WIDTH, "0", CLOUDS, "smooth", VOXY_PAUSE, "auto",
+    private static final Map<String, String> DEFAULTS = Map.of(WIDTH, "8", CLOUDS, "smooth", VOXY_PAUSE, "auto",
             DH_FOG, "false", DH_FOG_MAX, "1");
 
     /** -1 until the settings were read. */
@@ -79,14 +83,14 @@ public final class SkyFadeConfig {
 
     private SkyFadeConfig() {}
 
-    /** The fade width in blocks; 0 for the game's own. */
+    /** The fade width in blocks, 1 to {@link #MAX_BLOCKS}. */
     public static int fadeWidth() {
         if (fadeWidth < 0) Tweaks.reload();
         return fadeWidth;
     }
 
     public static void setFadeWidth(int blocks) {
-        fadeWidth = Math.max(0, Math.min(MAX_BLOCKS, blocks));
+        fadeWidth = Math.max(1, Math.min(MAX_BLOCKS, blocks));
         TweaksSettings.set(WIDTH, Integer.toString(fadeWidth));
     }
 
@@ -247,7 +251,8 @@ public final class SkyFadeConfig {
         cloudsMode = "false".equalsIgnoreCase(clouds) || "off".equalsIgnoreCase(clouds) ? CLOUDS_OFF
                 : "pattern".equalsIgnoreCase(clouds) ? CLOUDS_PATTERN : CLOUDS_SMOOTH;
         dhBiomeFogMax = Math.max(0f, Math.min(1f, number(DH_FOG_MAX)));
-        fadeWidth = Math.max(0, Math.min(MAX_BLOCKS, Math.round(number(WIDTH))));
+        int width = Math.round(number(WIDTH));
+        fadeWidth = width <= 0 ? DEFAULT_BLOCKS : Math.min(MAX_BLOCKS, width);
     }
 
     private static String value(String key) {
