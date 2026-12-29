@@ -54,15 +54,17 @@ public final class BloomCreaturePipeline extends RenderPipeline {
         if (source == null) return new Rules(dark, false, PACK_CUTOUT);
         RenderPipeline from = ((RenderTypeAccessor) source).pt$nonOitPipeline();
         if (from == null) return null;
+        // Only the two cases the game's glowing layers have: no limit, or 0.1 (however it is spelled). Anything
+        // else gets no mark, so the pipelines stay a handful whatever other mods name.
         String cutout = from.getShaderDefines().values().get("ALPHA_CUTOUT");
         if (cutout == null) cutout = "";
         else {
             try {
-                float limit = Float.parseFloat(cutout);
-                if (!(limit >= 0.0F && limit <= 1.0F)) return null;
+                if (Math.abs(Float.parseFloat(cutout) - 0.1F) > 1.0e-6F) return null;
             } catch (NumberFormatException notANumber) {
                 return null;
             }
+            cutout = PACK_CUTOUT;
         }
         return new Rules(dark, from.isCull(), cutout);
     }

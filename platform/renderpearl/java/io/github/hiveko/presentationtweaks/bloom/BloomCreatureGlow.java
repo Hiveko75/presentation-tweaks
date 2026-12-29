@@ -36,9 +36,9 @@ import org.slf4j.LoggerFactory;
  *
  * <p>How: as for items ({@link BloomItemGlow}). The model is drawn as it always is; then the same model is drawn
  * once more, into a draw that writes only the bloom's mark where the glow texture is bright
- * ({@code BloomCreaturePipeline}, {@code core/bloom_creature_mark.fsh}). It goes into a list of this mod first
- * ({@link BloomCreatureMarkBuffer}), with a pose stack of this mod, and into the game's buffer only when the model
- * came through whole. It is handed the colour the model itself was handed on with, so a layer that fades (the
+ * ({@code BloomCreaturePipeline}, {@code core/bloom_creature_mark.fsh}). It goes into a buffer of this mod first
+ * ({@code BloomCreatureMarkMesh}, a buffer of the game's own kind, so Sodium draws the model its fast way), with a
+ * pose stack of this mod, and into the game's buffer only when the model came through whole. It is handed the colour the model itself was handed on with, so a layer that fades (the
  * warden's heart) fades its mark with it. Only while the world is drawn, never for a creature shown in a menu.</p>
  *
  * <p>"Only in the dark": the mark draw is given the creature's real sky light and no block light, so the shader
@@ -52,18 +52,20 @@ public final class BloomCreatureGlow {
     /** Entity Texture Features' question, or null: the mod is not there, or the method is not as expected. */
     private static MethodHandle etfEmissive;
     /** Its settings object, the two settings read from it, its state for a drawing state or creature, that state's key. */
-    private static MethodHandle etfConfig, etfSwitch, etfByCreature, etfState, etfKey;
+    private static MethodHandle etfConfig, etfSwitch, etfByCreature, etfByLayer, etfState, etfKey;
     private static boolean etfLooked;
     private static boolean etfFailure;
-    /** For the second drawing of a model: never the game's own pose stack or buffer. Render thread only. */
+    private static final boolean ETF_INSTALLED = FabricLoader.getInstance().isModLoaded(ETF_MOD);
+    /** For the second drawing of a model: never the game's own pose stack. Render thread only. */
     private static final PoseStack MARK_POSE = new PoseStack();
-    private static final BloomCreatureMarkBuffer MARKS = new BloomCreatureMarkBuffer();
+    /** Sodium's bulk writer is not there for the mark's buffers: no mob glows, and that is said once. */
+    private static boolean noWriter;
 
     private BloomCreatureGlow() {}
 
     /** Whether creature models get a mark draw in the frame being drawn. */
     public static boolean on() {
-        return !failure && BloomSettings.creatures() && BloomPass.marking() && BloomItemGlow.inWorld();
+        return !failure && !noWriter && BloomSettings.creatures() && BloomPass.marking() && BloomItemGlow.inWorld();
     }
 
     public static boolean failure() { return failure; }
@@ -77,6 +79,7 @@ public final class BloomCreatureGlow {
     public static void reloaded() {
         failure = false;
         etfFailure = false;
+        BloomCreatureMarkMesh.abandon();
         BloomCreaturePipeline.reset();
     }
 
@@ -91,43 +94,79 @@ public final class BloomCreatureGlow {
         if (name == null || name.startsWith("pt_bloom")) return null;
         Identifier texture = texture(type);
         if (texture == null) return null;
+        boolean layer = name.equals("eyes") || name.equals("entity_translucent_emissive");
+        if (!layer && !name.startsWith("entity_") && !name.startsWith("armor_")) return null;
+        // "Emissive resource packs" off: no pack's texture glows, on mobs as on blocks
+        if (!layer && !BloomSettings.packTextures()) return null;
+        // With Entity Texture Features: while one of its per-mob layer overrides is in force it hands out another
+        // draw type than the one asked for (its hook on the game's getVertexBuilder), and the mark would land in a
+        // layer that is drawn. No mark for such a mob, and none where that cannot be told.
+        if (ETF_INSTALLED && (etf() == null || etfFailure || layerOverridden(state))) return null;
         // A layer of the game: the mark follows that layer's own draw type (which faces it leaves out, below which
         // texture alpha it draws nothing; both differ between the two kinds and between game versions). A pack's
         // texture: the other mod's draw type is not known here, so its usual one is taken.
-        if (name.equals("eyes") || name.equals("entity_translucent_emissive"))
-            return BloomCreaturePipeline.type(texture, BloomDark.test(), type);
-        if (!name.startsWith("entity_") && !name.startsWith("armor_")) return null;
-        // "Emissive resource packs" off: no pack's texture glows, on mobs as on blocks
-        if (!BloomSettings.packTextures()) return null;
+        if (layer) return BloomCreaturePipeline.type(texture, BloomDark.test(), type);
         Identifier glow = packEmissive(state, texture);
         return glow == null ? null : BloomCreaturePipeline.type(glow, BloomDark.test(), null);
     }
 
     /**
-     * Draws the model once more, into this mod's list, with the model's pose on this mod's own pose stack. False
-     * if the model failed (the creature glow is then off until the resources are loaded again) or left nothing;
-     * the game's pose stack and buffers have not been touched either way.
+     * Draws the model once more, into this mod's own buffer, with the model's pose on this mod's own pose stack.
+     * True if the model came through and its mesh is whole quads. False if the model failed (the creature glow is
+     * then off until the resources are loaded again), left nothing, or if Sodium's writer is not there; the game's
+     * pose stack and buffers have not been touched in any case.
      */
     public static boolean record(Model<?> model, PoseStack.Pose pose, int light, int overlay, int colour) {
-        MARKS.clear();
         if (pose == null || (colour >>> 24) == 0) return false;
         try {
+            VertexConsumer mesh = BloomCreatureMarkMesh.begin();
+            if (mesh == null) {
+                if (!BloomCreatureMarkMesh.supported()) noWriter();
+                return false;
+            }
             // a model that failed last time may have left poses on the stack
             while (!MARK_POSE.isEmpty()) MARK_POSE.popPose();
             MARK_POSE.last().set(pose);
-            model.renderToBuffer(MARK_POSE, MARKS, light, overlay, colour);
+            model.renderToBuffer(MARK_POSE, mesh, light, overlay, colour);
+            return BloomCreatureMarkMesh.finish();
         } catch (RuntimeException error) {
-            MARKS.clear();
+            BloomCreatureMarkMesh.abandon();
             failed(error);
             return false;
         }
-        return MARKS.count() > 0;
     }
 
-    /** Copies the model drawn by {@link #record} into the mark draw's buffer. */
+    /**
+     * Copies the model drawn by {@link #record} into the mark draw's buffer, in one block. If that buffer has no
+     * writer of Sodium's, nothing is written and the mob glow stays off: there is no slower way round.
+     */
     public static void copyTo(VertexConsumer marks) {
-        MARKS.copyTo(marks);
-        MARKS.clear();
+        if (!BloomCreatureMarkMesh.copyTo(marks)) noWriter();
+    }
+
+    private static void noWriter() {
+        if (!noWriter) LOG.warn("Sodium's bulk vertex writer is not there for the mob mark draw; mobs do not glow");
+        noWriter = true;
+    }
+
+    /**
+     * Whether Entity Texture Features has a layer override for this mob: its own rule
+     * ({@code ETFConfig.getRenderLayerOverride}), read from its public settings object with the state it keeps on
+     * the game's drawing state. Yes also where that cannot be told (a list with entries, and no state or key for
+     * this mob, or anything that is not as expected).
+     */
+    private static boolean layerOverridden(Object drawingState) {
+        try {
+            Object config = etfConfig.invoke();
+            if (config == null) return true;
+            if (!(etfByLayer.invoke(config) instanceof Map<?, ?> byLayer)) return true;
+            if (byLayer.isEmpty()) return false;
+            Object state = etfState.invoke(drawingState);
+            String key = state == null ? null : (String) etfKey.invoke(state);
+            return key == null || byLayer.get(key) != null;
+        } catch (Throwable error) {
+            return true;
+        }
     }
 
     /**
@@ -172,7 +211,9 @@ public final class BloomCreatureGlow {
      * Whether Entity Texture Features draws emissive textures for this creature at all: its own rule
      * ({@code ETFConfig.canDoEmissiveTextures}), read from the same public settings object, with the state that
      * mod keeps on the game's drawing state. Its per-creature list decides where it has an entry for the
-     * creature's key; otherwise its general switch does. Anything that is not as expected answers no.
+     * creature's key; otherwise its general switch does. Anything that is not as expected answers no, and so does
+     * a list with entries when the mob has no state or key to look up. This says what that mod is set to do, not
+     * what it drew: a mark is still possible where it had a glow texture and drew none for another reason.
      */
     private static boolean packEmissiveDrawn(Object drawingState) throws Throwable {
         Object config = etfConfig.invoke();
@@ -182,7 +223,9 @@ public final class BloomCreatureGlow {
         if (byCreature.isEmpty()) return general;
         Object state = etfState.invoke(drawingState);
         String key = state == null ? null : (String) etfKey.invoke(state);
-        if (key == null || !byCreature.containsKey(key)) return general;
+        // the list has entries and this mob cannot be looked up in it: not known, so no mark
+        if (key == null) return false;
+        if (!byCreature.containsKey(key)) return general;
         return Boolean.TRUE.equals(byCreature.get(key));
     }
 
@@ -202,6 +245,8 @@ public final class BloomCreatureGlow {
                             .asType(MethodType.methodType(boolean.class, Object.class));
                     MethodHandle byCreature = lookup.unreflectGetter(config.getField("entityEmissiveOverrides"))
                             .asType(MethodType.methodType(Object.class, Object.class));
+                    MethodHandle byLayer = lookup.unreflectGetter(config.getField("entityRenderLayerOverrides"))
+                            .asType(MethodType.methodType(Object.class, Object.class));
                     MethodHandle stateOf = lookup.findStatic(api, "stateOfEntityOrEntityState", MethodType.methodType(state, Object.class))
                             .asType(MethodType.methodType(Object.class, Object.class));
                     MethodHandle key = lookup.findVirtual(state, "entityKey", MethodType.methodType(String.class))
@@ -211,11 +256,12 @@ public final class BloomCreatureGlow {
                     etfConfig = settings;
                     etfSwitch = general;
                     etfByCreature = byCreature;
+                    etfByLayer = byLayer;
                     etfState = stateOf;
                     etfKey = key;
                     etfEmissive = emissive;
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-                    LOG.warn("Entity Texture Features is installed but its emissive texture interface is not as expected; packs' creature glow textures do not glow", error);
+                    LOG.warn("Entity Texture Features is installed but its interface is not as expected; mobs do not glow, because it cannot be told whether that mod redirects the mark draw", error);
                 }
             }
         }

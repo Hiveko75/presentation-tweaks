@@ -929,3 +929,37 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     screen and is no longer written into a new settings file), `ExplosionLight.tick`. Its two texts are out of all
     17 language files. A settings file that still has the line keeps it (the mod keeps lines it does not know) and
     ignores it; none of the six packs' settings files has it. 26.2, 26.3 and 26.4 compile. Not built.
+
+53. **Fixes after Codex's review 08b6a21c** (of point 50; Hiveko, 29 December 08:08: "Fix them and avoid slow sodium
+    path"). The main finding was confirmed in both Sodium jars first.
+    - *High 1, Sodium's slow path.* The second drawing of a mob model went into a plain list of this mod. Sodium's
+      `CubeMixin.onCompile` asks `VertexConsumerUtils.convertOrLog` for a bulk writer and, for a consumer without
+      one, logs a line and leaves the game's own cube code in place; so every glowing mob took the slow path and
+      was then copied vertex by vertex. Now `BloomCreatureMarkMesh` (one class per version, because the game's and
+      Sodium's names differ): a private `BufferBuilder` for `DefaultVertexFormat.ENTITY` over storage this mod
+      owns, made directly so no other mod has a hand on it. Sodium gives `BufferBuilder` its writer, so the model
+      is drawn the fast way. The finished mesh is checked (more than none, whole quads, QUADS, the byte size the
+      count asks for, on 26.3 also the format) and handed to the mark draw's buffer in one call of Sodium's writer
+      (`tryOf` and `push` in 0.9.3-beta.1, `sodium$tryOf` and `sodium$push` in 0.9.4), which is a plain memory copy
+      when the formats are the same object (`BufferBuilderMixin`, read). The mark draw's buffer is a
+      `BufferBuilder` too (`StagedVertexBuffer.getVertexBuilder`, read in both versions). No writer: no mob mark at
+      all, said once in the log; there is no slower way round. A model that throws, or leaves a vertex unfinished,
+      gives the storage back; so does a resource reload.
+    - *Medium 2, Entity Texture Features redirecting the mark draw.* Its hook on the feature renderer's
+      `getVertexBuilder` swaps the draw type while a per-mob layer override is in force
+      (`ETFState.modifyRenderLayerIfRequired`, `ETFConfig.getRenderLayerOverride`, read). With that mod installed a
+      mob gets no mark if its key has an entry in `entityRenderLayerOverrides`, or if that cannot be told (entries,
+      and no state or key; the mod's interface not as expected). This holds for the game's eyes too.
+    - *Low 3, the pipeline list.* Only two alpha limits are accepted, none and 0.1 (however spelled); anything else
+      gets no mark. At most eight pipelines on 26.3 and four on 26.4.
+    - *From its answers.* A mesh that is not whole quads is thrown away (first item). The pack rule answers no when
+      the per-mob list has entries and the mob has no state or key, where it used to fall back to the general
+      switch. The README no longer says "only for creatures that mod itself draws them for".
+    - Not changed: the weight of a single light in the very last column after the border fix of point 50 (to be
+      looked at with a candle at the edge); a replaced `core/entity.vsh`; Entity Model Features' models.
+    - Checks: 26.2, 26.3 and 26.4 compile. Hook check on the compiled classes: 60 mixins on 26.3, 55 on 26.4 and
+      26.4.1, only the known cbbg and Voxy targets missing. Every Sodium method the new class names exists in that
+      version's Sodium jar. Read in bytecode: `BufferBuilder.build` returns null for no vertices and ends the last
+      vertex first; Sodium's `push` copies memory in one piece for an equal format and adds to the vertex count;
+      `tryOf` answers null unless the consumer is a writer that can use it. The new class was not run: it needs the
+      game's native memory and Sodium's mixin in a running game. Not built, not run in the game.
