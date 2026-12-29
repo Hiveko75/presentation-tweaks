@@ -5,7 +5,13 @@ dir=build/sonar
 for jar in agent cli; do
   classifier=nodeps
   if [[ $jar == agent ]]; then classifier=runtime; fi
-  curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.$jar/0.8.14/org.jacoco.$jar-0.8.14-$classifier.jar" -o "$dir/$jar.jar"
+  path="org/jacoco/org.jacoco.$jar/0.8.14/org.jacoco.$jar-0.8.14-$classifier.jar"
+  # Hosted runners can share a Maven Central rate limit. Both sources use the pins below.
+  if ! curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 60 \
+      "https://repo.maven.apache.org/maven2/$path" -o "$dir/$jar.jar"; then
+    curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 60 \
+      "https://maven-central.storage-download.googleapis.com/maven2/$path" -o "$dir/$jar.jar"
+  fi
 done
 sha256sum -c <<'CHECKSUMS'
 3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face  build/sonar/agent.jar
@@ -49,6 +55,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   if [[ $mc == 1.21.11 || $mc == 26.1.2 || $mc == 26.2 ]]; then
     run_test fxaa.FxaaFrameTest
     run_test skyfade.CloudAllocationTest
+    run_test skyfade.CloudViewTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test skyfade.CloudPassTest
     run_test skyfade.CloudTargetTest
   elif [[ $mc == 26.3 || $mc == 26.4 ]]; then
@@ -90,7 +97,9 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test skyfade.config.ColdSettingsTest
     run_test fxaa.ShaderPackTest
     run_test skyfade.TerrainPassTest
+    run_test skyfade.OptionalFogTest
     run_test SettingsTest
+    run_test fire.SodiumFireTest
     run_test fire.FireOffsetTest
     run_test fire.TightFireTest
     run_test skyfade.config.HorizonReloadTest

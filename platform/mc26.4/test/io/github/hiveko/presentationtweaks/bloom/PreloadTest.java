@@ -227,6 +227,35 @@ class PreloadTest {
         }
     }
 
+    @Test
+    void honorsBothHistoricalModIdsOnlyOnThePinnedGameAndPackVersions() {
+        var loader = mock(FabricLoader.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            when(loader.isModLoaded("vanilla-finest-fixes")).thenReturn(true);
+            for (String game : List.of("26.3", "26.4.1", "26.5")) {
+                var installed = container(game);
+                when(loader.getModContainer("minecraft")).thenReturn(installed);
+                for (String version : List.of("1.1.0+mc26.3", "1.1.0-players.2+mc26.3", "1.1.0+mc26.4")) {
+                    var pack = container(version);
+                    when(loader.getModContainer("vanilla-finest-fixes")).thenReturn(pack);
+                    boolean compatible = game.equals("26.4.1") ? version.endsWith("mc26.4")
+                            : game.equals("26.3") && version.endsWith("mc26.3");
+                    assertEquals(compatible, PreloadOptions.allowed("fxaaPreload"));
+                    assertFalse(PreloadOptions.allowed("terrainPipelines"));
+                }
+            }
+            var supported = container("26.4.1");
+            when(loader.getModContainer("minecraft")).thenReturn(supported);
+            for (String option : List.of("performance.enabled", "performance.fxaaPreload")) {
+                io.github.hiveko.vanillafinest.fixes.FixesSettings.load(Map.of(option, " false "));
+                assertFalse(PreloadOptions.allowed("fxaaPreload"));
+            }
+            io.github.hiveko.vanillafinest.fixes.FixesSettings.load(Map.of());
+            assertTrue(PreloadOptions.allowed("fxaaPreload"));
+        }
+    }
+
     private static void install(Minecraft client, String name, Object value) throws Exception {
         var field = Minecraft.class.getDeclaredField(name);
         field.setAccessible(true);

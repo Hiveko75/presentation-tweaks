@@ -19,7 +19,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkMeshFor
 import net.fabricmc.loader.api.FabricLoader;
 import org.junit.jupiter.api.Test;
 
-public class TerrainPassTest {
+class TerrainPassTest {
     private static final List<RenderPipeline> PREPARED = new ArrayList<>();
 
     public static boolean warm(RenderPipeline variant, Subpass subpass) {
