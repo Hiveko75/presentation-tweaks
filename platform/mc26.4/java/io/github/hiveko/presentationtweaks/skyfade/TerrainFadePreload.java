@@ -34,13 +34,16 @@ public final class TerrainFadePreload {
         prepare(mc, true);
     }
 
-    private static void prepare(Minecraft mc, boolean bloom) {
+    private static boolean supportedRenderer(Minecraft mc) {
         if (!RenderSystem.isOnRenderThread() || mc.options == null || mc.gameRenderer == null
                 || mc.gameRenderer.useImprovedTransparency() || mc.options.improvedTransparency().get()
-                || ShaderPacks.inUse() || !Supported.VALUE) return;
+                || ShaderPacks.inUse() || !Supported.VALUE) return false;
         String backend = RenderSystem.getDevice().getDeviceInfo().backendName();
-        if (!"Vulkan".equalsIgnoreCase(backend) && !"OpenGL".equalsIgnoreCase(backend)) return;
+        return "Vulkan".equalsIgnoreCase(backend) || "OpenGL".equalsIgnoreCase(backend);
+    }
 
+    private static void prepare(Minecraft mc, boolean bloom) {
+        if (!supportedRenderer(mc)) return;
         boolean fog = mc.options.improvedFog().get();
         // Only our fade mixin can supply PT_SKY_FADE. Its shader source is patched at reload.
         // Voxy can pause it between draws without a reload, so prepare both marked forms.
@@ -50,6 +53,10 @@ public final class TerrainFadePreload {
 
         Method floats = floatApi();
         if (bloom && floats == null) return;
+        warmPasses(bloom, fog, fade, floats);
+    }
+
+    private static void warmPasses(boolean bloom, boolean fog, boolean fade, Method floats) {
         var format = ChunkMeshFormats.getCurrent();
         boolean spherical = SodiumClientMod.options().performance.useSphericalRenderFog;
         var base = RenderPassLayouts.COLOR_DEPTH.subpass(0);

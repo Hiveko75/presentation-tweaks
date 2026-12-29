@@ -5,13 +5,11 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import org.joml.Matrix3x2fc;
 
 /**
  * What {@link FxaaPostEffect} and {@link FxaaVignette} need from the game and Minecraft 26.3 names in its own way.
@@ -39,36 +37,17 @@ public final class FxaaGame {
      * draws it before everything else. When another mod has put an element before it, that element has to be darkened
      * by it too, which the FXAA pass cannot do: then the game draws the vignette itself.
      */
-    static HudVignette fullScreenVignette(GameRenderer renderer) {
+    static BlitRenderState firstVignette(GameRenderer renderer) {
         GuiRenderState hud = renderer.gameRenderState().guiRenderState;
-        BlitRenderState[] found = new BlitRenderState[1];
-        int[] count = new int[1];
-        boolean[] first = new boolean[1];
-        boolean[] any = new boolean[1];
-        hud.forEachElement(element -> {
-            if (element instanceof BlitRenderState blit && blit.pipeline() == RenderPipelines.VIGNETTE) {
-                found[0] = blit;
-                count[0]++;
-                if (!any[0]) first[0] = true;
-            }
-            any[0] = true;
-        }, GuiRenderState.TraverseRange.ALL);
-        BlitRenderState blit = found[0];
-        if (count[0] != 1 || blit == null || !first[0]) return null;
-        GpuTextureView texture = blit.textureSetup().texure0();
-        if (texture == null || texture.isClosed() || blit.scissorArea() != null) return null;
-        var window = Minecraft.getInstance().getWindow();
-        if (blit.x0() != 0 || blit.y0() != 0 || blit.x1() != window.getGuiScaledWidth()
-                || blit.y1() != window.getGuiScaledHeight()) {
-            return null;
-        }
-        if (blit.u0() != 0.0F || blit.u1() != 1.0F || blit.v0() != 0.0F || blit.v1() != 1.0F) return null;
-        Matrix3x2fc pose = blit.pose();
-        if (pose.m00() != 1.0F || pose.m01() != 0.0F || pose.m10() != 0.0F || pose.m11() != 1.0F
-                || pose.m20() != 0.0F || pose.m21() != 0.0F) {
-            return null;
-        }
+        var search = new VignetteFinder<BlitRenderState>();
+        hud.forEachElement(element -> search.visit(
+                element instanceof BlitRenderState blit && blit.pipeline() == RenderPipelines.VIGNETTE ? blit : null),
+                GuiRenderState.TraverseRange.ALL);
+        return search.firstOnly();
+    }
+
+    static boolean linear(BlitRenderState blit) {
         GpuSampler sampler = blit.textureSetup().sampler0();
-        return new HudVignette(blit, texture, sampler == null || sampler.getMagFilter() == FilterMode.LINEAR, blit.color());
+        return sampler == null || sampler.getMagFilter() == FilterMode.LINEAR;
     }
 }

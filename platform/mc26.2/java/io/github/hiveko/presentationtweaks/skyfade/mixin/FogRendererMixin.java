@@ -20,6 +20,7 @@ public abstract class FogRendererMixin {
     @Inject(method = "setupFog", at = @At("RETURN"), require = 0)
     private void skyFade$fog(Camera camera, int renderDistance, DeltaTracker deltaTracker, float darkness,
                              ClientLevel level, CallbackInfoReturnable<FogData> cir) {
-        SkyExtras.fog(camera, level, cir.getReturnValue());
+        FogData fog = cir.getReturnValue();
+        SkyExtras.fog(camera, level, fog, fog == null ? null : fog.color);
     }
 }

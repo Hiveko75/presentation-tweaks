@@ -47,7 +47,6 @@ public final class SkyExtras {
     private static final int ROWS = 3;
     private static final int FANS = SEGMENTS * ROWS;
     private static final float RADIUS = 50f;
-    private static final float BOWL_DEPTH = 4f;
 
     private static final CoverState STATE = new CoverState();
 
@@ -170,7 +169,10 @@ public final class SkyExtras {
             RenderSystem.setShaderFogStart(gameFogStart);
             RenderSystem.setShaderFogEnd(gameFogEnd);
         }
-        float[] air = AtmosphereAirFog.distances();
+        updateDistantFog(thick, AtmosphereAirFog.distances());
+    }
+
+    private static void updateDistantFog(boolean thick, float[] air) {
         if (air != null && !(air[1] > air[0])) air = null;
         if (!thick && air == null) return;
         boolean fromAir = air != null && (!thick || air[1] < gameFogEnd);
@@ -201,13 +203,8 @@ public final class SkyExtras {
         return (float) Math.tan(Math.toRadians(degrees));
     }
 
-    /** Opacity across a band: 0 at one edge, 1 at the other, flat at both ends. */
-    private static float ease(float u) {
-        return u * u * (3f - 2f * u);
-    }
-
     private static void build() {
-        bandDown = band(false, false);
+        bandDown = band();
         bowl = bowl();
     }
 
@@ -215,40 +212,16 @@ public final class SkyExtras {
      * A band on a cylinder of radius 1 as one quad per piece (the 26.x jars draw the same four corners as a
      * small fan). The corners are ordered so that each piece faces the camera in the middle.
      */
-    private static VertexBuffer band(boolean up, boolean oneSide) {
+    private static VertexBuffer band() {
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (int row = 0; row < ROWS; row++) {
-            float u0 = row / (float) ROWS;
-            float u1 = (row + 1) / (float) ROWS;
-            float e0 = ease(u0);
-            float e1 = ease(u1);
-            float y0 = up ? u0 : -u0;
-            float y1 = up ? u1 : -u1;
-            for (int i = 0; i < SEGMENTS; i++) {
-                double a = (up ? i : i + 1) * (Math.PI * 2.0 / SEGMENTS);
-                double b = (up ? i + 1 : i) * (Math.PI * 2.0 / SEGMENTS);
-                float ax = (float) Math.cos(a), az = (float) Math.sin(a);
-                float bx = (float) Math.cos(b), bz = (float) Math.sin(b);
-                // One-sided bands: full towards +x (where cos is 1), nothing from the sides on.
-                float wa = oneSide ? Math.max(0f, ax) : 1f;
-                float wb = oneSide ? Math.max(0f, bx) : 1f;
-                builder.addVertex(ax, y0, az).setColor(1f, 1f, 1f, e0 * wa);
-                builder.addVertex(bx, y0, bz).setColor(1f, 1f, 1f, e0 * wb);
-                builder.addVertex(bx, y1, bz).setColor(1f, 1f, 1f, e1 * wb);
-                builder.addVertex(ax, y1, az).setColor(1f, 1f, 1f, e1 * wa);
-            }
-        }
+        HorizonGeometry.band((x, y, z, opacity) -> builder.addVertex(x, y, z).setColor(1f, 1f, 1f, opacity));
         return upload(builder);
     }
 
     /** A solid fan from straight below up to a rim at y = 0. */
     private static VertexBuffer bowl() {
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-        builder.addVertex(0f, -BOWL_DEPTH, 0f).setColor(1f, 1f, 1f, 1f);
-        for (int i = SEGMENTS; i >= 0; i--) {
-            double a = i * (Math.PI * 2.0 / SEGMENTS);
-            builder.addVertex((float) Math.cos(a), 0f, (float) Math.sin(a)).setColor(1f, 1f, 1f, 1f);
-        }
+        HorizonGeometry.bowl((x, y, z, opacity) -> builder.addVertex(x, y, z).setColor(1f, 1f, 1f, opacity));
         return upload(builder);
     }
 

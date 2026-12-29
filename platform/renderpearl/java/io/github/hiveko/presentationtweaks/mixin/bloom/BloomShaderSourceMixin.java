@@ -17,10 +17,7 @@ public abstract class BloomShaderSourceMixin {
         // the game's item shader, vertex stage only: one value behind defines that only the bloom's mark draw sets;
         // the game's particle shader, the same way (BloomParticles). Whether the code went in is kept with this set
         // of shaders (BloomShaderGate); a missing source counts as "not in".
-        int stage = !"minecraft".equals(id.getNamespace()) ? -1
-                : id.getPath().equals("core/item") ? (type == ShaderType.VERTEX ? BloomShaderGate.ITEM_VERTEX : -1)
-                : id.getPath().equals("core/particle") ? (type == ShaderType.VERTEX ? BloomShaderGate.PARTICLE_VERTEX
-                        : type == ShaderType.FRAGMENT ? BloomShaderGate.PARTICLE_FRAGMENT : -1) : -1;
+        int stage = pt$shaderStage(id, type);
         if (stage >= 0) {
             String changed = source == null ? null : stage == BloomShaderGate.ITEM_VERTEX ? BloomShaderSource.itemVertex(source)
                     : stage == BloomShaderGate.PARTICLE_VERTEX ? BloomShaderSource.particleVertex(source)
@@ -33,5 +30,14 @@ public abstract class BloomShaderSourceMixin {
         if (!"sodium".equals(id.getNamespace()) || !id.getPath().endsWith("block_layer_opaque")) return source;
         return type == ShaderType.VERTEX ? BloomShaderSource.vertex(source)
                 : type == ShaderType.FRAGMENT ? BloomShaderSource.fragment(source) : source;
+    }
+
+    @org.spongepowered.asm.mixin.Unique
+    private static int pt$shaderStage(Identifier id, ShaderType type) {
+        if (!"minecraft".equals(id.getNamespace())) return -1;
+        if ("core/item".equals(id.getPath()) && type == ShaderType.VERTEX) return BloomShaderGate.ITEM_VERTEX;
+        if (!"core/particle".equals(id.getPath())) return -1;
+        if (type == ShaderType.VERTEX) return BloomShaderGate.PARTICLE_VERTEX;
+        return type == ShaderType.FRAGMENT ? BloomShaderGate.PARTICLE_FRAGMENT : -1;
     }
 }

@@ -3,7 +3,7 @@ package io.github.hiveko.presentationtweaks.fxaa;
 import com.mojang.blaze3d.textures.GpuTextureView;
 
 /**
- * The game's vignette as it stands in this frame's HUD ({@code FxaaGame.fullScreenVignette}).
+ * The game's vignette as it stands in this frame's HUD ({@code VignetteFinder.fullScreenVignette}).
  *
  * @param element the HUD element itself, so the HUD drawer can leave out exactly this one
  * @param texture the texture the game would draw it with

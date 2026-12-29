@@ -198,6 +198,11 @@ public final class TightFire {
             double down = gap(level, pos.below(), Direction.Axis.Y, true);
             return down == 0 ? Vec3.ZERO : new Vec3(0, -down, 0);
         }
+        return wallOffset(level, pos, north, east, south, west, wall);
+    }
+
+    private static Vec3 wallOffset(BlockGetter level, BlockPos pos, boolean north, boolean east,
+                                   boolean south, boolean west, boolean wall) {
         double x = 0;
         double y = 0;
         double z = 0;

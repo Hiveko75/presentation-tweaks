@@ -105,10 +105,16 @@ public final class HorizonFadeRows {
         list.addSmall(List.<AbstractWidget>of(slider));
         if (this.why != null) return;
 
+        boolean extras = !VANILLA_FOG && SkyFade.fullExtras();
+        addFogControls(list, font, extras);
+        addOcclusionControls(list, extras);
+        refresh();
+    }
+
+    private void addFogControls(OptionsList list, Font font, boolean extras) {
         List<AbstractWidget> halves = new ArrayList<>();
         List<AbstractWidget> dhPair = new ArrayList<>();
         // the thick fog and cloud rows share a line only if both labels fit a column in this language
-        boolean extras = !VANILLA_FOG && SkyFade.fullExtras();
         boolean narrow = fitsColumn(font, cloudName(), cloudValues())
                 && (!extras || fitsColumn(font, blendName(), CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF));
         int width = narrow ? HALF : FULL;
@@ -162,7 +168,9 @@ public final class HorizonFadeRows {
             this.rows.addAll(dhPair);
             list.addSmall(List.copyOf(dhPair));
         }
+    }
 
+    private void addOcclusionControls(OptionsList list, boolean extras) {
         this.occlusionButton = Button.builder(Component.empty(), b -> {
             SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOffSet());
             updateOcclusion();
@@ -191,7 +199,6 @@ public final class HorizonFadeRows {
                             + "rendering switch. Always or never: for a Voxy version Presentation Tweaks cannot read that "
                             + "switch from."))).build());
         }
-        refresh();
     }
 
     private void full(OptionsList list, AbstractWidget widget) {

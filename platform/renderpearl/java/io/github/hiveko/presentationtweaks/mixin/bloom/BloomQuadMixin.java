@@ -207,19 +207,17 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
             else if (pt$torch) bits |= 0x60;
             else if (pt$emittingBlock && sprite != null) {
                 Identifier name = sprite.contents().name();
-                if (name.getNamespace().equals("minecraft")) {
-                    // the lava in a lava cauldron is part of a block model; it gets the mark flowing lava gets
-                    String path = name.getPath();
-                    if (path.equals("block/lava_still")) bits |= 0xC0;
-                    else {
-                        int kind = pt$nativeSprites.contains(path) ? 0x40 : pt$weakSprites.contains(path) ? 0x20
-                                : pt$strictSprites.contains(path) ? 0x60
-                                : pt$ownColourSprites.contains(path) ? 0xA0 : 0;
-                        if (kind != 0) bits |= kind | pt$strength(path);
-                    }
-                }
+                if (name.getNamespace().equals("minecraft")) bits |= pt$spriteBits(name.getPath());
             }
         }
         return bits;
+    }
+
+    @Unique
+    private static int pt$spriteBits(String path) {
+        if (path.equals("block/lava_still")) return 0xC0;
+        int kind = pt$nativeSprites.contains(path) ? 0x40 : pt$weakSprites.contains(path) ? 0x20
+                : pt$strictSprites.contains(path) ? 0x60 : pt$ownColourSprites.contains(path) ? 0xA0 : 0;
+        return kind == 0 ? 0 : kind | pt$strength(path);
     }
 }

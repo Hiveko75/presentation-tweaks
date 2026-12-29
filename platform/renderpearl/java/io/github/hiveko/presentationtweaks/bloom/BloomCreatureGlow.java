@@ -103,7 +103,7 @@ public final class BloomCreatureGlow {
         // layer that is drawn. No mark for such a mob, and none where that cannot be told.
         // (An emissive question that failed does not count here: the overrides are read another way, which answers
         // "cannot be told" by itself. The game's own glowing layers go on; only the pack textures stop.)
-        if (ETF_INSTALLED && (etf() == null || layerOverridden(state))) return null;
+        if (redirectedLayer(state)) return null;
         // A layer of the game: the mark follows that layer's own draw type (which faces it leaves out, below which
         // texture alpha it draws nothing; both differ between the two kinds and between game versions). A pack's
         // texture: the other mod's draw type is not known here, so its usual one is taken.
@@ -171,6 +171,10 @@ public final class BloomCreatureGlow {
      * the game's drawing state. Yes also where that cannot be told (a list with entries, and no state or key for
      * this mob, or anything that is not as expected).
      */
+    private static boolean redirectedLayer(Object state) {
+        return ETF_INSTALLED && (etf() == null || layerOverridden(state));
+    }
+
     private static boolean layerOverridden(Object drawingState) {
         try {
             Object config = etfConfig.invoke();

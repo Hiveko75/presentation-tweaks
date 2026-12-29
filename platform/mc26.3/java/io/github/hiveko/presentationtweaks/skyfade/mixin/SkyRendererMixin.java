@@ -3,7 +3,7 @@ package io.github.hiveko.presentationtweaks.skyfade.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import io.github.hiveko.presentationtweaks.skyfade.SkyExtras;
+import io.github.hiveko.presentationtweaks.skyfade.HorizonRenderer;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,6 +21,6 @@ public abstract class SkyRendererMixin {
             at = @At(value = "INVOKE", shift = At.Shift.AFTER,
                     target = "Lnet/minecraft/client/renderer/SkyRenderer;renderSunMoonAndStars(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"))
     private void skyFade$horizon(GpuBufferSlice fog, SkyRenderState state, CallbackInfo ci, @Local RenderPass pass) {
-        SkyExtras.draw(pass, state.sunAngle);
+        HorizonRenderer.draw(pass, state.sunAngle);
     }
 }

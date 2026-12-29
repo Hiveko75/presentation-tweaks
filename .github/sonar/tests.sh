@@ -26,6 +26,10 @@ run_test() {
 for mc in 26.1.2 26.2 26.3 26.4; do
   out="$dir/$mc"
   : > "$out/tests.exec"
+  if [[ $mc != 26.4 ]]; then
+    run_test skyfade.HorizonGeometryTest
+  fi
+  run_test fxaa.VignetteFinderTest
   if [[ $mc == 26.1.2 || $mc == 26.2 ]]; then
     run_test skyfade.CloudTargetTest
   else

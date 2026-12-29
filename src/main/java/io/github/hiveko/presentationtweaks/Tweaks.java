@@ -130,6 +130,13 @@ public final class Tweaks {
             case TIGHT_FIRE -> tightFire();
             case SKY_FADE -> skyFade();
             case FXAA -> fxaaLevel() != Fxaa.OFF;
+            case ExplosionLightSettings.KEY -> ExplosionLightSettings.on();
+            default -> bloomSwitch(key);
+        };
+    }
+
+    private static boolean bloomSwitch(String key) {
+        return switch (key) {
             case BloomSettings.FAR_KEY -> BloomSettings.distantLights();
             case BloomSettings.SKY_KEY -> BloomSettings.sunAndMoon();
             case BloomSettings.DARK_KEY -> BloomSettings.onlyInTheDark();
@@ -137,7 +144,6 @@ public final class Tweaks {
             case BloomSettings.PARTICLES_KEY -> BloomSettings.particles();
             case BloomSettings.CREATURES_KEY -> BloomSettings.creatures();
             case BloomSettings.PACK_KEY -> BloomSettings.packTextures();
-            case ExplosionLightSettings.KEY -> ExplosionLightSettings.on();
             default -> false;
         };
     }

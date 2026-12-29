@@ -64,14 +64,14 @@ final class FxaaVignette {
             if (!uniforms.containsKey(UNIFORM)) continue;
             VignetteInput input = input(access.presentationTweaks$inputs());
             if (input == null) continue;
-            HudVignette vignette = FxaaGame.fullScreenVignette(renderer);
+            HudVignette vignette = VignetteFinder.fullScreenVignette(renderer);
             if (vignette == null) {
-                FxaaUniforms.write(uniforms, UNIFORM, 0.0F, 0.0F, 0.0F, 0.0F);
+                FxaaUniforms.write(access, UNIFORM, 0.0F, 0.0F, 0.0F, 0.0F);
                 return;
             }
-            input.show(vignette.texture(), vignette.linear());
+            input.show(vignette);
             int color = vignette.color();
-            FxaaUniforms.write(uniforms, UNIFORM, (color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F,
+            FxaaUniforms.write(access, UNIFORM, (color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F,
                     (color & 0xFF) / 255.0F, (color >>> 24) / 255.0F);
             shown = input;
             taken = vignette.element();
@@ -90,7 +90,7 @@ final class FxaaVignette {
     void giveBack(PostChain chain) {
         if (taken == null) return;
         for (PostPass pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
-            FxaaUniforms.write(((PostPassAccessor) pass).presentationTweaks$customUniforms(), UNIFORM,
+            FxaaUniforms.write((PostPassAccessor) pass, UNIFORM,
                     0.0F, 0.0F, 0.0F, 0.0F);
         }
         finish(false);

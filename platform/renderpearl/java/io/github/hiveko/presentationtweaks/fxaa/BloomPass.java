@@ -347,7 +347,7 @@ public final class BloomPass {
                 BloomSettings.filterSplit() ? 1f : 0f
         };
         for (var pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
-            FxaaUniforms.write(((PostPassAccessor) pass).presentationTweaks$customUniforms(), "BloomConfig", values);
+            FxaaUniforms.write((PostPassAccessor) pass, "BloomConfig", values);
         }
     }
 

@@ -50,6 +50,12 @@ class AnalysisTests(unittest.TestCase):
                 roots.append(f"platform/{graphics}/java")
             if version in ("1.21.1", "1.21.11", "26.1.2"):
                 roots.append("platform/gl/java")
+            if version != "26.4":
+                roots.append("platform/horizon/java")
+                if version != "1.21.1":
+                    roots.append("platform/modernFog/java")
+            if version in ("1.21.11", "26.1.2"):
+                roots.append("platform/glCloud/java")
             (folder / "roots").write_text("\n".join(roots))
 
     def test_scopes_and_isolation(self):
@@ -59,10 +65,11 @@ class AnalysisTests(unittest.TestCase):
         settings = dict(line.split("=", 1) for line in write.call_args_list[0].args[0].splitlines())
         self.assertEqual(settings["sonar.tests"], "tools/test_analysis.py")
         self.assertEqual(settings["sonar.sources"], ".github")
-        self.assertEqual(len(settings["sonar.modules"].split(",")), 11)
+        self.assertEqual(len(settings["sonar.modules"].split(",")), 14)
         for module, version in (("main", "26.4"), ("gl", "26.1.2"), ("blaze3d", "26.2"),
                                 ("mc1_21_1", "1.21.1"), ("mc1_21_11", "1.21.11"), ("mc26_3", "26.3"),
-                                ("renderpearl", "26.4"), ("mc26", "26.4")):
+                                ("renderpearl", "26.4"), ("mc26", "26.4"),
+                                ("horizon", "26.3"), ("modernFog", "26.3"), ("glCloud", "26.1.2")):
             prefix = module + ".sonar."
             self.assertEqual(settings[prefix + "java.jdkHome"], "/jdk21" if version.startswith("1.") else "/jdk25")
             self.assertEqual(settings[prefix + "java.libraries"], f"/{version}.jar")
@@ -74,9 +81,9 @@ class AnalysisTests(unittest.TestCase):
                 self.assertNotIn(prefix + "coverage.jacoco.xmlReportPaths", settings)
         self.assertEqual(settings["renderpearl.sonar.tests"], "test")
         self.assertEqual(settings["renderpearl.sonar.java.test.libraries"], "/26.4.jar,/fixtures.jar")
-        for module in ("main", "gl", "blaze3d"):
+        for module in ("main", "gl", "blaze3d", "horizon", "mc26"):
             self.assertEqual(settings[module + ".sonar.tests"], "test")
-        self.assertNotIn("mc26.sonar.tests", settings)
+        self.assertNotIn("glCloud.sonar.tests", settings)
 
     def test_missing_java_coverage(self):
         self.prepare_targets()
