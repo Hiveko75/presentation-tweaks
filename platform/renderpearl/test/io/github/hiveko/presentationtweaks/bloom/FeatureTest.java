@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.mockito.Mockito.*;
 
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomCreatureFeatureMixin;
@@ -43,13 +44,13 @@ class FeatureTest {
                 mark.invoke(renderer, submit, null);
                 glow.when(() -> BloomCreatureGlow.markType(null, null)).thenReturn(type);
                 mark.invoke(renderer, submit, null);
-                glow.verify(BloomCreatureGlow::discard, never());
+                assertCalls(glow, BloomCreatureGlow::discard, never());
                 glow.when(() -> BloomCreatureGlow.record(null, null, 0, 0, 0)).thenReturn(true);
                 var failure = new IllegalStateException("rejected mark");
                 glow.when(() -> BloomCreatureGlow.copyTo(any())).thenThrow(failure);
                 mark.invoke(renderer, submit, null);
-                glow.verify(BloomCreatureGlow::discard);
-                glow.verify(() -> BloomCreatureGlow.failed(failure));
+                assertCalls(glow, BloomCreatureGlow::discard);
+                assertCalls(glow, () -> BloomCreatureGlow.failed(failure));
             }
         }
     }
@@ -74,12 +75,12 @@ class FeatureTest {
             mark.invoke(renderer, submit, null);
             pipeline.when(() -> BloomItemPipeline.type(1, 1)).thenReturn(type);
             mark.invoke(renderer, submit, null);
-            pipeline.verify(() -> BloomItemPipeline.type(1, 1), times(2));
-            pipeline.verify(() -> BloomItemPipeline.type(0, 1), never());
+            assertCalls(pipeline, () -> BloomItemPipeline.type(1, 1), times(2));
+            assertCalls(pipeline, () -> BloomItemPipeline.type(0, 1), never());
             var failure = new IllegalStateException("rejected atlas");
             pipeline.when(() -> BloomItemPipeline.atlas(material)).thenThrow(failure);
             mark.invoke(renderer, submit, null);
-            glow.verify(() -> BloomItemGlow.failed(failure));
+            assertCalls(glow, () -> BloomItemGlow.failed(failure));
         }
     }
 }

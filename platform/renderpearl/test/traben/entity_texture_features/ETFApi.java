@@ -7,14 +7,31 @@ import traben.entity_texture_features.features.state.ETFEntityRenderState;
 
 /** A configurable provider for testing the reflective ETF contract without loading another mod. */
 public final class ETFApi {
-    public static ETFConfig config;
-    public static ETFEntityRenderState state;
-    public static boolean broken;
+    private static ETFConfig config;
+    private static ETFEntityRenderState state;
+    private static boolean broken;
+
+    public static void settings(ETFConfig value) {
+        config = value;
+    }
+
+    public static void drawing(ETFEntityRenderState value) {
+        state = value;
+    }
+
+    public static void unavailable(boolean value) {
+        broken = value;
+    }
 
     private ETFApi() {}
 
     public static ETFConfig getETFConfigObject() {
-        return config;
+        if (config == null) return null;
+        var snapshot = new ETFConfig();
+        snapshot.enableEmissiveTextures = config.enableEmissiveTextures;
+        snapshot.entityEmissiveOverrides = config.entityEmissiveOverrides;
+        snapshot.entityRenderLayerOverrides = config.entityRenderLayerOverrides;
+        return snapshot;
     }
 
     public static ETFEntityRenderState stateOfEntityOrEntityState(Object drawing) {

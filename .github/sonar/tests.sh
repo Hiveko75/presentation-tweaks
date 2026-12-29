@@ -17,7 +17,8 @@ run_test() {
   local name=$1
   shift
   echo "Testing $mc $name $*"
-  java -Xmx1g "$@" "-javaagent:$(cat "$out/mockito")" \
+  # Keep short-lived, isolated test JVMs on the low-overhead JIT tier.
+  java -XX:TieredStopAtLevel=1 -Xmx1g "$@" "-javaagent:$(cat "$out/mockito")" \
     "-javaagent:$dir/agent.jar=destfile=$out/tests.exec,includes=io.github.hiveko.presentationtweaks.*" \
     -cp "$(cat "$out/runtime")" org.junit.platform.console.ConsoleLauncher execute \
     --disable-banner --disable-ansi-colors --details=summary --fail-if-no-tests \
@@ -40,6 +41,8 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test skyfade.LegacyFogTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
   else
+    run_test CallbackTest
+    if [[ $mc != 26.4 ]]; then run_test skyfade.FogHookTest; fi
     run_test fxaa.VignetteInputTest
     run_test fxaa.VignetteFinderTest
   fi
@@ -54,6 +57,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test bloom.GlowTest
     run_test bloom.CreatureGlowTest
     run_test bloom.FeatureTest
+    run_test bloom.DrawHookTest
     run_test bloom.PackEmissionTest
     run_test bloom.MarkTypesTest
     run_test bloom.ShaderHooksTest
@@ -66,6 +70,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   if [[ $mc == 1.21.11 || $mc == 26.1.2 ]]; then
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
   elif [[ $mc == 26.3 ]]; then
+    run_test bloom.WorldFormatTest
     run_test skyfade.CloudRenderTest
     run_test skyfade.SkyExtrasTest
     # The supported version and preload route are cached once at class initialization.
@@ -81,6 +86,7 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test fxaa.EffectTest
     run_test skyfade.SkyPolicyTest
     run_test light.ExplosionLightTest
+    run_test gui.ButtonFocusTest
     run_test SettingsTest
     run_test fire.FireOffsetTest
     run_test fire.TightFireTest

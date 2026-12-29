@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.fxaa;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -205,6 +206,8 @@ class EffectTest {
                  var targets = mockConstruction(TextureTarget.class)) {
                 game.when(Minecraft::getInstance).thenReturn(mc);
                 fx.when(() -> FxaaGame.mainTarget(renderer)).thenReturn(main);
+                when(shader.getPostChain(eq(id), anySet())).thenReturn(null);
+                when(shader.getPostChain(eq(fallback), anySet())).thenReturn(null);
                 var pass = new BloomPass();
                 pass.beginFrame();
                 assertFalse(pass.preload(mc));
@@ -226,7 +229,7 @@ class EffectTest {
                 pass.beginFrame();
                 assertFalse(pass.preload(mc));
                 assertFalse(BloomPass.meshTagging());
-                redraw.verify(() -> FireCompat.redrawWorld(mc));
+                assertCalls(redraw, () -> FireCompat.redrawWorld(mc));
                 install(mc, "gameRenderer", renderer);
                 var state = GameRenderer.class.getMethod("gameRenderState").getReturnType();
                 doReturn(state.getDeclaredConstructor().newInstance()).when(renderer).gameRenderState();

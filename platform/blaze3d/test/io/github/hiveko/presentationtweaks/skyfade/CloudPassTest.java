@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -11,6 +12,36 @@ import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import org.junit.jupiter.api.Test;
 
 class CloudPassTest {
+    @Test
+    void resolvesTheCloudCallbackOnlyAfterTheSkyCopyRuns() {
+        var frame = mock(com.mojang.blaze3d.framegraph.FrameGraphBuilder.class);
+        var pass = mock(com.mojang.blaze3d.framegraph.FramePass.class);
+        var targets = mock(net.minecraft.client.renderer.LevelTargetBundle.class);
+        var textures = new com.mojang.blaze3d.framegraph.FrameGraphBuilder();
+        var main = mock(RenderTarget.class);
+        targets.main = textures.importExternal("before", main);
+        var updated = textures.importExternal("after", main);
+        var fetched = new java.util.concurrent.atomic.AtomicBoolean();
+        try (var sky = mockStatic(SkyFade.class); var cloud = mockStatic(CloudTexture.class)) {
+            CloudPass.add(frame, targets, null, () -> fail());
+            verifyNoInteractions(frame);
+            sky.when(SkyFade::active).thenReturn(true);
+            when(frame.addPass("sky_fade_copy_sky")).thenReturn(pass);
+            when(pass.readsAndWrites(targets.main)).thenReturn(updated);
+            CloudPass.add(frame, targets, null, () -> {
+                assertCalls(cloud, () -> CloudTexture.copySky(main));
+                fetched.set(true);
+                return null;
+            });
+            assertSame(updated, targets.main);
+            assertFalse(fetched.get());
+            var task = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+            verify(pass).executes(task.capture());
+            task.getValue().run();
+            assertTrue(fetched.get());
+        }
+    }
+
     @Test
     void cloudFailureRestoresFogAndStopsFurtherCopies() {
         var main = mock(RenderTarget.class);
@@ -41,8 +72,8 @@ class CloudPassTest {
             CloudTarget.INSTANCE.select(() -> main);
             CloudPass.draw(main, fog, () -> { throw new IllegalStateException("simulated cloud failure"); });
             assertFalse(CloudPass.drawn());
-            system.verify(() -> RenderSystem.setShaderFog(before), times(2));
-            system.verify(() -> RenderSystem.setShaderFog(fog), times(2));
+            assertCalls(system, () -> RenderSystem.setShaderFog(before), times(2));
+            assertCalls(system, () -> RenderSystem.setShaderFog(fog), times(2));
             CloudPass.draw(main, fog, () -> fail());
         }
     }

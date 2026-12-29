@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -116,6 +117,7 @@ class PreloadTest {
                  var tweaks = mockStatic(Tweaks.class);
                  var sodium = mockStatic(SodiumCheck.class);
                  var policy = mockStatic(PreloadOptions.class)) {
+                policy.when(() -> PreloadOptions.allowed("terrainPipelines")).thenReturn(true);
                 checks.when(() -> BloomTerrainChecks.matches(eq("sodium"), eq("0.9.4+mc26.4"), anyMap()))
                         .thenReturn(true);
                 client.when(Minecraft::getInstance).thenReturn(mc);
@@ -160,7 +162,7 @@ class PreloadTest {
                 TerrainFadePreload.run(mc);
                 policy.when(() -> PreloadOptions.allowed("skyFadePipelines")).thenReturn(true);
                 TerrainFadePreload.run(mc);
-                sky.verify(SkyFade::active);
+                assertCalls(sky, SkyFade::active);
                 TerrainFadePreload.bloom(mc);
                 CbbgClient.mode = CbbgClient.Mode.DISABLED;
                 assertFalse(BloomTerrainChecks.allowed(mc));
@@ -192,6 +194,36 @@ class PreloadTest {
             assertNotSame(base, faded);
             assertSame(faded, TerrainFadePipeline.select(base));
             assertEquals(1, created.constructed().size());
+        }
+    }
+
+    @Test
+    void preloadsOnlySupportedPostPassesAndBothSkyLayouts() throws Exception {
+        var loader = mock(FabricLoader.class);
+        var game = container("26.4.1");
+        when(loader.getModContainer("minecraft")).thenReturn(game);
+        var mc = mock(Minecraft.class);
+        var options = mock(Options.class, RETURNS_DEEP_STUBS);
+        install(mc, "options", options);
+        var invalid = mock(net.minecraft.client.renderer.PostPass.class);
+        var base = mock(RenderPipeline.class);
+        var moon = mock(RenderPipeline.class);
+        var sun = mock(RenderPipeline.class);
+        try (var fabric = mockStatic(FabricLoader.class); var render = mockStatic(RenderSystem.class);
+             var sky = mockStatic(BloomSkyPipeline.class); var warm = mockStatic(TerrainFadePreload.class);
+             var gamePipelines = mockStatic(net.minecraft.client.renderer.pipeline.RenderPipelines.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            gamePipelines.when(() -> net.minecraft.client.renderer.pipeline.RenderPipelines.sky(any())).thenReturn(base);
+            sky.when(() -> BloomSkyPipeline.variant(base)).thenReturn(base, moon);
+            sky.when(() -> BloomSkyPipeline.variant(base, true)).thenReturn(sun);
+            when(options.improvedFog().get()).thenReturn(true, false);
+            BloomPreload.sky(mc);
+            warm.verifyNoInteractions();
+            BloomPreload.sky(mc);
+            BloomPreload.sky(mc);
+            assertCalls(warm, () -> TerrainFadePreload.warmFloat(eq(moon), any()), times(2));
+            assertCalls(warm, () -> TerrainFadePreload.warmFloat(eq(sun), any()), times(2));
+            assertEquals(0, BloomPreload.post(mc, List.of(invalid)));
         }
     }
 

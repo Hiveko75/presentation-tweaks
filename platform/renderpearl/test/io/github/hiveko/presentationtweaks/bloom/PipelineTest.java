@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -118,7 +119,7 @@ class PipelineTest {
             when(base.getShaders()).thenReturn(Map.of(ShaderType.FRAGMENT, id, ShaderType.VERTEX, id));
             assertSame(base, BloomParticlePipeline.select(base, false));
             assertEquals(1, variants.constructed().size());
-            particles.verify(() -> BloomParticles.failed(any(IllegalStateException.class)));
+            assertCalls(particles, () -> BloomParticles.failed(any(IllegalStateException.class)));
         }
     }
 }

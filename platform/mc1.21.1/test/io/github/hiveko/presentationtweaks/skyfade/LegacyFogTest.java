@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -21,6 +22,8 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import io.github.hiveko.atmospheretweaks.AirFog;
+import net.fabricmc.loader.api.FabricLoader;
 
 class LegacyFogTest {
     @BeforeAll
@@ -63,8 +66,25 @@ class LegacyFogTest {
                 verify(buffer).upload(any());
                 verify(buffer, times(3)).drawWithShader(any(), same(matrix), isNull());
             }
-            render.verify(RenderSystem::enableCull, times(3));
+            assertCalls(render, RenderSystem::enableCull, times(3));
             assertEquals(new Matrix4f(), matrix);
+        }
+    }
+
+    @Test
+    void followsLiveAtmosphereSettingsAfterLookingUpTheFieldsOnce() {
+        var loader = mock(FabricLoader.class);
+        when(loader.isModLoaded("atmosphere-tweaks")).thenReturn(true);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            assertNull(AtmosphereAirFog.distances());
+            AirFog.set(true, 8, 12);
+            assertArrayEquals(new float[]{8, 12}, AtmosphereAirFog.distances());
+            AirFog.set(true, 8, 18);
+            assertArrayEquals(new float[]{8, 18}, AtmosphereAirFog.distances());
+            AirFog.set(false, 8, 18);
+            assertNull(AtmosphereAirFog.distances());
+            verify(loader).isModLoaded("atmosphere-tweaks");
         }
     }
 

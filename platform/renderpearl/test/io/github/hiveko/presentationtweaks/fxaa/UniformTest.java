@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.fxaa;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -93,7 +94,7 @@ class UniformTest {
             vignette.prepare(chain, renderer);
             assertSame(wrapped, inputs.getLast());
             assertTrue(vignette.took(element));
-            uniforms.verify(() -> FxaaUniforms.write(access, "FxaaVignette", 0f, 1f, 0f, 1f));
+            assertCalls(uniforms, () -> FxaaUniforms.write(access, "FxaaVignette", 0f, 1f, 0f, 1f));
             vignette.giveBack(chain);
             assertFalse(vignette.took(element));
             vignette.prepare(chain, renderer);

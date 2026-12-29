@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.fxaa;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -52,16 +53,16 @@ class LegacyFxaaTest {
             pass.draw(Fxaa.HIGH);
             assertEquals(3, targets.constructed().size());
             verify(shader).close();
-            samplers.verify(() -> GL33.glBindSampler(0, 0), times(4));
-            samplers.verify(() -> GL33.glDeleteSamplers(7));
-            render.verify(() -> RenderSystem.depthMask(true), times(4));
+            assertCalls(samplers, () -> GL33.glBindSampler(0, 0), times(4));
+            assertCalls(samplers, () -> GL33.glDeleteSamplers(7));
+            assertCalls(render, () -> RenderSystem.depthMask(true), times(4));
             pass.retry();
             pass.draw(Fxaa.HIGH);
             assertEquals(2, shaders.constructed().size());
             pass.beforeTargetDestroyed(main);
             pass.close();
             for (var target : targets.constructed()) verify(target).destroyBuffers();
-            samplers.verify(() -> GL33.glDeleteSamplers(9));
+            assertCalls(samplers, () -> GL33.glDeleteSamplers(9));
         }
     }
 

@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig.*;
@@ -78,8 +79,8 @@ class SettingsTest {
                 Tweaks.set(key, true);
                 assertTrue(Tweaks.isOn(key), key);
             }
-            fire.verify(() -> TightFire.apply(true), times(2));
-            sky.verify(SkyFade::switched, times(2));
+            assertCalls(fire, () -> TightFire.apply(true), times(2));
+            assertCalls(sky, SkyFade::switched, times(2));
         }
         assertFalse(Tweaks.isOn("unknown"));
         assertNull(Tweaks.unavailable(Tweaks.CLEAN_NAME_TAGS));
@@ -90,7 +91,7 @@ class SettingsTest {
                 assertEquals(level != Fxaa.OFF, Tweaks.isOn(Tweaks.FXAA));
                 assertEquals(level, Fxaa.levelToDraw());
             }
-            compat.verify(FxaaCompat::retry, times(3));
+            assertCalls(compat, FxaaCompat::retry, times(3));
         }
         for (String old : new String[] {"bad", "low", "true"}) {
             assertTrue(TweaksSettings.set(Tweaks.FXAA, old));
