@@ -42,6 +42,9 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test skyfade.CloudPassTest
     run_test skyfade.CloudTargetTest
   elif [[ $mc == 26.3 || $mc == 26.4 ]]; then
+    run_test bloom.GlowTest
+    run_test bloom.CreatureGlowTest
+    run_test bloom.MarkMeshTest
     run_test bloom.MarkShadersTest
     run_test bloom.BloomShaderTest
     run_test fxaa.BloomPassTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
@@ -59,6 +62,8 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
   elif [[ $mc == 26.4 ]]; then
     run_test bloom.BloomSettingsTest
     run_test skyfade.ShaderPatchTest
+    run_test screen.ScreenTest -Dscreen.vanilla=true
+    run_test screen.ScreenTest -Dscreen.vanilla=false
     run_test SettingsTest
     run_test fire.TightFireTest
     run_test skyfade.config.HorizonReloadTest
