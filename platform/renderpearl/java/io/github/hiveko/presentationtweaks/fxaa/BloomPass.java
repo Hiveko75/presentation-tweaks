@@ -241,8 +241,9 @@ public final class BloomPass {
         before.put(WIDEST_ID, frame.importExternal("bloom widest", widest));
         handles.putAll(before);
         chain.addToFrame(frame, main.width, main.height, bundle);
-        for (Identifier id : before.keySet()) {
-            boolean written = handles.get(id) != before.get(id);
+        for (var entry : before.entrySet()) {
+            Identifier id = entry.getKey();
+            boolean written = handles.get(id) != entry.getValue();
             if (id.equals(PostChain.MAIN_TARGET_ID) ? written : !written)
                 throw new IllegalStateException("Unexpected bloom post chain: " + id
                         + (written ? " is written" : " is not written"));

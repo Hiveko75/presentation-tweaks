@@ -23,16 +23,23 @@ run_test() {
     --select-class "io.github.hiveko.presentationtweaks.$name"
 }
 
-for mc in 26.3 26.4; do
+for mc in 26.1.2 26.2 26.3 26.4; do
   out="$dir/$mc"
   : > "$out/tests.exec"
-  run_test fxaa.BloomPassTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
-  if [[ $mc == 26.3 ]]; then
+  if [[ $mc == 26.1.2 || $mc == 26.2 ]]; then
+    run_test skyfade.CloudTargetTest
+  else
+    run_test fxaa.BloomPassTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
+  fi
+  if [[ $mc == 26.1.2 ]]; then
+    run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
+  elif [[ $mc == 26.3 ]]; then
     # The supported version and preload route are cached once at class initialization.
     for version in 0.9.2 0.9.3-beta.1 0.9.3 0.9.4 unsupported; do
       run_test bloom.SodiumPreloadTest "-Dbloom.sodium=$version"
     done
-  else
+  elif [[ $mc == 26.4 ]]; then
+    run_test skyfade.config.HorizonReloadTest
     run_test skyfade.VanillaFogAddonTest
   fi
   java -jar "$dir/cli.jar" report "$out/tests.exec" --classfiles "$out/main" --xml "$out/jacoco.xml"

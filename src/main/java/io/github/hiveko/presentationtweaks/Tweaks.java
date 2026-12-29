@@ -156,7 +156,7 @@ public final class Tweaks {
 
     /**
      * Why a switch has no effect in this game, or null when it works: another mod does the same (its mixins are
-     * left out, {@code MixinPlugin}), this Minecraft version cannot have it (anti-aliasing), or the mod it works with is missing (the sky fade needs Sodium).
+     * left out, {@code MixinPlugin}), or the mod it works with is missing (the sky fade needs Sodium).
      */
     public static Component unavailable(String key) {
         String other = Overlaps.installedName(key);
@@ -170,9 +170,6 @@ public final class Tweaks {
         }
         if (ExplosionLightSettings.KEY.equals(key) && !ExplosionLightSettings.available()) {
             return Component.translatable("presentation-tweaks.unavailable.needs_mod", ExplosionLightSettings.MOD_NAME);
-        }
-        if (FXAA.equals(key) && !FxaaCompat.AVAILABLE) {
-            return Component.translatable("presentation-tweaks.unavailable.version");
         }
         if (SKY_FADE.equals(key) && !SodiumCheck.sodium()) {
             return Component.translatable("presentation-tweaks.unavailable.needs_mod", "Sodium");

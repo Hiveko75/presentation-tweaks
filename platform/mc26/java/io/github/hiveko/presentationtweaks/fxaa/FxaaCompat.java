@@ -10,9 +10,6 @@ import net.minecraft.client.renderer.GameRenderer;
  * call in here; {@link Fxaa} decides whether the pass runs.
  */
 public final class FxaaCompat {
-    /** FXAA is there in this Minecraft version. */
-    public static final boolean AVAILABLE = true;
-
     private static final FxaaPostEffect EFFECT = new FxaaPostEffect();
 
     private static boolean frameFinished;

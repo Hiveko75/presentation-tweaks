@@ -22,20 +22,17 @@ import org.joml.Vector4fc;
  * the picture as well.
  *
  * <p>The picture is only drawn while the game itself draws its clouds: the game's cloud drawing is watched
- * ({@link #target}), and without it in the last second nothing is drawn here. So when another mod draws the
+ * ({@link CloudTarget}), and without it in the last second nothing is drawn here. So when another mod draws the
  * clouds in its own way, or the clouds are off, there is no picture, a 1x1 texture is bound instead and the
  * shader uses the pattern. The same happens if drawing fails once (logged).
  */
 public final class CloudTexture {
-    private static final long RECENT_NANOS = 1_000_000_000L;
     private static final Vector4fc EMPTY = new Vector4f(0f, 0f, 0f, 0f);
 
     private static TextureTarget target;
     private static GpuFormat format;
     /** True from the moment this frame's clouds were drawn until the next frame starts its terrain. */
     private static boolean drawn;
-    private static boolean drawing;
-    private static long gameDrewAt;
     private static boolean failed;
 
     private CloudTexture() {}
@@ -45,20 +42,10 @@ public final class CloudTexture {
         drawn = false;
     }
 
-    /**
-     * Called where the game's cloud renderer picks what it draws on, right before its draw call: for the drawing made
-     * here that is the picture. Otherwise the game is drawing its own clouds, which is noted, and nothing changes.
-     */
-    public static RenderTarget target(RenderTarget games) {
-        if (drawing) return target;
-        gameDrewAt = System.nanoTime();
-        return games;
-    }
-
     /** True when the smooth way is switched on, the fade is drawing and the game drew its clouds a moment ago. */
     private static boolean wanted() {
         return !failed && SkyFadeConfig.cloudsSmoothActive() && SkyFade.skyReady()
-                && gameDrewAt != 0 && System.nanoTime() - gameDrewAt <= RECENT_NANOS;
+                && CloudTarget.recent();
     }
 
     /**
@@ -79,11 +66,9 @@ public final class CloudTexture {
                     .clearColorAndDepthTextures(target.getColorTexture(), EMPTY, target.getDepthTexture(), 0.0);
             GpuBufferSlice fogBefore = RenderSystem.getShaderFog();
             RenderSystem.setShaderFog(fog);
-            drawing = true;
             try {
-                clouds.run();
+                CloudTarget.draw(target, clouds);
             } finally {
-                drawing = false;
                 RenderSystem.setShaderFog(fogBefore);
             }
             drawn = true;

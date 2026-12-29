@@ -1,6 +1,10 @@
 package io.github.hiveko.presentationtweaks.skyfade.config;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import io.github.hiveko.presentationtweaks.Tweaks;
@@ -16,8 +20,7 @@ public final class HorizonReload {
     record Baseline(Inputs inputs, long patches) {}
 
     // Only the client thread changes the pending reload. Terrain source preparation can run on workers.
-    private static Baseline pendingFrom;
-    private static long request;
+    private static final Reloads RELOADS = new Reloads();
     private static long completed;
     private static int active;
 
@@ -58,32 +61,74 @@ public final class HorizonReload {
     }
 
     static void applied(Baseline before) {
-        Inputs now = inputs();
-        if (pendingFrom == null && before.inputs().equals(now)) return;
-        updatePending(pendingFrom == null ? before : pendingFrom, now);
-    }
-
-    private static synchronized void updatePending(Baseline baseline, Inputs now) {
-        // A renderer rebuild or a first-use variant may have picked up an intermediate setting.
-        // Keep the first baseline through repeated apply calls, including a patch spanning the undo.
-        boolean safeUndo = baseline.inputs().equals(now) && active == 0 && completed == baseline.patches();
-        pendingFrom = safeUndo ? null : baseline;
+        RELOADS.applied(before, inputs());
     }
 
     static boolean pending() {
-        return pendingFrom != null;
+        return RELOADS.needed();
     }
 
     /** A manual reload covers the same changes. Later edits must still get their own reload. */
     public static void requested(CompletableFuture<Void> reload) {
-        long id = ++request;
-        Baseline baseline = pendingFrom;
-        if (baseline == null) return;
-        pendingFrom = null;
-        reload.whenComplete((ignored, failure) -> {
-            if (failure != null) Minecraft.getInstance().execute(() -> {
-                if (request == id) updatePending(baseline, inputs());
+        RELOADS.requested(reload, Minecraft.getInstance(), HorizonReload::inputs);
+    }
+
+    // Only the client thread edits this list. Each request can cover every earlier unconfirmed edit.
+    static final class Reloads {
+        private final List<Attempt> attempts = new ArrayList<>();
+        private Baseline pendingFrom;
+
+        private static final class Attempt {
+            private Baseline before;
+
+            Attempt(Baseline before) {
+                this.before = before;
+            }
+        }
+
+        boolean needed() {
+            return pendingFrom != null;
+        }
+
+        void applied(Baseline before, Inputs now) {
+            if (pendingFrom == null && before.inputs().equals(now)) return;
+            updatePending(pendingFrom == null ? before : pendingFrom, now);
+        }
+
+        private void updatePending(Baseline baseline, Inputs now) {
+            // A shader may have picked up an intermediate setting, even during an undo.
+            synchronized (HorizonReload.class) {
+                boolean safeUndo = baseline.inputs().equals(now) && active == 0 && completed == baseline.patches();
+                pendingFrom = safeUndo ? null : baseline;
+            }
+        }
+
+        void requested(CompletableFuture<Void> reload, Executor client, Supplier<Inputs> current) {
+            if (pendingFrom == null && attempts.isEmpty()) return;
+            Attempt attempt = new Attempt(pendingFrom);
+            attempts.add(attempt);
+            pendingFrom = null;
+            reload.handleAsync((ignored, failure) -> {
+                finish(attempt, failure == null, current);
+                return null;
+            }, client).exceptionally(error -> {
+                SkyFade.LOGGER.error("Could not update the Sky Fade reload state", error);
+                return null;
             });
-        });
+        }
+
+        private void finish(Attempt attempt, boolean success, Supplier<Inputs> current) {
+            int index = attempts.indexOf(attempt);
+            if (index < 0) return; // A later reload already succeeded.
+            if (success) {
+                attempts.subList(0, index + 1).clear();
+                return;
+            }
+            attempts.remove(index);
+            if (attempt.before == null) return;
+            // Pass the oldest baseline to the next covering request, even if it had no edits of its own.
+            if (index < attempts.size()) attempts.get(index).before = attempt.before;
+            else updatePending(attempt.before, current.get());
+        }
     }
 }

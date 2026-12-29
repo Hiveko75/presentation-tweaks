@@ -8,9 +8,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
  * {@code mixin.fxaa} call in here; {@link Fxaa} decides whether the pass runs.
  */
 public final class FxaaCompat {
-    /** FXAA is there in this Minecraft version. */
-    public static final boolean AVAILABLE = true;
-
     private static final FxaaPass PASS = new FxaaPass();
     private static boolean worldDrawn;
 

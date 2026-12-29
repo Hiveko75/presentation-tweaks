@@ -38,7 +38,7 @@ class AnalysisTests(unittest.TestCase):
             (folder / "main/example.class").touch()
             (folder / "libraries").write_text(f"/{version}.jar")
             (folder / "release").write_text("21" if version.startswith("1.") else "25")
-            if version in ("26.3", "26.4"):
+            if version in ("26.1.2", "26.2", "26.3", "26.4"):
                 (folder / "test").mkdir()
                 (folder / "test/example.class").touch()
                 (folder / "test-libraries").write_text("/fixtures.jar")
@@ -67,14 +67,16 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(settings[prefix + "java.jdkHome"], "/jdk21" if version.startswith("1.") else "/jdk25")
             self.assertEqual(settings[prefix + "java.libraries"], f"/{version}.jar")
             self.assertEqual(Path(settings[prefix + "java.binaries"]), self.out / version / "main")
-            if version in ("26.3", "26.4"):
+            if version in ("26.1.2", "26.2", "26.3", "26.4"):
                 self.assertEqual(Path(settings[prefix + "coverage.jacoco.xmlReportPaths"]),
                                  self.out / version / "jacoco.xml")
             else:
                 self.assertNotIn(prefix + "coverage.jacoco.xmlReportPaths", settings)
         self.assertEqual(settings["renderpearl.sonar.tests"], "test")
         self.assertEqual(settings["renderpearl.sonar.java.test.libraries"], "/26.4.jar,/fixtures.jar")
-        self.assertNotIn("main.sonar.tests", settings)
+        for module in ("main", "gl", "blaze3d"):
+            self.assertEqual(settings[module + ".sonar.tests"], "test")
+        self.assertNotIn("mc26.sonar.tests", settings)
 
     def test_missing_java_coverage(self):
         self.prepare_targets()
