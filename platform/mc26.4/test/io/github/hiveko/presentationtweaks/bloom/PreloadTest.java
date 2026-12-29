@@ -5,6 +5,12 @@ import static org.mockito.Mockito.*;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.qb20nh.cbbg.CbbgClient;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import io.github.hiveko.presentationtweaks.Tweaks;
+import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
+import io.github.hiveko.presentationtweaks.skyfade.TerrainFadePipeline;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.resources.Identifier;
 import io.github.hiveko.presentationtweaks.PreloadOptions;
 import io.github.hiveko.presentationtweaks.fxaa.ShaderPacks;
 import io.github.hiveko.presentationtweaks.skyfade.SodiumCheck;
@@ -104,7 +110,14 @@ class PreloadTest {
                  var render = mockStatic(RenderSystem.class, RETURNS_DEEP_STUBS);
                  var settings = mockStatic(BloomSettings.class, CALLS_REAL_METHODS);
                  var packs = mockStatic(ShaderPacks.class);
-                 var warm = mockStatic(BloomPreload.class)) {
+                 var warm = mockStatic(BloomPreload.class);
+                 var checks = mockStatic(BloomTerrainChecks.class, CALLS_REAL_METHODS);
+                 var sky = mockStatic(SkyFade.class);
+                 var tweaks = mockStatic(Tweaks.class);
+                 var sodium = mockStatic(SodiumCheck.class);
+                 var policy = mockStatic(PreloadOptions.class)) {
+                checks.when(() -> BloomTerrainChecks.matches(eq("sodium"), eq("0.9.4+mc26.4"), anyMap()))
+                        .thenReturn(true);
                 client.when(Minecraft::getInstance).thenReturn(mc);
                 assertFalse(BloomTerrainChecks.allowed(mc));
                 TerrainFadePreload.run(mc);
@@ -139,11 +152,46 @@ class PreloadTest {
                 assertEquals(1, prepared.get());
                 TerrainFadePreload.run(mc);
                 assertFalse(TerrainFadePreload.warmFloat(null, null));
+                when(options.improvedFog().get()).thenReturn(true);
+                TerrainFadePreload.run(mc);
+                sodium.when(SodiumCheck::matches).thenReturn(true);
+                TerrainFadePreload.run(mc);
+                tweaks.when(Tweaks::skyFade).thenReturn(true);
+                TerrainFadePreload.run(mc);
+                policy.when(() -> PreloadOptions.allowed("skyFadePipelines")).thenReturn(true);
+                TerrainFadePreload.run(mc);
+                sky.verify(SkyFade::active);
+                TerrainFadePreload.bloom(mc);
                 CbbgClient.mode = CbbgClient.Mode.DISABLED;
                 assertFalse(BloomTerrainChecks.allowed(mc));
                 BloomTerrainChecks.afterLoad(prepared::incrementAndGet);
                 assertEquals(1, prepared.get());
             }
+        }
+    }
+
+    @Test
+    void addsFadeOnlyToTheImprovedFogSodiumOpaquePass() {
+        var base = mock(RenderPipeline.class);
+        try (var sky = mockStatic(SkyFade.class); var created = mockConstruction(TerrainFadePipeline.class)) {
+            assertNull(TerrainFadePipeline.select(null));
+            assertSame(base, TerrainFadePipeline.select(base));
+            sky.when(SkyFade::active).thenReturn(true);
+            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().build());
+            assertSame(base, TerrainFadePipeline.select(base));
+            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("IMPROVED_FOG").build());
+            assertSame(base, TerrainFadePipeline.select(base));
+            for (String id : List.of("other:blocks/block_layer_opaque", "sodium:blocks/block_layer_translucent")) {
+                when(base.getShaders()).thenReturn(Map.of(com.mojang.renderpearl.api.pipeline.ShaderType.FRAGMENT,
+                        Identifier.parse(id)));
+                assertSame(base, TerrainFadePipeline.select(base));
+            }
+            when(base.getShaders()).thenReturn(Map.of(com.mojang.renderpearl.api.pipeline.ShaderType.FRAGMENT,
+                    Identifier.parse("sodium:blocks/block_layer_opaque")));
+            var faded = TerrainFadePipeline.select(base);
+            assertNotSame(base, faded);
+            assertSame(faded, TerrainFadePipeline.select(base));
+            assertEquals(1, created.constructed().size());
         }
     }
 

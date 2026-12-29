@@ -18,6 +18,27 @@ import net.minecraft.world.phys.shapes.Shapes;
 import org.junit.jupiter.api.Test;
 
 class FireOffsetTest {
+    private static class Renderer {
+        private Object level;
+    }
+
+    @Test
+    void acceptsAnInheritedBlockGetterAndStopsTrustingUnrelatedWorldTypes() {
+        Renderer renderer = new Renderer() {};
+        var world = mock(BlockGetter.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            var loader = mock(FabricLoader.class);
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            assertNull(RendererWorld.of(renderer));
+            renderer.level = world;
+            assertSame(world, RendererWorld.of(renderer));
+            renderer.level = new Object();
+            assertNull(RendererWorld.of(renderer));
+            renderer.level = world;
+            assertNull(RendererWorld.of(renderer));
+        }
+    }
+
     @Test
     void matchesTheNearestFaceAndLeavesOpposingWallsCentered() throws Exception {
         SharedConstants.tryDetectVersion();

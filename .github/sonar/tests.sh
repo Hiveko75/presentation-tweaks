@@ -49,6 +49,8 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test skyfade.CloudPassTest
     run_test skyfade.CloudTargetTest
   elif [[ $mc == 26.3 || $mc == 26.4 ]]; then
+    run_test fxaa.UniformTest
+    run_test bloom.PipelineTest
     run_test bloom.GlowTest
     run_test bloom.CreatureGlowTest
     run_test bloom.MarkTypesTest
@@ -75,6 +77,8 @@ for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
     run_test screen.ScreenTest -Dscreen.vanilla=false
     run_test bloom.PreloadTest
     run_test fxaa.EffectTest
+    run_test skyfade.SkyPolicyTest
+    run_test light.ExplosionLightTest
     run_test SettingsTest
     run_test fire.FireOffsetTest
     run_test fire.TightFireTest

@@ -8,9 +8,58 @@ import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import net.minecraft.client.renderer.fog.FogData;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class SkyExtrasTest {
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test
+    void plainFogRequiresAnUnaffectedOverworldViewerInAir() {
+        var camera = mock(Camera.class);
+        var level = mock(ClientLevel.class);
+        var fog = mock(FogData.class);
+        var viewer = mock(net.minecraft.world.entity.LivingEntity.class);
+        var color = new Vector4f(0, 0, 1, 1);
+        when(camera.position()).thenReturn(Vec3.ZERO);
+        try (var client = mockStatic(Minecraft.class, RETURNS_DEEP_STUBS)) {
+            var mc = Minecraft.getInstance();
+            when(mc.getCameraEntity()).thenReturn(viewer);
+            when(camera.getFluidInCamera()).thenReturn(FogType.WATER);
+            SkyExtras.fog(camera, level, fog, color);
+            assertFalse(SkyExtras.plainFog());
+            when(camera.getFluidInCamera()).thenReturn(FogType.NONE);
+            SkyExtras.fog(camera, level, fog, color);
+            assertFalse(SkyExtras.plainFog());
+            when(level.dimension()).thenReturn(net.minecraft.world.level.Level.OVERWORLD);
+            when(viewer.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)).thenReturn(true, false);
+            when(viewer.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS)).thenReturn(true, false);
+            SkyExtras.fog(camera, level, fog, color);
+            assertFalse(SkyExtras.plainFog());
+            SkyExtras.fog(camera, level, fog, color);
+            assertFalse(SkyExtras.plainFog());
+            SkyExtras.fog(camera, level, fog, color);
+            assertTrue(SkyExtras.plainFog());
+            when(mc.getCameraEntity()).thenReturn(null);
+            SkyExtras.fog(camera, level, null, color);
+            assertFalse(SkyExtras.plainFog());
+            when(mc.getCameraEntity()).thenReturn(viewer);
+            SkyExtras.fog(camera, level, fog, null);
+            assertTrue(SkyExtras.plainFog());
+        }
+    }
+
     @Test
     void uploadsTheBandAndBowlOnceButDrawsBothEveryFrame() {
         var mesh = new HorizonMesh<String>();

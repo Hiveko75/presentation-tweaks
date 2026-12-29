@@ -1,0 +1,124 @@
+package io.github.hiveko.presentationtweaks.bloom;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.resources.Identifier;
+import org.junit.jupiter.api.Test;
+
+class PipelineTest {
+    @Test
+    void terrainRequiresOneOpaqueSodiumTargetAndRejectsBothKindsOfOitDefine() {
+        var base = mock(BloomItemPipeline.class);
+        var color = mock(ColorTargetState.class);
+        try (var pass = mockStatic(BloomPass.class); var darkness = mockStatic(BloomDark.class);
+             var variants = mockConstruction(BloomTerrainPipeline.class)) {
+            assertSame(base, BloomTerrainPipeline.select(base));
+            pass.when(BloomPass::marking).thenReturn(true);
+            pass.when(BloomPass::format).thenReturn(GpuFormat.RGBA16_FLOAT);
+            assertNull(BloomTerrainPipeline.select(null));
+            assertSame(base, BloomTerrainPipeline.select(base));
+            when(base.getColorTargetStates()).thenReturn(List.of(color));
+            assertSame(base, BloomTerrainPipeline.select(base));
+            when(color.writeAlpha()).thenReturn(true);
+            when(color.blendFunction()).thenReturn(Optional.of(BlendFunction.OVERLAY));
+            assertSame(base, BloomTerrainPipeline.select(base));
+            when(color.blendFunction()).thenReturn(Optional.empty());
+            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("OIT_TEST").build());
+            assertSame(base, BloomTerrainPipeline.select(base));
+            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("OIT_WEIGHT", "1").build());
+            assertSame(base, BloomTerrainPipeline.select(base));
+            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("TEST").define("VALUE", "1").build());
+            assertSame(base, BloomTerrainPipeline.select(base));
+            for (String id : List.of("other:block_layer_opaque", "sodium:block_layer_translucent")) {
+                when(base.getShaders()).thenReturn(Map.of(ShaderType.FRAGMENT, Identifier.parse(id)));
+                assertSame(base, BloomTerrainPipeline.select(base));
+            }
+            when(base.getShaders()).thenReturn(Map.of(ShaderType.FRAGMENT, Identifier.parse("sodium:block_layer_opaque")));
+            for (var format : List.of(GpuFormat.RGBA16_FLOAT, GpuFormat.RGBA32_FLOAT)) {
+                pass.when(BloomPass::format).thenReturn(format);
+                darkness.when(BloomDark::test).thenReturn(false);
+                var day = BloomTerrainPipeline.select(base);
+                assertNotSame(day, base);
+                assertSame(day, BloomTerrainPipeline.select(base));
+                darkness.when(BloomDark::test).thenReturn(true);
+                assertNotSame(day, BloomTerrainPipeline.select(base));
+            }
+            assertTrue(variants.constructed().size() >= 2);
+        }
+    }
+
+    @Test
+    void keepsSunAndMoonSeparateAndRefusesIncompatibleAttachments() {
+        var loader = mock(FabricLoader.class);
+        var base = mock(BloomItemPipeline.class);
+        var color = mock(ColorTargetState.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            try (var pass = mockStatic(BloomPass.class); var settings = mockStatic(BloomSettings.class);
+                 var variants = mockConstruction(BloomSkyPipeline.class)) {
+                var sky = new SkyAttachments(pass);
+                assertSame(base, sky.select(base, false));
+                pass.when(BloomPass::marking).thenReturn(true);
+                assertSame(base, sky.select(base, false));
+                settings.when(BloomSettings::sunAndMoon).thenReturn(true);
+                assertNull(sky.select(null, false));
+                sky.checkInvalid(base);
+                sky.format(GpuFormat.RGBA16_FLOAT);
+                assertSame(base, sky.select(base, false));
+                when(base.getColorTargetStates()).thenReturn(List.of(color));
+                assertSame(base, sky.select(base, false));
+                when(color.writeAlpha()).thenReturn(true);
+                assertSame(base, sky.select(base, false));
+                when(color.blendFunction()).thenReturn(Optional.of(BlendFunction.OVERLAY));
+                assertSame(base, sky.select(base, false));
+                var shader = Identifier.withDefaultNamespace("core/position_tex");
+                when(base.getShaders()).thenReturn(Map.of(ShaderType.FRAGMENT, shader));
+                for (var format : List.of(GpuFormat.RGBA16_FLOAT, GpuFormat.RGBA32_FLOAT)) {
+                    sky.format(format);
+                    var moon = sky.select(base, false);
+                    assertNotSame(base, moon);
+                    assertSame(moon, sky.select(base, false));
+                    assertNotSame(moon, sky.select(base, true));
+                }
+                assertTrue(variants.constructed().size() >= 2);
+                pass.when(BloomPass::skyFailure).thenReturn(true);
+                assertSame(base, sky.select(base, true));
+            }
+        }
+    }
+
+    @Test
+    void particlesRequireTheRenderThreadAndFallBackOnCompilationFailure() {
+        var base = mock(BloomItemPipeline.class);
+        var color = mock(ColorTargetState.class);
+        var id = Identifier.withDefaultNamespace("core/particle");
+        try (var pass = mockStatic(BloomPass.class); var dark = mockStatic(BloomDark.class);
+             var particles = mockStatic(BloomParticles.class); var render = mockStatic(RenderSystem.class);
+             var variants = mockConstruction(BloomParticlePipeline.class)) {
+            assertSame(base, BloomParticlePipeline.select(base, false));
+            particles.when(BloomParticles::on).thenReturn(true);
+            assertSame(base, BloomParticlePipeline.select(base, false));
+            render.when(RenderSystem::isOnRenderThread).thenReturn(true);
+            pass.when(BloomPass::format).thenReturn(GpuFormat.RGBA32_FLOAT);
+            assertSame(base, BloomParticlePipeline.select(base, false));
+            when(base.getColorTargetStates()).thenReturn(List.of(color));
+            when(color.writeAlpha()).thenReturn(true);
+            when(base.getShaders()).thenReturn(Map.of(ShaderType.FRAGMENT, id, ShaderType.VERTEX, id));
+            assertSame(base, BloomParticlePipeline.select(base, false));
+            assertEquals(1, variants.constructed().size());
+            particles.verify(() -> BloomParticles.failed(any(IllegalStateException.class)));
+        }
+    }
+}

@@ -1,6 +1,16 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
+import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
+import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomQuadMixin;
@@ -14,6 +24,60 @@ import org.junit.jupiter.api.Test;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 class ShaderHooksTest {
+    @Test
+    void distinguishesTorchFacesPackSpritesAndGameEmissionWithoutChangingOtherMaterialBits() throws Throwable {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var lookup = MethodHandles.privateLookupIn(BloomQuadMixin.class, MethodHandles.lookup());
+        var emitter = lookup.findVirtual(BloomQuadMixin.class, "pt$emitter", MethodType.methodType(void.class,
+                BlockStateModel.class, BlockState.class, BlockPos.class, BlockPos.class, CallbackInfo.class));
+        var mark = lookup.findVirtual(BloomQuadMixin.class, "pt$markEmission", MethodType.methodType(int.class,
+                int.class, MutableQuadViewImpl.class, Material.class, TextureAtlasSprite.class));
+        var opaque = lookup.findStatic(BloomQuadMixin.class, "pt$opaqueVertices",
+                MethodType.methodType(boolean.class, MutableQuadViewImpl.class));
+        var emissive = lookup.findStatic(BloomQuadMixin.class, "pt$gameEmissive",
+                MethodType.methodType(boolean.class, TextureAtlasSprite.class));
+        var renderer = mock(BloomQuadMixin.class);
+        var quad = mock(MutableQuadViewImpl.class);
+        var material = mock(Material.class);
+        var sprite = mock(TextureAtlasSprite.class, RETURNS_DEEP_STUBS);
+        var torch = Blocks.TORCH.defaultBlockState();
+        assertFalse((boolean) opaque.invoke(quad));
+        when(quad.baseColor(anyInt())).thenReturn(-1);
+        assertTrue((boolean) opaque.invoke(quad));
+        assertFalse((boolean) emissive.invoke(null));
+        for (String id : new String[]{"block/firefly_bush_emissive", "block/open_eyeblossom_emissive"}) {
+            when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace(id));
+            assertTrue((boolean) emissive.invoke(sprite));
+        }
+        try (var pass = mockStatic(BloomPass.class)) {
+            emitter.invoke(renderer, null, torch, null, null, null);
+            assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, sprite));
+            pass.when(BloomPass::meshTagging).thenReturn(true);
+            emitter.invoke(renderer, null, torch, null, null, null);
+            assertEquals(0x65, (int) mark.invoke(renderer, 5, quad, material, sprite));
+            when(material.isTranslucent()).thenReturn(true, false);
+            assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, sprite));
+            emitter.invoke(renderer, null, Blocks.GLOWSTONE.defaultBlockState(), null, null, null);
+            assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, null));
+            when(sprite.contents().name()).thenReturn(Identifier.parse("other:block/glowstone"));
+            assertFalse((boolean) emissive.invoke(sprite));
+            assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, sprite));
+            when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/glowstone"));
+            assertFalse((boolean) emissive.invoke(sprite));
+            assertEquals(0x45, (int) mark.invoke(renderer, 5, quad, material, sprite));
+            emitter.invoke(renderer, null, Blocks.STONE.defaultBlockState(), null, null, null);
+            assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, sprite));
+        }
+    }
+
+    @Test
+    void onlyNearlyOpaqueSpritesWithAtLeastOnePartialTexelQualify() {
+        assertFalse(BloomSprites.nearlyOpaque(new int[]{0, -1}));
+        assertFalse(BloomSprites.nearlyOpaque(new int[]{0xf8000000, 0xf7000000}));
+        assertTrue(BloomSprites.nearlyOpaque(new int[]{0, 0xf8000000, -1}));
+    }
+
     @Test
     void routesOnlyKnownShadersAndWithdrawsUnsupportedReplacements() throws Throwable {
         var owner = new BloomShaderSourceMixin() {};

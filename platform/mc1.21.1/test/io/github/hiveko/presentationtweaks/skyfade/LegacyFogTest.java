@@ -8,9 +8,66 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.hiveko.presentationtweaks.skyfade.compat.AtmosphereAirFog;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.Camera;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.Tesselator;
+import io.github.hiveko.presentationtweaks.Tweaks;
+import net.minecraft.client.renderer.GameRenderer;
+import org.joml.Matrix4f;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class LegacyFogTest {
+    @BeforeAll
+    static void bootstrap() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test
+    void drawsBothLayersOnlyWhenEnabledAndRestoresCulling() {
+        var camera = mock(Camera.class);
+        var level = mock(ClientLevel.class);
+        var matrix = new Matrix4f();
+        when(camera.getPosition()).thenReturn(Vec3.ZERO);
+        try (var sky = mockStatic(SkyFade.class); var settings = mockStatic(Tweaks.class);
+             var config = mockStatic(SkyFadeConfig.class); var render = mockStatic(RenderSystem.class);
+             var renderer = mockStatic(GameRenderer.class); var vertices = mockStatic(VertexBuffer.class);
+             var tesselator = mockStatic(Tesselator.class, RETURNS_DEEP_STUBS);
+             var buffers = mockConstruction(VertexBuffer.class)) {
+            SkyExtras.fog(null, level, 0, 0, 0);
+            SkyExtras.fog(camera, null, 0, 0, 0);
+            SkyExtras.draw(matrix, matrix, 0);
+            settings.when(Tweaks::skyFade).thenReturn(true);
+            sky.when(SkyFade::shaderPack).thenReturn(true, false);
+            SkyExtras.draw(matrix, matrix, 0);
+            SkyExtras.draw(matrix, matrix, 0);
+            config.when(SkyFadeConfig::horizonCover).thenReturn(true);
+            sky.when(SkyFade::atmospherics).thenReturn(true, true, false);
+            SkyExtras.draw(matrix, matrix, 0);
+            assertTrue(buffers.constructed().isEmpty());
+            sky.when(SkyFade::active).thenReturn(true);
+            when(camera.getFluidInCamera()).thenReturn(FogType.WATER, FogType.NONE);
+            when(level.getMinBuildHeight()).thenReturn(-64, 1, -64);
+            for (int i = 0; i < 3; i++) {
+                SkyExtras.fog(camera, level, 0, 1, 0);
+                SkyExtras.draw(matrix, matrix, 0);
+            }
+            assertEquals(2, buffers.constructed().size());
+            for (var buffer : buffers.constructed()) {
+                verify(buffer).upload(any());
+                verify(buffer, times(3)).drawWithShader(any(), same(matrix), isNull());
+            }
+            render.verify(RenderSystem::enableCull, times(3));
+            assertEquals(new Matrix4f(), matrix);
+        }
+    }
+
     @Test
     void distantTerrainUsesTheCloserValidRangeButNotRenderDistanceFog() {
         assertTrue(SkyExtras.edgeFog(95, 100, 100));
