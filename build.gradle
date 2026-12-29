@@ -85,6 +85,10 @@ java {
     }
 }
 
+if (project.hasProperty('sonarBytecode')) {
+    apply from: '.github/sonar/bytecode.gradle'
+}
+
 jar {
     from("LICENSE") {
         rename { "${it}_${project.archives_base_name}" }

@@ -82,6 +82,10 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
 }
 
+if (project.hasProperty('sonarBytecode')) {
+    apply from: '../.github/sonar/bytecode.gradle'
+}
+
 jar {
     from(new File(root, 'LICENSE')) {
         rename { "${it}_${rootProps.archives_base_name}" }

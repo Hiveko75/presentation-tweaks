@@ -1,0 +1,53 @@
+name: SonarQube
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: sonar-main
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    if: github.repository == 'Hiveko75/presentation-tweaks'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - name: Compile analysis bytecode only
+        run: |
+          chmod +x gradlew
+          for spec in mc1.21.*/gradle.properties versions/*.properties; do
+            case "$spec" in
+              mc*) mc=${spec%/*}; mc=${mc#mc} ;;
+              *) mc=$(basename "$spec" .properties) ;;
+            esac
+            echo "::group::Minecraft $mc"
+            if [[ -d "mc$mc" ]]; then
+              ./gradlew -p "mc$mc" -PsonarBytecode analysisBytecode
+            else
+              bash .github/mc-gradle.sh "$mc" "-Pmc=$mc" -PsonarBytecode analysisBytecode
+            fi
+            echo "::endgroup::"
+          done
+      - name: Map version-specific source roots
+        run: python3 .github/sonar/analysis.py configure
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+      - name: Verify Java and Python paths, classifications and revision
+        run: python3 .github/sonar/analysis.py verify

@@ -1,0 +1,22 @@
+// Use each target's actual Loom mappings, dependencies and Java source roots.
+def legacy = !project.hasProperty('mc')
+def root = legacy ? projectDir.parentFile : projectDir
+def versionId = legacy ? project.minecraft_version : project.property('mc')
+def output = new File(root, "build/sonar/${versionId}")
+def roots = sourceSets.main.java.srcDirs.findAll { it.isDirectory() }
+def main = tasks.named('compileJava', JavaCompile)
+main.configure {
+    destinationDirectory.set(new File(output, 'main'))
+}
+
+tasks.register('analysisBytecode') {
+    dependsOn main
+    doLast {
+        def compiler = main.get()
+        new File(output, 'libraries').text = compiler.classpath.files.findAll { it.exists() }.join(',')
+        new File(output, 'release').text = compiler.options.release.get().toString()
+        new File(output, 'roots').text = roots.collect {
+            root.toPath().relativize(it.toPath()).toString()
+        }.join('\n')
+    }
+}
