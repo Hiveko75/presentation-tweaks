@@ -14,13 +14,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 
 class CloudTargetTest {
+    private static final Supplier<RenderTarget> UNALLOCATED = () -> fail("Game clouds have not been allocated");
     private final CloudTarget routing = new CloudTarget();
 
     @Test
     void earlyPassNeverResolvesTheLaterGameHandle() {
         var picture = mock(RenderTarget.class);
-        routing.draw(picture, () -> assertSame(picture,
-                routing.select(() -> fail("Game clouds have not been allocated"))));
+        routing.draw(picture, () -> assertSame(picture, routing.select(UNALLOCATED)));
         assertFalse(routing.recent());
         var game = mock(RenderTarget.class);
         assertSame(game, routing.select(() -> game));
@@ -32,12 +32,30 @@ class CloudTargetTest {
         var outer = mock(RenderTarget.class);
         var inner = mock(RenderTarget.class);
         var game = mock(RenderTarget.class);
-        Supplier<RenderTarget> unallocated = () -> fail("Game clouds have not been allocated");
 
         routing.draw(outer, () -> {
-            assertSame(outer, routing.select(unallocated));
-            routing.draw(inner, () -> assertSame(inner, routing.select(unallocated)));
-            assertSame(outer, routing.select(unallocated));
+            assertSame(outer, routing.select(UNALLOCATED));
+            routing.draw(inner, () -> assertSame(inner, routing.select(UNALLOCATED)));
+            assertSame(outer, routing.select(UNALLOCATED));
+        });
+        assertSame(game, routing.select(() -> game));
+    }
+
+    @Test
+    void failedInnerDrawRestoresTheOuterTargetWhileItIsStillDrawing() {
+        var outer = mock(RenderTarget.class);
+        var inner = mock(RenderTarget.class);
+        var game = mock(RenderTarget.class);
+        var failure = new IllegalStateException();
+        Runnable broken = () -> {
+            assertSame(inner, routing.select(UNALLOCATED));
+            throw failure;
+        };
+
+        routing.draw(outer, () -> {
+            var thrown = assertThrows(IllegalStateException.class, () -> routing.draw(inner, broken));
+            assertSame(failure, thrown);
+            assertSame(outer, routing.select(UNALLOCATED));
         });
         assertSame(game, routing.select(() -> game));
     }

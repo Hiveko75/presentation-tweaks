@@ -1,6 +1,8 @@
 package io.github.hiveko.presentationtweaks.skyfade.config;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -150,6 +153,38 @@ class HorizonReloadTest {
                 task -> { throw new RejectedExecutionException(); }, () -> current);
         older.cancel(false);
         assertFalse(reloads.needed());
+    }
+
+    @Test
+    void queuedSuccessPreservesTheNewerFailedEditUntilUndo() {
+        var callbacks = new ArrayDeque<Runnable>();
+        var reads = new ArrayList<HorizonReload.Inputs>();
+        edit(16);
+        var first = new CompletableFuture<Void>();
+        reloads.requested(first, callbacks::add, () -> current);
+        edit(24);
+        var second = new CompletableFuture<Void>();
+        reloads.requested(second, callbacks::add, () -> {
+            reads.add(current);
+            return current;
+        });
+
+        first.complete(null);
+        second.cancel(false);
+        assertEquals(2, callbacks.size());
+        assertTrue(reads.isEmpty());
+
+        // Run the queued client task before needed() or another edit can drain the results.
+        callbacks.removeFirst().run();
+        assertEquals(List.of(current), reads);
+        assertTrue(reloads.needed());
+        edit(16);
+        callbacks.removeFirst().run();
+        assertEquals(1, reads.size());
+        assertFalse(reloads.needed());
+
+        reloads.requested(CompletableFuture.completedFuture(null), callbacks::add, () -> current);
+        assertTrue(callbacks.isEmpty());
     }
 
     @Test
