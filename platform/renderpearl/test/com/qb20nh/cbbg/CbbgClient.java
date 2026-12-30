@@ -4,12 +4,11 @@ package com.qb20nh.cbbg;
 public final class CbbgClient {
     public enum Mode { ENABLED, DISABLED, DEMO }
 
-    public static Mode mode;
-
     private CbbgClient() {}
 
+    /** No mode is available outside a test's scoped mock. */
     public static Mode getEffectiveMode() {
-        return mode;
+        return null;
     }
 
     public static boolean isEnabled() {

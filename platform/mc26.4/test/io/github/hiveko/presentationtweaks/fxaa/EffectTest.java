@@ -451,7 +451,9 @@ class EffectTest {
         var renderer = mock(GameRenderer.class);
         var target = mock(RenderTarget.class);
         var client = mock(Minecraft.class);
-        try (var effects = mockConstruction(FxaaPostEffect.class); var level = mockStatic(Fxaa.class)) {
+        try (var effects = mockConstruction(FxaaPostEffect.class);
+             var level = mockStatic(Fxaa.class);
+             var cbbg = mockStatic(CbbgClient.class)) {
             FxaaCompat.beginFrame();
             var effect = effects.constructed().getFirst();
             verify(effect).beginFrame();
@@ -468,9 +470,9 @@ class EffectTest {
             FxaaCompat.endFrame();
             assertFalse(CbbgLastStep.unnecessary());
             when(effect.resultShown()).thenReturn(true);
-            CbbgClient.mode = CbbgClient.Mode.DEMO;
+            cbbg.when(CbbgClient::getEffectiveMode).thenReturn(CbbgClient.Mode.DEMO);
             assertFalse(CbbgLastStep.unnecessary());
-            CbbgClient.mode = CbbgClient.Mode.ENABLED;
+            cbbg.when(CbbgClient::getEffectiveMode).thenReturn(CbbgClient.Mode.ENABLED);
             assertTrue(CbbgLastStep.unnecessary());
             assertTrue(CbbgLastStep.unnecessary());
             when(effect.colorOwner(target)).thenReturn(target);

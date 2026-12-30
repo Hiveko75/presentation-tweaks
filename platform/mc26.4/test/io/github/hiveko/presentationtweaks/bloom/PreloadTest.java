@@ -113,6 +113,7 @@ class PreloadTest {
                  var packs = mockStatic(ShaderPacks.class);
                  var warm = mockStatic(BloomPreload.class);
                  var checks = mockStatic(BloomTerrainChecks.class, CALLS_REAL_METHODS);
+                 var cbbg = mockStatic(CbbgClient.class);
                  var sky = mockStatic(SkyFade.class);
                  var tweaks = mockStatic(Tweaks.class);
                  var sodium = mockStatic(SodiumCheck.class);
@@ -143,7 +144,7 @@ class PreloadTest {
                 packs.when(ShaderPacks::inUse).thenReturn(true);
                 assertFalse(BloomTerrainChecks.allowed(mc));
                 packs.when(ShaderPacks::inUse).thenReturn(false);
-                CbbgClient.mode = CbbgClient.Mode.ENABLED;
+                cbbg.when(CbbgClient::getEffectiveMode).thenReturn(CbbgClient.Mode.ENABLED);
                 var info = RenderSystem.getDevice().getDeviceInfo();
                 when(info.backendName()).thenReturn("other", "OpenGL", "Vulkan");
                 assertFalse(BloomTerrainChecks.allowed(mc));
@@ -193,7 +194,7 @@ class PreloadTest {
                 TerrainFadePreload.run(mc);
                 assertCalls(sky, SkyFade::active);
                 TerrainFadePreload.bloom(mc);
-                CbbgClient.mode = CbbgClient.Mode.DISABLED;
+                cbbg.when(CbbgClient::getEffectiveMode).thenReturn(CbbgClient.Mode.DISABLED);
                 assertFalse(BloomTerrainChecks.allowed(mc));
                 BloomTerrainChecks.afterLoad(prepared::incrementAndGet);
                 assertEquals(1, prepared.get());
