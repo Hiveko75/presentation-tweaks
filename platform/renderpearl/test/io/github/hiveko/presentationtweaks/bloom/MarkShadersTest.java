@@ -92,6 +92,27 @@ class MarkShadersTest {
     }
 
     @Test
+    void frameCoversTheWholeBackingWithoutChangingHeldItems() {
+        for (int variant : new int[] {MarkShaders.FRAME, MarkShaders.FRAME_DARK}) {
+            var frame = MarkShaders.item(variant);
+            assertFalse(frame.flags().contains("PT_BLOOM_ITEM"));
+            assertTrue(frame.flags().contains("PT_BLOOM_FRAME"));
+            assertEquals(variant == MarkShaders.FRAME_DARK, frame.flags().contains("PT_BLOOM_DARK"));
+            assertEquals("0.25", frame.values().get("PT_BLOOM_ITEM_GAIN"));
+            assertFalse(frame.values().containsKey("PT_BLOOM_ITEM_LOW"));
+            assertFalse(frame.values().containsKey("PT_BLOOM_ITEM_HIGH"));
+            assertEquals(-1, MarkTypes.slot(0, variant, GpuFormat.RGBA16_FLOAT));
+        }
+        for (int variant : new int[] {BloomItemGlow.WEAK_RULE + 3, BloomItemGlow.WEAK_RULE + 9}) {
+            var held = MarkShaders.item(variant);
+            assertFalse(held.flags().contains("PT_BLOOM_FRAME"));
+            assertEquals("0.25", held.values().get("PT_BLOOM_ITEM_GAIN"));
+            assertTrue(held.values().containsKey("PT_BLOOM_ITEM_LOW"));
+            assertTrue(held.values().containsKey("PT_BLOOM_ITEM_HIGH"));
+        }
+    }
+
+    @Test
     void eachAtlasAndFormatHasIndependentSlots() {
         var slots = new HashSet<Integer>();
         for (var format : new GpuFormat[] {GpuFormat.RGBA16_FLOAT, GpuFormat.RGBA32_FLOAT}) {

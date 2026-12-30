@@ -107,13 +107,17 @@ vec4 farEnergy(vec4 src, ivec2 p, ivec2 size) {
     // Carry coverage with the halo. A faint or covered neighbour counts only in proportion to its mark.
     return vec4(energy(src) * (1.0 + farRamp(d) * BloomParams.x), min(sourceWeight(src), 1.0)) * farWeight;
 }
-float farSelf(vec4 src, ivec2 p, ivec2 size, float coverage) {
-    if (!isSource(src)) return 0.0;
-    // A one-pixel line has at most two lit neighbours. When it widens to two columns, share the extra
-    // boost between them. Keep isolated dots, the halo outside the light and the underlying image intact.
-    float share = 1.0 - 0.5 * clamp(coverage - 2.0, 0.0, 1.0);
-    // the far boost of the light's own pixel is for its visible brightness: a gain (see sourceWeight) is left out
-    return min(sourceWeight(src), 1.0) * farRamp(viewDistance(p, size)) * BloomParams.x * share;
+void farLight(vec4 src, ivec2 p, ivec2 size, vec4 vertical, vec4 horizontal) {
+    ptFarHalo = vertical.rgb + horizontal.rgb;
+    ptFarSelf = 0.0;
+    if (!isSource(src)) return;
+    // A narrow strip keeps its boost. When a second column appears, even the ends now have light on
+    // both axes. Reduce the extra brightness and the halo falling back onto the strip together.
+    // The outer halo, isolated dots and the underlying scene stay intact.
+    float visibility = min(sourceWeight(src), 1.0);
+    float overlap = min(1.0, min(vertical.a, horizontal.a)) * visibility;
+    ptFarHalo *= 1.0 - 0.5 * overlap;
+    ptFarSelf = visibility * farRamp(viewDistance(p, size)) * BloomParams.x * (1.0 - 0.75 * overlap);
 }
 vec3 withBloom(vec3 sharp) {
     // One read of the combined glow (near and wide levels, and the two coarse ones by the width setting; see
@@ -228,12 +232,11 @@ void main() {
     // The dots of far lights have a switch of their own. Off: a light beyond about 60 blocks, where the wide glow
     // has faded out, is drawn as it is, and its depth is not read here.
     if (BloomMore.x > 0.5) {
-        vec4 halo = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)
-                  + farEnergy(cw, pw, size) + farEnergy(ce, pe, size);
-        ptFarHalo = halo.rgb;
+        vec4 vertical = farEnergy(cn, pn, size) + farEnergy(cs, ps, size);
+        vec4 horizontal = farEnergy(cw, pw, size) + farEnergy(ce, pe, size);
         // The pixel's own mark is read from its exact texel too, like the four neighbours': the sample FXAA uses is
         // a filtered one, and a mark mixed from two texels of different kinds would decode as something neither is.
-        ptFarSelf = farSelf(texelFetch(InSampler, p, 0), p, size, halo.a);
+        farLight(texelFetch(InSampler, p, 0), p, size, vertical, horizontal);
     } else {
         ptFarHalo = vec3(0.0);
         ptFarSelf = 0.0;

@@ -65,13 +65,18 @@ final class MarkTypes {
     }
 
     static RenderType frame(boolean dark) {
-        int slot = (dark ? 1 : 0) + (BloomPass.format() == GpuFormat.RGBA32_FLOAT ? 2 : 0);
+        GpuFormat format = BloomPass.format();
+        if (format != GpuFormat.RGBA16_FLOAT && format != GpuFormat.RGBA32_FLOAT) return null;
+        int slot = (dark ? 1 : 0) + (format == GpuFormat.RGBA32_FLOAT ? 2 : 0);
         if (FRAMES[slot] == null) {
-            // Reuse the quarter-strength item shader on the block atlas, with the frame's depth offset.
-            int variant = BloomItemGlow.WEAK_RULE + 3 + (dark ? 6 : 0);
-            RenderType item = BloomItemPipeline.type(0, variant);
-            if (item == null) return null;
-            FRAMES[slot] = MarkSetup.frame(MarkSetup.pipeline(item), TextureAtlas.LOCATION_BLOCKS);
+            // Match BlockModelRenderState.submitWithZOffset, including More Culling's visible frame draw.
+            var base = MarkSetup.pipeline(RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS));
+            if (base == null || base.getColorTargetStates().size() != 1 || base.getDepthStencilState() == null
+                    || !ENTITY.equals(base.getShaders().get(ShaderType.VERTEX))
+                    || base.getShaderDefines().flags().contains("EMISSIVE")) return null;
+            int variant = dark ? MarkShaders.FRAME_DARK : MarkShaders.FRAME;
+            var pipeline = BloomItemPipeline.create(base, variant, format);
+            FRAMES[slot] = MarkSetup.frame(pipeline, TextureAtlas.LOCATION_BLOCKS);
         }
         return FRAMES[slot];
     }

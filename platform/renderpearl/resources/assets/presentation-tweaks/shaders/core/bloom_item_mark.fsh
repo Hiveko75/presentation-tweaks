@@ -6,8 +6,7 @@
 // The item itself is drawn by whatever draws it: the game's item shader or a resource pack's, solid or see-through.
 // Its glowing faces are then drawn a second time with this shader, which writes no colour (the pipeline's colour
 // mask lets only the alpha through) and no depth, only the bloom's mark where the picture keeps its alpha.
-// The vertex stage is the item's own, so the faces land on the same pixels as in the first draw. From it this
-// shader reads only the two fog distances and the texture coordinate, at the locations the game gives them.
+// Match the original vertex stage: core/entity for the frame itself and core/item for displayed items.
 //
 // Which texels glow: the brighter ones of the texture itself (the flame, not the handle). The two limits and the
 // strength come from the pipeline's defines.
@@ -18,9 +17,16 @@ uniform sampler2D Sampler0;
 
 layout(location = 0) in float sphericalVertexDistance;
 layout(location = 1) in float cylindricalVertexDistance;
+#ifdef PT_BLOOM_FRAME
+layout(location = 6) in vec2 texCoord0;
+#ifdef PT_BLOOM_DARK
+layout(location = 4) in vec4 lightMapColor;
+#endif
+#else
 layout(location = 5) in vec2 texCoord0;
 #ifdef PT_BLOOM_DARK
 layout(location = 12) in float pt_ItemAmbient;
+#endif
 #endif
 
 layout(location = 0) out vec4 fragColor;
@@ -30,12 +36,21 @@ void main() {
     if (texel.a < 0.1) {
         discard;
     }
-    float weight = PT_BLOOM_ITEM_GAIN * smoothstep(PT_BLOOM_ITEM_LOW, PT_BLOOM_ITEM_HIGH, max(texel.r, max(texel.g, texel.b)));
+    // The frame draw already selected just the backing. Mark its whole opaque area, including dark texels.
+    float weight = PT_BLOOM_ITEM_GAIN;
+#ifndef PT_BLOOM_FRAME
+    weight *= smoothstep(PT_BLOOM_ITEM_LOW, PT_BLOOM_ITEM_HIGH, max(texel.r, max(texel.g, texel.b)));
+#endif
     weight *= 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance,
             FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
 #ifdef PT_BLOOM_DARK
     // only in the dark: the same limits as the terrain's
-    weight *= 1.0 - smoothstep(0.60, 0.92, pt_ItemAmbient);
+#ifdef PT_BLOOM_FRAME
+    float ambient = max(lightMapColor.r, max(lightMapColor.g, lightMapColor.b));
+#else
+    float ambient = pt_ItemAmbient;
+#endif
+    weight *= 1.0 - smoothstep(0.60, 0.92, ambient);
 #endif
     if (weight <= 0.002) {
         discard;

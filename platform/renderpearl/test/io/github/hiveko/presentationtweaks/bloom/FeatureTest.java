@@ -91,19 +91,17 @@ class FeatureTest {
         int light = 5 << 20;
         try (var fabric = mockStatic(FabricLoader.class)) {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
-            try (var settings = mockStatic(BloomSettings.class); var shaders = mockStatic(BloomShaderGate.class);
+            try (var settings = mockStatic(BloomSettings.class);
                  var pass = mockStatic(BloomPass.class); var dark = mockStatic(BloomDark.class);
                  var glow = mockStatic(BloomItemGlow.class); var types = mockStatic(MarkTypes.class)) {
                 glow.when(BloomItemGlow::inWorld).thenReturn(true);
                 pass.when(BloomPass::marking).thenReturn(true);
                 BloomFrameGlow.submit(frame, light, pose, collector);
+                types.verifyNoInteractions();
                 settings.when(BloomSettings::items).thenReturn(true);
                 dark.when(BloomDark::test).thenReturn(true);
-                BloomFrameGlow.submit(frame, light, pose, collector);
-                types.verifyNoInteractions();
-                shaders.when(BloomShaderGate::itemVertex).thenReturn(true);
                 types.when(() -> MarkTypes.frame(true)).thenReturn(type);
-                BloomFrameGlow.submit(frame, light, pose, collector);
+                BloomFrameGlow.submit(frame, light | 0xF0, pose, collector);
             }
         }
         var mark = new BloomFrameGlow(centre, light);

@@ -15,6 +15,9 @@ import net.minecraft.resources.Identifier;
 final class MarkShaders {
     private static final Identifier PARTICLE = Identifier.withDefaultNamespace("core/particle");
     static final String PACK_CUTOUT = "0.1";
+    // Keep frame keys outside the item cache. Held weak items still need their texture thresholds.
+    static final int FRAME = BloomItemGlow.VARIANTS;
+    static final int FRAME_DARK = FRAME + 1;
 
     private MarkShaders() {}
 
@@ -43,6 +46,12 @@ final class MarkShaders {
     }
 
     static ShaderDefines item(int variant) {
+        if (variant == FRAME || variant == FRAME_DARK) {
+            var frame = ShaderDefines.builder().define("PT_BLOOM_FRAME")
+                    .define("PT_BLOOM_ITEM_GAIN", "0.25");
+            if (variant == FRAME_DARK) frame.define("PT_BLOOM_DARK");
+            return frame.build();
+        }
         String[] values = BloomItemGlow.defines(variant);
         var defines = ShaderDefines.builder().define("PT_BLOOM_ITEM").define("PT_BLOOM_ITEM_LOW", values[0])
                 .define("PT_BLOOM_ITEM_HIGH", values[1]).define("PT_BLOOM_ITEM_GAIN", values[2]);

@@ -19,18 +19,17 @@ public record BloomFrameGlow(BakedQuad face, int light) implements SubmitNodeCol
 
     public static void submit(BloomFrameAccess model, int light, PoseStack pose, SubmitNodeCollector collector) {
         if (!BloomItemGlow.inWorld() || BloomItemGlow.failure() || !BloomPass.marking() || !BloomSettings.items()) return;
-        boolean dark = BloomDark.test();
-        if (dark && !BloomShaderGate.itemVertex()) return;
         var parts = model.pt$parts();
         if (parts == null || parts.isEmpty()) return;
-        var type = MarkTypes.frame(dark);
+        var type = MarkTypes.frame(BloomDark.test());
         if (type == null) return;
 
         var transform = model.pt$transform();
         if (transform != null) pose.pushPose();
         try {
             if (transform != null) pose.mulPose(transform);
-            submitBacking(parts, light, pose, collector, type);
+            // The entity shader reads the light map directly. Exclude the frame's own block light.
+            submitBacking(parts, BloomCreatureGlow.markLight(null, light), pose, collector, type);
         } finally {
             if (transform != null) pose.popPose();
         }
