@@ -14,9 +14,9 @@ base {
 }
 
 // src/main/java plus platform/mc1.21.1/ (1.21.1 draws armor trims in another class than 26.x and 1.21.11)
-// and platform/gl/ (Sodium's own OpenGL terrain).
+// and platform/gl/ (Sodium's own OpenGL terrain) and platform/bloomAll/ (the bloom, what every version shares).
 sourceSets.main {
-    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/gl/java'), new File(root, 'platform/horizon/java'), new File(root, 'platform/mc1.21.1/java')]
+    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/gl/java'), new File(root, 'platform/horizon/java'), new File(root, 'platform/bloomAll/java'), new File(root, 'platform/mc1.21.1/java')]
     resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, 'platform/mc1.21.1/resources')]
 }
 
@@ -64,6 +64,8 @@ dependencies {
     modCompileOnly("maven.modrinth:modmenu:6lgOkclV") { transitive = false }
     // Distant Horizons 3.3.3, only to compile the sky fade's fog hook (optional at run time)
     modCompileOnly("maven.modrinth:distanthorizons:9w34y8ai") { transitive = false }
+    // Sodium 0.8.13, only to compile the bloom's hooks (optional at run time)
+    modCompileOnly("maven.modrinth:sodium:SMxNOGZ6") { transitive = false }
     lambDynLightsJar("maven.modrinth:lambdynamiclights:bOIG2u1l") { transitive = false }
     compileOnly files(lambDynLightsApiDir.map { it.file('lambdynamiclights-api.jar') }) { builtBy lambDynLightsApi }
 }
@@ -75,6 +77,11 @@ processResources {
                  loader_min: project.loader_min, java_version: '21', more_entrypoints: more]
     inputs.properties props
     filesMatching("fabric.mod.json") { expand props }
+    // The bloom's shaders are the ones of 1.21.11 to 26.2; BloomShaders brings them into this version's form.
+    from(new File(root, 'platform/blaze3d/resources')) {
+        include 'assets/presentation-tweaks/shaders/post/bloom_*.fsh', 'assets/presentation-tweaks/shaders/core/bloom_*.fsh',
+                'assets/presentation-tweaks/shaders/include/bloom_source.glsl', 'assets/presentation-tweaks/shaders/include/fxaa_resolve.glsl'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

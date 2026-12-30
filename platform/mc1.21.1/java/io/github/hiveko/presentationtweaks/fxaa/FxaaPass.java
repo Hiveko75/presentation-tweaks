@@ -63,22 +63,11 @@ final class FxaaPass {
             // this one draw without touching the texture's own settings.
             GL33.glBindSampler(0, smoothSampler());
             try {
-                fxaa.apply();
-                BufferBuilder corners = RenderSystem.renderThreadTesselator()
-                        .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-                corners.addVertex(0.0F, 0.0F, 0.0F);
-                corners.addVertex(1.0F, 0.0F, 0.0F);
-                corners.addVertex(1.0F, 1.0F, 0.0F);
-                corners.addVertex(0.0F, 1.0F, 0.0F);
-                BufferUploader.draw(corners.buildOrThrow());
-                fxaa.clear();
+                fill(fxaa);
             } finally {
                 GL33.glBindSampler(0, 0);
             }
-            GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, result.frameBufferId);
-            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, main.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height,
-                    GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+            copy(result, main);
             if (!announced) {
                 announced = true;
                 LOGGER.info("FXAA runs on the finished world picture");
@@ -92,6 +81,27 @@ final class FxaaPass {
             // As the game's own post effects leave it; the game binds the main target itself right after this.
             RenderSystem.depthMask(true);
         }
+    }
+
+    /** Draws the bound picture full with this shader. */
+    static void fill(ShaderInstance shader) {
+        shader.apply();
+        BufferBuilder corners = RenderSystem.renderThreadTesselator()
+                .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        corners.addVertex(0.0F, 0.0F, 0.0F);
+        corners.addVertex(1.0F, 0.0F, 0.0F);
+        corners.addVertex(1.0F, 1.0F, 0.0F);
+        corners.addVertex(0.0F, 1.0F, 0.0F);
+        BufferUploader.draw(corners.buildOrThrow());
+        shader.clear();
+    }
+
+    /** Copies the finished picture onto the main one; both have the same size and format. */
+    static void copy(RenderTarget result, RenderTarget main) {
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, result.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height,
+                GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
     }
 
     void retry() {
@@ -136,7 +146,7 @@ final class FxaaPass {
         return shader;
     }
 
-    private int smoothSampler() {
+    int smoothSampler() {
         if (smoothSampler == 0) {
             smoothSampler = GL33.glGenSamplers();
             GL33.glSamplerParameteri(smoothSampler, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
@@ -151,7 +161,7 @@ final class FxaaPass {
      * The second picture, with the main picture's size and colour format. The format is asked only when the picture
      * is made: a new format (cbbg switched on or off) always comes with new textures of the main target.
      */
-    private TextureTarget picture(RenderTarget main) {
+    TextureTarget picture(RenderTarget main) {
         if (picture != null && madeFor == main && picture.width == main.width && picture.height == main.height) {
             return picture;
         }

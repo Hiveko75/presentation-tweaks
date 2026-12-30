@@ -24,9 +24,9 @@ import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
+
+import static io.github.hiveko.presentationtweaks.fxaa.BloomChain.*;
 
 /** Render-thread only. Uses CBBG's float alpha as an opt-in experimental mask. No full-size auxiliary target.
  * Seven passes: extract, four blurs, the combine at quarter size (into the extract's picture), the resolve.
@@ -34,16 +34,6 @@ import java.util.Set;
  */
 public final class BloomPass {
     private static final Logger LOG = LoggerFactory.getLogger("Presentation Tweaks / Bloom");
-    private static final Identifier CHAIN_ID = id("bloom_fxaa");
-    private static final Identifier EXTRACT_ID = id("bloom_extract"), NEAR_ID = id("bloom_near"), WIDE_ID = id("bloom_wide"),
-            WIDER_ID = id("bloom_wider"), WIDEST_ID = id("bloom_widest");
-    private static final Identifier RESULT = id("fxaa_result");
-    private static final Identifier CLEAN_UP = id("bloom_cleanup");
-    private static final Set<Identifier> CLEAN_UP_TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT);
-    private static final Set<Identifier> TARGETS = Set.of(PostChain.MAIN_TARGET_ID, RESULT, EXTRACT_ID, NEAR_ID, WIDE_ID,
-            WIDER_ID, WIDEST_ID);
-    /** The value block of the bloom passes: six rows of four floats. */
-    private static final int CONFIG_BYTES = 6 * 4 * Float.BYTES;
     private static final GpuFormat GLOW_FORMAT = GpuFormat.RGBA16_FLOAT;
     private static boolean marking = false;
     private static boolean terrainFailure = false;
@@ -75,7 +65,6 @@ public final class BloomPass {
     private boolean failed;
     private boolean announced;
 
-    private static Identifier id(String path) { return Identifier.fromNamespaceAndPath("presentation-tweaks", path); }
     public static boolean marking() { return marking; }
     public static boolean meshTagging() { return meshTagging && BloomSettings.strength() > 0f; }
     public static GpuFormat format() { return format; }
@@ -120,8 +109,8 @@ public final class BloomPass {
                 && PreloadOptions.allowed("fxaaPreload")) {
             List<PostPass> passes;
             try {
-                checkCleanUp(fallback);
-                passes = checkPasses(glow);
+                BloomChain.checkCleanUp(fallback);
+                passes = BloomChain.checkPasses(glow);
             } catch (IllegalStateException mismatch) {
                 if (!preloadMismatchLogged) {
                     LOG.warn("Skipping bloom preload for an incompatible post chain. {}", mismatch.getMessage());
@@ -203,7 +192,7 @@ public final class BloomPass {
                 checked = chain;
             }
             if (cleanUp != checkedCleanUp) {
-                checkCleanUp(cleanUp);
+                BloomChain.checkCleanUp(cleanUp);
                 checkedCleanUp = cleanUp;
             }
             marking = true;
@@ -225,7 +214,7 @@ public final class BloomPass {
      * something else fails here, before any mark is written.
      */
     private void check(PostChain chain, RenderTarget main) {
-        checkPasses(chain);
+        BloomChain.checkPasses(chain);
         FrameGraphBuilder frame = new FrameGraphBuilder();
         Map<Identifier, ResourceHandle<RenderTarget>> handles = new HashMap<>();
         PostChain.TargetBundle bundle = new PostChain.TargetBundle() {
@@ -243,70 +232,7 @@ public final class BloomPass {
         before.put(WIDEST_ID, frame.importExternal("bloom widest", widest));
         handles.putAll(before);
         chain.addToFrame(frame, main.width, main.height, bundle);
-        checkWrites(before, handles);
-    }
-
-    static void checkWrites(Map<Identifier, ResourceHandle<RenderTarget>> before,
-                            Map<Identifier, ResourceHandle<RenderTarget>> handles) {
-        for (var entry : before.entrySet()) {
-            Identifier id = entry.getKey();
-            boolean written = handles.get(id) != entry.getValue();
-            if (id.equals(PostChain.MAIN_TARGET_ID) ? written : !written)
-                throw new IllegalStateException("Unexpected bloom post chain: " + id
-                        + (written ? " is written" : " is not written"));
-        }
-    }
-
-    /** Check the pass contracts without a frame graph or any target allocation. */
-    private static List<PostPass> checkPasses(PostChain chain) {
-        var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
-        validatePasses(passes.stream().map(PostPassAccessor.class::cast).toList());
-        return passes;
-    }
-
-    static void validatePasses(List<PostPassAccessor> passes) {
-        if (passes.size() != 7) throw new IllegalStateException("Unexpected bloom post chain: " + passes.size() + " passes");
-        // every pass reads the settings block (the four blur passes since the test chains), so an old file for any
-        // one of them, from a resource pack, is found here and not by a half-set block in the shader
-        for (int index = 0; index < passes.size(); index++) {
-            var block = passes.get(index).presentationTweaks$customUniforms().get("BloomConfig");
-            if (block == null || block.size() < CONFIG_BYTES)
-                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " has no full BloomConfig");
-        }
-        // Every pass must read and write exactly what this code expects, in this order. That also rules out a pass
-        // that samples the picture it writes, which the layout check below cannot see.
-        Identifier[] writes = {EXTRACT_ID, NEAR_ID, WIDE_ID, WIDER_ID, WIDEST_ID, EXTRACT_ID, RESULT};
-        List<Set<Identifier>> reads = List.of(Set.of(PostChain.MAIN_TARGET_ID), Set.of(EXTRACT_ID), Set.of(NEAR_ID), Set.of(WIDE_ID),
-                Set.of(WIDER_ID), Set.of(NEAR_ID, WIDE_ID, WIDER_ID, WIDEST_ID), Set.of(PostChain.MAIN_TARGET_ID, EXTRACT_ID));
-        for (int index = 0; index < writes.length; index++) {
-            PostPassAccessor pass = passes.get(index);
-            Set<Identifier> read = new HashSet<>();
-            for (PostPass.Input input : pass.presentationTweaks$inputs()) {
-                if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
-            }
-            Identifier written = pass.presentationTweaks$outputTargetId();
-            if (!writes[index].equals(written) || !read.equals(reads.get(index)))
-                throw new IllegalStateException("Unexpected bloom post chain: pass " + (index + 1) + " reads " + read
-                        + " and writes " + written);
-        }
-    }
-
-    /** The clean-up chain: one pass that reads the main picture and nothing else, and writes the result. */
-    private static void checkCleanUp(PostChain chain) {
-        var passes = ((PostChainAccessor) chain).presentationTweaks$passes();
-        validateCleanUp(passes.stream().map(PostPassAccessor.class::cast).toList());
-    }
-
-    static void validateCleanUp(List<PostPassAccessor> passes) {
-        if (passes.size() != 1) throw new IllegalStateException("Unexpected bloom clean-up chain: " + passes.size() + " passes");
-        PostPassAccessor pass = passes.getFirst();
-        Set<Identifier> read = new HashSet<>();
-        for (PostPass.Input input : pass.presentationTweaks$inputs()) {
-            if (input instanceof PostPass.TargetInput target) read.add(target.targetId());
-        }
-        if (!RESULT.equals(pass.presentationTweaks$outputTargetId()) || !read.equals(Set.of(PostChain.MAIN_TARGET_ID)))
-            throw new IllegalStateException("Unexpected bloom clean-up chain: it reads " + read + " and writes "
-                    + pass.presentationTweaks$outputTargetId());
+        BloomChain.checkWrites(before, handles);
     }
 
     /** Quarter size for the extract and the near glow, then half of the size before for each wider level. */
@@ -341,21 +267,7 @@ public final class BloomPass {
         if (camera == null || camera.projectionMatrix == null) throw new IllegalStateException("No camera projection");
         Matrix4f inv = new Matrix4f(camera.projectionMatrix).invert();
         if (!inv.isFinite()) throw new IllegalStateException("Invalid camera projection");
-        float[] values = {
-                // brightness (0 to 1; far lights are brighter by up to one stop in step with it), then
-                // FXAA on, depth range, and how wide the glow reaches (0 to 1)
-                BloomSettings.strength(), fxaaLevel == Fxaa.OFF ? 0f : 1f,
-                RenderSystem.getDevice().getDeviceInfo().isZZeroToOne() ? 1f : 0f,
-                BloomSettings.size(),
-                inv.m00(), inv.m10(), inv.m20(), inv.m30(),
-                inv.m01(), inv.m11(), inv.m21(), inv.m31(),
-                inv.m02(), inv.m12(), inv.m22(), inv.m32(),
-                inv.m03(), inv.m13(), inv.m23(), inv.m33(),
-                // the dots of far lights on or off; the blur chain under test in the left and in the right half of
-                // the screen (read by every glow pass); whether the two differ, for the line between them
-                BloomSettings.distantLights() ? 1f : 0f, BloomSettings.filterLeft(), BloomSettings.filterRight(),
-                BloomSettings.filterSplit() ? 1f : 0f
-        };
+        float[] values = BloomValues.of(inv, RenderSystem.getDevice().getDeviceInfo().isZZeroToOne(), fxaaLevel);
         for (var pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
             FxaaUniforms.write((PostPassAccessor) pass, "BloomConfig", values);
         }

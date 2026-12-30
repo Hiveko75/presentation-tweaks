@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import net.minecraft.client.renderer.PostPass;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -19,4 +20,7 @@ public interface PostPassAccessor {
 
     @Accessor("inputs")
     List<PostPass.Input> presentationTweaks$inputs();
+
+    @Accessor("outputTargetId")
+    Identifier presentationTweaks$outputTargetId();
 }

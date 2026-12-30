@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import io.github.hiveko.presentationtweaks.TweaksSettings;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.Optional;
@@ -58,6 +60,35 @@ class BloomSettingsTest {
             BloomSettings.save();
             BloomSettings.reload();
             assertEquals(100, BloomSettings.percent());
+        }
+    }
+
+    @Test
+    void worksOnlyWithTheSodiumBuildsCheckedForEachVersion() throws Throwable {
+        var loader = mock(FabricLoader.class);
+        when(loader.isModLoaded("cbbg")).thenReturn(true);
+        var game = container("26.4.1");
+        var renderer = container("0.9.4+mc26.4");
+        when(loader.getModContainer("minecraft")).thenReturn(game);
+        when(loader.getModContainer("sodium")).thenReturn(renderer);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            var supported = MethodHandles.privateLookupIn(BloomSettings.class, MethodHandles.lookup())
+                    .findStatic(BloomSettings.class, "supported", MethodType.methodType(boolean.class));
+            assertTrue((boolean) supported.invokeExact());
+            String[] versions = {"1.21.1", "1.21.11", "26.1.2", "26.2", "26.3"};
+            String[] builds = {"0.8.13+mc1.21.1", "0.8.12+mc1.21.11", "0.9.1+mc26.1.2", "0.9.1+mc26.2", "0.9.4+mc26.3"};
+            for (int mc = 0; mc < versions.length; mc++) {
+                game = container(versions[mc]);
+                when(loader.getModContainer("minecraft")).thenReturn(game);
+                for (int build = 0; build < builds.length; build++) {
+                    renderer = container(builds[build]);
+                    when(loader.getModContainer("sodium")).thenReturn(renderer);
+                    assertEquals(mc == build, (boolean) supported.invokeExact(), versions[mc] + " with " + builds[build]);
+                }
+            }
+            when(loader.isModLoaded("cbbg")).thenReturn(false);
+            assertFalse((boolean) supported.invokeExact());
         }
     }
 

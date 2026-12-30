@@ -3,7 +3,7 @@ package io.github.hiveko.presentationtweaks.bloom;
 import io.github.hiveko.presentationtweaks.TweaksSettings;
 import net.fabricmc.loader.api.FabricLoader;
 
-/** Only the Sodium builds for which the packed material/terrain interfaces were audited ({@link #SODIUM_26_3}, 0.9.4 on 26.4). */
+/** Only the Sodium builds for which the packed material/terrain interfaces were audited ({@link #SODIUM}). */
 public final class BloomSettings {
     public static final String KEY = "bloom_strength";
     /**
@@ -117,9 +117,18 @@ public final class BloomSettings {
     private static volatile boolean unsaved = false;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
     private static volatile boolean writeFailed = false;
-    /** The three releases for Minecraft 26.3, and the beta the 26.3 pack has. Set before {@link #SUPPORTED}, which reads it. */
-    private static final java.util.Set<String> SODIUM_26_3 = java.util.Set.of(
-            "0.9.2+mc26.3", "0.9.3-beta.1+mc26.3", "0.9.3+mc26.3", "0.9.4+mc26.3");
+    /**
+     * Minecraft version, and the Sodium builds for it: the ones the packs have, and for 26.3 the three releases too.
+     * Set before {@link #SUPPORTED}, which reads it.
+     */
+    private static final java.util.Map<String, java.util.Set<String>> SODIUM = java.util.Map.of(
+            "1.21.1", java.util.Set.of("0.8.13+mc1.21.1"),
+            "1.21.11", java.util.Set.of("0.8.12+mc1.21.11"),
+            "26.1.2", java.util.Set.of("0.9.1+mc26.1.2"),
+            "26.2", java.util.Set.of("0.9.1+mc26.2"),
+            "26.3", java.util.Set.of("0.9.2+mc26.3", "0.9.3-beta.1+mc26.3", "0.9.3+mc26.3", "0.9.4+mc26.3"),
+            "26.4", java.util.Set.of("0.9.4+mc26.4"),
+            "26.4.1", java.util.Set.of("0.9.4+mc26.4"));
     private static final boolean SUPPORTED = supported();
     private BloomSettings() {}
 
@@ -130,9 +139,7 @@ public final class BloomSettings {
         // Continuity is not asked for (it was until 29 December 2026): the list of light sources is this mod's
         // own, and Sodium writes every block face through the one method that is hooked, with or without it. Only
         // a resource pack's glow textures on blocks need Continuity, which is what flags those faces as emissive.
-        return loader.isModLoaded("cbbg")
-                && ((mc.equals("26.3") && SODIUM_26_3.contains(sodium))
-                || ((mc.equals("26.4") || mc.equals("26.4.1")) && sodium.equals("0.9.4+mc26.4")));
+        return loader.isModLoaded("cbbg") && SODIUM.getOrDefault(mc, java.util.Set.of()).contains(sodium);
     }
     public static boolean available() { return SUPPORTED; }
     /** How bright the glow is, 0 (off) to 1: the factor the resolve shader multiplies it with. */

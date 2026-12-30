@@ -1,0 +1,94 @@
+package io.github.hiveko.presentationtweaks.bloom;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import net.minecraft.client.renderer.ShaderDefines;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Minecraft 1.21.1 to 26.2 have the glow's shaders in their own older form. What they work out must stay what the
+ * files of 26.3 and 26.4 work out; only the way a shader names its inputs, outputs and imports differs.
+ */
+class BloomShaderCopyTest {
+    private static final Path OLDER = Path.of("platform/blaze3d/resources/assets/presentation-tweaks/shaders");
+    private static final Path NEWER = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders");
+    private static final Pattern LICENCE_OR_COMMENT = Pattern.compile("/\\*.*?\\*/|//[^\n]*", Pattern.DOTALL);
+
+    @Test
+    void picturePassesWorkOutTheSame() throws IOException {
+        for (String name : List.of("bloom_blur", "bloom_cleanup", "bloom_combine", "bloom_extract", "bloom_fxaa")) {
+            assertEquals(core(NEWER.resolve("post/" + name + ".fsh")), core(OLDER.resolve("post/" + name + ".fsh")), name);
+        }
+        assertEquals(core(NEWER.resolve("include/fxaa_resolve.glsl")), core(OLDER.resolve("include/fxaa_resolve.glsl")));
+        // the older versions keep the world's depth themselves, for the pixels no hand covers
+        String source = Files.readString(OLDER.resolve("include/bloom_source.glsl"));
+        assertTrue(source.contains("texelFetch(WorldDepthSampler"));
+        assertEquals(core(NEWER.resolve("include/bloom_source.glsl")), core(source.lines()
+                .filter(line -> !line.contains("WorldDepthSampler")).reduce("", (all, line) -> all + line + "\n")));
+    }
+
+    @Test
+    void markShadersWorkOutTheSame() throws IOException {
+        for (String name : List.of("bloom_creature_mark", "bloom_item_mark", "bloom_sky_light")) {
+            assertEquals(main(NEWER.resolve("core/" + name + ".fsh")), main(OLDER.resolve("core/" + name + ".fsh")), name);
+        }
+    }
+
+    /**
+     * Two limits of the older versions. The Vulkan compiler of 26.2 rejects a line that goes on behind a backslash.
+     * And the game reads all text in front of an import with a pattern that needs stack for each letter of a block
+     * comment, so a long one there ends the loading of every shader with a StackOverflowError.
+     */
+    @Test
+    void staysInsideWhatTheGameCanRead() throws IOException {
+        try (Stream<Path> files = Files.walk(OLDER)) {
+            for (Path file : files.filter(Files::isRegularFile).filter(f -> f.toString().contains("bloom")
+                    || f.endsWith("fxaa_resolve.glsl")).toList()) {
+                String text = Files.readString(file).replace("\r\n", "\n");
+                assertFalse(text.contains("\\\n"), file + " has a line that goes on behind a backslash");
+                int last = text.lastIndexOf("#moj_import");
+                var comments = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL).matcher(last < 0 ? "" : text.substring(0, last));
+                while (comments.find()) assertTrue(comments.group().length() < 500, file + " has a long comment before an import");
+            }
+        }
+    }
+
+    @Test
+    void markCopiesReadOnlyTheirOwnPictures() {
+        var all = List.of("Sampler0", "Sampler1", "Sampler2");
+        var dark = ShaderDefines.builder().define("PT_BLOOM_DARK").build();
+        assertEquals(List.of("Sampler0"), change(null, true).samplers(all));
+        assertEquals(List.of("Sampler0", "Sampler2"), change(dark, true).samplers(all));
+        assertSame(all, change(dark, false).samplers(all));
+    }
+
+    private static PipelineChange change(ShaderDefines defines, boolean markOnly) {
+        return new PipelineChange("", null, defines, null, java.util.Optional.empty(), markOnly, false);
+    }
+
+    private static String core(Path file) throws IOException { return core(Files.readString(file)); }
+
+    /** From the first line that computes something: no version, imports, inputs, outputs, comments or line breaks. */
+    private static String core(String text) {
+        String own = text.replace("\\\r\n", " ").replace("\\\n", " ").replace("\r\n", "\n")
+                // what is only for Minecraft 1.21.1, and the lines around it
+                .replaceAll("(?s)#ifdef PT_KEEP_PRECISION\n(.*?)#else\n(.*?)#endif\n", "$2")
+                .replaceAll("(?s)#ifndef PT_KEEP_PRECISION\n(.*?)#endif\n", "$1");
+        return LICENCE_OR_COMMENT.matcher(own).replaceAll("")
+                .replaceAll("(?m)^#(version|include|moj_import|extension).*$", "")
+                .replaceAll("(?m)^(layout\\(location = \\d+\\) )?(in|out) .*;\\s*$", "")
+                .replaceAll("(?m)^\\s*vec2 WorldDepthSize;\\s*$", "")
+                .replaceAll("\\s+", "");
+    }
+
+    private static String main(Path file) throws IOException {
+        String text = Files.readString(file);
+        return core(text.substring(text.indexOf("void main()")));
+    }
+}

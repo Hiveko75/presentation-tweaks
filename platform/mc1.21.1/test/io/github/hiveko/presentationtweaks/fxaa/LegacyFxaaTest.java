@@ -68,7 +68,8 @@ class LegacyFxaaTest {
 
     @Test
     void drawsOnlyForWorldFramesAndReleasesDisabledOutput() {
-        try (var shader = mockStatic(Fxaa.class); var created = mockConstruction(FxaaPass.class)) {
+        try (var shader = mockStatic(Fxaa.class); var created = mockConstruction(FxaaPass.class);
+             var glow = mockConstruction(BloomPass.class)) {
             FxaaCompat.beginFrame();
             var pass = created.constructed().getFirst();
             shader.when(Fxaa::levelToDraw).thenReturn(Fxaa.HIGH);
@@ -80,13 +81,31 @@ class LegacyFxaaTest {
             shader.when(Fxaa::levelToDraw).thenReturn(Fxaa.OFF);
             FxaaCompat.afterWorld();
             verify(pass).releasePicture();
+            // A marked frame is finished by the bloom, also with FXAA off. If that fails, FXAA runs as usual.
+            var bloom = glow.constructed().getFirst();
+            verify(bloom).beginFrame();
+            verify(bloom, never()).draw(any(), anyInt());
+            when(bloom.active()).thenReturn(true);
+            when(bloom.draw(pass, Fxaa.OFF)).thenReturn(true);
+            FxaaCompat.afterWorld();
+            verify(pass).releasePicture();
+            shader.when(Fxaa::levelToDraw).thenReturn(Fxaa.HIGH);
+            FxaaCompat.afterWorld();
+            verify(bloom).draw(pass, Fxaa.HIGH);
+            verify(pass, times(2)).draw(Fxaa.HIGH);
             var target = mock(RenderTarget.class);
             FxaaCompat.beforeDestroy(target);
             verify(pass).beforeTargetDestroyed(target);
+            verify(bloom).beforeTargetDestroyed(target);
             FxaaCompat.retry();
             verify(pass).retry();
+            verify(bloom).retry();
+            FxaaCompat.reloaded();
+            verify(pass, times(2)).retry();
+            verify(bloom).reloaded();
             FxaaCompat.close();
             verify(pass).close();
+            verify(bloom).close();
             assertEquals(1, created.constructed().size());
         }
     }

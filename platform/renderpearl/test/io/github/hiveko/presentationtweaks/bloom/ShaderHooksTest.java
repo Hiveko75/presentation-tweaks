@@ -140,8 +140,6 @@ class ShaderHooksTest {
                 int.class, MutableQuadViewImpl.class, Material.class, TextureAtlasSprite.class));
         var opaque = lookup.findStatic(BloomQuadMixin.class, "pt$opaqueVertices",
                 MethodType.methodType(boolean.class, MutableQuadViewImpl.class));
-        var emissive = lookup.findStatic(BloomQuadMixin.class, "pt$gameEmissive",
-                MethodType.methodType(boolean.class, TextureAtlasSprite.class));
         var renderer = mock(BloomQuadMixin.class);
         var quad = mock(MutableQuadViewImpl.class);
         var material = mock(Material.class);
@@ -150,10 +148,10 @@ class ShaderHooksTest {
         assertFalse((boolean) opaque.invoke(quad));
         when(quad.baseColor(anyInt())).thenReturn(-1);
         assertTrue((boolean) opaque.invoke(quad));
-        assertFalse((boolean) emissive.invoke(null));
+        assertFalse(BloomFaceRules.gameEmissive(null, null));
         for (String id : new String[]{"block/firefly_bush_emissive", "block/open_eyeblossom_emissive"}) {
-            when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace(id));
-            assertTrue((boolean) emissive.invoke(sprite));
+            assertTrue(BloomFaceRules.gameEmissive("minecraft", id));
+            assertFalse(BloomFaceRules.gameEmissive("other", id));
         }
         try (var pass = mockStatic(BloomPass.class)) {
             emitter.invoke(renderer, null, torch, null, null, null);
@@ -166,10 +164,8 @@ class ShaderHooksTest {
             emitter.invoke(renderer, null, Blocks.GLOWSTONE.defaultBlockState(), null, null, null);
             assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, null));
             when(sprite.contents().name()).thenReturn(Identifier.parse("other:block/glowstone"));
-            assertFalse((boolean) emissive.invoke(sprite));
             assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, sprite));
             when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/glowstone"));
-            assertFalse((boolean) emissive.invoke(sprite));
             assertEquals(0x45, (int) mark.invoke(renderer, 5, quad, material, sprite));
             emitter.invoke(renderer, null, Blocks.STONE.defaultBlockState(), null, null, null);
             assertEquals(5, (int) mark.invoke(renderer, 5, quad, material, sprite));
@@ -482,14 +478,12 @@ class ShaderHooksTest {
     }
 
     @Test
-    void spriteKindAndStrengthRemainIndependent() throws Throwable {
-        var lookup = MethodHandles.privateLookupIn(BloomQuadMixin.class, MethodHandles.lookup());
-        var bits = lookup.findStatic(BloomQuadMixin.class, "pt$spriteBits", MethodType.methodType(int.class, String.class));
+    void spriteKindAndStrengthRemainIndependent() {
         var cases = Map.of("lava_still", 0xc0, "torch", 0x40, "magma", 0x20, "furnace_front_on", 0x60,
                 "sea_pickle", 0xa0, "amethyst_cluster", 0xa8, "lantern", 0x50, "white_candle_lit", 0xb8,
                 "custom_candle_lit", 0, "stone", 0);
         for (var entry : cases.entrySet()) {
-            assertEquals(entry.getValue().intValue(), (int) bits.invokeExact("block/" + entry.getKey()));
+            assertEquals(entry.getValue().intValue(), BloomFaceRules.spriteBits("block/" + entry.getKey()));
         }
     }
 }

@@ -73,36 +73,36 @@ class BloomPassTest {
         var output = Identifier.parse("presentation-tweaks:result");
         var before = Map.of(PostChain.MAIN_TARGET_ID, main, output, result);
         var after = new LinkedHashMap<>(before);
-        assertThrows(IllegalStateException.class, () -> BloomPass.checkWrites(before, after));
+        assertThrows(IllegalStateException.class, () -> BloomChain.checkWrites(before, after));
         after.put(output, replacement);
-        BloomPass.checkWrites(before, after);
+        BloomChain.checkWrites(before, after);
         after.put(PostChain.MAIN_TARGET_ID, replacement);
-        assertThrows(IllegalStateException.class, () -> BloomPass.checkWrites(before, after));
+        assertThrows(IllegalStateException.class, () -> BloomChain.checkWrites(before, after));
     }
 
     @Test
     void checksTheShippedChainAndRejectsBrokenPackOverrides() throws IOException {
         var path = Path.of(System.getProperty("bloom.chain"));
         var passes = readPasses(path);
-        BloomPass.validatePasses(passes);
-        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes.subList(1, 7)));
+        BloomChain.validatePasses(passes);
+        assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes.subList(1, 7)));
         var clean = readPasses(path.resolveSibling("bloom_cleanup.json"));
-        BloomPass.validateCleanUp(clean);
-        assertThrows(IllegalStateException.class, () -> BloomPass.validateCleanUp(passes));
-        assertThrows(IllegalStateException.class, () -> BloomPass.validateCleanUp(passes.subList(0, 1)));
+        BloomChain.validateCleanUp(clean);
+        assertThrows(IllegalStateException.class, () -> BloomChain.validateCleanUp(passes));
+        assertThrows(IllegalStateException.class, () -> BloomChain.validateCleanUp(passes.subList(0, 1)));
 
         var last = passes.getLast();
         var output = last.presentationTweaks$outputTargetId();
         when(last.presentationTweaks$outputTargetId()).thenReturn(PostChain.MAIN_TARGET_ID);
-        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+        assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes));
         when(last.presentationTweaks$outputTargetId()).thenReturn(output);
         when(last.presentationTweaks$inputs()).thenReturn(List.of());
-        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+        assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes));
         var uniform = last.presentationTweaks$customUniforms().get("BloomConfig");
         when(uniform.size()).thenAnswer(call -> 16L);
-        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+        assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes));
         when(last.presentationTweaks$customUniforms()).thenReturn(Map.of());
-        assertThrows(IllegalStateException.class, () -> BloomPass.validatePasses(passes));
+        assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes));
     }
 
     static List<PostPassAccessor> readPasses(Path path) throws IOException {

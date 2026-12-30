@@ -8,20 +8,16 @@ import org.junit.jupiter.api.Test;
 
 class FxaaFrameTest {
     @Test
-    void olderRenderersKeepOrdinaryFxaaWhenBloomIsUnavailable() {
+    void keepsOrdinaryFxaaWhenBloomIsUnavailable() {
         var pass = new BloomPass();
         pass.beginFrame();
-        assertFalse(pass.preload(null));
         assertFalse(pass.active());
         assertNull(pass.chain());
         assertNull(pass.cleanUpChain());
         pass.importTargets(null, null);
-        pass.configure(null, Fxaa.HIGH);
         pass.finish();
         pass.fail(new IllegalStateException());
         pass.retry();
-        pass.reloaded();
-        pass.release();
         assertFalse(pass.active());
     }
 

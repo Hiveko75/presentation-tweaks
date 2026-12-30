@@ -4,7 +4,7 @@ Small changes to how Minecraft looks (Fabric, client side), each with its own sw
 modpacks. Versions: 26.4, 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1, one jar each. No other mod is needed besides
 Fabric Loader.
 
-Two parts need other mods: the bloom (Minecraft 26.4 and 26.3 only; Sodium and cbbg; Continuity only for resource
+Two parts need other mods: the bloom (every version; Sodium and cbbg; Continuity only for resource
 packs' glow textures on blocks) and the explosion light (every version; LambDynamicLights). See [Bloom and explosion light](#bloom-and-explosion-light).
 
 It is the sister mod of [Convenience Tweaks](https://github.com/Hiveko75/convenience-tweaks): that one holds the
@@ -40,6 +40,10 @@ description. On 26.3 the updated Modpack Patches can ask the checked CBBG build 
 variants using the existing 16-bit world view. That step is skipped with a 32-bit world
 or no suitable view. This does not affect the 32-bit sky and terrain variants.
 
+On 26.2, 26.1.2 and 1.21.11 only the glow and cleanup chains are prepared. On 26.2 the glow variants
+of the terrain and the sky are made when they are first drawn. On 1.21.1 all glow shaders are made
+when they are first needed.
+
 Nothing is drawn and no temporary render targets are created. The first marked frame
 still creates the five real glow textures and checks the frame graph. Resizing can recreate
 those textures. Any missed variant is left to the normal first draw.
@@ -64,7 +68,7 @@ Every switch is on at first, anti-aliasing is on High, and the bloom is at 50.
 | `tight_fire` | "No floating fire": fire on a low block (a slab, a carpet) or beside a thin one (a fence post) is drawn against that block instead of hanging in the air. The frame drawn around the fire you aim at moves with it; what the crosshair hits stays the game's. Only normal fire; soul fire only burns on full blocks. Changing the switch draws the world again, as F3 + A does. |
 | `sky_fade` | "Horizon fade" (the sky fade): the terrain at the edge of the render distance fades into the sky that is behind it instead of one flat fog colour. Needs Sodium. Off while an Iris shader pack is in use; the terrain fade also pauses while Voxy draws. On Minecraft 26.4 the game's Improved Fog does the fading and this adds to it. On the settings screen it is the left end, Off, of the Horizon fade slider; its other settings are the rows under it. See "How the sky fade works". |
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
-| `bloom_strength` | "Bloom", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Minecraft 26.4 and 26.3 only; needs Sodium and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its seven switches. |
+| `bloom_strength` | "Bloom", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Needs Sodium and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its seven switches. |
 | `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Needs LambDynamicLights. The light dims in a few steps. |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
@@ -108,16 +112,18 @@ things in each language.
 Both were added on 28 Dec 2026 and are in the files released that day. The last build tried in the game was an
 earlier one of the same day; the item glow, the particle glow, "only in the dark", the explosion glow and the
 explosion light have not been tried in the game yet. The explosion light came to Minecraft 26.2, 26.1.2, 1.21.11 and
-1.21.1 on 29 Dec 2026; no released file has it there yet.
+1.21.1 on 29 Dec 2026 and the bloom on 30 Dec 2026; no released file has them there yet, and the bloom of these four
+versions has not been tried in the game.
 
 **Bloom** makes light sources glow: a soft halo around what is bright, and small bright dots for lights far away.
 
 - **Bloom slider.** The slider requires cbbg and a supported combination of Minecraft and Sodium.
   For bloom on Minecraft 26.3, use Sodium 0.9.2, 0.9.3-beta.1, 0.9.3 or 0.9.4. On Minecraft 26.4 or 26.4.1,
-  use Sodium 0.9.4. A conflicting anti-aliasing mod also greys out the slider.
+  use Sodium 0.9.4. On 26.2 and 26.1.2 use 0.9.1, on 1.21.11 use 0.8.12 and on 1.21.1 use 0.8.13.
+  A conflicting anti-aliasing mod also greys out the slider.
 - **When bloom appears.** Bloom needs a 16-bit or 32-bit floating-point picture from cbbg. With an 8-bit picture,
   you can still move the slider, but bloom stays off. It also stays off while an Iris shader pack or the game's
-  Improved Transparency is active. Since 29 December 2026, only block glow textures from resource packs need Continuity.
+  Improved Transparency (Fabulous graphics on 1.21.1) is active. Since 29 December 2026, only block glow textures from resource packs need Continuity.
 - **What glows.** The game's light sources: torches, lanterns, candles, glowstone, sea lanterns, shroomlight,
   froglights, end rods, lit furnaces, lava, amethyst and the like, each with a strength of its own. Glow lichen
   does not glow.
@@ -282,8 +288,9 @@ bash .github/mc-gradle.sh 26.4 build -Pmc=26.4   # 26.4 needs a newer Loom and G
 
 Sources: `src/main/java` (every version), `platform/mc26/java` (26.x and 1.21.11), `platform/renderpearl/` (26.3 and
 26.4) and `platform/blaze3d/` (1.21.11, 26.1.2 and 26.2) for code that names the game's graphics classes, which moved
-to another package in 26.3, `platform/gl/` (1.21.1, 1.21.11 and 26.1.2) for the sky fade where Sodium draws with its own
-OpenGL code, and `platform/mc<version>/` (that version only, with its mixin list). Some hooks use MixinExtras,
+to another package in 26.3, `platform/gl/` (1.21.1, 1.21.11 and 26.1.2) for the sky fade and the bloom where Sodium
+draws with its own OpenGL code, `platform/bloom*/` for the bloom (`bloomAll` every version, `bloom` all but 1.21.1,
+`bloom26` 26.x, `bloomGl` 1.21.11 and 26.1.2, `bloomSubmit` 26.2 to 26.4), and `platform/mc<version>/` (that version only, with its mixin list). Some hooks use MixinExtras,
 which Fabric Loader brings along. The build files, the
 settings file code and the settings screen are taken over from Convenience Tweaks.
 

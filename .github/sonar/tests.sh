@@ -48,6 +48,7 @@ run_version() {
   if [[ $mc == 1.21.1 ]]; then
     run_test skyfade.LegacyFogTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
+    run_test bloom.BloomShadersTest
   else
     run_test CallbackTest
     if [[ $mc != 26.4 ]]; then run_test skyfade.FogHookTest; fi
@@ -56,6 +57,8 @@ run_version() {
   fi
   if [[ $mc == 1.21.11 || $mc == 26.1.2 || $mc == 26.2 ]]; then
     run_test fxaa.FxaaFrameTest
+    run_test fxaa.BloomPassTest
+    run_test bloom.BloomShaderCopyTest
     run_test skyfade.CloudAllocationTest
     run_test skyfade.CloudViewTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test skyfade.CloudPassTest
@@ -91,6 +94,7 @@ run_version() {
     done
   elif [[ $mc == 26.4 ]]; then
     run_test bloom.BloomSettingsTest
+    run_test bloom.BloomTerrainSourceTest
     run_test skyfade.ShaderPatchTest
     run_test screen.ScreenTest -Dscreen.vanilla=true
     run_test screen.ScreenTest -Dscreen.vanilla=false

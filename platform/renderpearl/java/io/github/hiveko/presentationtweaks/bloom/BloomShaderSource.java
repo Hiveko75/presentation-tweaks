@@ -18,21 +18,9 @@ public final class BloomShaderSource {
                 #ifdef PT_BLOOM
                 pt_Emission = _material_params & 248u;
                 #if defined(PT_BLOOM_DARK) && !defined(OIT_ALPHA_ONLY)
-                pt_Ambient = 0.0;
-                if (pt_Emission != 0u) {
-                    // An emissive quad is drawn at full light, so its own sky light says nothing about the place.
-                    // Its mark brings the place's real sky light along in bits 3 and 4, in four steps (0, 5, 10, 15;
-                    // see BloomQuadMixin).
-                    float pt_skyAt = _vert_tex_light_coord.y;
-                    uint pt_vkind = pt_Emission & 224u;
-                    if (pt_vkind == 128u || pt_vkind == 224u)
-                        pt_skyAt = (5.0 * float((pt_Emission >> 3) & 3u) + 0.5) / 16.0;
-                    vec3 pt_sky = texture(u_LightTex, vec2(0.03125, pt_skyAt)).rgb;
-                    pt_Ambient = max(pt_sky.r, max(pt_sky.g, pt_sky.b));
-                }
+                %s#endif
                 #endif
-                #endif
-                """;
+                """.formatted(BloomShaderText.terrainAmbient("pt_Emission != 0u"));
         return source.replace(VERT, VERT + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat out uint pt_Emission;\n"
                         + "#ifdef PT_BLOOM_DARK\nlayout(location = 5) out float pt_Ambient;\n#endif\n#endif")
                 .replace("_vert_init();", "_vert_init();\n" + ambient);
@@ -54,51 +42,9 @@ public final class BloomShaderSource {
                     visible = min(%s, 1.0 - total_fog_value(v_FragDistance.y, v_FragDistance.x,
                            u_EnvironmentFog.x, u_EnvironmentFog.y, u_RenderFog.x, u_RenderFog.y));
                 #endif
-                    // What the three bits say (see BloomQuadMixin): 128 an emissive quad and 192 lava, which glow as
-                    // they are; 64 a list texture and 32 one at half strength, where the brighter pixels glow; 96 a
-                    // torch; 160 a list texture judged by its own colour; 224 half-strength magma with local sky.
-                    float gain = 1.0;
-                    if (pt_kind == 96u) {
-                        // A torch: every face of the block is tagged, whatever a resource pack calls its textures,
-                        // so the rule is stricter and looks at the texture's own colour, with the light and shade
-                        // of the face taken out again. A flame is near full brightness there; wood is not.
-                        vec3 texel = color.rgb / max(v_Color.rgb, vec3(0.004));
-                        visible *= smoothstep(0.78, 0.95, max(texel.r, max(texel.g, texel.b)));
-                    } else if (pt_kind == 160u) {
-                        // Candles, sea pickles: the ordinary rule, but on the texture's own colour, so the light on
-                        // the face does not decide whether it counts. The glow is taken from the picture, which
-                        // holds the lit colour; the gain undoes the light there too (v_Color is the vertex colour
-                        // times the light), at most eight times. In full light it is 1.
-                        vec3 texel = color.rgb / max(v_Color.rgb, vec3(0.004));
-                        visible *= smoothstep(0.18, 0.60, max(texel.r, max(texel.g, texel.b)));
-                        gain = clamp(1.0 / max(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.125), 1.0, 8.0);
-                    } else if (pt_kind == 64u || pt_kind == 32u || pt_kind == 224u) {
-                        // Native lantern and other list sprites contain non-light parts too.
-                        visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
-                        if (pt_kind != 64u) visible *= 0.5;
-                    }
-                    // The strength of a list texture. 8: a quarter (amethyst). 16: one and a half times
-                    // (lanterns). 24: three quarters (candles). The mark holds a weight of up to 8, so the
-                    // stronger one stays inside it. Lava does not use the gain.
-                    // Emissive quads and magma use these bits for sky light.
-                    uint pt_step = (pt_kind == 128u || pt_kind == 224u) ? 0u : (pt_Emission & 24u);
-                    if (pt_step == 8u) gain *= 0.25;
-                    else if (pt_step == 16u) gain = min(gain * 1.5, 8.0);
-                    else if (pt_step == 24u) gain *= 0.75;
-                    visible *= clamp(color.a, 0.0, 1.0);
-                #ifdef PT_BLOOM_DARK
-                    // Only in the dark: full glow where the surroundings are dark (a cave, the night, a dim room),
-                    // none in open daylight. The limits are for the light map's values, which the brightness
-                    // setting raises: with it at three quarters, 0.6 is the open night and 0.92 just short of open daylight.
-                    visible *= 1.0 - smoothstep(0.60, 0.92, pt_Ambient);
+                %s}
                 #endif
-                    // Lava is told apart further down the line by the side its marker is on: other lights use the
-                    // negative side (-8 times the weight; the weight is at most 1, or up to 8 with a gain), lava
-                    // 16 to 256 (see bloom_source.glsl). Its colour is not changed.
-                    if (visible > 0.002) fragColor.a = pt_kind == 192u ? 16.0 + 240.0 * visible : -8.0 * visible * gain;
-                }
-                #endif
-                """.formatted(fade);
+                """.formatted(fade, BloomShaderText.TERRAIN_MARK);
         if (source.contains("float v_fadeFactor;")) payload = payload.replace("defined(PT_BLOOM_ALWAYS_FOG)", "1");
         return source.replace(FRAG, FRAG + "\n#ifdef PT_BLOOM\nlayout(location = 4) flat in uint pt_Emission;\n"
                         + "#ifdef PT_BLOOM_DARK\nlayout(location = 5) in float pt_Ambient;\n#endif\n#endif")
@@ -177,20 +123,7 @@ public final class BloomShaderSource {
                     {
                         float pt_clear = 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance,
                                 FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
-                        float pt_dark = 1.0;
-                    #ifdef PT_BLOOM_DARK
-                        pt_dark = 1.0 - smoothstep(0.60, 0.92, pt_ParticleAmbient);
-                    #endif
-                    #ifdef PT_BLOOM_PARTICLE_ADD
-                        vec3 pt_added = color.rgb * color.a * pt_clear;
-                        float pt_weight = pt_dark * smoothstep(0.18, 0.60, max(pt_added.r, max(pt_added.g, pt_added.b)));
-                        fragColor = vec4(pt_added, pt_weight > 0.002 ? -8.0 * pt_weight - 1.0 : 0.0);
-                    #else
-                        if (abs(vertexColor.a * 255.0 - 254.0) < 0.5) {
-                            float pt_weight = pt_clear * pt_dark * smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
-                            if (pt_weight > 0.002) fragColor.a = -8.0 * pt_weight;
-                        }
-                    #endif
+                """ + BloomShaderText.PARTICLE_MARK + """
                     }
                 #endif""");
     }

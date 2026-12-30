@@ -1071,3 +1071,34 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       shaderc: 2,880 compiles, none failed, and a broken copy fails. The five members of Sodium that cbbg 1.5.0 names
       are in all four.
     - Not checked: nothing was built or run in the game. With Iris the preload stays off under 0.9.3, as under 0.9.4.
+
+59. **The bloom on Minecraft 26.2, 26.1.2, 1.21.11 and 1.21.1** (Hiveko, 30 December: "Do a port of bloom to all
+    versions"). The same glow, switches and values; what differs is where the marks are hooked in.
+    - *The mark.* Terrain on 26.2 has a pipeline for each variant, as on 26.3. On the other three Sodium has one
+      OpenGL program, so the code is always in it and a uniform (`pt_Bloom`, 0 to 2) says whether a draw marks.
+    - *Items and mobs.* 26.2 draws the mark right behind the thing it belongs to. 26.1.2, 1.21.11 and 1.21.1 write item
+      faces into buffers that are drawn at the end of a phase, so the marks wait in buffers of this mod (`MarkQueue`) and
+      are drawn right after them. A see-through thing of the same phase in front of a glowing eye does not dim its mark.
+    - *The picture.* 1.21.11 and 26.1.2 have no name for a half-float picture, and cbbg gives the driver one behind
+      the game's back; the driver is asked (`GlPrecision`), and the glow's pictures are made the same way. On 26.2 both
+      that and a real half-float format occur (OpenGL and Vulkan).
+    - *The hand.* These versions clear the depth before they draw it, so the world's depth is copied first
+      (`WorldDepth`).
+    - *1.21.1* has no post chains a mod can add a target to. `BloomPass` draws the seven steps itself, from the same shader
+      files, which `BloomShaders` brings into that version's form. The picture keeps cbbg's precision, and the marks are
+      taken out by setting the alpha to opaque.
+    - *Two limits of these versions, found by the checks.* The game reads the text in front of a `#moj_import` with a
+      pattern that needs stack for each letter of a block comment: the licence in `fxaa_resolve.glsl` ended the loading
+      of all shaders with a StackOverflowError until the import moved. And 26.2's Vulkan compiler rejects a line that
+      goes on behind a backslash. `BloomShaderCopyTest` watches both, and that the shader copies compute the same as
+      the files of 26.3 and 26.4.
+    - Not the same: no preload of the terrain and sky variants (26.2) or of any glow shader (1.21.1); on 1.21.1 no
+      halo for mobs whose renderer another mod replaces, and no fireflies, which the version does not have.
+    - Checks. All six versions compile, and every hook was applied to the class files of the packs' game, Sodium and
+      other hooked mods with none missing. Drawn in a real OpenGL window with the game's own classes and this mod's
+      hooks: the whole chain with FXAA on and off, with and without a hand, after a failure, and every kind of mark
+      (1.21.1: 114 checks; 1.21.11 and 26.1.2: 356 each; 26.2: 400 with each of the two picture formats). Sodium's own
+      terrain shader, patched: 9,952 checks on the four versions. On 26.2 the 44 pipelines and 24 terrain programs also
+      compile for Vulkan. None of these found a fault in the end.
+    - Not checked: nothing was built or run in the game. Nothing was drawn with Vulkan. Other mods' own hooks were
+      not loaded in the checks; AsyncParticles, ImmediatelyFast, More Culling and Iris were only read.
