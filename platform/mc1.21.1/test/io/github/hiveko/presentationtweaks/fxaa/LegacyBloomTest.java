@@ -1,6 +1,7 @@
 package io.github.hiveko.presentationtweaks.fxaa;
 
 import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertInOrder;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -82,17 +83,17 @@ class LegacyBloomTest {
             assertCalls(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65), times(2));
             var order = inOrder(GlStateManager.class, GL11.class);
             for (int i = 0; i < 2; i++) {
-                order.verify(graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 19));
-                order.verify(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65));
+                assertInOrder(order, graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 19));
+                assertInOrder(order, gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65));
             }
             main.width = 117;
             main.height = 71;
             main.frameBufferId = 23;
             BloomPass.keepWorldDepth();
-            order.verify(graphics, () -> GlStateManager._deleteTexture(73));
-            order.verify(graphics, () -> GlStateManager._bindTexture(74));
-            order.verify(graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 23));
-            order.verify(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 117, 71));
+            assertInOrder(order, graphics, () -> GlStateManager._deleteTexture(73));
+            assertInOrder(order, graphics, () -> GlStateManager._bindTexture(74));
+            assertInOrder(order, graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 23));
+            assertInOrder(order, gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 117, 71));
             assertTrue(pass.draw(fxaa, 1));
             verify(shader, times(2)).setSampler("WorldDepthSampler", 74);
             assertFalse(pass.active());

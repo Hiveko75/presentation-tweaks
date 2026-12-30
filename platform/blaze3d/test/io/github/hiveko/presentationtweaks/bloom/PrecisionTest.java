@@ -1,6 +1,7 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
 import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertInOrder;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -51,9 +52,9 @@ class PrecisionTest {
             assertTrue(GlPrecision.high(texture));
             assertEquals(0, format.index());
             var bindings = inOrder(GL11.class);
-            bindings.verify(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 51));
-            bindings.verify(gl, () -> GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_INTERNAL_FORMAT));
-            bindings.verify(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 8));
+            assertInOrder(bindings, gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 51));
+            assertInOrder(bindings, gl, () -> GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_INTERNAL_FORMAT));
+            assertInOrder(bindings, gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 8));
             assertCalls(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 51));
             var buffer = format.glowTarget("probe", 8, 8);
             assertSame(buffer, made.constructed().getFirst());
