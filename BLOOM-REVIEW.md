@@ -1102,3 +1102,21 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       compile for Vulkan. None of these found a fault in the end.
     - Not checked: nothing was built or run in the game. Nothing was drawn with Vulkan. Other mods' own hooks were
       not loaded in the checks; AsyncParticles, ImmediatelyFast, More Culling and Iris were only read.
+
+60. **The newer Sodium releases on Minecraft 26.2, 26.1.2, 1.21.11 and 1.21.1** (Hiveko, 30 December: "Are these
+    compatible with the latest sodium release on all versions? If it fix"). They were not: the port of point 59 took only
+    the Sodium of the packs. The newest release for each version, on Modrinth that day: 0.9.4 for 26.4 to 26.1.2 and 0.8.15
+    for 1.21.11 and 1.21.1. 26.3 and 26.4 had it already.
+    - Added to `BloomSettings`: 0.8.14 and 0.8.15 (1.21.1, 1.21.11), 0.9.2 and 0.9.4 (26.1.2, 26.2).
+    - 26.2, 0.9.4: `ShaderChunkRenderer.compileProgram` has a second parameter, for the spherical fog setting. The hook
+      requires the call and names it with its parameters, so it would not have applied. It now names the method alone.
+    - 26.1.2 and 26.2, 0.9.4: the fade-in value is `v_fadeFactor`. On 26.1.2 the terrain shader would not have compiled. On
+      26.2 the define `USE_FOG` is gone as well, so it would have compiled, but lights would have glowed through the fog.
+    - 1.21.1, 0.8.14: `VertexBufferWriter.push` is `sodium$push`. Mob glow would have failed. `MeshWriter` looks for both
+      names, as on the other versions.
+    - Checks. All six versions compile. Every hook was applied to the class files with each of the eight added releases, and
+      with the packs' four: none missing. Every Sodium member the classes name is in all of them. The writer was found
+      and called with the real interface of the packs' releases and the newest. Sodium's terrain shaders of all twelve,
+      with and without spherical fog: 34,832 checks in OpenGL, none wrong, while the code of point 59 fails with 0.9.4
+      on both versions. For Vulkan 96 terrain programs of 26.2 compile.
+    - Not checked: nothing was built or run in the game. 0.8.13 for 1.21.11 and the betas are not accepted.

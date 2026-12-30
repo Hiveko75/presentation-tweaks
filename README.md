@@ -119,7 +119,8 @@ versions has not been tried in the game.
 
 - **Bloom slider.** The slider requires cbbg and a supported combination of Minecraft and Sodium.
   For bloom on Minecraft 26.3, use Sodium 0.9.2, 0.9.3-beta.1, 0.9.3 or 0.9.4. On Minecraft 26.4 or 26.4.1,
-  use Sodium 0.9.4. On 26.2 and 26.1.2 use 0.9.1, on 1.21.11 use 0.8.12 and on 1.21.1 use 0.8.13.
+  use Sodium 0.9.4. On 26.2 and 26.1.2 use 0.9.1, 0.9.2 or 0.9.4, on 1.21.11 use 0.8.12, 0.8.14 or 0.8.15 and
+  on 1.21.1 use 0.8.13, 0.8.14 or 0.8.15.
   A conflicting anti-aliasing mod also greys out the slider.
 - **When bloom appears.** Bloom needs a 16-bit or 32-bit floating-point picture from cbbg. With an 8-bit picture,
   you can still move the slider, but bloom stays off. It also stays off while an Iris shader pack or the game's

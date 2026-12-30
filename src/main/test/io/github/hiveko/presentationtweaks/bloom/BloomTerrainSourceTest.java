@@ -48,6 +48,21 @@ class BloomTerrainSourceTest {
         assertEquals(count(vertex, "#if"), count(vertex, "#endif"));
     }
 
+    /** Sodium 0.9.4 for 26.1.2 and 26.2 renamed its fade-in value; on 26.2 it also dropped the define around its fog. */
+    @Test
+    void usesTheFadeInValueUnderTheNameTheShaderHas() {
+        String renamed = FRAGMENT.replace("in vec2 v_TexCoord;", "in vec2 v_TexCoord;\nin float v_fadeFactor;");
+        for (String fragment : new String[] {BloomTerrainSource.fragment(renamed, BloomTerrainSource.TWO_FOGS),
+                BloomTerrainSource.switchedFragment(renamed, BloomTerrainSource.TWO_FOGS)}) {
+            order(fragment, "pt_kind", "#if 1", "min(v_fadeFactor, 1.0 - total_fog_value", "#endif");
+            assertFalse(fragment.contains("USE_FOG"));
+            assertFalse(fragment.contains("(fadeFactor"));
+        }
+        String before = BloomTerrainSource.fragment(FRAGMENT, BloomTerrainSource.TWO_FOGS);
+        order(before, "pt_kind", "#ifdef USE_FOG", "min(fadeFactor, 1.0 - total_fog_value", "#endif");
+        assertFalse(before.contains("v_fadeFactor"));
+    }
+
     @Test
     void handsBackEverySourceItDoesNotKnow() {
         assertNull(BloomTerrainSource.vertex(null));

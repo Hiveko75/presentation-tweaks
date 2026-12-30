@@ -118,14 +118,14 @@ public final class BloomSettings {
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
     private static volatile boolean writeFailed = false;
     /**
-     * Minecraft version, and the Sodium builds for it: the ones the packs have, and for 26.3 the three releases too.
+     * Minecraft version, and the Sodium builds for it: the ones the packs have and the checked releases after them.
      * Set before {@link #SUPPORTED}, which reads it.
      */
     private static final java.util.Map<String, java.util.Set<String>> SODIUM = java.util.Map.of(
-            "1.21.1", java.util.Set.of("0.8.13+mc1.21.1"),
-            "1.21.11", java.util.Set.of("0.8.12+mc1.21.11"),
-            "26.1.2", java.util.Set.of("0.9.1+mc26.1.2"),
-            "26.2", java.util.Set.of("0.9.1+mc26.2"),
+            "1.21.1", java.util.Set.of("0.8.13+mc1.21.1", "0.8.14+mc1.21.1", "0.8.15+mc1.21.1"),
+            "1.21.11", java.util.Set.of("0.8.12+mc1.21.11", "0.8.14+mc1.21.11", "0.8.15+mc1.21.11"),
+            "26.1.2", java.util.Set.of("0.9.1+mc26.1.2", "0.9.2+mc26.1.2", "0.9.4+mc26.1.2"),
+            "26.2", java.util.Set.of("0.9.1+mc26.2", "0.9.2+mc26.2", "0.9.4+mc26.2"),
             "26.3", java.util.Set.of("0.9.2+mc26.3", "0.9.3-beta.1+mc26.3", "0.9.3+mc26.3", "0.9.4+mc26.3"),
             "26.4", java.util.Set.of("0.9.4+mc26.4"),
             "26.4.1", java.util.Set.of("0.9.4+mc26.4"));

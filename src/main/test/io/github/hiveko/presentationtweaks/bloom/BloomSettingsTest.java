@@ -77,14 +77,19 @@ class BloomSettingsTest {
                     .findStatic(BloomSettings.class, "supported", MethodType.methodType(boolean.class));
             assertTrue((boolean) supported.invokeExact());
             String[] versions = {"1.21.1", "1.21.11", "26.1.2", "26.2", "26.3"};
-            String[] builds = {"0.8.13+mc1.21.1", "0.8.12+mc1.21.11", "0.9.1+mc26.1.2", "0.9.1+mc26.2", "0.9.4+mc26.3"};
+            String[][] builds = {{"0.8.13+mc1.21.1", "0.8.14+mc1.21.1", "0.8.15+mc1.21.1"},
+                    {"0.8.12+mc1.21.11", "0.8.14+mc1.21.11", "0.8.15+mc1.21.11"},
+                    {"0.9.1+mc26.1.2", "0.9.2+mc26.1.2", "0.9.4+mc26.1.2"}, {"0.9.1+mc26.2", "0.9.2+mc26.2", "0.9.4+mc26.2"},
+                    {"0.9.2+mc26.3", "0.9.3-beta.1+mc26.3", "0.9.3+mc26.3", "0.9.4+mc26.3"}};
             for (int mc = 0; mc < versions.length; mc++) {
                 game = container(versions[mc]);
                 when(loader.getModContainer("minecraft")).thenReturn(game);
-                for (int build = 0; build < builds.length; build++) {
-                    renderer = container(builds[build]);
-                    when(loader.getModContainer("sodium")).thenReturn(renderer);
-                    assertEquals(mc == build, (boolean) supported.invokeExact(), versions[mc] + " with " + builds[build]);
+                for (int of = 0; of < builds.length; of++) {
+                    for (String build : builds[of]) {
+                        renderer = container(build);
+                        when(loader.getModContainer("sodium")).thenReturn(renderer);
+                        assertEquals(mc == of, (boolean) supported.invokeExact(), versions[mc] + " with " + build);
+                    }
                 }
             }
             when(loader.isModLoaded("cbbg")).thenReturn(false);

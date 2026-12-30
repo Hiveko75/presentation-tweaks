@@ -6,6 +6,9 @@ package io.github.hiveko.presentationtweaks.bloom;
  * Sodium's own text and the one Sky Fade has changed. A source without those places is handed back as it was.
  */
 public final class BloomTerrainSource {
+    /** Sodium 0.9.4 for Minecraft 26.1.2 and 26.2 calls the fade-in value by this name, and always has its fog. */
+    private static final String NEW_FADE = "float v_fadeFactor;";
+
     /** What the fog leaves of a pixel, Minecraft 1.21.11 to 26.2: two fogs and the fade-in of new chunks. */
     public static final String TWO_FOGS = """
             min(fadeFactor, 1.0 - total_fog_value(v_FragDistance.y, v_FragDistance.x,
@@ -76,16 +79,18 @@ public final class BloomTerrainSource {
     private static String fragment(String source, String open, String declare, String visible) {
         if (!isFragment(source)) return source;
         int end = source.lastIndexOf('}');
+        boolean renamed = source.contains(NEW_FADE);
         String mark = "\n" + open + """
 
                 if (pt_Emission != 0u) {
                     // bits 5 to 7 say what kind of light it is, bits 3 and 4 how strong (list textures only)
                     uint pt_kind = pt_Emission & 224u;
                     float visible = 1.0;
-                #ifdef USE_FOG
+                %s
                     visible = %s;
                 #endif
-                """.formatted(visible) + BloomShaderText.TERRAIN_MARK + "}\n#endif\n";
+                """.formatted(renamed ? "#if 1" : "#ifdef USE_FOG",
+                renamed ? visible.replace("fadeFactor", "v_fadeFactor") : visible) + BloomShaderText.TERRAIN_MARK + "}\n#endif\n";
         String declared = "\n" + open + "\n" + declare + "flat in uint pt_Emission;\n#ifdef PT_BLOOM_DARK\nin float pt_Ambient;\n#endif\n#endif";
         return afterLine(source.substring(0, end) + mark + source.substring(end), source.indexOf(IN), declared);
     }

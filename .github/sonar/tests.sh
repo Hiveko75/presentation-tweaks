@@ -49,6 +49,7 @@ run_version() {
     run_test skyfade.LegacyFogTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test bloom.BloomShadersTest
+    run_test bloom.MeshWriterTest
   else
     run_test CallbackTest
     if [[ $mc != 26.4 ]]; then run_test skyfade.FogHookTest; fi

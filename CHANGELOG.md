@@ -49,7 +49,8 @@ The changes below still need in-game testing.
 #### Bloom on Minecraft 1.21.1, 1.21.11, 26.1.2 and 26.2
 
 - **Bloom** now also works on these versions, with the same slider and the same seven switches. It needs
-  cbbg and Sodium 0.8.13 on 1.21.1, 0.8.12 on 1.21.11, and 0.9.1 on 26.1.2 and 26.2.
+  cbbg and Sodium 0.8.13, 0.8.14 or 0.8.15 on 1.21.1, 0.8.12, 0.8.14 or 0.8.15 on 1.21.11, and 0.9.1,
+  0.9.2 or 0.9.4 on 26.1.2 and 26.2.
 - On 1.21.1, 1.21.11 and 26.1.2 a see-through object in front of a glowing item or mob may not dim its
   halo. On 1.21.1 mobs that another mod draws in its own way have no halo.
 - On 1.21.1 and 26.2 some glow shaders are made when they are first needed, which can cause a short
