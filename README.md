@@ -112,13 +112,12 @@ explosion light have not been tried in the game yet. The explosion light came to
 
 **Bloom** makes light sources glow: a soft halo around what is bright, and small bright dots for lights far away.
 
-- **What it needs.** Minecraft 26.3 with Sodium 0.9.2, 0.9.3-beta.1, 0.9.3 or 0.9.4, or Minecraft 26.4 / 26.4.1 with
-  Sodium 0.9.4, and cbbg. The slider requires a supported Minecraft and Sodium combination, cbbg installed and no
-  conflicting anti-aliasing mod. Bloom draws only with a 16-bit or 32-bit floating-point picture. Continuity is not
-  needed for the bloom itself, only for the glow textures a resource pack puts on blocks (until 29 December 2026
-  the bloom asked for it). It is also
-  off while an Iris shader pack is in use, with the game's Improved Transparency, and while another anti-aliasing
-  mod replaces this mod's.
+- **Bloom slider.** The slider requires cbbg and a supported combination of Minecraft and Sodium.
+  For bloom on Minecraft 26.3, use Sodium 0.9.2, 0.9.3-beta.1, 0.9.3 or 0.9.4. On Minecraft 26.4 or 26.4.1,
+  use Sodium 0.9.4. A conflicting anti-aliasing mod also greys out the slider.
+- **When bloom appears.** Bloom needs a 16-bit or 32-bit floating-point picture from cbbg. With an 8-bit picture,
+  you can still move the slider, but bloom stays off. It also stays off while an Iris shader pack or the game's
+  Improved Transparency is active. Since 29 December 2026, only block glow textures from resource packs need Continuity.
 - **What glows.** The game's light sources: torches, lanterns, candles, glowstone, sea lanterns, shroomlight,
   froglights, end rods, lit furnaces, lava, amethyst and the like, each with a strength of its own. Glow lichen
   does not glow.
