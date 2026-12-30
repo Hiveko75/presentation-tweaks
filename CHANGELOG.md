@@ -27,9 +27,12 @@ The changes below still need in-game testing.
 - The new **Mobs** switch (`bloom_creatures`) adds a halo to spider, enderman and phantom eyes.
   With **Emissive resource packs** on, it also covers mob textures that Entity Texture Features (ETF)
   allows to glow. It respects ETF's per-mob settings, layer overrides and fading textures.
-- **Continuity** is now needed only for emissive block textures from resource packs. Bloom still needs
-  Sodium and cbbg in 16-bit or 32-bit mode. It pauses with an Iris shader pack, Improved Transparency
-  or a replacement for the mod's anti-aliasing.
+- **Continuity** is now needed only for emissive block textures from resource packs. You can adjust
+  Bloom with a supported Minecraft and Sodium combination and cbbg installed, unless another mod
+  replaces the anti-aliasing. Up to 25% the slider increases brightness. Above 25% it widens the halo.
+- The slider can stay available even when there is no visible glow. Bloom draws only when cbbg
+  supplies a 16-bit or 32-bit floating-point image. An active Iris shader pack or Improved Transparency
+  also pauses the glow.
 - **Only in the dark** treats the End as dark even when the sky flashes. Emissive block textures use
   the sky light at the block's position. Glow lichen no longer gets a halo.
 - A wider blur aims to reduce pulsing as you move and keeps the glow from darkening at screen edges.
