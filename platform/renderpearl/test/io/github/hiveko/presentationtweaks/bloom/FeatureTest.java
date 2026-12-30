@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFrameAccess;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFrameMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomCreatureFeatureMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemFeatureMixin;
 import java.lang.invoke.MethodHandles;
@@ -20,13 +21,16 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.mockito.ArgumentCaptor;
@@ -67,6 +71,35 @@ class FeatureTest {
                 assertCalls(glow, BloomCreatureGlow::discard);
                 assertCalls(glow, () -> BloomCreatureGlow.failed(failure));
             }
+        }
+    }
+
+    @Test
+    void onlyVisibleGlowFramesWithoutMapsSubmitABacking() throws Throwable {
+        var owner = BloomFrameMixin.class;
+        var renderer = mock(owner);
+        var hook = MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVirtual(owner, "pt$frame",
+                MethodType.methodType(void.class, ItemFrameRenderState.class, PoseStack.class,
+                        SubmitNodeCollector.class, CameraRenderState.class, CallbackInfo.class)).bindTo(renderer);
+        // No Mixins run here. A constructor-free state leaves frameModel null, so the hook can pass
+        // through its accessor cast to the mocked submit without needing a transformed game class.
+        var state = mock(ItemFrameRenderState.class);
+        var pose = new PoseStack();
+        var collector = mock(SubmitNodeCollector.class);
+        state.lightCoords = 5 << 20;
+        try (var frames = mockStatic(BloomFrameGlow.class)) {
+            hook.invoke(state, pose, collector, null, null);
+            state.isGlowFrame = true;
+            state.isInvisible = true;
+            hook.invoke(state, pose, collector, null, null);
+            state.isInvisible = false;
+            state.mapId = new MapId(1);
+            hook.invoke(state, pose, collector, null, null);
+            frames.verifyNoInteractions();
+
+            state.mapId = null;
+            hook.invoke(state, pose, collector, null, null);
+            assertCalls(frames, () -> BloomFrameGlow.submit(null, state.lightCoords, pose, collector));
         }
     }
 

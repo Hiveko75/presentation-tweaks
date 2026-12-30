@@ -15,10 +15,36 @@ import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 class PipelineTest {
+    @Test
+    void realFramePipelineSupportsTheBackingMark() throws ReflectiveOperationException {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var frame = RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS);
+        var base = SkyAttachments.framePipeline(frame);
+        var vertex = Identifier.withDefaultNamespace("core/entity");
+        assertEquals(vertex, base.getShaders().get(ShaderType.VERTEX));
+        assertEquals(1, base.getColorTargetStates().size());
+        assertNotNull(base.getDepthStencilState());
+        assertFalse(base.getShaderDefines().flags().contains("EMISSIVE"));
+
+        for (int variant : new int[] {MarkShaders.FRAME, MarkShaders.FRAME_DARK}) {
+            var mark = BloomItemPipeline.create(base, variant, GpuFormat.RGBA16_FLOAT);
+            assertEquals(vertex, mark.getShaders().get(ShaderType.VERTEX));
+            assertEquals(base.getVertexFormatBindings(), mark.getVertexFormatBindings());
+            assertEquals(base.getDepthStencilState().depthTest(), mark.getDepthStencilState().depthTest());
+            assertEquals(ColorTargetState.WRITE_ALPHA, mark.getColorTargetStates().getFirst().writeMask());
+            assertTrue(mark.getShaderDefines().flags().contains("PT_BLOOM_FRAME"));
+            assertEquals(variant == MarkShaders.FRAME_DARK, mark.getShaderDefines().flags().contains("PT_BLOOM_DARK"));
+            assertEquals("0.25", mark.getShaderDefines().values().get("PT_BLOOM_ITEM_GAIN"));
+        }
+    }
+
     @Test
     void markCompilationDistinguishesMissingResultsFromDriverErrors() throws ReflectiveOperationException {
         net.minecraft.SharedConstants.tryDetectVersion();

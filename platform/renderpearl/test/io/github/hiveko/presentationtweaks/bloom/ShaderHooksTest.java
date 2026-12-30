@@ -302,6 +302,74 @@ class ShaderHooksTest {
     }
 
     @Test
+    void distantBloomKeepsDotsAndLimitsTheJumpWhenAStripWidens() throws java.io.IOException {
+        var path = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/include/fxaa_resolve.glsl");
+        var rule = FarLight.read(Files.readString(path));
+        double tolerance = 0.00001;
+        assertEquals(1.394189, rule.total("#"), tolerance);
+        assertEquals(3.454587, rule.total("##", "##"), tolerance);
+
+        String[] narrow = {"#", "#", "#", "#", "#", "#"};
+        String[] wide = {"##", "##", "##", "##", "##", "##"};
+        assertEquals(7.245069, rule.total(narrow), tolerance);
+        assertEquals(9.564094, rule.total(wide), tolerance);
+        assertEquals(0.922674, rule.pixel(narrow, 0, 2), tolerance);
+        assertEquals(0.640141, rule.pixel(wide, 0, 2), tolerance);
+
+        String[] square = new String[8];
+        java.util.Arrays.fill(square, "########");
+        assertEquals(45.604308, rule.total(square), tolerance);
+        assertEquals(0.616552, rule.pixel(square, 0, 0), tolerance);
+        assertTrue(rule.pixel(square, 0, 0) < rule.pixel(square, 0, 1));
+
+        // Two positions of a slanted strip. A bend has neighbours on both axes, a straight segment does not.
+        String[] slant = {"#..", "##.", ".#.", ".#.", ".##", "..#"};
+        assertEquals(8.278710, rule.total(slant), tolerance);
+        assertEquals(8.605185, rule.total("##.", ".#.", ".#.", ".##", "..#", "..#"), tolerance);
+        assertEquals(0.616552, rule.pixel(slant, 1, 1), tolerance);
+        assertEquals(0.922674, rule.pixel(slant, 1, 2), tolerance);
+    }
+
+    // CPU reference for farLight and withBloom, using the shader's coefficients. One channel at 0.45
+    // on black, full strength and distance ramp, no FXAA or wide glow. Include the one-pixel outer halo.
+    private record FarLight(double haloReduction, double selfReduction, double haloGain) {
+        static FarLight read(String shader) {
+            return new FarLight(factor(shader, "ptFarHalo *= 1.0 - ", " * overlap;"),
+                    factor(shader, "BloomParams.x * (1.0 - ", " * overlap)"),
+                    factor(shader, "glow += ptFarHalo * ", ";"));
+        }
+
+        private static double factor(String shader, String prefix, String suffix) {
+            int start = shader.indexOf(prefix);
+            assertTrue(start >= 0, prefix);
+            start += prefix.length();
+            return Double.parseDouble(shader.substring(start, shader.indexOf(suffix, start)));
+        }
+
+        double total(String... rows) {
+            double sum = 0;
+            for (int y = -1; y <= rows.length; y++) {
+                for (int x = -1; x <= rows[0].length(); x++) sum += pixel(rows, x, y);
+            }
+            return sum;
+        }
+
+        double pixel(String[] rows, int x, int y) {
+            int centre = mark(rows, x, y);
+            int vertical = mark(rows, x, y - 1) + mark(rows, x, y + 1);
+            int horizontal = mark(rows, x - 1, y) + mark(rows, x + 1, y);
+            int overlap = Math.min(centre, Math.min(vertical, horizontal));
+            double base = 0.45 * centre * (2.0 - selfReduction * overlap);
+            double halo = 0.90 * (vertical + horizontal) * haloGain * (1.0 - haloReduction * overlap);
+            return base + 0.75 * (1.0 - Math.exp(-halo / 0.75)) * (1.0 - base);
+        }
+
+        private static int mark(String[] rows, int x, int y) {
+            return y >= 0 && y < rows.length && x >= 0 && x < rows[y].length() && rows[y].charAt(x) == '#' ? 1 : 0;
+        }
+    }
+
+    @Test
     void frameUsesEntityInputsAndSkipsTheItemBrightnessCutoff() throws java.io.IOException {
         var core = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/core");
         String fragment = Files.readString(core.resolve("bloom_item_mark.fsh")).replace("\r\n", "\n");

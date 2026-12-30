@@ -38,7 +38,7 @@ public record BloomFrameGlow(BakedQuad face, int light) implements SubmitNodeCol
     private static void submitBacking(List<BlockStateModelPart> parts, int light, PoseStack pose,
                                       SubmitNodeCollector collector, RenderType type) {
         for (var part : parts) {
-            // Both backing faces are unculled. Ignore the wood and any unfamiliar pack textures.
+            // The front backing is unculled. Sodium can put the rear face in the south culling group.
             for (var quad : part.getQuads(null)) {
                 if (CENTRE.equals(quad.materialInfo().sprite().contents().name())) {
                     collector.order(1).submitCustomGeometry(pose, type, new BloomFrameGlow(quad, light));

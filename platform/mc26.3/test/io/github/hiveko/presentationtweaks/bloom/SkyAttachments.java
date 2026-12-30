@@ -5,10 +5,15 @@ import static org.mockito.Mockito.*;
 
 import com.mojang.renderpearl.api.GpuFormat;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.mockito.MockedStatic;
 
 
 record SkyAttachments(MockedStatic<BloomPass> pass) {
+    static com.mojang.renderpearl.api.pipeline.RenderPipeline framePipeline(RenderType frame) {
+        return frame.pipeline();
+    }
+
     static com.mojang.renderpearl.api.pipeline.RenderPipeline particle(boolean glow) {
         return glow ? net.minecraft.client.renderer.RenderPipelines.TRANSLUCENT_PARTICLE
                 : net.minecraft.client.renderer.RenderPipelines.OPAQUE_PARTICLE;
