@@ -1120,3 +1120,16 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       with and without spherical fog: 34,832 checks in OpenGL, none wrong, while the code of point 59 fails with 0.9.4
       on both versions. For Vulkan 96 terrain programs of 26.2 compile.
     - Not checked: nothing was built or run in the game. 0.8.13 for 1.21.11 and the betas are not accepted.
+
+61. **Two error paths of the port** (from Codex's review of 30 December; Hiveko: "Fix both"). Both need an error first, or
+    for the first one another mod that draws with a buffer source of its own.
+    - *Marks that were dropped* (26.1.2, 1.21.11, 1.21.1). `ByteBufferBuilder.discard()` only drops what a mesh was built
+      from. Marks dropped before that stayed in the storage, and the next batch drew them in place of its own, once.
+      `MarkQueue.clear()` now takes them out first.
+    - *The backing of a Glow Item Frame* (1.21.1). If it failed halfway, the faces written by then were still drawn. The
+      queue now leaves the backing out once it has failed, before it makes the mesh, and items keep their glow.
+    - Checks. The three versions compile and their tests pass. `MarkQueueTest`, new for them, uses the game's own storage
+      and fails with the code before this point. Not built, not tried in the game.
+    - Left as they are: on 26.2 with Sodium 0.9.1 item marks are written corner by corner, as the game's own items are there
+      (0.9.2 and 0.9.4 write them in one go); the driver is asked for the program at each terrain layer, by the horizon
+      fade as well.

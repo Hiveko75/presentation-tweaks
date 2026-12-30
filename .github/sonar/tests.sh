@@ -50,6 +50,7 @@ run_version() {
     run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test bloom.BloomShadersTest
     run_test bloom.MeshWriterTest
+    run_test bloom.MarkQueueTest
   else
     run_test CallbackTest
     if [[ $mc != 26.4 ]]; then run_test skyfade.FogHookTest; fi
@@ -81,6 +82,7 @@ run_version() {
     run_test bloom.BloomTerrainChecksTest
   fi
   if [[ $mc == 1.21.11 || $mc == 26.1.2 ]]; then
+    run_test bloom.MarkQueueTest
     run_test skyfade.SkyGlTest -Dorg.lwjgl.opengl.explicitInit=true
   elif [[ $mc == 26.2 ]]; then
     run_test skyfade.TerrainShaderTest

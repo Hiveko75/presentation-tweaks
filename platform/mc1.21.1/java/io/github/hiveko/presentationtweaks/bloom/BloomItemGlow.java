@@ -99,6 +99,9 @@ public final class BloomItemGlow {
                 : blocks("bloom_frame_mark", "PT_BLOOM_FRAME", "PT_BLOOM_ITEM_GAIN 0.5"));
     }
 
+    /** Whether this is the mark of a frame's backing and not of an item. */
+    static boolean isFrame(MarkType type) { return FRAMES.containsValue(type); }
+
     private static MarkType blocks(String name, String... defines) {
         return new MarkType("pt_" + name, RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS),
                 () -> BloomShaders.mark(name, "bloom_item_mark", defines), false);

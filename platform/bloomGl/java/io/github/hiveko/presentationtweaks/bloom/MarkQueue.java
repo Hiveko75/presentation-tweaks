@@ -74,6 +74,9 @@ public final class MarkQueue {
     public static void clear() {
         owner = null;
         for (Batch batch : OPEN.values()) {
+            // discard() alone keeps what no mesh was built from, and the next batch would begin with it
+            ByteBufferBuilder.Result unbuilt = batch.storage().build();
+            if (unbuilt != null) unbuilt.close();
             batch.storage().discard();
             SPARE.push(batch.storage());
         }

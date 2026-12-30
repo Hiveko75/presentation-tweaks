@@ -55,8 +55,10 @@ public final class MarkQueue {
     }
 
     private static void draw(MarkType type, Batch batch) {
+        // before the mesh is made: a face that was only half written would fail there and take the item glow along
+        if (failed(type)) return;
         try (MeshData mesh = batch.builder().build()) {
-            if (mesh == null || (type.creature ? BloomCreatureGlow.failure() : BloomItemGlow.failure())) return;
+            if (mesh == null) return;
             ShaderInstance shader = type.shader();
             type.setupRenderState();
             try {
@@ -71,9 +73,18 @@ public final class MarkQueue {
         }
     }
 
+    /** Whether the glow this draw belongs to has failed. A frame's backing that failed halfway has already written faces. */
+    private static boolean failed(MarkType type) {
+        if (type.creature) return BloomCreatureGlow.failure();
+        return BloomItemGlow.isFrame(type) ? BloomItemGlow.frameFailure() : BloomItemGlow.failure();
+    }
+
     /** Everything that waits is dropped, also a face that was only half written. */
     public static void clear() {
         for (Batch batch : OPEN.values()) {
+            // discard() alone keeps what no mesh was built from, and the next batch would begin with it
+            ByteBufferBuilder.Result unbuilt = batch.storage().build();
+            if (unbuilt != null) unbuilt.close();
             batch.storage().discard();
             SPARE.push(batch.storage());
         }
