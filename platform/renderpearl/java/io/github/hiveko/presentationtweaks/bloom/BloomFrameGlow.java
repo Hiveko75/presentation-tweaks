@@ -23,7 +23,7 @@ public record BloomFrameGlow(BakedQuad face, int light) implements SubmitNodeCol
     private static final Identifier CENTRE = Identifier.withDefaultNamespace("block/glow_item_frame");
 
     public static void submit(BloomFrameAccess model, int light, PoseStack pose, SubmitNodeCollector collector) {
-        if (!BloomItemGlow.inWorld() || BloomItemGlow.failure() || !BloomPass.marking() || !BloomSettings.items()) return;
+        if (!BloomItemGlow.inWorld() || !BloomPass.marking() || !BloomSettings.items()) return;
         // Fabric's BlockStateModelWrapper emits a mesh and clears the vanilla model parts.
         var mesh = model.pt$mesh();
         boolean hasMesh = mesh != null && mesh.size() > 0;
@@ -78,7 +78,7 @@ public record BloomFrameGlow(BakedQuad face, int light) implements SubmitNodeCol
     @Override
     public void render(PoseStack.Pose pose, VertexConsumer target) {
         // An earlier callback may have failed after these backings were queued on the same buffer.
-        if (BloomItemGlow.failure()) return;
+        if (BloomItemGlow.frameFailure()) return;
         try {
             var instance = new QuadInstance();
             instance.setColor(-1);

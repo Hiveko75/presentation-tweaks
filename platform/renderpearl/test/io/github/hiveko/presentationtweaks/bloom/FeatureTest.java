@@ -2,6 +2,8 @@ package io.github.hiveko.presentationtweaks.bloom;
 
 import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -13,8 +15,12 @@ import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFrameAccess;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFrameMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomCreatureFeatureMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemFeatureMixin;
+import java.io.IOException;
+import java.lang.classfile.ClassFile;
+import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.AccessFlag;
 import java.util.List;
 import java.util.function.Consumer;
 import net.caffeinemc.mods.sodium.client.render.texture.SodiumSpriteFinder;
@@ -43,6 +49,9 @@ import org.joml.Vector3f;
 import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 class FeatureTest {
@@ -81,13 +90,17 @@ class FeatureTest {
         }
     }
 
-    @Test
-    void onlyVisibleGlowFramesWithoutMapsSubmitABacking() throws Throwable {
+    private static MethodHandle frameHook() throws ReflectiveOperationException {
         var owner = BloomFrameMixin.class;
         var renderer = mock(owner);
-        var hook = MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVirtual(owner, "pt$frame",
+        return MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVirtual(owner, "pt$frame",
                 MethodType.methodType(void.class, ItemFrameRenderState.class, PoseStack.class,
                         SubmitNodeCollector.class, CameraRenderState.class, CallbackInfo.class)).bindTo(renderer);
+    }
+
+    @Test
+    void onlyVisibleGlowFramesWithoutMapsSubmitABacking() throws Throwable {
+        var hook = frameHook();
         // No Mixins run here. A constructor-free state leaves frameModel null, so the hook can pass
         // through its accessor cast to the mocked submit without needing a transformed game class.
         var state = mock(ItemFrameRenderState.class);
@@ -107,6 +120,55 @@ class FeatureTest {
             state.mapId = null;
             hook.invoke(state, pose, collector, null, null);
             assertCalls(frames, () -> BloomFrameGlow.submit(null, state.lightCoords, pose, collector));
+        }
+    }
+
+    @Test
+    void frameAccessorMatchesFabricRendererMesh() throws IOException, NoSuchMethodException {
+        var accessor = BloomFrameAccess.class.getMethod("pt$mesh");
+        var name = accessor.getAnnotation(Accessor.class).value();
+        var resource = "/net/fabricmc/fabric/mixin/client/renderer/block/render/BlockModelRenderStateMixin.class";
+        // Inspect the actual dependency for each target without loading Fabric's Mixin class.
+        try (var bytes = MutableMesh.class.getResourceAsStream(resource)) {
+            assertNotNull(bytes, resource);
+            var renderer = ClassFile.of().parse(bytes.readAllBytes());
+            assertTrue(renderer.fields().stream().anyMatch(field -> field.fieldName().equalsString(name)
+                    && field.fieldType().equalsString(accessor.getReturnType().descriptorString())
+                    && !field.flags().has(AccessFlag.STATIC)), accessor::toString);
+        }
+    }
+
+    static List<Throwable> backingFailures() {
+        return List.of(new AbstractMethodError("missing accessor"), new NoClassDefFoundError("missing renderer"),
+                new ClassCastException("accessor not applied"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("backingFailures")
+    void failedFrameSubmissionStopsOnlyBackingsUntilReload(Throwable failure) throws Throwable {
+        var hook = frameHook();
+        var state = mock(ItemFrameRenderState.class);
+        state.isGlowFrame = true;
+        var pose = new PoseStack();
+        var collector = mock(SubmitNodeCollector.class);
+        var queued = new BloomFrameGlow(mock(BakedQuad.class), 0);
+        var target = mock(VertexConsumer.class);
+        try (var frames = mockStatic(BloomFrameGlow.class)) {
+            frames.when(() -> BloomFrameGlow.submit(null, 0, pose, collector)).thenThrow(failure).thenAnswer(call -> null);
+            hook.invoke(state, pose, collector, null, null);
+            assertTrue(BloomItemGlow.frameFailure());
+            assertFalse(BloomItemGlow.failure());
+            queued.render(pose.last(), target);
+            verifyNoInteractions(target);
+            hook.invoke(state, pose, collector, null, null);
+            assertCalls(frames, () -> BloomFrameGlow.submit(null, 0, pose, collector));
+
+            BloomItemGlow.reloaded();
+            hook.invoke(state, pose, collector, null, null);
+            assertCalls(frames, () -> BloomFrameGlow.submit(null, 0, pose, collector), times(2));
+            assertFalse(BloomItemGlow.frameFailure());
+        } finally {
+            BloomItemGlow.reloaded();
         }
     }
 

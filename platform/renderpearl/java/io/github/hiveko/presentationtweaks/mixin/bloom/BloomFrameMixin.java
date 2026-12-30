@@ -19,11 +19,12 @@ public abstract class BloomFrameMixin {
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V", ordinal = 0))
     private void pt$frame(ItemFrameRenderState state, PoseStack pose, SubmitNodeCollector collector,
                           CameraRenderState camera, CallbackInfo ci) {
-        if (!state.isGlowFrame || state.isInvisible || state.mapId != null) return;
+        if (!state.isGlowFrame || state.isInvisible || state.mapId != null || BloomItemGlow.frameFailure()) return;
         try {
             BloomFrameGlow.submit((BloomFrameAccess) state.frameModel, state.lightCoords, pose, collector);
-        } catch (RuntimeException failure) {
-            BloomItemGlow.failed(failure);
+        } catch (RuntimeException | LinkageError failure) {
+            // An optional accessor can fail to link on first use after a renderer update.
+            BloomItemGlow.frameFailed(failure);
         }
     }
 }

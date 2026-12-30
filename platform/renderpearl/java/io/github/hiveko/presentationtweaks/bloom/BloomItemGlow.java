@@ -62,6 +62,7 @@ public final class BloomItemGlow {
     private static final ThreadLocal<byte[]> CURRENT = ThreadLocal.withInitial(() -> new byte[] {NONE});
     private static boolean world = false;
     private static volatile boolean failure;
+    private static volatile boolean frameFailure;
 
     private BloomItemGlow() {}
 
@@ -125,8 +126,16 @@ public final class BloomItemGlow {
         CURRENT.remove();
         SUBMITTING.remove();
         failure = false;
+        frameFailure = false;
     }
 
+    // Collecting a backing has not touched the shared item buffer. A draw failure still stops both.
+    public static boolean frameFailure() { return frameFailure || failure; }
+
+    public static void frameFailed(Throwable error) {
+        if (!frameFailure) LOG.error("Glow Item Frame backing bloom disabled until resource reload", error);
+        frameFailure = true;
+    }
 
     public static boolean failure() { return failure; }
 
