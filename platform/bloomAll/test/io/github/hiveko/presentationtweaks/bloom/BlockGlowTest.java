@@ -4,7 +4,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomQuadMixin;
+import java.lang.invoke.MethodHandles;
+import java.util.Arrays;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,6 +51,44 @@ class BlockGlowTest {
             assertEquals(3, BlockGlow.outside(level, pos, Direction.UP, cursor));
             assertEquals(1, BlockGlow.outside(level, pos, Direction.DOWN, cursor));
             assertEquals(pos.below(), cursor);
+        }
+    }
+
+    @Test
+    void fullBrightQuadWithoutFaceHintsUsesItsGeometry() throws Throwable {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var owner = BloomQuadMixin.class;
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var renderer = mock(owner);
+        var level = mock(LevelSlice.class);
+        var pos = new BlockPos(4, -12, 8);
+        lookup.findVarHandle(owner, "slice", LevelSlice.class).set(renderer, level);
+        lookup.findVarHandle(owner, "pos", BlockPos.class).set(renderer, pos);
+        lookup.findVarHandle(owner, "pt$flags", int.class).set(renderer, BlockGlow.FULL_BRIGHT);
+        // Sodium 0.8.13 and the later versions use different quad classes.
+        var step = Arrays.stream(owner.getDeclaredMethods()).filter(m -> m.getName().equals("pt$skyStep"))
+                .findFirst().orElseThrow();
+        var quad = mock(step.getParameterTypes()[0], call -> switch (call.getMethod().getName()) {
+            case "lightFace" -> Direction.NORTH;
+            case "faceNormal" -> new org.joml.Vector3f(0, 0, -1);
+            default -> null;
+        });
+        var sky = lookup.unreflect(step).bindTo(renderer);
+        assertEquals(0, (int) sky.invoke(quad));
+        when(level.getBrightness(LightLayer.SKY, pos.north())).thenReturn(15);
+        assertEquals(3, (int) sky.invoke(quad));
+    }
+
+    @Test
+    void puffUsesRawSkyBrightnessEvenOnAnEmissiveBlock() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var level = mock(ClientLevel.class);
+        var pos = new BlockPos(4, -12, 8);
+        when(level.getBrightness(LightLayer.SKY, pos)).thenReturn(0, 6, 15);
+        for (int sky : new int[] {0, 6, 15}) {
+            assertEquals(240 | (sky << 20), PlaceLight.glowing(level, pos));
         }
     }
 

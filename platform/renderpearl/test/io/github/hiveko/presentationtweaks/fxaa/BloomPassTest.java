@@ -96,8 +96,11 @@ class BloomPassTest {
         when(last.presentationTweaks$outputTargetId()).thenReturn(PostChain.MAIN_TARGET_ID);
         assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes));
         when(last.presentationTweaks$outputTargetId()).thenReturn(output);
+        var inputs = last.presentationTweaks$inputs();
         when(last.presentationTweaks$inputs()).thenReturn(List.of());
         assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes));
+        when(last.presentationTweaks$inputs()).thenReturn(inputs);
+        BloomChain.validatePasses(passes);
         var uniform = last.presentationTweaks$customUniforms().get("BloomConfig");
         when(uniform.size()).thenAnswer(call -> 16L);
         assertThrows(IllegalStateException.class, () -> BloomChain.validatePasses(passes));

@@ -289,8 +289,11 @@ class ShaderHooksTest {
         assertTrue(source.contains("if (z <= 0.0 || z >= 1.0) return 0.0;"));
         assertEquals(5, resolve.split("farEnergy\\(", -1).length - 1); // definition and four calls
         assertEquals(5, resolve.split("texelFetch\\(InSampler,", -1).length - 1); // centre and four neighbours
-        assertTrue(resolve.contains("vertical = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)"));
-        assertTrue(resolve.contains("horizontal = farEnergy(cw, pw, size) + farEnergy(ce, pe, size)"));
+        for (String shader : List.of(resolve, Files.readString(Path.of(RESOLVE.toString().replace("renderpearl", "blaze3d"))))) {
+            assertTrue(shader.contains("neighbour ? min(sourceWeight(src), 1.0) : 0.0"));
+            assertTrue(shader.contains("vertical = farEnergy(cn, pn, size, pn.y != p.y) + farEnergy(cs, ps, size, ps.y != p.y)"));
+            assertTrue(shader.contains("horizontal = farEnergy(cw, pw, size, pw.x != p.x) + farEnergy(ce, pe, size, pe.x != p.x)"));
+        }
         assertTrue(resolve.contains("farLight(texelFetch(InSampler, p, 0), p, size, vertical, horizontal)"));
     }
 
@@ -300,11 +303,11 @@ class ShaderHooksTest {
         // The CPU reference reads the coefficients but cannot see a changed operator or an extra reduction.
         // Compare contiguous statements so insertions also require a review of the reference.
         assertShaderSection(resolve, "vec4 farEnergy(", "vec3 withBloom(", """
-                vec4 farEnergy(vec4 src, ivec2 p, ivec2 size) {
+                vec4 farEnergy(vec4 src, ivec2 p, ivec2 size, bool neighbour) {
                     if (!isSource(src)) return vec4(0.0);
                     float d = viewDistance(p, size);
                     float farWeight = 1.0 - nearWeightAt(d);
-                    return vec4(energy(src) * (1.0 + farRamp(d) * BloomParams.x), min(sourceWeight(src), 1.0)) * farWeight;
+                    return vec4(energy(src) * (1.0 + farRamp(d) * BloomParams.x), neighbour ? min(sourceWeight(src), 1.0) : 0.0) * farWeight;
                 }
                 void farLight(vec4 src, ivec2 p, ivec2 size, vec4 vertical, vec4 horizontal) {
                     ptFarHalo = vertical.rgb + horizontal.rgb;

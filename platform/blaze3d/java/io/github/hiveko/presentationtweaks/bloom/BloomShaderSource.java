@@ -44,8 +44,8 @@ public final class BloomShaderSource {
     /** As on 26.3: the solid layer's tagged particles write the mark, the glow layer adds its light and the mark. */
     static String particleFragment(String source) {
         int declared = source.indexOf("in vec4 vertexColor;");
-        int end = source.lastIndexOf('}');
-        if (declared < 0 || end < declared || !source.contains("fragColor = apply_fog(color,")) return source;
+        int end = BloomShaderText.mainEnd(source, "fragColor = apply_fog(color,");
+        if (declared < 0 || end < declared) return source;
         String mark = """
 
                 #ifdef PT_BLOOM_PARTICLE

@@ -4,6 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Two questions about light that the Minecraft versions answer in their own way. This is for 26.2 and later. */
@@ -17,6 +18,6 @@ public final class PlaceLight {
 
     /** Full block light and the real sky light of this place, packed as the game hands light on. */
     public static int glowing(ClientLevel level, BlockPos pos) {
-        return LightCoordsUtil.pack(15, LightCoordsUtil.sky(LightCoordsUtil.getLightCoords(level, pos)));
+        return LightCoordsUtil.pack(15, level.getBrightness(LightLayer.SKY, pos));
     }
 }

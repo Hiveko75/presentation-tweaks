@@ -11,6 +11,7 @@ import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -65,10 +66,13 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
         if ((pt$flags & BlockGlow.FULL_BRIGHT) != 0) {
             var face = quad.getCullFace();
             if (face == null) face = quad.getNominalFace();
-            if (face != null) {
-                if (pt$outside == null) pt$outside = new BlockPos.MutableBlockPos();
-                return BlockGlow.outside(this.slice, this.pos, face, pt$outside);
+            if (face == null) {
+                // Sodium's light-face accessor changed name. Its cached geometric normal is stable.
+                var normal = quad.faceNormal();
+                face = Direction.getApproximateNearest(normal.x, normal.y, normal.z);
             }
+            if (pt$outside == null) pt$outside = new BlockPos.MutableBlockPos();
+            return BlockGlow.outside(this.slice, this.pos, face, pt$outside);
         }
         return BlockGlow.corners(this.quadLightData.lm);
     }

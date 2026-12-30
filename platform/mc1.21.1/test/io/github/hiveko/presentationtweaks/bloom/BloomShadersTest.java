@@ -2,7 +2,9 @@ package io.github.hiveko.presentationtweaks.bloom;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -42,6 +44,23 @@ class BloomShadersTest {
     }
 
     @Test
+    void rejectsImportCyclesButExpandsSharedIncludesEachTime() throws IOException {
+        String a = "#moj_import <presentation-tweaks:a.glsl>";
+        String b = "#moj_import <presentation-tweaks:b.glsl>";
+        assertThrows(IOException.class, () -> BloomShaders.convert(includes(a, b), a));
+        assertThrows(IOException.class, () -> BloomShaders.convert(includes(b, a), a));
+        assertEquals("$1\n$1\n", BloomShaders.convert(includes(b, "$1\r\n"), a + a));
+    }
+
+    private static ResourceProvider includes(String first, String second) {
+        return id -> {
+            String body = id.getPath().endsWith("/a.glsl") ? first : second;
+            return Optional.of(new Resource(Mockito.mock(PackResources.class),
+                    () -> new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8))));
+        };
+    }
+
+    @Test
     void marksParticlesOnlyInAShaderItKnows() {
         String known = """
                 #version 150
@@ -53,7 +72,10 @@ class BloomShadersTest {
                     fragColor = linear_fog(color, vertexDistance, FogStart, FogEnd, FogColor);
                 }
                 """;
-        String marked = BloomShaders.particleFragment(known);
+        String tail = "\nvoid helper() { }\n";
+        String marked = BloomShaders.particleFragment(known + tail);
+        assertTrue(marked.endsWith("}\n" + tail));
+        assertTrue(marked.indexOf("float pt_clear") < marked.indexOf("void helper"));
         assertTrue(marked.contains("in float pt_ParticleAmbient;"));
         assertTrue(marked.indexOf("float pt_clear") > marked.indexOf("fragColor = linear_fog"));
         for (String place : new String[] {"in vec4 vertexColor;", "vertexDistance;", "fragColor = linear_fog(color,"}) {

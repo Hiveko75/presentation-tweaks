@@ -96,8 +96,8 @@ public final class BloomPass {
 
     /** Called right before the game clears the main depth for the hand. */
     public static void keepWorldDepth() {
-        if (!marking) return;
         depthCleared = true;
+        if (!marking) return;
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         if (depth == 0 || depthWidth != main.width || depthHeight != main.height) {
             releaseDepth();
@@ -201,7 +201,12 @@ public final class BloomPass {
         marking = false;
         try {
             if (projection == null) throw new IllegalStateException("No camera projection");
-            if (depthCleared && !depthKept) throw new IllegalStateException("The world's depth was not kept");
+            if (depthCleared && (!depthKept || depthWidth != main.width || depthHeight != main.height)) {
+                // The hand has replaced world depth. Discard just this frame if the copy no longer fits.
+                finish();
+                cleanUp(main);
+                return false;
+            }
             Matrix4f inverse = new Matrix4f(projection).invert();
             if (!inverse.isFinite()) throw new IllegalStateException("Invalid camera projection");
             float[] values = BloomValues.of(inverse, false, fxaaLevel);
@@ -339,7 +344,7 @@ public final class BloomPass {
     private void prepare(RenderTarget main) {
         int x = part(main.width, 4), y = part(main.height, 4);
         if (extract != null && extract.width == x && extract.height == y) return;
-        releaseTargets();
+        releaseColorTargets();
         extract = target(x, y);
         near = target(x, y);
         wide = target(part(main.width, 8), part(main.height, 8));
@@ -382,13 +387,18 @@ public final class BloomPass {
     }
 
     private void releaseTargets() {
+        releaseColorTargets();
+        releaseDepth();
+    }
+
+    // Resizing the blur targets during draw must preserve the world depth just copied for this frame.
+    private void releaseColorTargets() {
         if (extract != null) extract.destroyBuffers();
         if (near != null) near.destroyBuffers();
         if (wide != null) wide.destroyBuffers();
         if (wider != null) wider.destroyBuffers();
         if (widest != null) widest.destroyBuffers();
         extract = near = wide = wider = widest = null;
-        releaseDepth();
     }
 
     private static void releaseDepth() {

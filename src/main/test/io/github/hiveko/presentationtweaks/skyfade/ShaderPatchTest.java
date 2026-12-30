@@ -7,6 +7,15 @@ import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import org.junit.jupiter.api.Test;
 
 class ShaderPatchTest {
+    private static void assertFogOutput(String out, String fog, String statement) {
+        if (TWO.equals(fog)) {
+            assertTrue(out.contains(statement + TWO + "\n} else {"));
+            assertTrue(out.endsWith(statement + "sf_color;\n}\n// end"));
+        } else {
+            assertTrue(out.endsWith(statement + "_linearFog(color, dist, sf_fog, sf_start, end);\n// end"));
+        }
+    }
+
     private static final String TEXTURE = "uniform sampler2D u_BlockTex;\n";
     private static final String ONE = "_linearFog(color, dist, fog, start, end);";
     private static final String TWO = "_linearFog(color, dist, fog, env, render, fade);";
@@ -40,7 +49,7 @@ class ShaderPatchTest {
                             String out = ShaderPatch.apply(source, legacy);
                             assertTrue(out.startsWith(header + TEXTURE + "uniform sampler2D sf_Sky;"));
                             assertTrue(out.endsWith("\n// end"));
-                            assertTrue(out.contains(statement));
+                            assertFogOutput(out, fog, statement);
                             assertEquals(!legacy, out.contains(" - 16.0)"));
                             assertEquals(mode != 0, out.contains("discard;"));
                             assertEquals(mode == 2, out.contains("uniform sampler2D sf_CloudsDepth;"));

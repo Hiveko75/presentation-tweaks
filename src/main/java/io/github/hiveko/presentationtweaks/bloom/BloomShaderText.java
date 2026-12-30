@@ -1,5 +1,8 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * The bloom's shader code that is the same on every Minecraft version: how a marked face of the terrain and a glowing
  * particle turn into a mark. What a version calls its own values (fog, light map) is handed in; where the code goes in
@@ -9,7 +12,46 @@ public final class BloomShaderText {
     private static final String LIGHT = "sample_lightmap(Sampler2, UV2)";
     private static final String FETCH = "texelFetch(Sampler2, UV2 / 16, 0)";
 
+    private static final Pattern MAIN_TOKEN = Pattern.compile(
+            "//|/\\*|\\bvoid\\s+main\\s*\\(\\s*(?:void\\s*)?\\)\\s*\\{|[{}]|fragColor = ");
+
     private BloomShaderText() {}
+
+    /** Only patch the expected particle output in main, even when a pack appends other functions. */
+    public static int mainEnd(String source, String output) {
+        Matcher tokens = MAIN_TOKEN.matcher(source);
+        while (nextToken(tokens, source)) {
+            if (tokens.group().startsWith("void")) return bodyEnd(tokens, source, output);
+        }
+        return -1;
+    }
+
+    private static int bodyEnd(Matcher tokens, String source, String output) {
+        int depth = 1;
+        boolean writesColor = false;
+        while (nextToken(tokens, source)) {
+            switch (tokens.group()) {
+                case "{" -> depth++;
+                case "}" -> {
+                    depth--;
+                    if (depth == 0) return writesColor ? tokens.start() : -1;
+                }
+                default -> writesColor |= source.startsWith(output, tokens.start());
+            }
+        }
+        return -1;
+    }
+
+    private static boolean nextToken(Matcher tokens, String source) {
+        while (tokens.find()) {
+            if (source.charAt(tokens.start()) != '/') return true;
+            String end = tokens.group().equals("//") ? "\n" : "*/";
+            int close = source.indexOf(end, tokens.end());
+            if (close < 0) return false;
+            tokens.region(close + end.length(), source.length());
+        }
+        return false;
+    }
 
     /**
      * Terrain, vertex stage: how bright the spot is without any lamp, for a face that {@code marked} is true for.

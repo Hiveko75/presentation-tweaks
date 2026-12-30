@@ -34,7 +34,15 @@ class MarkPipelineTest {
         assertTrue(BloomShaderSource.patch(vertex, particle, ShaderType.VERTEX).contains("pt_ParticleAmbient"));
         String fragment = "in vec4 vertexColor;\nvoid main(){fragColor = apply_fog(color, fog);}";
         assertTrue(BloomShaderSource.patch(fragment, particle, ShaderType.FRAGMENT).contains("pt_clear"));
-        for (String invalid : List.of("}", "in vec4 vertexColor;", vertex))
+        String helper = "\nvoid helper() { }";
+        String nested = fragment.replace("void main(){", "/* void main() {} */ void prior(){} void main(void){\n"
+                + "if (true) { /* } */ } // }\n");
+        String patched = BloomShaderSource.particleFragment(nested + helper);
+        assertTrue(patched.endsWith("}" + helper));
+        assertTrue(patched.indexOf("pt_clear") > patched.indexOf("fragColor = apply_fog"));
+        for (String invalid : List.of("}", "in vec4 vertexColor;", vertex, fragment.replace("main", "helper"),
+                fragment.replace("fragColor", "/* fragColor").replace("}", "*/}"),
+                fragment.replace("}", "/* }"), fragment.replace("}", "// }"), fragment.replace("}", "")))
             assertSame(invalid, BloomShaderSource.patch(invalid, particle, ShaderType.FRAGMENT));
         assertNull(BloomShaderSource.patch(null, particle, ShaderType.VERTEX));
         for (String name : List.of("other", "sodium:chunk/other", "sodium:chunk/block_layer_opaque")) {

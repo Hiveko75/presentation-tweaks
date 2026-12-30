@@ -5,13 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomCreatureFeatureMixin;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OutlineBufferSource;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +51,47 @@ class MarkQueueTest {
         marks.addVertex(104, 0, 0);
         MarkQueue.clear();
         assertNextIsClean(source);
+    }
+
+    @Test
+    void creatureAndItemShareTheMainSourceRegardlessOfOrder() throws Throwable {
+        var owner = BloomCreatureFeatureMixin.class;
+        var mark = MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVirtual(owner, "pt$mark",
+                MethodType.methodType(void.class, ModelFeatureRenderer.class, SubmitNodeStorage.ModelSubmit.class,
+                        RenderType.class, VertexConsumer.class, OutlineBufferSource.class, MultiBufferSource.BufferSource.class,
+                        Operation.class, MultiBufferSource.BufferSource.class)).bindTo(new BloomCreatureFeatureMixin() {});
+        var submit = mock(SubmitNodeStorage.ModelSubmit.class);
+        var overlay = mock(MultiBufferSource.BufferSource.class);
+        var creature = type();
+        List<Object> calls = new ArrayList<>();
+        Operation<Void> original = args -> {
+            calls.add(args[1]);
+            assertEquals(overlay, args[5]);
+            return null;
+        };
+        try (var glow = mockStatic(BloomCreatureGlow.class)) {
+            glow.when(BloomCreatureGlow::on).thenReturn(true);
+            glow.when(() -> BloomCreatureGlow.markType(null, null)).thenReturn(creature);
+            glow.when(() -> BloomCreatureGlow.record(null, null, 0, 0, 0)).thenReturn(true);
+            glow.when(() -> BloomCreatureGlow.copyTo(any())).thenAnswer(call -> {
+                quad(call.getArgument(0), 10);
+                return null;
+            });
+            var mob = List.of(10f, 11f, 12f, 13f, 4f);
+            var item = List.of(1f, 2f, 3f, 4f, 4f);
+            for (boolean first : new boolean[] {true, false}) {
+                drawn.clear();
+                if (first) quad(MarkQueue.buffer(source, type), 1);
+                mark.invoke(null, submit, null, null, null, overlay, original, source);
+                if (!first) quad(MarkQueue.buffer(source, type), 1);
+                drawAfter(overlay, true);
+                assertEquals(List.of(), drawn);
+                drawAfter(source, true);
+                assertEquals(first ? List.of(item, mob) : List.of(mob, item), drawn);
+            }
+            assertEquals(List.of(submit, submit), calls);
+            assertCalls(glow, BloomCreatureGlow::discard, times(2));
+        }
     }
 
     @Test

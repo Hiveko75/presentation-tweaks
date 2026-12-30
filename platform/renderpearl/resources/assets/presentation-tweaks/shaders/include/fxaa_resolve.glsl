@@ -100,12 +100,12 @@ void ptCubicTaps(vec2 uv, vec2 size, out vec4 off, out vec2 part) {
 float ptFarSelf;
 
 // Only pixels with a marker count, and only for those is the depth read. The sun and the moon are no far lights.
-vec4 farEnergy(vec4 src, ivec2 p, ivec2 size) {
+vec4 farEnergy(vec4 src, ivec2 p, ivec2 size, bool neighbour) {
     if (!isSource(src)) return vec4(0.0);
     float d = viewDistance(p, size);
     float farWeight = 1.0 - nearWeightAt(d);
     // Carry coverage with the halo. A faint or covered neighbour counts only in proportion to its mark.
-    return vec4(energy(src) * (1.0 + farRamp(d) * BloomParams.x), min(sourceWeight(src), 1.0)) * farWeight;
+    return vec4(energy(src) * (1.0 + farRamp(d) * BloomParams.x), neighbour ? min(sourceWeight(src), 1.0) : 0.0) * farWeight;
 }
 void farLight(vec4 src, ivec2 p, ivec2 size, vec4 vertical, vec4 horizontal) {
     ptFarHalo = vertical.rgb + horizontal.rgb;
@@ -232,8 +232,9 @@ void main() {
     // The dots of far lights have a switch of their own. Off: a light beyond about 60 blocks, where the wide glow
     // has faded out, is drawn as it is, and its depth is not read here.
     if (BloomMore.x > 0.5) {
-        vec4 vertical = farEnergy(cn, pn, size) + farEnergy(cs, ps, size);
-        vec4 horizontal = farEnergy(cw, pw, size) + farEnergy(ce, pe, size);
+        // Clamping at the edge repeats the centre colour. Only distinct texels count towards overlap.
+        vec4 vertical = farEnergy(cn, pn, size, pn.y != p.y) + farEnergy(cs, ps, size, ps.y != p.y);
+        vec4 horizontal = farEnergy(cw, pw, size, pw.x != p.x) + farEnergy(ce, pe, size, pe.x != p.x);
         // The pixel's own mark is read from its exact texel too, like the four neighbours': the sample FXAA uses is
         // a filtered one, and a mark mixed from two texels of different kinds would decode as something neither is.
         farLight(texelFetch(InSampler, p, 0), p, size, vertical, horizontal);

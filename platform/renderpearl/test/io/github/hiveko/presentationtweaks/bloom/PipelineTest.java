@@ -150,10 +150,6 @@ class PipelineTest {
             when(color.blendFunction()).thenReturn(Optional.of(BlendFunction.OVERLAY));
             assertSame(base, BloomTerrainPipeline.select(base));
             when(color.blendFunction()).thenReturn(Optional.empty());
-            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("OIT_TEST").build());
-            assertSame(base, BloomTerrainPipeline.select(base));
-            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("OIT_WEIGHT", "1").build());
-            assertSame(base, BloomTerrainPipeline.select(base));
             when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("TEST").define("VALUE", "1").build());
             assertSame(base, BloomTerrainPipeline.select(base));
             for (String id : List.of("other:block_layer_opaque", "sodium:block_layer_translucent")) {
@@ -161,6 +157,13 @@ class PipelineTest {
                 assertSame(base, BloomTerrainPipeline.select(base));
             }
             when(base.getShaders()).thenReturn(Map.of(ShaderType.FRAGMENT, Identifier.parse("sodium:block_layer_opaque")));
+            var ordinary = base.getShaderDefines();
+            assertNotSame(base, BloomTerrainPipeline.select(base));
+            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("OIT_TEST").build());
+            assertSame(base, BloomTerrainPipeline.select(base));
+            when(base.getShaderDefines()).thenReturn(ShaderDefines.builder().define("OIT_WEIGHT", "1").build());
+            assertSame(base, BloomTerrainPipeline.select(base));
+            when(base.getShaderDefines()).thenReturn(ordinary);
             for (var format : List.of(GpuFormat.RGBA16_FLOAT, GpuFormat.RGBA32_FLOAT)) {
                 pass.when(BloomPass::format).thenReturn(format);
                 darkness.when(BloomDark::test).thenReturn(false);

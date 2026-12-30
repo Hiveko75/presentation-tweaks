@@ -1,10 +1,10 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Two questions about light that the Minecraft versions answer in their own way. This is for 1.21.1. */
@@ -18,7 +18,7 @@ public final class PlaceLight {
 
     /** Full block light and the real sky light of this place, packed as the game hands light on. */
     public static int glowing(ClientLevel level, BlockPos pos) {
-        return LightTexture.pack(15, LightTexture.sky(LevelRenderer.getLightColor(level, pos)));
+        return LightTexture.pack(15, level.getBrightness(LightLayer.SKY, pos));
     }
 
     /** Only the sky light of a packed light: a mark is drawn with it, so that it knows how bright the place is without a lamp. */

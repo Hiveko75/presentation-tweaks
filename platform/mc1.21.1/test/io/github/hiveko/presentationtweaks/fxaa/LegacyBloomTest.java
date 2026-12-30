@@ -110,11 +110,13 @@ class LegacyBloomTest {
             assertCalls(graphics, GlStateManager::_genTexture, times(2));
             assertTrue(pass.draw(fxaa, 1));
             verify(shader, times(2)).setSampler("WorldDepthSampler", 74);
+            assertCalls(graphics, () -> GlStateManager._deleteTexture(74), never());
             assertFalse(pass.active());
             assertFalse(BloomPass.marking());
             pass.beginFrame();
             assertFalse(pass.draw(fxaa, 1));
             verify(main).bindWrite(true);
+            assertCalls(graphics, () -> GlStateManager._deleteTexture(74));
             for (var target : targets.constructed()) verify(target).destroyBuffers();
             pass.beginFrame();
             assertFalse(pass.active());
@@ -126,8 +128,23 @@ class LegacyBloomTest {
             pass.beginFrame();
             BloomPass.worldProjection(new Matrix4f());
             assertTrue(pass.draw(fxaa, 1));
+            // A resize after the copy cannot use that old depth with the new picture.
+            pass.beginFrame();
+            BloomPass.worldProjection(new Matrix4f());
+            BloomPass.keepWorldDepth();
+            main.width++;
+            assertFalse(pass.draw(fxaa, 1));
+            assertFalse(pass.active());
             var error = new IllegalStateException("test");
+            pass.beginFrame();
+            assertTrue(pass.active());
+            BloomPass.worldProjection(new Matrix4f());
+            clearInvocations(main);
             BloomPass.terrainFailed(error);
+            assertTrue(pass.active());
+            BloomPass.keepWorldDepth();
+            assertFalse(pass.draw(fxaa, 1));
+            verify(main).bindWrite(true);
             BloomPass.skyFailed(error);
             assertTrue(BloomPass.skyFailure());
             pass.beginFrame();

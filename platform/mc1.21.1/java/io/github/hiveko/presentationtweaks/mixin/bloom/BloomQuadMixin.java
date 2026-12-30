@@ -91,10 +91,9 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
         if ((pt$flags & BlockGlow.FULL_BRIGHT) != 0) {
             var face = quad.cullFace();
             if (face == null) face = quad.nominalFace();
-            if (face != null) {
-                if (pt$outside == null) pt$outside = new BlockPos.MutableBlockPos();
-                return BlockGlow.outside(this.slice, this.pos, face, pt$outside);
-            }
+            if (face == null) face = quad.lightFace();
+            if (pt$outside == null) pt$outside = new BlockPos.MutableBlockPos();
+            return BlockGlow.outside(this.slice, this.pos, face, pt$outside);
         }
         return BlockGlow.corners(this.quadLightData.lm);
     }

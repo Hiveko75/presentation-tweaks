@@ -11,9 +11,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
@@ -125,21 +127,30 @@ public final class BloomShaders {
 
     static String particleFragment(String source) {
         int declared = source.indexOf("in vec4 vertexColor;");
-        int end = source.lastIndexOf('}');
-        if (declared < 0 || end < declared || !source.contains("fragColor = linear_fog(color,")
-                || !source.contains("vertexDistance;")) return source;
+        int end = BloomShaderText.mainEnd(source, "fragColor = linear_fog(color,");
+        if (declared < 0 || end < declared || !source.contains("vertexDistance;")) return source;
         String mark = "\n{\n    float pt_clear = 1.0 - " + FOGGED + ";\n" + BloomShaderText.PARTICLE_MARK + "}\n";
         return BloomTerrainSource.afterLine(source.substring(0, end) + mark + source.substring(end), declared,
                 "\n#ifdef PT_BLOOM_DARK\nin float pt_ParticleAmbient;\n#endif");
     }
 
+    /** Track the current include path only. Sibling imports may legitimately share an include. */
+    private static String expand(ResourceProvider game, String source, Set<ResourceLocation> active) throws IOException {
+        Matcher found = IMPORT.matcher(source.replace("\r\n", "\n"));
+        StringBuilder result = new StringBuilder();
+        while (found.find()) {
+            ResourceLocation file = own("include/" + found.group(1));
+            if (active.size() >= 64 || !active.add(file)) throw new IOException("Invalid bloom include chain at " + file);
+            String included = expand(game, text(game, file), active);
+            active.remove(file);
+            found.appendReplacement(result, Matcher.quoteReplacement(included));
+        }
+        return found.appendTail(result).toString();
+    }
+
     /** One of this mod's fragment shaders in this version's form. */
     static String convert(ResourceProvider game, String source, String... defines) throws IOException {
-        String text = source.replace("\r\n", "\n");
-        for (Matcher found = IMPORT.matcher(text); found.find(); found = IMPORT.matcher(text)) {
-            String included = text(game, own("include/" + found.group(1))).replace("\r\n", "\n");
-            text = text.substring(0, found.start()) + included + text.substring(found.end());
-        }
+        String text = expand(game, source, new HashSet<>());
         text = text.replace("#moj_import <minecraft:fog.glsl>\n", FOG)
                 .replace("#moj_import <minecraft:dynamictransforms.glsl>\n", "uniform vec4 ColorModulator;\n")
                 .replace("in float sphericalVertexDistance;\nin float cylindricalVertexDistance;\n", "in float vertexDistance;\n")

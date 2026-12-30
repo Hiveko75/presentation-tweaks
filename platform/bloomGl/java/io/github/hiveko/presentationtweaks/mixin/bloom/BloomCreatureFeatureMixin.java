@@ -1,5 +1,8 @@
 package io.github.hiveko.presentationtweaks.mixin.bloom;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.hiveko.presentationtweaks.bloom.BloomCreatureGlow;
 import io.github.hiveko.presentationtweaks.bloom.MarkQueue;
@@ -10,8 +13,6 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Bloom: the glowing parts of creatures. After the game has put one model into its buffers, a model with a glow
@@ -23,9 +24,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ModelFeatureRenderer.class)
 public abstract class BloomCreatureFeatureMixin {
-    @Inject(method = "renderModel", at = @At("RETURN"), require = 0)
-    private void pt$mark(SubmitNodeStorage.ModelSubmit<?> submit, RenderType drawn, VertexConsumer buffer,
-                         OutlineBufferSource outlines, MultiBufferSource.BufferSource source, CallbackInfo ci) {
+    // renderModel gets only the overlay source. Both callers own the actual model buffer in argument zero.
+    @WrapOperation(method = {"renderBatch", "renderTranslucents"}, require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer;renderModel("
+                    + "Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit;"
+                    + "Lnet/minecraft/client/renderer/rendertype/RenderType;Lcom/mojang/blaze3d/vertex/VertexConsumer;"
+                    + "Lnet/minecraft/client/renderer/OutlineBufferSource;"
+                    + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;)V"))
+    private void pt$mark(ModelFeatureRenderer renderer, SubmitNodeStorage.ModelSubmit<?> submit, RenderType drawn,
+                         VertexConsumer buffer, OutlineBufferSource outlines, MultiBufferSource.BufferSource overlay,
+                         Operation<Void> original,
+                         @Local(argsOnly = true, ordinal = 0) MultiBufferSource.BufferSource source) {
+        original.call(renderer, submit, drawn, buffer, outlines, overlay);
         if (!BloomCreatureGlow.on() || submit.sprite() != null || submit.crumblingOverlay() != null) return;
         try {
             RenderType type = BloomCreatureGlow.markType(drawn, submit.state());
