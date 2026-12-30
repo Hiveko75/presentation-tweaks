@@ -14,8 +14,10 @@ The changes below still need in-game testing.
 - **Horizon fade** replaces the separate Sky fade screen. One slider turns the fade off or sets its width
   to 8, 16, 24 or 32 blocks. The default is 8 blocks. Old “Game default” values now use 8, and widths
   above 32 are capped at 32. Opening and closing the screen preserves custom widths such as 12.
-- The horizon cover stays on by default. To turn it off, set `sky_fade_horizon_cover=false` in the
-  settings file. The file keeps spaces at the start and end of values.
+- On 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3, the horizon cover stays on by default. Its button is
+  gone. Set `sky_fade_horizon_cover=false` in the settings file to turn it off. The 26.4 build,
+  including on 26.4.1, has no horizon cover and ignores this setting.
+- The settings file keeps spaces at the start and end of values.
 - After you turn the fade back on, the controls for Voxy terrain, Sodium fog occlusion and Distant
   Horizons biome fog show your saved choices. The haze ring belongs to Atmosphere Tweaks on all six
   versions, so the Horizon fade tooltips no longer describe it.
@@ -96,12 +98,11 @@ The changes below still need in-game testing.
 
 First version (20 Dec 2026).
 
-- **Moved to the mod Atmosphere** (25 Dec; in a test build only, not in the released files yet): the haze ring of
-  the sky fade, "Sun and moon in the rain" and "Black rain". They are gone from every Minecraft version here;
-  Atmosphere has them for Minecraft 26.4.1 only so far, so on the other versions they are gone for now. The
-  settings `sun_in_rain`, `black_rain`, `sky_fade_haze_ring` and `sky_fade_dh_fog_follows_ring` are no longer
-  read, and with Distant Horizons the fog no longer takes the ring's colour. The sky fade keeps the terrain fade,
-  the horizon cover and its other parts.
+- **Atmosphere Tweaks** took over the haze ring, "Sun and moon in the rain" and "Black rain" on
+  25 December. These features first moved over on 26.4.1 and are now available in Atmosphere Tweaks
+  on all six supported versions. Presentation Tweaks stopped reading `sun_in_rain`, `black_rain`,
+  `sky_fade_haze_ring` and `sky_fade_dh_fog_follows_ring`. Distant Horizons fog no longer takes
+  the ring's colour.
 - **Glowing armor trims** (`glowing_trims`, on at first): armor trims are drawn at full brightness, so they stay
   bright in the dark. For all worn armor: players, mobs and armor stands. Left out while Glowing Trims
   (MinionDude19) or Glowing Trims Mod (terex-mint) is installed.
@@ -117,10 +118,10 @@ First version (20 Dec 2026).
   With a Sodium build the hook does not fit, fire in chunks and its frame keep the game's height, and the game
   starts as usual.
   Left out while Tightfire is installed.
-- **Sky fade** (`sky_fade`, on at first; 23 Dec, not tried in the game yet): the separate mod Sky Fade 1.1.0 is
-  part of this mod now. The terrain at the edge of the render distance fades into the sky behind it. Its settings screen
-  opens from the button beside the switch, and the values set for Sky Fade are taken over once. With Atmospherics it only fades the
-  terrain, and it pauses while Voxy draws. Needs Sodium. Left out while Sky Fade itself is installed.
+- **Sky fade** (`sky_fade`, on by default) joined Presentation Tweaks on 23 December. It imports
+  settings from Sky Fade 1.1.0 once and fades terrain into the sky at the edge of the render distance.
+  Its controls now appear under **Horizon fade**. With Atmospherics it only fades terrain and pauses
+  while Voxy draws. It needs Sodium and stays off when the separate Sky Fade mod is installed.
 - A value set for the name tag and particle switches in Convenience Tweaks is taken over the first time the game
   starts with this mod.
 - **Anti-aliasing (FXAA)** (`fxaa`, High at first; 20 Dec): the jagged edges
