@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Alleen in het donker",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Aan: lichten gloeien in grotten, 's nachts en in zwak verlichte ruimtes, maar niet bij daglicht. Uit: ze gloeien overal even sterk. Dit geldt niet voor de zon en de maan. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_items": "Voorwerpen",
-  "presentation-tweaks.option.bloom_items.tooltip": "Aan: een fakkel, een lantaarn of een andere lichtbron gloeit ook als voorwerp: in de hand, op de grond gevallen en in een voorwerplijst. Uit: voorwerpen gloeien niet. Werkt alleen als Gloed aan staat.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Aan: een fakkel, een lantaarn of een andere lichtbron gloeit ook als voorwerp: in de hand, op de grond gevallen en in een voorwerplijst. Ook het midden van een gloeiende voorwerplijst gloeit zwak. Uit: niets hiervan gloeit. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_particles": "Deeltjes",
   "presentation-tweaks.option.bloom_particles.tooltip": "Aan: vlammen, vonken, vuurvliegjes, explosies en soortgelijke heldere deeltjes gloeien. Uit: deeltjes gloeien niet. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_creatures": "Wezens",

@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Nur im Dunkeln",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "An: Lichter glühen in Höhlen, nachts und in schwach beleuchteten Räumen, aber nicht bei Tageslicht. Aus: Sie glühen überall gleich. Sonne und Mond sind davon nicht betroffen. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_items": "Gegenstände",
-  "presentation-tweaks.option.bloom_items.tooltip": "An: Eine Fackel, eine Laterne oder eine andere Lichtquelle glüht auch als Gegenstand: in der Hand, auf dem Boden liegend und in einem Rahmen. Aus: Gegenstände glühen nicht. Wirkt nur, solange Glühen an ist.",
+  "presentation-tweaks.option.bloom_items.tooltip": "An: Eine Fackel, eine Laterne oder eine andere Lichtquelle glüht auch als Gegenstand: in der Hand, auf dem Boden liegend und in einem Rahmen. Auch die Mitte eines Leuchtrahmens glüht schwach. Aus: Nichts davon glüht. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_particles": "Partikel",
   "presentation-tweaks.option.bloom_particles.tooltip": "An: Flammen, Funken, Glühwürmchen, Explosionen und ähnliche helle Partikel glühen. Aus: Partikel glühen nicht. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_creatures": "Kreaturen",

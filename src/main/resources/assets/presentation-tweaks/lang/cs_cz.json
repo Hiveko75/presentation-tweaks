@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Jen ve tmě",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Zapnuto: světla září v jeskyních, v noci a ve slabě osvětlených místnostech, ale ne za denního světla. Vypnuto: září všude stejně. Slunce a měsíce se to netýká. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.bloom_items": "Předměty",
-  "presentation-tweaks.option.bloom_items.tooltip": "Zapnuto: louč, lucerna nebo jiný zdroj světla září i jako předmět: v ruce, upuštěný na zemi a v rámečku. Vypnuto: předměty nezáří. Projeví se jen při zapnuté Záři.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Zapnuto: louč, lucerna nebo jiný zdroj světla září i jako předmět: v ruce, upuštěný na zemi a v rámečku. Slabě září i střed světelného rámečku. Vypnuto: nic z toho nezáří. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.bloom_particles": "Částice",
   "presentation-tweaks.option.bloom_particles.tooltip": "Zapnuto: plameny, jiskry, světlušky, exploze a podobné jasné částice září. Vypnuto: částice nezáří. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.bloom_creatures": "Stvoření",

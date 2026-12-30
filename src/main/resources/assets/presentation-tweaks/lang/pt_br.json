@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Só no escuro",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Ligado: as luzes resplandecem em cavernas, à noite e em salas pouco iluminadas, mas não à luz do dia. Desligado: resplandecem do mesmo jeito em todo lugar. O sol e a lua não são afetados. Só tem efeito com o Resplendor ligado.",
   "presentation-tweaks.option.bloom_items": "Itens",
-  "presentation-tweaks.option.bloom_items.tooltip": "Ligado: uma tocha, um lampião ou outra fonte de luz resplandece também como item: na mão, solto no chão e em uma moldura de item. Desligado: os itens não resplandecem. Só tem efeito com o Resplendor ligado.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Ligado: uma tocha, um lampião ou outra fonte de luz resplandece também como item: na mão, solto no chão e em uma moldura de item. O centro de uma moldura de item brilhante também resplandece de leve. Desligado: nada disso resplandece. Só tem efeito com o Resplendor ligado.",
   "presentation-tweaks.option.bloom_particles": "Partículas",
   "presentation-tweaks.option.bloom_particles.tooltip": "Ligado: chamas, faíscas, vaga-lumes, explosões e partículas brilhantes parecidas resplandecem. Desligado: as partículas não resplandecem. Só tem efeito com o Resplendor ligado.",
   "presentation-tweaks.option.bloom_creatures": "Criaturas",

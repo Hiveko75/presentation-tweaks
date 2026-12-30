@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "어두운 곳에서만",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "켜짐: 불빛이 동굴 안, 밤, 어두운 방에서는 빛나고 햇빛 아래에서는 빛나지 않습니다. 꺼짐: 어디서나 똑같이 빛납니다. 해와 달은 해당하지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_items": "아이템",
-  "presentation-tweaks.option.bloom_items.tooltip": "켜짐: 횃불, 랜턴 같은 광원이 아이템일 때도 빛납니다. 손에 들었을 때, 바닥에 떨어뜨렸을 때, 아이템 액자에 있을 때입니다. 꺼짐: 아이템은 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
+  "presentation-tweaks.option.bloom_items.tooltip": "켜짐: 횃불, 랜턴 같은 광원이 아이템일 때도 빛납니다. 손에 들었을 때, 바닥에 떨어뜨렸을 때, 아이템 액자에 있을 때입니다. 발광 아이템 액자의 가운데도 은은하게 빛납니다. 꺼짐: 모두 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_particles": "입자",
   "presentation-tweaks.option.bloom_particles.tooltip": "켜짐: 불꽃, 불똥, 반딧불이, 폭발 등 밝은 입자가 빛납니다. 꺼짐: 입자는 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_creatures": "몹",

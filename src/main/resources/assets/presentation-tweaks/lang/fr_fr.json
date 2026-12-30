@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Seulement dans le noir",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Activé : les lumières luisent dans les cavernes, la nuit et dans les pièces peu éclairées, mais pas à la lumière du jour. Désactivé : elles luisent partout de la même façon. Le soleil et la lune ne sont pas concernés. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.bloom_items": "Objets",
-  "presentation-tweaks.option.bloom_items.tooltip": "Activé : une torche, une lanterne ou une autre source de lumière luit aussi en tant qu'objet : dans la main, lâchée au sol et dans un cadre. Désactivé : les objets ne luisent pas. N'a d'effet que si Lueur est activé.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Activé : une torche, une lanterne ou une autre source de lumière luit aussi en tant qu'objet : dans la main, lâchée au sol et dans un cadre. Le centre d'un cadre luisant luit aussi faiblement. Désactivé : rien de tout cela ne luit. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.bloom_particles": "Particules",
   "presentation-tweaks.option.bloom_particles.tooltip": "Activé : les flammes, les étincelles, les lucioles, les explosions et les particules brillantes semblables luisent. Désactivé : les particules ne luisent pas. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.bloom_creatures": "Créatures",

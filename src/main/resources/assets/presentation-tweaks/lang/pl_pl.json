@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Tylko w ciemności",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Włączone: światła mają poświatę w jaskiniach, nocą i w słabo oświetlonych pomieszczeniach, ale nie w świetle dziennym. Wyłączone: mają ją wszędzie taką samą. Nie dotyczy to słońca ani księżyca. Działa tylko przy włączonej Poświacie.",
   "presentation-tweaks.option.bloom_items": "Przedmioty",
-  "presentation-tweaks.option.bloom_items.tooltip": "Włączone: pochodnia, latarnia lub inne źródło światła ma poświatę także jako przedmiot: w ręce, upuszczone na ziemię i w ramce na przedmiot. Wyłączone: przedmioty nie mają poświaty. Działa tylko przy włączonej Poświacie.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Włączone: pochodnia, latarnia lub inne źródło światła ma poświatę także jako przedmiot: w ręce, upuszczone na ziemię i w ramce na przedmiot. Środek świecącej ramki na przedmiot też ma słabą poświatę. Wyłączone: nic z tego nie ma poświaty. Działa tylko przy włączonej Poświacie.",
   "presentation-tweaks.option.bloom_particles": "Cząstki",
   "presentation-tweaks.option.bloom_particles.tooltip": "Włączone: płomienie, iskry, świetliki, wybuchy i podobne jasne cząstki mają poświatę. Wyłączone: cząstki nie mają poświaty. Działa tylko przy włączonej Poświacie.",
   "presentation-tweaks.option.bloom_creatures": "Stworzenia",

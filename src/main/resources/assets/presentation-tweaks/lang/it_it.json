@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Solo al buio",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Attivato: le luci brillano nelle caverne, di notte e nelle stanze poco illuminate, ma non alla luce del giorno. Disattivato: brillano ovunque allo stesso modo. Il sole e la luna non sono interessati. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.bloom_items": "Oggetti",
-  "presentation-tweaks.option.bloom_items.tooltip": "Attivato: una torcia, una lanterna o un'altra fonte di luce brilla anche come oggetto: in mano, lasciata a terra e in una cornice. Disattivato: gli oggetti non brillano. Ha effetto solo con Bagliore attivato.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Attivato: una torcia, una lanterna o un'altra fonte di luce brilla anche come oggetto: in mano, lasciata a terra e in una cornice. Anche il centro di una cornice luminescente brilla debolmente. Disattivato: niente di tutto ciò brilla. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.bloom_particles": "Particelle",
   "presentation-tweaks.option.bloom_particles.tooltip": "Attivato: fiamme, scintille, lucciole, esplosioni e particelle luminose simili brillano. Disattivato: le particelle non brillano. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.bloom_creatures": "Creature",

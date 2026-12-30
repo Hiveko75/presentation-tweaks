@@ -13,7 +13,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SculkSensorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomQuadMixin;
@@ -315,7 +317,7 @@ class ShaderHooksTest {
         var material = mock(Material.class);
         var sprite = mock(TextureAtlasSprite.class, RETURNS_DEEP_STUBS);
         when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/magma"));
-        try (var pass = mockStatic(BloomPass.class)) {
+        try (var pass = mockStatic(BloomPass.class); var settings = mockStatic(BloomSettings.class)) {
             pass.when(BloomPass::meshTagging).thenReturn(true);
             emitter.invoke(renderer, null, Blocks.MAGMA_BLOCK.defaultBlockState(), pos, null, null);
             when(quad.getCullFace()).thenReturn(Direction.DOWN, Direction.UP, null);
@@ -328,6 +330,19 @@ class ShaderHooksTest {
             emitter.invoke(renderer, null, Blocks.JACK_O_LANTERN.defaultBlockState(), pos, null, null);
             when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/jack_o_lantern"));
             assertEquals(0x25, (int) mark.invoke(5, quad, material, sprite));
+
+            // An active sculk sensor asks for full brightness too. Its real place decides, with a pack's overlay.
+            var sensor = Blocks.CALIBRATED_SCULK_SENSOR.defaultBlockState();
+            assertFalse(sensor.emissiveRendering());
+            sensor = sensor.setValue(SculkSensorBlock.PHASE, SculkSensorPhase.ACTIVE);
+            emitter.invoke(renderer, null, sensor, pos, null, null);
+            when(quad.emissive()).thenReturn(true);
+            settings.when(BloomSettings::packTextures).thenReturn(true);
+            when(quad.getNominalFace()).thenReturn(Direction.WEST, Direction.EAST, Direction.WEST);
+            assertEquals(0x85, (int) mark.invoke(5, quad, material, sprite));
+            assertEquals(0x8d, (int) mark.invoke(5, quad, material, sprite));
+            when(slice.getBrightness(LightLayer.SKY, pos)).thenReturn(15);
+            assertEquals(0x9d, (int) mark.invoke(5, quad, material, sprite)); // outdoors, facing a wall
         }
         String fragment = BloomShaderSource.fragment("layout(location = 1) in vec2 v_TexCoord;\nfragColor = calculateFinalColor(color);");
         assertTrue(fragment.contains("if (pt_kind != 64u) visible *= 0.5"));

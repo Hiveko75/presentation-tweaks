@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "僅在黑暗中",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "開啟：光源在洞窟中、夜晚和昏暗的房間裡泛光，在日光下不泛光。關閉：在任何地方都一樣泛光。太陽和月亮不受影響。僅在泛光開啟時有效。",
   "presentation-tweaks.option.bloom_items": "物品",
-  "presentation-tweaks.option.bloom_items.tooltip": "開啟：火把、燈籠等光源作為物品時也會泛光：拿在手中、掉落在地上以及放在物品展示框裡。關閉：物品不泛光。僅在泛光開啟時有效。",
+  "presentation-tweaks.option.bloom_items.tooltip": "開啟：火把、燈籠等光源作為物品時也會泛光：拿在手中、掉落在地上以及放在物品展示框裡。螢光物品展示框的中央也會微微泛光。關閉：以上皆不泛光。僅在泛光開啟時有效。",
   "presentation-tweaks.option.bloom_particles": "粒子",
   "presentation-tweaks.option.bloom_particles.tooltip": "開啟：火焰、火花、螢火蟲、爆炸等明亮的粒子會泛光。關閉：粒子不泛光。僅在泛光開啟時有效。",
   "presentation-tweaks.option.bloom_creatures": "生物",

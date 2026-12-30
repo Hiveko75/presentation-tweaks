@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Only in the dark",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "On: lights glow in caves, at night and in dim rooms, and not in daylight. Off: they glow the same everywhere. The sun and the moon are not affected. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_items": "Items",
-  "presentation-tweaks.option.bloom_items.tooltip": "On: a torch, a lantern or another light source glows as an item too: in the hand, dropped on the ground and in an item frame. Off: items do not glow. Only has an effect while Bloom is on.",
+  "presentation-tweaks.option.bloom_items.tooltip": "On: a torch, a lantern or another light source glows as an item too: in the hand, dropped on the ground and in an item frame. The centre of a glow item frame glows faintly too. Off: none of these glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_particles": "Particles",
   "presentation-tweaks.option.bloom_particles.tooltip": "On: flames, sparks, fireflies, explosions and similar bright particles glow. Off: particles do not glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_creatures": "Mobs",

@@ -115,6 +115,13 @@ class FeatureTest {
         mark.render(null, target);
         verify(target).putBakedQuad(isNull(), eq(centre), instance.capture());
         assertEquals(light, instance.getValue().getLightCoords(0));
+
+        var failure = new IllegalStateException("rejected quad");
+        doThrow(failure).when(target).putBakedQuad(isNull(), eq(centre), any());
+        try (var glow = mockStatic(BloomItemGlow.class)) {
+            mark.render(null, target);
+            assertCalls(glow, () -> BloomItemGlow.failed(failure));
+        }
     }
 
     @Test

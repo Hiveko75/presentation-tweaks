@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Yalnızca karanlıkta",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Açık: ışıklar mağaralarda, gece ve loş odalarda parlar, gün ışığında parlamaz. Kapalı: her yerde aynı parlarlar. Güneş ve ay bundan etkilenmez. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.bloom_items": "Eşyalar",
-  "presentation-tweaks.option.bloom_items.tooltip": "Açık: bir meşale, bir fener ya da başka bir ışık kaynağı eşya olarak da parlar: elde, yere atılmışken ve eşya çerçevesinde. Kapalı: eşyalar parlamaz. Yalnızca Parıltı açıkken etkilidir.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Açık: bir meşale, bir fener ya da başka bir ışık kaynağı eşya olarak da parlar: elde, yere atılmışken ve eşya çerçevesinde. Parlayan eşya çerçevesinin ortası da hafifçe parlar. Kapalı: bunların hiçbiri parlamaz. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.bloom_particles": "Parçacıklar",
   "presentation-tweaks.option.bloom_particles.tooltip": "Açık: alevler, kıvılcımlar, ateş böcekleri, patlamalar ve benzeri parlak parçacıklar parlar. Kapalı: parçacıklar parlamaz. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.bloom_creatures": "Canlılar",

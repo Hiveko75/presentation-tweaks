@@ -44,6 +44,8 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
     // Use Sodium's lighting and local chunk copy on the mesh worker.
     @Unique private BlockPos.MutableBlockPos pt$outside;
     @Unique private boolean pt$magma;
+    /** The block state asks for full brightness: magma, and a sculk sensor while it is active. */
+    @Unique private boolean pt$fullBright;
     @Unique private boolean pt$emittingBlock;
     @Unique private boolean pt$tagBlock;
     /** A lit torch of any kind (standing or on a wall; plain, soul, copper, redstone): marked whatever its textures are
@@ -139,6 +141,7 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
         pt$emittingBlock = pt$tagBlock && state.getLightEmission() > 0;
         pt$torch = pt$emittingBlock && state.getBlock() instanceof BaseTorchBlock;
         pt$magma = pt$emittingBlock && state.getBlock() instanceof MagmaBlock;
+        pt$fullBright = pt$tagBlock && state.emissiveRendering();
     }
 
     /**
@@ -189,14 +192,19 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
      */
     @Unique
     private int pt$skyStep(MutableQuadViewImpl quad) {
-        // Magma's block state itself requests full brightness, even before the pack overlay is applied.
-        if (pt$magma) {
+        // Such a block state is drawn at full light even before a pack overlay is applied, so the light of its quads
+        // says nothing about the place.
+        if (pt$fullBright) {
             var face = quad.getCullFace();
             if (face == null) face = quad.getNominalFace();
             if (face != null) {
                 if (pt$outside == null) pt$outside = new BlockPos.MutableBlockPos();
                 pt$outside.setWithOffset(this.pos, face);
-                return (this.slice.getBrightness(LightLayer.SKY, pt$outside) + 2) / 5;
+                // A sensor's inner faces can point at a wall, so the light in the block's own place counts too. Magma
+                // is solid and has none.
+                int place = Math.max(this.slice.getBrightness(LightLayer.SKY, this.pos),
+                        this.slice.getBrightness(LightLayer.SKY, pt$outside));
+                return (place + 2) / 5;
             }
         }
         int[] light = this.quadLightData.lm;

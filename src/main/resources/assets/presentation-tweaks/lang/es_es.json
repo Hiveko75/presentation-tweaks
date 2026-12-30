@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "Solo en la oscuridad",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Activado: las luces resplandecen en cuevas, de noche y en habitaciones poco iluminadas, pero no a la luz del día. Desactivado: resplandecen igual en todas partes. No afecta al sol ni a la luna. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_items": "Objetos",
-  "presentation-tweaks.option.bloom_items.tooltip": "Activado: una antorcha, un farol u otra fuente de luz resplandece también como objeto: en la mano, soltado en el suelo y en un marco. Desactivado: los objetos no resplandecen. Solo tiene efecto con Resplandor activado.",
+  "presentation-tweaks.option.bloom_items.tooltip": "Activado: una antorcha, un farol u otra fuente de luz resplandece también como objeto: en la mano, soltado en el suelo y en un marco. El centro de un marco luminoso también resplandece un poco. Desactivado: nada de esto resplandece. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_particles": "Partículas",
   "presentation-tweaks.option.bloom_particles.tooltip": "Activado: las llamas, las chispas, las luciérnagas, las explosiones y otras partículas brillantes parecidas resplandecen. Desactivado: las partículas no resplandecen. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_creatures": "Criaturas",

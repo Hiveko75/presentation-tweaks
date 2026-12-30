@@ -56,7 +56,7 @@
   "presentation-tweaks.option.bloom_dark_only": "暗い場所のみ",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "オン：洞窟の中、夜間、薄暗い部屋では光り、日光の下では光りません。オフ：どこでも同じように光ります。太陽と月は対象外です。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.bloom_items": "アイテム",
-  "presentation-tweaks.option.bloom_items.tooltip": "オン：松明やランタンなどの光源が、アイテムとしても光ります。手に持ったとき、地面に落としたとき、額縁の中が対象です。オフ：アイテムは光りません。ブルームがオンのときだけ効果があります。",
+  "presentation-tweaks.option.bloom_items.tooltip": "オン：松明やランタンなどの光源が、アイテムとしても光ります。手に持ったとき、地面に落としたとき、額縁の中が対象です。輝く額縁の中央もかすかに光ります。オフ：どれも光りません。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.bloom_particles": "パーティクル",
   "presentation-tweaks.option.bloom_particles.tooltip": "オン：炎、火花、ホタル、爆発などの明るいパーティクルが光ります。オフ：パーティクルは光りません。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.bloom_creatures": "Mob",

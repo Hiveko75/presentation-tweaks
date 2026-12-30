@@ -50,10 +50,15 @@ public record BloomFrameGlow(BakedQuad face, int light) implements SubmitNodeCol
 
     @Override
     public void render(PoseStack.Pose pose, VertexConsumer target) {
-        var instance = new QuadInstance();
-        instance.setColor(-1);
-        instance.setLightCoords(light);
-        instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
-        target.putBakedQuad(pose, face, instance);
+        // The game calls this after the submit, so the mixin's own catch does not cover it.
+        try {
+            var instance = new QuadInstance();
+            instance.setColor(-1);
+            instance.setLightCoords(light);
+            instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+            target.putBakedQuad(pose, face, instance);
+        } catch (RuntimeException failure) {
+            BloomItemGlow.failed(failure);
+        }
     }
 }
