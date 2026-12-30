@@ -42,8 +42,9 @@ public final class WorldDepth {
             if (depth == null) return;
             int width = depth.getWidth(0);
             int height = depth.getHeight(0);
-            if (copy == null || copy.isClosed() || copy.getWidth(0) != width || copy.getHeight(0) != height
-                    || copy.getFormat() != depth.getFormat()) {
+            // A failed view allocation can leave the texture behind if the frame skips the bloom pass.
+            if (copy == null || view == null || copy.isClosed() || copy.getWidth(0) != width
+                    || copy.getHeight(0) != height || copy.getFormat() != depth.getFormat()) {
                 closeTextures();
                 copy = RenderSystem.getDevice().createTexture("PT Bloom world depth",
                         GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, depth.getFormat(), width, height, 1, 1);

@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -12,6 +13,25 @@ import org.lwjgl.opengl.GL30;
 import org.junit.jupiter.api.Test;
 
 class PrecisionTest {
+
+    @Test
+    void queriesEachNewOpenTextureAndCachesBothAnswers() {
+        var low = mock(GlTexture.class);
+        var high = mock(GlTexture.class);
+        var closed = mock(GlTexture.class);
+        when(closed.isClosed()).thenReturn(true);
+        try (var gl = mockStatic(GL11.class)) {
+            gl.when(() -> GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_INTERNAL_FORMAT))
+                    .thenReturn(GL11.GL_RGBA8, GL30.GL_RGBA32F);
+            assertFalse(GlPrecision.high(low));
+            assertFalse(GlPrecision.high(low));
+            assertTrue(GlPrecision.high(high));
+            assertTrue(GlPrecision.high(high));
+            assertFalse(GlPrecision.high(closed));
+            verify(closed, never()).glId();
+            assertCalls(gl, () -> GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_INTERNAL_FORMAT), times(2));
+        }
+    }
 
     @Test
     void remembersTheTextureAndRestoresPrecisionAfterAnAllocationError() {
@@ -30,7 +50,7 @@ class PrecisionTest {
             assertNotNull(format);
             assertTrue(GlPrecision.high(texture));
             assertEquals(0, format.index());
-            io.github.hiveko.presentationtweaks.StaticCalls.assertCalls(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 8));
+            assertCalls(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 8));
             var buffer = format.glowTarget("probe", 8, 8);
             assertSame(buffer, made.constructed().getFirst());
             assertThrows(IllegalStateException.class, () -> GlPrecision.halfFloat(() -> {

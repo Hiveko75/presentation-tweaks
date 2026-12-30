@@ -27,6 +27,7 @@ public final class BlockGlow {
         if (state.getLightEmission() > 0) {
             flags |= EMITTING;
             var block = state.getBlock();
+            // A pack can rename a lit torch's texture. Mark it by block so the shader can pick out the bright texels.
             if (block instanceof BaseTorchBlock) flags |= TORCH;
             if (block instanceof MagmaBlock) flags |= MAGMA;
         }

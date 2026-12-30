@@ -9,8 +9,9 @@ import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
 import org.lwjgl.system.MemoryStack;
 
 /**
- * Sodium's writer for whole models. Sodium 0.8.13 for Minecraft 1.21.1 calls its method {@code push}, 0.8.14 and
- * 0.8.15 call it {@code sodium$push}; a constant method handle costs the same as a plain call.
+ * Sodium's writer for whole models. The names vary by Minecraft and Sodium version. For example, 0.8.14
+ * on 1.21.1 and 0.9.4 on 26.2 use {@code sodium$push}. From 0.9.3 on 26.3 both methods have the prefix.
+ * Resolve each name independently once and use the exact vertex format for this target.
  */
 final class MeshWriter {
     private static final MethodHandle TRY_OF = find(true, "tryOf", "sodium$tryOf");

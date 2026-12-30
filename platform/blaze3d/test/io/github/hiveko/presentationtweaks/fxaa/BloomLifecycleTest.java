@@ -68,12 +68,18 @@ class BloomLifecycleTest {
             bloom.beginFrame();
             assertFalse(bloom.active());
             when(manager.getPostChain(BloomChain.CHAIN_ID, BloomChain.TARGETS)).thenReturn(glow);
+            when(manager.getPostChain(BloomChain.CLEAN_UP, BloomChain.CLEAN_UP_TARGETS)).thenReturn(fallback);
             bloom.retry();
             assertFalse(bloom.preload(client));
             bloom.reloaded();
+            assertTrue(bloom.preload(client));
+
+            when(manager.getPostChain(BloomChain.CLEAN_UP, BloomChain.CLEAN_UP_TARGETS)).thenReturn(null);
             bloom.beginFrame();
             assertFalse(bloom.active());
             when(manager.getPostChain(BloomChain.CLEAN_UP, BloomChain.CLEAN_UP_TARGETS)).thenReturn(fallback);
+            bloom.retry();
+            assertFalse(bloom.preload(client));
             bloom.reloaded();
             assertTrue(bloom.preload(client));
             bloom.beginFrame();

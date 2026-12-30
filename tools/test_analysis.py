@@ -114,7 +114,7 @@ class AnalysisTests(unittest.TestCase):
                              self.out / version / "jacoco.xml")
         self.assertEqual(settings["renderpearl.sonar.tests"], "test")
         self.assertEqual(settings["renderpearl.sonar.java.test.libraries"], "/26.4.jar,/fixtures.jar")
-        for module in ("main", "gl", "blaze3d", "horizon", "mc26"):
+        for module in ("main", "gl", "blaze3d", "bloomWriter", "horizon", "mc26"):
             self.assertEqual(settings[module + ".sonar.tests"], "test")
         self.assertEqual(settings["glCloud.sonar.tests"], "test")
 

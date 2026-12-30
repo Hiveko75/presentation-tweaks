@@ -10,7 +10,7 @@ import net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.system.MemoryStack;
 
-/** Sodium 0.8.14 for Minecraft 1.21.1 renamed the method that takes a whole model; both names are looked for. */
+/** Exercise the real method handles against each target's Sodium API and entity format. */
 class MeshWriterTest {
     @Test
     void handsAWholeModelToSodiumsWriter() {

@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.fxaa;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -77,6 +78,7 @@ class LegacyBloomTest {
             BloomPass.worldProjection(new Matrix4f());
             BloomPass.keepWorldDepth();
             BloomPass.keepWorldDepth();
+            assertCalls(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65), times(2));
             assertTrue(pass.draw(fxaa, 1));
             verify(shader, times(2)).setSampler("WorldDepthSampler", 73);
             assertFalse(pass.active());

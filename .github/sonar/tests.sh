@@ -44,6 +44,7 @@ run_version() {
   run_test ClientAdapterTest
   run_test skyfade.config.HorizonReloadTest
   if [[ $mc != 26.4 ]]; then
+    run_test bloom.MeshWriterTest
     run_test skyfade.HorizonGeometryTest
   fi
   if [[ $mc == 26.1.2 || $mc == 26.2 || $mc == 26.3 ]]; then
@@ -59,7 +60,6 @@ run_version() {
     run_test bloom.LegacyShaderTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test bloom.LegacyMarksTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test bloom.BloomShadersTest
-    run_test bloom.MeshWriterTest
     run_test bloom.MarkQueueTest
   else
     run_test CallbackTest
