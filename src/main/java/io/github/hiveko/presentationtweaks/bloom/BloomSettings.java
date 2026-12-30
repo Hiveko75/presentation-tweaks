@@ -19,19 +19,13 @@ public final class BloomSettings {
      */
     private static final int FULL_BRIGHTNESS_AT = 25;
     /** The setting as the slider shows it, 0 (off) to 100. The settings file holds this number. */
-    private static volatile int percent;
+    private static volatile int percent = 0;
     // Installed by the bloom mixin only on supported clients. Never capture a world or render target.
     private static volatile Runnable prepareBloom, prepareSky;
 
     static void whenEnabled(Runnable all, Runnable sky) {
         prepareBloom = all;
         prepareSky = sky;
-    }
-
-    /** Only the sun and moon switch changed. Never recompile terrain on this path. */
-    public static void skyEnabled() {
-        Runnable action = prepareSky;
-        if (percent > 0 && sunAndMoon && action != null) action.run();
     }
 
     /**
@@ -45,6 +39,13 @@ public final class BloomSettings {
     public static final String SKY_KEY = "bloom_sun_moon";
     private static volatile boolean sunAndMoon = true;
     public static boolean sunAndMoon() { return sunAndMoon; }
+
+    /** Only the sun and moon switch changed. Never recompile terrain on this path. */
+    public static void skyEnabled() {
+        Runnable action = prepareSky;
+        if (percent > 0 && sunAndMoon && action != null) action.run();
+    }
+
     /**
      * The switch for glowing only where it is dark. On: a light glows fully in a cave, at night and in a dim room,
      * and not at all in open daylight. Off: it glows the same everywhere. The sun and the moon are not affected.
@@ -113,9 +114,9 @@ public final class BloomSettings {
         return out;
     }
     /** The slider moved and the file does not have the value yet. */
-    private static volatile boolean unsaved;
+    private static volatile boolean unsaved = false;
     /** The last try to write the file failed; what the settings hold in memory may then already be the new value. */
-    private static volatile boolean writeFailed;
+    private static volatile boolean writeFailed = false;
     /** The three releases for Minecraft 26.3, and the beta the 26.3 pack has. Set before {@link #SUPPORTED}, which reads it. */
     private static final java.util.Set<String> SODIUM_26_3 = java.util.Set.of(
             "0.9.2+mc26.3", "0.9.3-beta.1+mc26.3", "0.9.3+mc26.3", "0.9.4+mc26.3");

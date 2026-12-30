@@ -35,7 +35,7 @@ public final class BloomShaderGate {
     private static WeakReference<Object> candidate = new WeakReference<>(null);
     private static WeakReference<Object> active = new WeakReference<>(null);
     /** The stages of the set in use, as bits. One write per change. */
-    private static volatile int published;
+    private static volatile int published = 0;
 
     private BloomShaderGate() {}
 

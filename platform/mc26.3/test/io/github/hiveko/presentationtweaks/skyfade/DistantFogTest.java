@@ -26,7 +26,7 @@ class DistantFogTest {
         try (var sky = mockStatic(SkyExtras.class); var settings = mockStatic(SkyFadeConfig.class)) {
             config.set(null, null);
             hook.beforeRender(event);
-            sky.when(SkyExtras::dhBiomeFog).thenReturn(new float[]{64f, 96f});
+            sky.when(SkyExtras::dhBiomeFog).thenReturn(new FogRange(64f, 96f));
             hook.beforeRender(event);
             config.set(null, mock(config.getType(), RETURNS_DEEP_STUBS));
             var range = DhApi.Delayed.configs.graphics().chunkRenderDistance();

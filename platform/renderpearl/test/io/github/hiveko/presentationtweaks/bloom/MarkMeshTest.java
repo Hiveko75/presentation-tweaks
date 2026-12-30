@@ -113,6 +113,29 @@ class MarkMeshTest {
         }
     }
 
+    @Test
+    void failedMeshCloseStillReleasesStorageAndAllowsANewDraw() {
+        try (var storage = mockConstruction(ByteBufferBuilder.class);
+             var builders = mockConstruction(BufferBuilder.class);
+             var writers = mockStatic(MeshWriter.class)) {
+            writers.when(() -> MeshWriter.of(any(BufferBuilder.class))).thenReturn(mock(VertexBufferWriter.class));
+            writers.when(() -> MeshWriter.entityFormat(any())).thenReturn(true);
+            var mesh = stage(4, ByteBuffer.allocateDirect(4 * EntityVertex.STRIDE));
+            assertTrue(BloomCreatureMarkMesh.finish());
+            doThrow(new IllegalStateException("close failed")).when(mesh).close();
+            assertThrows(IllegalStateException.class, BloomCreatureMarkMesh::abandon);
+            verify(storage.constructed().getFirst()).close();
+            assertNotNull(BloomCreatureMarkMesh.begin());
+            assertEquals(2, builders.constructed().size());
+            assertEquals(2, storage.constructed().size());
+            BloomCreatureMarkMesh.abandon();
+            verify(mesh).close();
+            verify(storage.constructed().getLast()).close();
+        } finally {
+            BloomCreatureMarkMesh.abandon();
+        }
+    }
+
     private static MeshData stage(int count, ByteBuffer data) {
         var builder = (BufferBuilder) BloomCreatureMarkMesh.begin();
         var mesh = mock(MeshData.class);

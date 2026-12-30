@@ -60,7 +60,7 @@ public final class BloomItemGlow {
     private static final ThreadLocal<byte[]> SUBMITTING = ThreadLocal.withInitial(() -> new byte[] {NONE});
     /** The rule of the item whose drawing data is being filled on this thread. */
     private static final ThreadLocal<byte[]> CURRENT = ThreadLocal.withInitial(() -> new byte[] {NONE});
-    private static boolean world;
+    private static boolean world = false;
     private static volatile boolean failure;
 
     private BloomItemGlow() {}
@@ -153,7 +153,7 @@ public final class BloomItemGlow {
     /** The shader defines of a variant: the two limits of the texel rule and the strength. */
     static String[] defines(int variant) {
         int rule = variant % 3;
-        boolean firstPerson = (variant / 3) % 2 == 1;
+        boolean firstPerson = (variant / 3) % 2 != 0;
         float gain = (rule == WEAK_RULE ? 0.5f : 1f) * (firstPerson ? 0.5f : 1f);
         return new String[] {rule == TORCH_RULE ? "0.78" : "0.18", rule == TORCH_RULE ? "0.95" : "0.60", Float.toString(gain)};
     }

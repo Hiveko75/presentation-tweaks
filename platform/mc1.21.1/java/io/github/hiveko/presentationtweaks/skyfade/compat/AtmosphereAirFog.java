@@ -2,6 +2,7 @@ package io.github.hiveko.presentationtweaks.skyfade.compat;
 
 import java.lang.reflect.Field;
 
+import io.github.hiveko.presentationtweaks.skyfade.FogRange;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -11,17 +12,19 @@ import net.fabricmc.loader.api.FabricLoader;
  * nor knows of it. Its distances are read from the fields {@code on}, {@code from} and {@code to} of its class AirFog.
  */
 public final class AtmosphereAirFog {
-    private static Field on, from, to;
-    private static boolean looked;
+    private static Field on = null;
+    private static Field from = null;
+    private static Field to = null;
+    private static boolean looked = false;
 
     private AtmosphereAirFog() {}
 
     /** Start and end in blocks, or null while there is no such fog. */
-    public static float[] distances() {
+    public static FogRange distances() {
         if (!looked) find();
         if (to == null) return null;
         try {
-            return on.getBoolean(null) ? new float[] {from.getFloat(null), to.getFloat(null)} : null;
+            return on.getBoolean(null) ? new FogRange(from.getFloat(null), to.getFloat(null)) : null;
         } catch (IllegalAccessException | RuntimeException e) {
             failed(e);
             return null;

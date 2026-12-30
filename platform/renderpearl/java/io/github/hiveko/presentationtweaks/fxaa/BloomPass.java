@@ -45,7 +45,9 @@ public final class BloomPass {
     /** The value block of the bloom passes: six rows of four floats. */
     private static final int CONFIG_BYTES = 6 * 4 * Float.BYTES;
     private static final GpuFormat GLOW_FORMAT = GpuFormat.RGBA16_FLOAT;
-    private static boolean marking, terrainFailure, skyFailure;
+    private static boolean marking = false;
+    private static boolean terrainFailure = false;
+    private static boolean skyFailure = false;
     /**
      * Whether chunk meshes get their light quads tagged. Decided by lasting states alone (supported set-up, no
      * shader pack, Improved Transparency off, a high-precision world picture, no bloom pass or terrain shader that
@@ -56,11 +58,11 @@ public final class BloomPass {
      * is shown, the world is redrawn once, so no mesh keeps the old policy (tags, and a torch face moved to the
      * cut-out layer).
      */
-    private static volatile boolean meshTagging;
+    private static volatile boolean meshTagging = false;
     /** The chain whose passes, value blocks and targets were checked; a reload makes a new one. */
     private PostChain checked;
     private static boolean transparencyLogged;
-    private static GpuFormat format;
+    private static GpuFormat format = null;
     /** Whether the world's picture was a high-precision one when a world was last drawn. */
     private static boolean floatMain = true;
     private PostChain chain;

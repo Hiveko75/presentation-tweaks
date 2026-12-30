@@ -46,17 +46,17 @@ public final class SkyFade {
     private static final long CHECK_MS = 500;
     private static long checkedAt;
     private static boolean active = true;
-    private static boolean shaderPack;
+    private static boolean shaderPack = false;
 
-    private static boolean atmosphericsChecked;
+    private static boolean atmosphericsChecked = false;
     private static Method atmosphericsConfig;
     private static java.lang.reflect.Field atmosphericsMaster;
-    private static boolean atmospherics;
+    private static boolean atmospherics = false;
 
-    private static boolean voxyChecked;
+    private static boolean voxyChecked = false;
     private static java.lang.reflect.Field voxyConfig;
     private static Method voxyRendering;
-    private static boolean voxyDrawing;
+    private static boolean voxyDrawing = false;
 
     private SkyFade() {}
 
@@ -281,8 +281,8 @@ public final class SkyFade {
 
     /** How long Voxy may be drawing before a hook that never ran is reported. */
     private static final long VOXY_HOOK_WAIT_MS = 15_000;
-    private static volatile boolean voxyHookSeen;
-    private static boolean voxyHookReported;
+    private static volatile boolean voxyHookSeen = false;
+    private static boolean voxyHookReported = false;
     private static Boolean voxyHookInJar;
     private static long voxyHookWaited;
 

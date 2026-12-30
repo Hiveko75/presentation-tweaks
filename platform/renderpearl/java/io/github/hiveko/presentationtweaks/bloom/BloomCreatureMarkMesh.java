@@ -31,13 +31,16 @@ import org.lwjgl.system.MemoryUtil;
  * loaded again or a model failed. Render thread only.</p>
  */
 public final class BloomCreatureMarkMesh {
-    private static ByteBufferBuilder storage;
+    // A single render-thread workspace. No allocation or locking for ownership on each draw.
+    private static final BloomCreatureMarkMesh WORKSPACE = new BloomCreatureMarkMesh();
+
+    private ByteBufferBuilder storage;
     /** The builder a model is being drawn into right now, or null. */
-    private static BufferBuilder open;
+    private BufferBuilder open;
     /** A finished, checked model waiting to be copied on, or null. */
-    private static MeshData mesh;
+    private MeshData mesh;
     /** Whether Sodium's writer is there for a buffer of this kind; null until asked. */
-    private static Boolean supported;
+    private Boolean supported;
 
     private BloomCreatureMarkMesh() {}
 
@@ -47,12 +50,16 @@ public final class BloomCreatureMarkMesh {
      * Sodium's writer is not there for it; {@link #supported} tells the last case apart.
      */
     public static VertexConsumer begin() {
+        return WORKSPACE.start();
+    }
+
+    private VertexConsumer start() {
         if (open != null || mesh != null || Boolean.FALSE.equals(supported)) return null;
         if (storage == null) storage = new ByteBufferBuilder(EntityVertex.STRIDE * 4 * 256);
         BufferBuilder builder = new BufferBuilder(storage, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
         if (supported == null) supported = MeshWriter.of(builder) != null;
         if (!supported) {
-            abandon();
+            clear();
             return null;
         }
         open = builder;
@@ -61,7 +68,7 @@ public final class BloomCreatureMarkMesh {
 
     /** False once it is known that Sodium's writer is not there. */
     public static boolean supported() {
-        return !Boolean.FALSE.equals(supported);
+        return !Boolean.FALSE.equals(WORKSPACE.supported);
     }
 
     /**
@@ -69,6 +76,10 @@ public final class BloomCreatureMarkMesh {
      * with the size they must have; otherwise it is thrown away.
      */
     public static boolean finish() {
+        return WORKSPACE.build();
+    }
+
+    private boolean build() {
         BufferBuilder builder = open;
         open = null;
         if (builder == null) return false;
@@ -93,6 +104,10 @@ public final class BloomCreatureMarkMesh {
      * back when the resources were loaded in between): that says nothing about the writer.
      */
     public static boolean copyTo(VertexConsumer destination) {
+        return WORKSPACE.write(destination);
+    }
+
+    private boolean write(VertexConsumer destination) {
         MeshData built = mesh;
         mesh = null;
         if (built == null) return true;
@@ -110,14 +125,13 @@ public final class BloomCreatureMarkMesh {
 
     /** Lets go of a finished model that was not copied on. Nothing to do after a copy. */
     public static void discard() {
-        release();
+        WORKSPACE.release();
     }
 
-    private static void release() {
-        if (mesh != null) {
-            mesh.close();
-            mesh = null;
-        }
+    private void release() {
+        MeshData finished = mesh;
+        mesh = null;
+        if (finished != null) finished.close();
     }
 
     /**
@@ -125,14 +139,17 @@ public final class BloomCreatureMarkMesh {
      * failed model had written so far. The next model gets new storage.
      */
     public static void abandon() {
+        WORKSPACE.clear();
+    }
+
+    private void clear() {
         open = null;
         try {
             release();
         } finally {
-            if (storage != null) {
-                storage.close();
-                storage = null;
-            }
+            ByteBufferBuilder buffer = storage;
+            storage = null;
+            if (buffer != null) buffer.close();
         }
     }
 }

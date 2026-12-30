@@ -20,13 +20,13 @@ public final class SkyGl {
     private static final int CLOUDS_UNIT = 14;
     private static final int CLOUDS_DEPTH_UNIT = 15;
 
-    private static int texture;
-    private static int width;
-    private static int height;
+    private static int texture = 0;
+    private static int width = 0;
+    private static int height = 0;
     private static int pausedTexture;
     private static int readFramebuffer;
     private static int drawFramebuffer;
-    private static boolean failed;
+    private static boolean failed = false;
 
     private SkyGl() {}
 

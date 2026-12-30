@@ -39,9 +39,9 @@ public final class BloomParticles {
             return GLOW_KINDS.contains(type.getName());
         }
     };
-    private static volatile boolean failure;
+    private static volatile boolean failure = false;
     /** Whether the frame drawn last was one the bloom marked. Written on the render thread, read anywhere. */
-    private static volatile boolean marked;
+    private static volatile boolean marked = false;
 
     private BloomParticles() {}
 

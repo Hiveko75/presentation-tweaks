@@ -256,9 +256,9 @@ class LegacyFogTest {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
             assertNull(AtmosphereAirFog.distances());
             AirFog.set(true, 8, 12);
-            assertArrayEquals(new float[]{8, 12}, AtmosphereAirFog.distances());
+            assertEquals(new FogRange(8, 12), AtmosphereAirFog.distances());
             AirFog.set(true, 8, 18);
-            assertArrayEquals(new float[]{8, 18}, AtmosphereAirFog.distances());
+            assertEquals(new FogRange(8, 18), AtmosphereAirFog.distances());
             AirFog.set(false, 8, 18);
             assertNull(AtmosphereAirFog.distances());
             verify(loader).isModLoaded("atmosphere-tweaks");
@@ -290,15 +290,15 @@ class LegacyFogTest {
             SkyExtras.gameFog(95, 100, 100);
             SkyExtras.terrainFog();
             assertNull(SkyExtras.dhBiomeFog());
-            for (float[] range : new float[][] {{10, 5}, {20, 60}, {2, 12}}) {
+            for (FogRange range : new FogRange[] {new FogRange(10, 5), new FogRange(20, 60), new FogRange(2, 12)}) {
                 air.when(AtmosphereAirFog::distances).thenReturn(range);
                 SkyExtras.gameFog(4, 20, 100);
                 SkyExtras.terrainFog();
-                assertArrayEquals(range[0] == 2 ? range : new float[] {4, 20}, SkyExtras.dhBiomeFog());
+                assertEquals(range.start() == 2 ? range : new FogRange(4, 20), SkyExtras.dhBiomeFog());
             }
             SkyExtras.gameFog(0, 1e10f, 100);
             SkyExtras.terrainFog();
-            assertArrayEquals(new float[] {2, 12}, SkyExtras.dhBiomeFog());
+            assertEquals(new FogRange(2, 12), SkyExtras.dhBiomeFog());
             SkyExtras.terrainFog();
             assertNull(SkyExtras.dhBiomeFog());
         }

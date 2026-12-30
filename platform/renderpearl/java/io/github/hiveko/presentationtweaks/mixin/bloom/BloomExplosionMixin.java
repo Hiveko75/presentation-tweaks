@@ -44,7 +44,9 @@ public abstract class BloomExplosionMixin extends SingleQuadParticle {
         if (this.alpha != 1f || !BloomParticles.tagging()) return;
         this.pt$grey = this.rCol;
         this.pt$fire = true;
-        this.rCol = this.gCol = this.bCol = 1f;
+        this.rCol = 1f;
+        this.gCol = 1f;
+        this.bCol = 1f;
         this.alpha = BloomParticles.TAG;
     }
 
@@ -53,7 +55,9 @@ public abstract class BloomExplosionMixin extends SingleQuadParticle {
         // the same split as the pictures: the second half starts where picture 8 of 16 would be shown
         if (this.pt$fire && this.age * 15 >= this.lifetime * 8) {
             this.pt$fire = false;
-            this.rCol = this.gCol = this.bCol = this.pt$grey;
+            this.rCol = this.pt$grey;
+            this.gCol = this.pt$grey;
+            this.bCol = this.pt$grey;
             this.alpha = 1f;
         }
     }

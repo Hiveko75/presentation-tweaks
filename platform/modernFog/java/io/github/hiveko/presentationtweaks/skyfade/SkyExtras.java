@@ -1,7 +1,5 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
-import java.lang.ref.WeakReference;
-
 import io.github.hiveko.presentationtweaks.Tweaks;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import net.minecraft.client.Camera;
@@ -23,9 +21,10 @@ public final class SkyExtras {
     private static float fogR = 0.7f, fogG = 0.8f, fogB = 1f;
     private static boolean underWater;
     private static boolean belowWorld;
-    /** The world of the last frame, held weakly: a world that was left is not kept in memory. */
-    private static WeakReference<Object> lastLevel = new WeakReference<>(null);
-    private static long lastFrame;
+    private static long lastFrame = 0L;
+
+    private static volatile boolean plainFog = true;
+    private static volatile long plainFogAt = 0L;
 
     private SkyExtras() {}
 
@@ -37,9 +36,6 @@ public final class SkyExtras {
     public static boolean plainFog() {
         return plainFog || System.nanoTime() - plainFogAt > 2_000_000_000L;
     }
-
-    private static volatile boolean plainFog = true;
-    private static volatile long plainFogAt;
 
     private static void notePlainFog(Camera camera, ClientLevel level) {
         if (camera == null || level == null) return;
@@ -69,10 +65,7 @@ public final class SkyExtras {
         fogB = color.z();
         underWater = water;
         belowWorld = below;
-        if (level != lastLevel.get()) {
-            lastLevel = new WeakReference<>(level);
-            STATE.reset();
-        }
+        STATE.enterLevel(level);
     }
 
     /** Fog distances above this are another mod's "no fog" (Distant Horizons uses about 4e14). */
@@ -111,12 +104,12 @@ public final class SkyExtras {
     }
 
     /** Start and end (blocks) of the biome fog to give to Distant Horizons, or null when there is none right now. */
-    public static float[] dhBiomeFog() {
+    public static FogRange dhBiomeFog() {
         if (dhFogAt == 0 || System.nanoTime() - dhFogAt > 1_000_000_000L) return null;
-        return new float[] {dhFogStart, dhFogEnd};
+        return new FogRange(dhFogStart, dhFogEnd);
     }
 
-    private static boolean failed;
+    private static boolean failed = false;
 
     static boolean prepare() {
         if (failed || !Tweaks.skyFade() || SkyFade.shaderPack()) return false;

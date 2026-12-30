@@ -1,5 +1,7 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import java.lang.ref.WeakReference;
+
 /**
  * Where the horizon cover is right now. The values follow their targets a little at a time, so the cover rises and
  * sinks smoothly when the camera goes under water or below the world.
@@ -11,6 +13,14 @@ public final class CoverState {
     /** Horizon cover: clear above {@code coverStart}, solid from {@code coverEnd} down (degrees). */
     public float coverStart = -1f, coverEnd = -8f;
     private boolean coverSet;
+    private WeakReference<Object> lastLevel = new WeakReference<>(null);
+
+    /** Start at the new world's angles without keeping the previous world alive. */
+    void enterLevel(Object level) {
+        if (lastLevel.refersTo(level)) return;
+        lastLevel = new WeakReference<>(level);
+        reset();
+    }
 
     /** Moves the horizon cover towards the given angles. */
     public void cover(float start, float end, float seconds) {

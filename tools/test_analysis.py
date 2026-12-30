@@ -2,6 +2,7 @@
 from contextlib import chdir
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import runpy
@@ -58,6 +59,33 @@ class AnalysisTests(unittest.TestCase):
             if version in ("1.21.11", "26.1.2"):
                 roots.append("platform/glCloud/java")
             (folder / "roots").write_text("\n".join(roots))
+
+    def test_client_mixins_are_registered_for_each_target(self):
+        # The game calls private injection handlers through these configurations.
+        self.prepare_targets()
+        for roots in self.out.glob("*/roots"):
+            version = roots.parent.name
+            with self.subTest(version=version):
+                sources = set()
+                for folder in roots.read_text().splitlines():
+                    for source in Path(folder).rglob("*.java"):
+                        if "@Mixin(" in source.read_text(encoding="utf-8"):
+                            name = ".".join(source.relative_to(folder).with_suffix("").parts)
+                            self.assertNotIn(name, sources)
+                            sources.add(name)
+                if version == "26.4":
+                    # This version of cbbg skips the final pass itself.
+                    sources.remove("io.github.hiveko.presentationtweaks.mixin.fxaa.CbbgLastStepMixin")
+                registered = set()
+                resources = Path(f"platform/mc{version}/resources")
+                for path in resources.glob("*.mixins.json"):
+                    config = json.loads(path.read_text(encoding="utf-8"))
+                    for client in config["client"]:
+                        name = f"{config['package']}.{client}"
+                        self.assertNotIn(name, registered)
+                        registered.add(name)
+                self.assertTrue(registered)
+                self.assertEqual(sources, registered)
 
     def test_scopes_and_isolation(self):
         self.prepare_targets()

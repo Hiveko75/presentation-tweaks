@@ -30,6 +30,14 @@ class CloudViewTest {
             assertSame(targets.constructed().getFirst(), target);
             assertSame(target.getColorTextureView(), CloudTexture.color());
             assertSame(target.getDepthTextureView(), CloudTexture.depth());
+            target.width = 320;
+            target.height = 240;
+            assertSame(target, CloudTexture.prepare(main));
+            verify(target, never()).destroyBuffers();
+            when(source.getWidth(0)).thenReturn(640);
+            assertNotSame(target, CloudTexture.prepare(main));
+            verify(target).destroyBuffers();
+            assertEquals(2, targets.constructed().size());
             pass.when(CloudPass::drawn).thenReturn(false);
             assertNull(CloudTexture.color());
             assertNull(CloudTexture.depth());

@@ -17,8 +17,8 @@ import net.minecraft.world.level.BlockGetter;
  * frame. A field that is simply empty at the moment is not such a failure.
  */
 public final class RendererWorld {
-    private static volatile MethodHandle getter;
-    private static volatile boolean failed;
+    private static volatile MethodHandle getter = null;
+    private static volatile boolean failed = false;
 
     private RendererWorld() {}
 

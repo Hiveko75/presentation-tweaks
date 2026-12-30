@@ -23,9 +23,22 @@ import org.slf4j.LoggerFactory;
  */
 public final class CbbgLastStep {
     private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
-    private static Method mode;
-    private static boolean failed;
-    private static boolean announced;
+    private static boolean failed = false;
+    private static boolean announced = false;
+
+    // Resolve only after the first eight-bit frame. The setting itself can change between frames.
+    private static final class Cbbg {
+        private static final Method MODE = findMode();
+
+        private static Method findMode() {
+            try {
+                return Class.forName("com.qb20nh.cbbg.CbbgClient").getMethod("getEffectiveMode");
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                unreadable(e);
+                return null;
+            }
+        }
+    }
 
     private CbbgLastStep() {}
 
@@ -41,14 +54,17 @@ public final class CbbgLastStep {
 
     /** cbbg's demo mode; its setting is an enum whose class name changes from file to file, its value names do not. */
     private static boolean demo() {
-        if (failed) return false;
+        if (Cbbg.MODE == null || failed) return false;
         try {
-            if (mode == null) mode = Class.forName("com.qb20nh.cbbg.CbbgClient").getMethod("getEffectiveMode");
-            return mode.invoke(null) instanceof Enum<?> value && "DEMO".equals(value.name());
+            return Cbbg.MODE.invoke(null) instanceof Enum<?> value && "DEMO".equals(value.name());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             failed = true;
-            LOGGER.warn("cbbg's mode could not be read; its demo mode is not recognised", e);
+            unreadable(e);
             return false;
         }
+    }
+
+    private static void unreadable(Throwable cause) {
+        LOGGER.warn("cbbg's mode could not be read; its demo mode is not recognised", cause);
     }
 }

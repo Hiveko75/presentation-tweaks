@@ -68,25 +68,24 @@ public final class TightFire {
     /** A gap smaller than this (blocks) counts as none. */
     private static final double MIN_GAP = 1.0E-4;
 
-    /**
-     * Sodium builds the chunks and this Minecraft version needs the hook into its builder for the shift. Asked once
-     * (mod id {@code sodium}, as in {@code MixinPlugin}).
-     */
-    private static final boolean EXPECT_SODIUM_HOOK =
-            FireCompat.SODIUM_HOOK && FabricLoader.getInstance().isModLoaded("sodium");
+    /** The renderer that should report fire offsets on versions that need a chunk builder hook. */
+    private enum Hook { NONE, SODIUM, GAME }
 
-    /** The same without Sodium: the shift comes from the hook into the game's or Fabric API's block renderer. */
-    private static final boolean EXPECT_GAME_HOOK =
-            FireCompat.SODIUM_HOOK && !FabricLoader.getInstance().isModLoaded("sodium");
+    private static final Hook EXPECTED_HOOK = expectedHook();
+
+    private static Hook expectedHook() {
+        if (!FireCompat.SODIUM_HOOK) return Hook.NONE;
+        return FabricLoader.getInstance().isModLoaded("sodium") ? Hook.SODIUM : Hook.GAME;
+    }
 
     /** Whether the fire block's states carry the offset function right now. */
-    private static volatile boolean installed;
+    private static volatile boolean installed = false;
     /** Sodium's hook has worked out a shift from the builder's own world at least once. */
     private static final AtomicBoolean CHUNK_BUILDER_ANSWERS = new AtomicBoolean();
     /** Sodium's hook is in, but the builder's world cannot be read at all. */
     private static final AtomicBoolean CHUNK_BUILDER_HAS_NO_WORLD = new AtomicBoolean();
     /** The hook into the game's or Fabric API's block renderer has worked out a shift at least once. */
-    private static volatile boolean gameRendererAnswers;
+    private static volatile boolean gameRendererAnswers = false;
     /** The offset function was asked from a thread that is not the game's own (only for the one log line). */
     private static final AtomicBoolean ASKED_FROM_OTHER_THREAD = new AtomicBoolean();
 
@@ -163,8 +162,11 @@ public final class TightFire {
      * about the chunks. Always false on 1.21.1.
      */
     public static boolean chunksKeepGameHeight() {
-        if (EXPECT_SODIUM_HOOK) return CHUNK_BUILDER_HAS_NO_WORLD.get() || !CHUNK_BUILDER_ANSWERS.get();
-        return EXPECT_GAME_HOOK && !gameRendererAnswers;
+        return switch (EXPECTED_HOOK) {
+            case SODIUM -> CHUNK_BUILDER_HAS_NO_WORLD.get() || !CHUNK_BUILDER_ANSWERS.get();
+            case GAME -> !gameRendererAnswers;
+            case NONE -> false;
+        };
     }
 
     /** The shift for the hooks into the game's and Fabric API's block renderers, from the world they were handed. */

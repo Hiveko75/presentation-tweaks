@@ -6,13 +6,21 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 
 /** Owns the pre-terrain copy across frames. Recreate it when size or pixel format changes. */
 public final class SkyCopy {
-    private static TextureTarget target;
-    private static boolean filled;
-    private static TextureTarget pausedTarget;
+    // One owner for both render-thread textures. Allocate GPU storage only on first use.
+    private static final SkyCopy SKY = new SkyCopy();
+
+    private TextureTarget target;
+    private boolean filled;
+    private TextureTarget pausedTarget;
+    private boolean failed;
 
     private SkyCopy() {}
 
     public static void copyFrom(RenderTarget main) {
+        SKY.copy(main);
+    }
+
+    private void copy(RenderTarget main) {
         var source = main.getColorTexture();
         if (source == null || source.isClosed()) return;
         try {
@@ -41,10 +49,14 @@ public final class SkyCopy {
 
     /** The sky texture for the terrain shader, or null if the sky has not been copied yet. */
     static TextureTarget current() {
-        return filled ? target : null;
+        return SKY.filled ? SKY.target : null;
     }
 
     static TextureTarget paused() {
+        return SKY.fallback();
+    }
+
+    private TextureTarget fallback() {
         if (pausedTarget == null) {
             try {
                 pausedTarget = SkyTexture.fallback();
@@ -55,9 +67,7 @@ public final class SkyCopy {
         return pausedTarget;
     }
 
-    private static boolean failed;
-
-    private static void fail(RuntimeException e) {
+    private void fail(RuntimeException e) {
         if (!failed) {
             failed = true;
             SkyFade.LOGGER.error("Could not copy the sky for Sky Fade; the edge of the world may show a wrong colour", e);

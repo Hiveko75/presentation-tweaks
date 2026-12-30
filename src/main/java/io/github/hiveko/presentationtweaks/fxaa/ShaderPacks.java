@@ -17,9 +17,23 @@ import org.slf4j.LoggerFactory;
 public final class ShaderPacks {
     private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
     private static final boolean IRIS_LOADED = FabricLoader.getInstance().isModLoaded("iris");
-    private static Object api;
-    private static Method inUse;
-    private static boolean failed;
+    private static volatile boolean failed = false;
+
+    // First used only with Iris installed. Class initialization publishes the receiver and method together.
+    private record Iris(Object api, Method inUse) {
+        private static final Iris INSTANCE = find();
+
+        private static Iris find() {
+            try {
+                Class<?> type = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                Object api = type.getMethod("getInstance").invoke(null);
+                return new Iris(api, api.getClass().getMethod("isShaderPackInUse"));
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                unreadable(e);
+                return null;
+            }
+        }
+    }
 
     private ShaderPacks() {}
 
@@ -27,18 +41,18 @@ public final class ShaderPacks {
      * while FXAA is on, and twice a second for the sky fade. */
     public static boolean inUse() {
         if (!IRIS_LOADED) return false;
-        if (failed) return true;
+        Iris iris = Iris.INSTANCE;
+        if (iris == null || failed) return true;
         try {
-            if (inUse == null) {
-                Class<?> type = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                api = type.getMethod("getInstance").invoke(null);
-                inUse = api.getClass().getMethod("isShaderPackInUse");
-            }
-            return Boolean.TRUE.equals(inUse.invoke(api));
+            return Boolean.TRUE.equals(iris.inUse().invoke(iris.api()));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             failed = true;
-            LOGGER.warn("Iris is installed but its shader pack state could not be read; FXAA and the sky fade stay off", e);
+            unreadable(e);
             return true;
         }
+    }
+
+    private static void unreadable(Throwable cause) {
+        LOGGER.warn("Iris is installed but its shader pack state could not be read; FXAA and the sky fade stay off", cause);
     }
 }

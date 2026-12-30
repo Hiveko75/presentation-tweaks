@@ -6,6 +6,7 @@ import com.seibel.distanthorizons.api.enums.rendering.EDhApiFogFalloff;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBeforeFogRenderEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiCancelableEventParam;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiMutableFogRenderParam;
+import io.github.hiveko.presentationtweaks.skyfade.FogRange;
 import io.github.hiveko.presentationtweaks.skyfade.SkyExtras;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
@@ -34,15 +35,15 @@ public final class DhFog extends DhApiBeforeFogRenderEvent {
      * measures its fog as a share of its own render distance, so blocks are divided by that.
      */
     private static void biomeFog(DhApiCancelableEventParam<DhApiBeforeFogRenderEvent.EventParam> event) {
-        float[] fog = SkyExtras.dhBiomeFog();
+        FogRange fog = SkyExtras.dhBiomeFog();
         if (fog == null) return;
         Integer chunks = DhApi.Delayed.configs == null ? null : DhApi.Delayed.configs.graphics().chunkRenderDistance().getValue();
         if (chunks == null || chunks <= 0) return;
         float blocks = chunks * 16f;
         DhApiMutableFogRenderParam far = event.value.getFogRenderParam();
         far.setFarFogFalloff(EDhApiFogFalloff.LINEAR);
-        far.setFarFogStartPercent(fog[0] / blocks);
-        far.setFarFogEndPercent(fog[1] / blocks);
+        far.setFarFogStartPercent(fog.start() / blocks);
+        far.setFarFogEndPercent(fog.end() / blocks);
         far.setFarFogMinThickness(0f);
         far.setFarFogMaxThickness(SkyFadeConfig.dhBiomeFogMax());
     }

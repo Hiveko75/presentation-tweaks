@@ -8,6 +8,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HorizonGeometryTest {
+    @Test
+    void coverKeepsItsProgressUntilTheLevelChanges() {
+        var state = new CoverState();
+        Object level = new Object();
+        state.enterLevel(level);
+        state.cover(10f, 4f, 0f);
+        state.enterLevel(level);
+        state.cover(20f, 8f, 0f);
+        assertEquals(10f, state.coverStart);
+        assertEquals(4f, state.coverEnd);
+        state.enterLevel(new Object());
+        state.cover(20f, 8f, 0f);
+        assertEquals(20f, state.coverStart);
+        assertEquals(8f, state.coverEnd);
+    }
+
     private record Point(float x, float y, float z, float opacity) {}
 
     @Test

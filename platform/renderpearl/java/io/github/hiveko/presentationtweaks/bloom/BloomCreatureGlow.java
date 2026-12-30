@@ -48,18 +48,23 @@ import org.slf4j.LoggerFactory;
 public final class BloomCreatureGlow {
     private static final Logger LOG = LoggerFactory.getLogger("Presentation Tweaks / Bloom");
     private static final String ETF_MOD = "entity_texture_features";
-    private static volatile boolean failure;
+    private static volatile boolean failure = false;
     /** Entity Texture Features' question, or null: the mod is not there, or the method is not as expected. */
     private static MethodHandle etfEmissive;
     /** Its settings object, the two settings read from it, its state for a drawing state or creature, that state's key. */
-    private static MethodHandle etfConfig, etfSwitch, etfByCreature, etfByLayer, etfState, etfKey;
-    private static boolean etfLooked;
+    private static MethodHandle etfConfig = null;
+    private static MethodHandle etfSwitch = null;
+    private static MethodHandle etfByCreature = null;
+    private static MethodHandle etfByLayer = null;
+    private static MethodHandle etfState = null;
+    private static MethodHandle etfKey = null;
+    private static boolean etfLooked = false;
     private static boolean etfFailure;
     private static final boolean ETF_INSTALLED = FabricLoader.getInstance().isModLoaded(ETF_MOD);
     /** For the second drawing of a model: never the game's own pose stack. Render thread only. */
     private static final PoseStack MARK_POSE = new PoseStack();
     /** Sodium's bulk writer is not there for the mark's buffers: no mob glows, and that is said once. */
-    private static boolean noWriter;
+    private static boolean noWriter = false;
 
     private BloomCreatureGlow() {}
 

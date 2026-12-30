@@ -72,13 +72,13 @@ public final class Tweaks {
     /** Switches that Convenience Tweaks had before; its settings file is asked once for their value. */
     private static final Set<String> FROM_CONVENIENCE_TWEAKS = Set.of(CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES);
 
-    private static volatile boolean loaded;
-    private static volatile boolean glowingTrims;
-    private static volatile boolean cleanNameTags;
-    private static volatile boolean hideOwnEffectParticles;
-    private static volatile boolean tightFire;
-    private static volatile boolean skyFade;
-    private static volatile int fxaaLevel;
+    private static volatile boolean loaded = false;
+    private static volatile boolean glowingTrims = false;
+    private static volatile boolean cleanNameTags = false;
+    private static volatile boolean hideOwnEffectParticles = false;
+    private static volatile boolean tightFire = false;
+    private static volatile boolean skyFade = false;
+    private static volatile int fxaaLevel = 0;
 
     private Tweaks() {}
 

@@ -1,6 +1,5 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,9 +52,7 @@ public final class SkyExtras {
     private static float fogR = 0.7f, fogG = 0.8f, fogB = 1f;
     private static boolean underWater;
     private static boolean belowWorld;
-    /** The world of the last frame, held weakly: a world that was left is not kept in memory. */
-    private static WeakReference<Object> lastLevel = new WeakReference<>(null);
-    private static long lastFrame;
+    private static long lastFrame = 0L;
 
     /** Band going down from y = 0 (clear) to y = -1 (solid). */
     private static VertexBuffer bandDown;
@@ -73,10 +70,7 @@ public final class SkyExtras {
         fogB = blue;
         underWater = camera.getFluidInCamera() == FogType.WATER;
         belowWorld = camera.getPosition().y < level.getMinBuildHeight();
-        if (level != lastLevel.get()) {
-            lastLevel = new WeakReference<>(level);
-            STATE.reset();
-        }
+        STATE.enterLevel(level);
     }
 
     /**
@@ -172,12 +166,12 @@ public final class SkyExtras {
         updateDistantFog(thick, AtmosphereAirFog.distances());
     }
 
-    private static void updateDistantFog(boolean thick, float[] air) {
-        if (air != null && !(air[1] > air[0])) air = null;
+    private static void updateDistantFog(boolean thick, FogRange air) {
+        if (air != null && !(air.end() > air.start())) air = null;
         if (!thick && air == null) return;
-        boolean fromAir = air != null && (!thick || air[1] < gameFogEnd);
-        dhFogStart = fromAir ? air[0] : gameFogStart;
-        dhFogEnd = fromAir ? air[1] : gameFogEnd;
+        boolean fromAir = air != null && (!thick || air.end() < gameFogEnd);
+        dhFogStart = fromAir ? air.start() : gameFogStart;
+        dhFogEnd = fromAir ? air.end() : gameFogEnd;
         dhFogAt = System.nanoTime();
     }
 
@@ -187,9 +181,9 @@ public final class SkyExtras {
     }
 
     /** Start and end (blocks) of the fog to give to Distant Horizons, or null when there is none right now. */
-    public static float[] dhBiomeFog() {
+    public static FogRange dhBiomeFog() {
         if (dhFogAt == 0 || System.nanoTime() - dhFogAt > 1_000_000_000L) return null;
-        return new float[] {dhFogStart, dhFogEnd};
+        return new FogRange(dhFogStart, dhFogEnd);
     }
 
     private record Fan(VertexBuffer buffer, Matrix4f transform, Vector4f color) {}

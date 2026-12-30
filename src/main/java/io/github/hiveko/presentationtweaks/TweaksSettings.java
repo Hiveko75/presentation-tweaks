@@ -29,9 +29,9 @@ import org.slf4j.LoggerFactory;
  */
 public final class TweaksSettings {
     private static final Logger LOGGER = LoggerFactory.getLogger("Presentation Tweaks");
-    private static Properties props;
+    private static Properties props = null;
     /** The file is there but could not be read: don't write over it just to add missing keys. */
-    private static boolean unreadable;
+    private static boolean unreadable = false;
     /** Values set in this session that the file does not have yet, because it could not be read or written. */
     private static final java.util.Map<String, String> PENDING = new java.util.HashMap<>();
 

@@ -27,8 +27,11 @@ import org.joml.Vector4fc;
 public final class CloudTexture {
     private static final Vector4fc EMPTY = new Vector4f(0f, 0f, 0f, 0f);
 
-    private static TextureTarget target;
-    private static GpuFormat format;
+    // The target and its format belong to the same render-thread capture.
+    private static final CloudTexture CLOUDS = new CloudTexture();
+
+    private TextureTarget target;
+    private GpuFormat format;
 
     private CloudTexture() {}
 
@@ -37,6 +40,10 @@ public final class CloudTexture {
     }
 
     static TextureTarget prepare(RenderTarget main) {
+        return CLOUDS.clear(main);
+    }
+
+    private TextureTarget clear(RenderTarget main) {
         GpuTexture color = main.getColorTexture();
         if (color == null || color.isClosed()) return null;
         if (!ensure(color.getWidth(0), color.getHeight(0), color.getFormat())) return null;
@@ -48,15 +55,15 @@ public final class CloudTexture {
 
     /** The cloud colours of this frame (colour times alpha, alpha), or null when there is no picture. */
     public static GpuTextureView color() {
-        return CloudPass.drawn() && target != null ? target.getColorTextureView() : null;
+        return CloudPass.drawn() && CLOUDS.target != null ? CLOUDS.target.getColorTextureView() : null;
     }
 
     /** The cloud depth of this frame, or null when there is no picture. */
     public static GpuTextureView depth() {
-        return CloudPass.drawn() && target != null ? target.getDepthTextureView() : null;
+        return CloudPass.drawn() && CLOUDS.target != null ? CLOUDS.target.getDepthTextureView() : null;
     }
 
-    private static boolean ensure(int width, int height, GpuFormat wanted) {
+    private boolean ensure(int width, int height, GpuFormat wanted) {
         if (width <= 1 || height <= 1) return false;
         if (target != null && (target.width != width || target.height != height || format != wanted)) {
             target.destroyBuffers();

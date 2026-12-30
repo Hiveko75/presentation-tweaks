@@ -25,8 +25,8 @@ public final class CloudPass {
     }
 
     /** True from the moment this frame's clouds were drawn until the next frame starts its terrain. */
-    private static boolean drawn;
-    private static boolean failed;
+    private static boolean drawn = false;
+    private static boolean failed = false;
 
     private CloudPass() {}
 

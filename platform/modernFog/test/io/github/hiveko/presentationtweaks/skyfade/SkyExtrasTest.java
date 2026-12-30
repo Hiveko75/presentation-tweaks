@@ -109,7 +109,7 @@ class SkyExtrasTest {
             SkyExtras.update(level, data, tint, true, false);
             assertEquals(4f, data.environmentalStart);
             assertEquals(20f, data.environmentalEnd);
-            assertArrayEquals(new float[] {4f, 20f}, SkyExtras.dhBiomeFog());
+            assertEquals(new FogRange(4f, 20f), SkyExtras.dhBiomeFog());
             SkyExtras.biomeFog(7, 11);
             SkyExtras.update(level, data, tint, true, false);
             assertNull(SkyExtras.dhBiomeFog());
