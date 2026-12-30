@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.hiveko.presentationtweaks.fire.TightFire;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
 import io.github.hiveko.presentationtweaks.light.ExplosionLightHook;
@@ -86,11 +87,16 @@ class CallbackTest {
                         org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable.class));
         var result = new org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean>("isEnabled", true, true);
         try (var sky = mockStatic(io.github.hiveko.presentationtweaks.skyfade.SkyFade.class);
+             var render = mockStatic(RenderSystem.class);
              var rounding = mockStatic(io.github.hiveko.presentationtweaks.fxaa.CbbgLastStep.class)) {
             assertFalse((boolean) fog.invoke(false));
             assertTrue((boolean) fog.invoke(true));
             sky.when(io.github.hiveko.presentationtweaks.skyfade.SkyFade::suppressFogOcclusion).thenReturn(true);
             assertFalse((boolean) fog.invoke(true));
+            check.invoke(result);
+            assertFalse(result.isCancelled());
+            rounding.verifyNoInteractions();
+            render.when(RenderSystem::isOnRenderThread).thenReturn(true);
             check.invoke(result);
             assertFalse(result.isCancelled());
             rounding.when(io.github.hiveko.presentationtweaks.fxaa.CbbgLastStep::unnecessary).thenReturn(true);

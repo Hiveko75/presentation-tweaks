@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.mixin.fxaa;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.hiveko.presentationtweaks.fxaa.CbbgLastStep;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CbbgLastStepMixin {
     @Inject(method = "isEnabled()Z", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private static void presentationTweaks$nothingLeftToRound(CallbackInfoReturnable<Boolean> cir) {
-        if (CbbgLastStep.unnecessary()) cir.setReturnValue(false);
+        // isEnabled is a public query. Only a render-thread caller may inspect the finished frame.
+        if (RenderSystem.isOnRenderThread() && CbbgLastStep.unnecessary()) cir.setReturnValue(false);
     }
 }

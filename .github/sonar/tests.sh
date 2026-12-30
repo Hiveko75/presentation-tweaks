@@ -35,6 +35,7 @@ run_version() {
   out="$dir/$mc"
   : > "$out/tests.exec"
   run_test ClientAdapterTest
+  run_test skyfade.config.HorizonReloadTest
   if [[ $mc != 26.4 ]]; then
     run_test skyfade.HorizonGeometryTest
   fi
@@ -106,7 +107,6 @@ run_version() {
     run_test fire.SodiumFireTest
     run_test fire.FireOffsetTest
     run_test fire.TightFireTest
-    run_test skyfade.config.HorizonReloadTest
     run_test skyfade.VanillaFogAddonTest
   fi
   java -jar "$dir/cli.jar" report "$out/tests.exec" --classfiles "$out/main" --xml "$out/jacoco.xml"

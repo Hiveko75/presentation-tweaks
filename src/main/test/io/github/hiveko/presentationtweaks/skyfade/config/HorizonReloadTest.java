@@ -2,11 +2,15 @@ package io.github.hiveko.presentationtweaks.skyfade.config;
 
 import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HorizonReloadTest {
@@ -118,6 +122,87 @@ class HorizonReloadTest {
         });
         edit(8);
         assertTrue(reloads.needed());
+    }
+
+    @Test
+    void rejectedWorkerDispatchRestoresTheEditOnTheClient() throws InterruptedException {
+        edit(16);
+        var result = new CompletableFuture<Void>();
+        var reader = new AtomicReference<Thread>();
+        reloads.requested(result, task -> { throw new RejectedExecutionException(); }, () -> {
+            reader.set(Thread.currentThread());
+            return current;
+        });
+        var worker = Thread.ofPlatform().start(() -> result.cancel(false));
+        worker.join();
+        assertNull(reader.get());
+        assertTrue(reloads.needed());
+        assertSame(Thread.currentThread(), reader.get());
+        request().complete(null);
+        assertFalse(reloads.needed());
+    }
+
+    @Test
+    void aRejectedSuccessStillCoversTheEarlierEdit() {
+        edit(16);
+        var older = request();
+        reloads.requested(CompletableFuture.completedFuture(null),
+                task -> { throw new RejectedExecutionException(); }, () -> current);
+        older.cancel(false);
+        assertFalse(reloads.needed());
+    }
+
+    @Test
+    void queuedFailuresTransferTheOldestBaselineBeforeANewRequest() {
+        var callbacks = new ArrayList<Runnable>();
+        edit(16);
+        var failed = new CompletableFuture<Void>();
+        reloads.requested(failed, callbacks::add, () -> current);
+        failed.cancel(false);
+        assertFalse(callbacks.isEmpty());
+        edit(24);
+        var retry = request();
+        assertFalse(reloads.needed());
+        callbacks.getFirst().run();
+        retry.cancel(false);
+        edit(16);
+        assertTrue(reloads.needed());
+        edit(8);
+        assertFalse(reloads.needed());
+    }
+
+    @Test
+    void undoBeforeTheQueuedCallbackUsesTheOriginalBaseline() {
+        var callbacks = new ArrayList<Runnable>();
+        edit(16);
+        reloads.requested(CompletableFuture.failedFuture(new IllegalStateException()),
+                callbacks::add, () -> current);
+        edit(8);
+        assertFalse(reloads.needed());
+        callbacks.getFirst().run();
+        assertFalse(reloads.needed());
+    }
+
+    @Test
+    void aDroppedCallbackCannotHideAnEditFromTheNextReload() {
+        edit(16);
+        var abandoned = new ArrayList<Runnable>();
+        reloads.requested(CompletableFuture.failedFuture(new IllegalStateException()),
+                abandoned::add, () -> current);
+        abandoned.clear();
+        var next = request();
+        next.cancel(false);
+        assertTrue(reloads.needed());
+    }
+
+    @Test
+    void unreadableSettingsKeepTheOriginalBaselineForUndo() {
+        edit(16);
+        reloads.requested(CompletableFuture.failedFuture(new IllegalStateException()),
+                Runnable::run, () -> { throw new IllegalStateException("settings unavailable"); });
+        assertTrue(reloads.needed());
+        edit(8);
+        assertFalse(reloads.needed());
     }
 
     @Test

@@ -2,8 +2,10 @@ package io.github.hiveko.presentationtweaks.skyfade.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -78,6 +80,8 @@ public final class HorizonReload {
     // Only the client thread edits this list. Each request can cover every earlier unconfirmed edit.
     static final class Reloads {
         private final List<Attempt> attempts = new ArrayList<>();
+        // A worker can complete a reload. Only the client drains its result and reads settings.
+        private final Queue<Runnable> completions = new ConcurrentLinkedQueue<>();
         private Baseline pendingFrom;
 
         private static final class Attempt {
@@ -88,13 +92,23 @@ public final class HorizonReload {
             }
         }
 
+        private void drain() {
+            Runnable completion;
+            while ((completion = completions.poll()) != null) completion.run();
+        }
+
         boolean needed() {
+            drain();
             return pendingFrom != null;
         }
 
         void applied(Baseline before, Inputs now) {
-            if (pendingFrom == null && before.inputs().equals(now)) return;
-            updatePending(pendingFrom == null ? before : pendingFrom, now);
+            if (pendingFrom != null || !before.inputs().equals(now)) {
+                updatePending(pendingFrom == null ? before : pendingFrom, now);
+            }
+            // Settings already contain this edit. A delayed failure must check undo against the
+            // oldest baseline after recording the edit, or an undo can itself become pending.
+            drain();
         }
 
         private void updatePending(Baseline baseline, Inputs now) {
@@ -106,15 +120,19 @@ public final class HorizonReload {
         }
 
         void requested(CompletionStage<Void> reload, Executor client, Supplier<Inputs> current) {
+            drain();
             if (pendingFrom == null && attempts.isEmpty()) return;
             Attempt attempt = new Attempt(pendingFrom);
             attempts.add(attempt);
             pendingFrom = null;
-            reload.handleAsync((ignored, failure) -> {
-                finish(attempt, failure == null, current);
+            reload.handle((ignored, failure) -> {
+                // Publish first. If dispatch is rejected or dropped, the next client access also drains.
+                boolean success = failure == null;
+                completions.add(() -> finish(attempt, success, current));
+                client.execute(this::drain);
                 return null;
-            }, client).exceptionally(error -> {
-                SkyFade.LOGGER.error("Could not update the Sky Fade reload state", error);
+            }).exceptionally(error -> {
+                SkyFade.LOGGER.error("Could not dispatch the Sky Fade reload result", error);
                 return null;
             });
         }
@@ -129,8 +147,17 @@ public final class HorizonReload {
             attempts.remove(index);
             if (attempt.before == null) return;
             // Pass the oldest baseline to the next covering request, even if it had no edits of its own.
-            if (index < attempts.size()) attempts.get(index).before = attempt.before;
-            else updatePending(attempt.before, current.get());
+            if (index < attempts.size()) {
+                attempts.get(index).before = attempt.before;
+                return;
+            }
+            // Keep the edit retryable even if the settings cannot be read to check for an undo.
+            pendingFrom = attempt.before;
+            try {
+                updatePending(attempt.before, current.get());
+            } catch (RuntimeException error) {
+                SkyFade.LOGGER.warn("Could not check for a Sky Fade undo. Keeping the reload pending.", error);
+            }
         }
     }
 }
