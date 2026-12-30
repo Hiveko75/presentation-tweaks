@@ -57,6 +57,7 @@ class AnalysisTests(unittest.TestCase):
             if version in ("1.21.1", "1.21.11", "26.1.2"):
                 roots.append("platform/gl/java")
             if version != "26.4":
+                roots.append("platform/bloomWriter/java")
                 roots.append("platform/horizon/java")
                 if version != "1.21.1":
                     roots.append("platform/modernFog/java")
@@ -98,13 +99,13 @@ class AnalysisTests(unittest.TestCase):
         settings = dict(line.split("=", 1) for line in write.call_args_list[0].args[0].splitlines())
         self.assertEqual(settings["sonar.tests"], "tools/test_analysis.py")
         self.assertEqual(settings["sonar.sources"], ".github")
-        self.assertEqual(len(settings["sonar.modules"].split(",")), 20)
+        self.assertEqual(len(settings["sonar.modules"].split(",")), 21)
         for module, version in (("main", "26.4"), ("gl", "26.1.2"), ("blaze3d", "26.2"),
                                 ("mc1_21_1", "1.21.1"), ("mc1_21_11", "1.21.11"), ("mc26_3", "26.3"),
                                 ("renderpearl", "26.4"), ("mc26", "26.4"),
                                 ("horizon", "26.3"), ("modernFog", "26.3"), ("skyCopy", "26.3"), ("glCloud", "26.1.2"),
                                 ("bloom", "26.4"), ("bloom26", "26.4"), ("bloomAll", "26.4"),
-                                ("bloomGl", "26.1.2"), ("bloomSubmit", "26.4")):
+                                ("bloomGl", "26.1.2"), ("bloomSubmit", "26.4"), ("bloomWriter", "26.3")):
             prefix = module + ".sonar."
             self.assertEqual(settings[prefix + "java.jdkHome"], "/jdk21" if version.startswith("1.") else "/jdk25")
             self.assertEqual(settings[prefix + "java.libraries"], f"/{version}.jar")
