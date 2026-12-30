@@ -98,7 +98,7 @@ class MarkShadersTest {
             assertFalse(frame.flags().contains("PT_BLOOM_ITEM"));
             assertTrue(frame.flags().contains("PT_BLOOM_FRAME"));
             assertEquals(variant == MarkShaders.FRAME_DARK, frame.flags().contains("PT_BLOOM_DARK"));
-            assertEquals("0.25", frame.values().get("PT_BLOOM_ITEM_GAIN"));
+            assertEquals("0.5", frame.values().get("PT_BLOOM_ITEM_GAIN"));
             assertFalse(frame.values().containsKey("PT_BLOOM_ITEM_LOW"));
             assertFalse(frame.values().containsKey("PT_BLOOM_ITEM_HIGH"));
             assertEquals(-1, MarkTypes.slot(0, variant, GpuFormat.RGBA16_FLOAT));

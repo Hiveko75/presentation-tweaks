@@ -16,6 +16,12 @@ import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemFeatureMixin;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.List;
+import java.util.function.Consumer;
+import net.caffeinemc.mods.sodium.client.render.texture.SodiumSpriteFinder;
+import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableMesh;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadAtlas;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadView;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
@@ -26,6 +32,7 @@ import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -101,6 +108,62 @@ class FeatureTest {
             hook.invoke(state, pose, collector, null, null);
             assertCalls(frames, () -> BloomFrameGlow.submit(null, state.lightCoords, pose, collector));
         }
+    }
+
+    @Test
+    void fabricFrameWithNoVanillaPartsQueuesOnlyTheFrontBacking() {
+        var frame = mock(BloomFrameAccess.class);
+        var mesh = mock(MutableMesh.class);
+        when(frame.pt$parts()).thenReturn(List.of());
+        when(frame.pt$mesh()).thenReturn(mesh);
+        when(mesh.size()).thenReturn(3);
+        // Fabric supplies one moving cursor. The queued geometry must outlive the visit.
+        var quad = mock(QuadView.class);
+        when(quad.atlas()).thenReturn(QuadAtlas.BLOCK);
+        when(quad.lightFace()).thenReturn(Direction.NORTH, Direction.SOUTH, Direction.NORTH);
+        when(quad.u(2)).thenReturn(0.5f, 0.75f);
+        when(quad.v(3)).thenReturn(0.25f);
+        doAnswer(call -> {
+            Consumer<QuadView> visit = call.getArgument(0);
+            for (int i = 0; i < 3; i++) visit.accept(quad);
+            return null;
+        }).when(mesh).forEach(any());
+        var finder = mock(SodiumSpriteFinder.class);
+        var centre = mock(TextureAtlasSprite.class, RETURNS_DEEP_STUBS);
+        var wood = mock(TextureAtlasSprite.class, RETURNS_DEEP_STUBS);
+        when(centre.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/glow_item_frame"));
+        when(wood.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/birch_planks"));
+        when(finder.find(0.125f, 0.0625f)).thenReturn(centre);
+        when(finder.find(0.1875f, 0.0625f)).thenReturn(wood);
+        var copy = mock(BakedQuad.class);
+        when(quad.toBakedQuad(centre)).thenReturn(copy);
+        var pose = new PoseStack();
+        var collector = mock(SubmitNodeCollector.class);
+        var later = mock(OrderedSubmitNodeCollector.class);
+        when(collector.order(1)).thenReturn(later);
+        var type = mock(RenderType.class);
+        var loader = mock(FabricLoader.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            try (var settings = mockStatic(BloomSettings.class); var pass = mockStatic(BloomPass.class);
+                 var dark = mockStatic(BloomDark.class); var glow = mockStatic(BloomItemGlow.class);
+                 var types = mockStatic(MarkTypes.class); var sprites = mockStatic(SpriteFinderCache.class)) {
+                glow.when(BloomItemGlow::inWorld).thenReturn(true);
+                pass.when(BloomPass::marking).thenReturn(true);
+                settings.when(BloomSettings::items).thenReturn(true);
+                dark.when(BloomDark::test).thenReturn(false);
+                types.when(() -> MarkTypes.frame(false)).thenReturn(type);
+                sprites.when(SpriteFinderCache::forBlockAtlas).thenReturn(finder);
+                BloomFrameGlow.submit(frame, (5 << 20) | 0xF0, pose, collector);
+            }
+        }
+        verify(quad).toBakedQuad(centre);
+        verify(quad, never()).toBakedQuad(wood);
+        verify(finder).find(0.125f, 0.0625f);
+        verify(finder).find(0.1875f, 0.0625f);
+        verifyNoMoreInteractions(finder);
+        verify(later).submitCustomGeometry(pose, type, new BloomFrameGlow(copy, 5 << 20));
+        verifyNoMoreInteractions(later);
     }
 
     @Test

@@ -50,7 +50,7 @@ class PipelineTest {
             assertEquals(ColorTargetState.WRITE_ALPHA, mark.getColorTargetStates().getFirst().writeMask());
             assertTrue(mark.getShaderDefines().flags().contains("PT_BLOOM_FRAME"));
             assertEquals(variant == MarkShaders.FRAME_DARK, mark.getShaderDefines().flags().contains("PT_BLOOM_DARK"));
-            assertEquals("0.25", mark.getShaderDefines().values().get("PT_BLOOM_ITEM_GAIN"));
+            assertEquals("0.5", mark.getShaderDefines().values().get("PT_BLOOM_ITEM_GAIN"));
             assertForwardLayering(mark);
         }
     }

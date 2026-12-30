@@ -129,7 +129,7 @@ explosion light have not been tried in the game yet. The explosion light came to
 | `bloom_distant_lights` | Lights farther than about 60 blocks are drawn as small bright dots. Off: they do not glow. |
 | `bloom_sun_moon` | The sun and the moon glow. |
 | `bloom_dark_only` | Lights glow in caves, at night and in dim rooms, not in daylight. The End always counts as dark, also while its sky flashes. The sun and the moon are not affected. |
-| `bloom_items` | A light source glows as an item too: in the hand, dropped and in an item frame. Never in the inventory. The centre of a glow item frame glows too, at a quarter of the strength. |
+| `bloom_items` | A light source glows in the hand, on the ground and in an item frame. Items in the inventory stay unchanged. The entire exposed backing of a glow item frame glows at half strength. The wooden border emits no light. |
 | `bloom_creatures` | The glowing parts of creatures glow: the eyes of spiders, endermen and phantoms, and the emissive creature textures of resource packs (through Entity Texture Features, and only where that mod's own emissive switch and per-mob list allow them; a pack's textures also need `bloom_pack_textures`). No mark for a mob that has a layer override in that mod. "Mobs" on the settings screen. Not tried in the game yet. |
 | `bloom_particles` | Flames, lava sparks, glow and portal particles, fireflies, end rod particles, firework sparks and explosions glow. |
 | `bloom_pack_textures` | "Emissive resource packs": glow textures that resource packs add glow too, on blocks through Continuity (glowing ores, for example) and on mobs through Entity Texture Features. Off: they do not. Changing it draws the world again. |

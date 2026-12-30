@@ -48,7 +48,7 @@ final class MarkShaders {
     static ShaderDefines item(int variant) {
         if (variant == FRAME || variant == FRAME_DARK) {
             var frame = ShaderDefines.builder().define("PT_BLOOM_FRAME")
-                    .define("PT_BLOOM_ITEM_GAIN", "0.25");
+                    .define("PT_BLOOM_ITEM_GAIN", "0.5");
             if (variant == FRAME_DARK) frame.define("PT_BLOOM_DARK");
             return frame.build();
         }
