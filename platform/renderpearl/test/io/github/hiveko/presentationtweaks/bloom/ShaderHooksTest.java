@@ -284,16 +284,34 @@ class ShaderHooksTest {
     }
 
     @Test
-    void distantLineSharesItsBoostUsingTheExistingFourNeighbours() throws java.io.IOException {
+    void distantLineReducesOverlapOnBothAxesUsingTheExistingFourNeighbours() throws java.io.IOException {
         var includes = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/include");
         String source = Files.readString(includes.resolve("bloom_source.glsl"));
         String resolve = Files.readString(includes.resolve("fxaa_resolve.glsl"));
         assertEquals(1, source.lines().filter(line -> line.contains("texelFetch(DepthSampler")).count());
         assertTrue(source.contains("if (z <= 0.0 || z >= 1.0) return 0.0;"));
         assertEquals(5, resolve.split("farEnergy\\(", -1).length - 1); // definition and four calls
-        assertTrue(resolve.contains("1.0 - 0.5 * clamp(coverage - 2.0, 0.0, 1.0)"));
-        assertTrue(resolve.contains("BloomParams.x * share;"));
-        assertTrue(resolve.contains("p, size, halo.a)"));
+        assertEquals(5, resolve.split("texelFetch\\(InSampler,", -1).length - 1); // centre and four neighbours
+        assertTrue(resolve.contains("vertical = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)"));
+        assertTrue(resolve.contains("horizontal = farEnergy(cw, pw, size) + farEnergy(ce, pe, size)"));
+        assertTrue(resolve.contains("farLight(texelFetch(InSampler, p, 0), p, size, vertical, horizontal)"));
+        // A one-column strip has no horizontal coverage. A second column adds it even at the ends.
+        assertTrue(resolve.contains("min(1.0, min(vertical.a, horizontal.a)) * visibility"));
+        assertTrue(resolve.contains("ptFarHalo *= 1.0 - 0.5 * overlap;"));
+        assertTrue(resolve.contains("BloomParams.x * (1.0 - 0.75 * overlap)"));
+    }
+
+    @Test
+    void frameUsesEntityInputsAndSkipsTheItemBrightnessCutoff() throws java.io.IOException {
+        var core = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/core");
+        String fragment = Files.readString(core.resolve("bloom_item_mark.fsh")).replace("\r\n", "\n");
+        assertTrue(fragment.contains("#ifdef PT_BLOOM_FRAME\nlayout(location = 6) in vec2 texCoord0;"));
+        assertTrue(fragment.contains("layout(location = 4) in vec4 lightMapColor;"));
+        assertTrue(fragment.contains("if (texel.a < 0.1)"));
+        assertTrue(fragment.contains("float weight = PT_BLOOM_ITEM_GAIN;\n#ifndef PT_BLOOM_FRAME\n"
+                + "    weight *= smoothstep(PT_BLOOM_ITEM_LOW, PT_BLOOM_ITEM_HIGH,"));
+        assertTrue(fragment.contains("weight *= 1.0 - total_fog_value("));
+        assertTrue(fragment.contains("weight *= 1.0 - smoothstep(0.60, 0.92, ambient);"));
     }
 
     @Test
