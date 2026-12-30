@@ -50,7 +50,11 @@ class PrecisionTest {
             assertNotNull(format);
             assertTrue(GlPrecision.high(texture));
             assertEquals(0, format.index());
-            assertCalls(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 8));
+            var bindings = inOrder(GL11.class);
+            bindings.verify(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 51));
+            bindings.verify(gl, () -> GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_INTERNAL_FORMAT));
+            bindings.verify(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 8));
+            assertCalls(gl, () -> GL11.glBindTexture(GL11.GL_TEXTURE_2D, 51));
             var buffer = format.glowTarget("probe", 8, 8);
             assertSame(buffer, made.constructed().getFirst());
             assertThrows(IllegalStateException.class, () -> GlPrecision.halfFloat(() -> {

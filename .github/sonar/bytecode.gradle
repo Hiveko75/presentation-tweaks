@@ -28,6 +28,10 @@ if (testRoots) {
         dependencies.create('org.mockito:mockito-core:5.21.0'),
         dependencies.create('org.junit.platform:junit-platform-console-standalone:1.12.2')
     )
+    // 26.3's compile dependency has the original writer API. Exercise both renamed methods in a separate test JVM.
+    def prefixedWriter = versionId == '26.3' ? configurations.detachedConfiguration(
+        dependencies.create('maven.modrinth:sodium:tFcTKXDx') { transitive = false } // 0.9.3
+    ) : null
     def tests = tasks.register('compileAnalysisTests', JavaCompile) {
         dependsOn main
         source testRoots
@@ -40,8 +44,13 @@ if (testRoots) {
         doLast {
             new File(output, 'test-libraries').text = fixtures.files.join(',')
             new File(output, 'mockito').text = fixtures.files.find { it.name.startsWith('mockito-core-') }.absolutePath
-            new File(output, 'runtime').text = files(tests.get().destinationDirectory, main.get().destinationDirectory,
-                project.configurations.runtimeClasspath, main.get().classpath, fixtures).asPath
+            def runtime = files(tests.get().destinationDirectory, main.get().destinationDirectory,
+                project.configurations.runtimeClasspath, main.get().classpath, fixtures)
+            new File(output, 'runtime').text = runtime.asPath
+            if (prefixedWriter != null) {
+                def withoutSodium = runtime.filter { !it.name.startsWith('sodium-') }
+                new File(output, 'runtime-prefixed').text = files(prefixedWriter.singleFile, withoutSodium).asPath
+            }
         }
     }
 }

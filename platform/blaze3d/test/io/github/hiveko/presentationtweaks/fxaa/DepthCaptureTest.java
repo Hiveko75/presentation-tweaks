@@ -17,9 +17,12 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostPass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class DepthCaptureTest {
+    private static final String LABEL = "PT Bloom world depth";
+    private static final int USAGE = GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING;
 
     private final GameRenderer renderer = mock(GameRenderer.class);
     private final RenderTarget main = mock(RenderTarget.class);
@@ -31,6 +34,21 @@ class DepthCaptureTest {
     static void bootstrap() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+    }
+
+    // TextureFormat became GpuFormat in 26.2. Use real constants from the target's API.
+    private static Object format(String legacy, String modern) throws NoSuchMethodException {
+        var type = GpuTexture.class.getMethod("getFormat").getReturnType();
+        return Arrays.stream(type.getEnumConstants())
+                .filter(value -> value instanceof Enum<?> entry && (legacy.equals(entry.name()) || modern.equals(entry.name())))
+                .findFirst().orElseThrow();
+    }
+
+    @BeforeEach
+    void useDepthFormat() throws NoSuchMethodException {
+        var depth = format("DEPTH32", "D32_FLOAT");
+        doReturn(depth).when(source).getFormat();
+        doReturn(depth).when(copy).getFormat();
     }
 
     private static GpuTexture texture(int width, int height) {
@@ -66,7 +84,7 @@ class DepthCaptureTest {
              var render = mockStatic(RenderSystem.class, RETURNS_DEEP_STUBS)) {
             game.when(() -> FxaaGame.mainTarget(renderer)).thenReturn(main);
             var device = RenderSystem.getDevice();
-            when(device.createTexture(anyString(), anyInt(), any(), anyInt(), anyInt(), anyInt(), anyInt())).thenReturn(copy);
+            when(device.createTexture(LABEL, USAGE, source.getFormat(), 640, 360, 1, 1)).thenReturn(copy);
             when(device.createTextureView(copy)).thenReturn(view);
             WorldDepth.beginFrame();
             WorldDepth.keep(renderer);
@@ -89,6 +107,8 @@ class DepthCaptureTest {
             WorldDepth.keep(renderer);
             WorldDepth.prepare(passes);
             assertSame(mapped, inputs.getLast());
+            var depth = source.getFormat();
+            verify(device).createTexture(LABEL, USAGE, depth, 640, 360, 1, 1);
             verify(device).createTextureView(copy);
             verify(device.createCommandEncoder(), times(2)).copyTextureToTexture(source, copy, 0, 0, 0, 0, 0, 640, 360);
             when(view.isClosed()).thenReturn(true);
@@ -104,18 +124,26 @@ class DepthCaptureTest {
     }
 
     @Test
-    void replacesDepthWhenSizeOrFormatChanges() throws ReflectiveOperationException {
+    void replacesDepthWhenSizeOrFormatChanges() throws NoSuchMethodException {
         var resized = texture(800, 360);
         var resizedView = mock(GpuTextureView.class);
-        var replacement = texture(800, 360);
+        var taller = texture(800, 480);
+        var tallerView = mock(GpuTextureView.class);
+        var replacement = texture(800, 480);
+        var depth = source.getFormat();
+        when(resized.getFormat()).thenReturn(depth);
+        when(taller.getFormat()).thenReturn(depth);
+        when(replacement.getFormat()).thenReturn(depth);
         when(main.getDepthTexture()).thenReturn(source);
         try (var bloom = mockStatic(BloomPass.class); var game = mockStatic(FxaaGame.class);
              var render = mockStatic(RenderSystem.class, RETURNS_DEEP_STUBS)) {
             game.when(() -> FxaaGame.mainTarget(renderer)).thenReturn(main);
             bloom.when(BloomPass::marking).thenReturn(true);
             var device = RenderSystem.getDevice();
-            when(device.createTexture(anyString(), anyInt(), any(), anyInt(), anyInt(), anyInt(), anyInt()))
-                    .thenReturn(copy, resized, replacement);
+            when(device.createTexture(LABEL, USAGE, depth, 640, 360, 1, 1)).thenReturn(copy);
+            when(device.createTexture(LABEL, USAGE, depth, 800, 360, 1, 1)).thenReturn(resized);
+            when(device.createTexture(LABEL, USAGE, depth, 800, 480, 1, 1)).thenReturn(taller, replacement);
+            when(device.createTextureView(taller)).thenReturn(tallerView);
             when(device.createTextureView(copy)).thenReturn(view);
             when(device.createTextureView(resized)).thenReturn(resizedView);
             WorldDepth.beginFrame();
@@ -127,24 +155,29 @@ class DepthCaptureTest {
             verify(copy).close();
             verify(device.createCommandEncoder()).copyTextureToTexture(source, resized, 0, 0, 0, 0, 0, 800, 360);
 
-            // The enum changed from TextureFormat to GpuFormat in 26.2.
-            var type = GpuTexture.class.getMethod("getFormat").getReturnType();
-            var depth = Arrays.stream(type.getEnumConstants())
-                    .filter(value -> value instanceof Enum<?> format
-                            && ("D32_FLOAT".equals(format.name()) || "DEPTH32".equals(format.name())))
-                    .findFirst().orElseThrow();
-            doReturn(depth).when(source).getFormat();
+            when(source.getHeight(0)).thenReturn(480);
             WorldDepth.beginFrame();
             WorldDepth.keep(renderer);
             verify(resizedView).close();
             verify(resized).close();
-            verify(device.createCommandEncoder()).copyTextureToTexture(source, replacement, 0, 0, 0, 0, 0, 800, 360);
+            verify(device.createCommandEncoder()).copyTextureToTexture(source, taller, 0, 0, 0, 0, 0, 800, 480);
+
+            // Simulate a stale copy of the right size but the wrong format.
+            doReturn(format("RGBA8", "RGBA8_UNORM")).when(taller).getFormat();
+            WorldDepth.beginFrame();
+            WorldDepth.keep(renderer);
+            verify(tallerView).close();
+            verify(taller).close();
+            verify(device, times(2)).createTexture(LABEL, USAGE, depth, 800, 480, 1, 1);
+            verify(device.createCommandEncoder()).copyTextureToTexture(source, replacement, 0, 0, 0, 0, 0, 800, 480);
         }
     }
 
     @Test
     void retriesAnIncompleteCaptureEvenIfTheFailedFrameSkipsThePass() {
         var incomplete = texture(640, 360);
+        var depth = source.getFormat();
+        when(incomplete.getFormat()).thenReturn(depth);
         var allocation = new IllegalStateException("texture allocation failed");
         var missingView = new IllegalStateException("view allocation failed");
         when(main.getDepthTexture()).thenReturn(source);
@@ -153,7 +186,7 @@ class DepthCaptureTest {
             game.when(() -> FxaaGame.mainTarget(renderer)).thenReturn(main);
             bloom.when(BloomPass::marking).thenReturn(true);
             var device = RenderSystem.getDevice();
-            when(device.createTexture(anyString(), anyInt(), any(), anyInt(), anyInt(), anyInt(), anyInt()))
+            when(device.createTexture(LABEL, USAGE, depth, 640, 360, 1, 1))
                     .thenThrow(allocation).thenReturn(incomplete, copy);
             when(device.createTextureView(incomplete)).thenThrow(missingView);
             when(device.createTextureView(copy)).thenReturn(view);
@@ -171,6 +204,7 @@ class DepthCaptureTest {
             WorldDepth.beginFrame();
             WorldDepth.keep(renderer);
             verify(incomplete).close();
+            verify(device, times(3)).createTexture(LABEL, USAGE, depth, 640, 360, 1, 1);
             verify(device).createTextureView(copy);
             verify(device.createCommandEncoder()).copyTextureToTexture(source, copy, 0, 0, 0, 0, 0, 640, 360);
             var world = mock(PostPass.Input.class);

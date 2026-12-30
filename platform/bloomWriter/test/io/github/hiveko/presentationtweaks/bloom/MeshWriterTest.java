@@ -16,9 +16,14 @@ class MeshWriterTest {
     void handsAWholeModelToSodiumsWriter() {
         assertTrue(MeshWriter.FOUND);
         assertNull(MeshWriter.of(mock(VertexConsumer.class)));
+        String prefix = Boolean.getBoolean("bloom.prefixedWriter") ? "sodium$" : "";
+        var sink = mock(VertexConsumer.class, withSettings().extraInterfaces(VertexBufferWriter.class)
+                .defaultAnswer(call -> call.getMethod().getName().equals(prefix + "canUseIntrinsics")
+                        ? Boolean.TRUE : RETURNS_DEFAULTS.answer(call)));
+        assertSame(sink, MeshWriter.of(sink));
         var calls = new AtomicInteger();
         var writer = mock(VertexBufferWriter.class, call -> {
-            if (call.getMethod().getName().endsWith("push")) {
+            if (call.getMethod().getName().equals(prefix + "push")) {
                 assertEquals(42L, (long) call.getArgument(1));
                 assertEquals(8, (int) call.getArgument(2));
                 assertSame(EntityVertex.FORMAT, call.getArgument(3));

@@ -25,13 +25,13 @@ run_test() {
   # Keep short-lived, isolated test JVMs on the low-overhead JIT tier.
   java -XX:TieredStopAtLevel=1 -Xmx1g "$@" "-javaagent:$(cat "$out/mockito")" \
     "-javaagent:$dir/agent.jar=destfile=$out/tests.exec,includes=io.github.hiveko.presentationtweaks.*" \
-    -cp "$(cat "$out/runtime")" org.junit.platform.console.ConsoleLauncher execute \
+    -cp "$(cat "$out/${runtime_file}")" org.junit.platform.console.ConsoleLauncher execute \
     --disable-banner --disable-ansi-colors --details=summary --fail-if-no-tests \
     --select-class "io.github.hiveko.presentationtweaks.$name" || failures+=("$mc $name $*")
 }
 
 run_version() {
-  local mc=$1 out
+  local mc=$1 out runtime_file=runtime
   out="$dir/$mc"
   : > "$out/tests.exec"
   if [[ $mc == 1.21.1 || $mc == 1.21.11 || $mc == 26.1.2 ]]; then
@@ -40,6 +40,9 @@ run_version() {
     run_test bloom.TerrainVariantTest
   fi
   if [[ $mc == 1.21.11 ]]; then run_test bloom.FrameBackingTest; fi
+  if [[ $mc == 26.3 ]]; then
+    runtime_file=runtime-prefixed run_test bloom.MeshWriterTest -Dbloom.prefixedWriter=true
+  fi
   run_test bloom.BlockGlowTest
   run_test ClientAdapterTest
   run_test skyfade.config.HorizonReloadTest

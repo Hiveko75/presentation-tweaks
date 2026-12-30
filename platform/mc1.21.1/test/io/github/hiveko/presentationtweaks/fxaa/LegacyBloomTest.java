@@ -33,6 +33,7 @@ class LegacyBloomTest {
     @Test
     void keepsWorldDepthUntilResolveThenRecoversFromLostProjection() throws Exception {
         var main = mock(RenderTarget.class);
+        main.frameBufferId = 19;
         main.width = 101;
         main.height = 65;
         var depth = RenderTarget.class.getDeclaredField("useDepth");
@@ -64,7 +65,7 @@ class LegacyBloomTest {
             settings.when(BloomSettings::available).thenReturn(true);
             settings.when(BloomSettings::strength).thenReturn(0.5f);
             shaders.when(() -> BloomShaders.screen(anyString(), anyList(), anyMap())).thenReturn(shader);
-            graphics.when(GlStateManager::_genTexture).thenReturn(73);
+            graphics.when(GlStateManager::_genTexture).thenReturn(73, 74);
             graphics.when(() -> GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0,
                     GL11.GL_TEXTURE_INTERNAL_FORMAT)).thenReturn(GL30.GL_RGBA16F);
             when(fxaa.picture(main)).thenReturn(mock(TextureTarget.class));
@@ -79,8 +80,21 @@ class LegacyBloomTest {
             BloomPass.keepWorldDepth();
             BloomPass.keepWorldDepth();
             assertCalls(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65), times(2));
+            var order = inOrder(GlStateManager.class, GL11.class);
+            for (int i = 0; i < 2; i++) {
+                order.verify(graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 19));
+                order.verify(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65));
+            }
+            main.width = 117;
+            main.height = 71;
+            main.frameBufferId = 23;
+            BloomPass.keepWorldDepth();
+            order.verify(graphics, () -> GlStateManager._deleteTexture(73));
+            order.verify(graphics, () -> GlStateManager._bindTexture(74));
+            order.verify(graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 23));
+            order.verify(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 117, 71));
             assertTrue(pass.draw(fxaa, 1));
-            verify(shader, times(2)).setSampler("WorldDepthSampler", 73);
+            verify(shader, times(2)).setSampler("WorldDepthSampler", 74);
             assertFalse(pass.active());
             assertFalse(BloomPass.marking());
             pass.beginFrame();
