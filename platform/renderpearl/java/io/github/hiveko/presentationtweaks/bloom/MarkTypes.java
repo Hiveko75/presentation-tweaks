@@ -3,6 +3,7 @@ package io.github.hiveko.presentationtweaks.bloom;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import io.github.hiveko.presentationtweaks.bloom.MarkShaders.Rules;
+import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.Sheets;
@@ -20,6 +21,7 @@ final class MarkTypes {
     private static final int ATLAS_SIZE = BloomItemGlow.VARIANTS;
     private static final int FORMAT_SIZE = BloomItemPipeline.ATLASES * ATLAS_SIZE;
     private static final RenderType[] ITEMS = new RenderType[2 * FORMAT_SIZE];
+    private static final RenderType[] FRAMES = new RenderType[4];
 
     private MarkTypes() {}
 
@@ -60,6 +62,18 @@ final class MarkTypes {
     static int slot(int atlas, int variant, GpuFormat format) {
         if (atlas < 0 || atlas >= BloomItemPipeline.ATLASES || variant < 0 || variant >= ATLAS_SIZE) return -1;
         return variant + atlas * ATLAS_SIZE + (format == GpuFormat.RGBA32_FLOAT ? FORMAT_SIZE : 0);
+    }
+
+    static RenderType frame(boolean dark) {
+        int slot = (dark ? 1 : 0) + (BloomPass.format() == GpuFormat.RGBA32_FLOAT ? 2 : 0);
+        if (FRAMES[slot] == null) {
+            // Reuse the quarter-strength item shader on the block atlas, with the frame's depth offset.
+            int variant = BloomItemGlow.WEAK_RULE + 3 + (dark ? 6 : 0);
+            RenderType item = BloomItemPipeline.type(0, variant);
+            if (item == null) return null;
+            FRAMES[slot] = MarkSetup.frame(MarkSetup.pipeline(item), TextureAtlas.LOCATION_BLOCKS);
+        }
+        return FRAMES[slot];
     }
 
     static RenderType item(int atlas, int variant, GpuFormat format) {

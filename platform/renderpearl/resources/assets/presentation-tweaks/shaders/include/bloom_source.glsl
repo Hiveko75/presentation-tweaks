@@ -37,6 +37,8 @@ float sourceWeight(vec4 c) {
 // How far the surface at a pixel is from the camera, in blocks.
 float viewDistance(ivec2 p, ivec2 size) {
     float z = texelFetch(DepthSampler, p, 0).r;
+    // The sun and moon leave depth at the clear value. Distance zero gives them only the wide glow.
+    if (z <= 0.0 || z >= 1.0) return 0.0;
     vec2 ndc = (vec2(p) + vec2(0.5)) / vec2(size) * 2.0 - 1.0;
     vec4 clip = vec4(ndc, mix(z * 2.0 - 1.0, z, BloomParams.z), 1.0);
     vec3 v = vec3(dot(InvProjection0, clip), dot(InvProjection1, clip), dot(InvProjection2, clip));
@@ -47,15 +49,8 @@ float viewDistance(ivec2 p, ivec2 size) {
 float nearWeightAt(float d) {
     return 1.0 - smoothstep(56.0, 72.0, d);
 }
-// The sun and the moon are drawn without depth, so their pixels still hold the value the depth picture was cleared
-// to, at one end of the range. Nothing of the world is ever exactly there. A mark at such a pixel is the sky's, and
-// distance means nothing for it: it gets the wide glow, and never the dot of a far light.
-bool atSky(ivec2 p) {
-    float z = texelFetch(DepthSampler, p, 0).r;
-    return z <= 0.0 || z >= 1.0;
-}
 float nearWeight(ivec2 p, ivec2 size) {
-    return atSky(p) ? 1.0 : nearWeightAt(viewDistance(p, size));
+    return nearWeightAt(viewDistance(p, size));
 }
 // Far lights grow brighter with distance, so that a light a few pixels wide stays a clear dot:
 // nothing up to 72 blocks, the full boost from 260 blocks on.

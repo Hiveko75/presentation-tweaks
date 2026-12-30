@@ -1,8 +1,14 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
 import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFrameAccess;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomCreatureFeatureMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemFeatureMixin;
 import java.lang.invoke.MethodHandles;
@@ -10,11 +16,17 @@ import java.lang.invoke.MethodType;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
+import org.joml.Matrix4f;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -53,6 +65,56 @@ class FeatureTest {
                 assertCalls(glow, () -> BloomCreatureGlow.failed(failure));
             }
         }
+    }
+
+    @Test
+    void frameMarksOnlyTheBackingWithTheOriginalSkyLightAndPose() {
+        var loader = mock(FabricLoader.class);
+        var frame = mock(BloomFrameAccess.class);
+        var part = mock(BlockStateModelPart.class);
+        var wood = mock(BakedQuad.class, RETURNS_DEEP_STUBS);
+        var centre = mock(BakedQuad.class, RETURNS_DEEP_STUBS);
+        when(wood.materialInfo().sprite().contents().name()).thenReturn(Identifier.withDefaultNamespace("block/birch_planks"));
+        when(centre.materialInfo().sprite().contents().name()).thenReturn(Identifier.withDefaultNamespace("block/glow_item_frame"));
+        when(part.getQuads(null)).thenReturn(List.of(wood, centre, wood));
+        when(frame.pt$parts()).thenReturn(List.of(part));
+        var transform = new Matrix4f().translation(0, 0, 1);
+        when(frame.pt$transform()).thenReturn(transform);
+        var pose = mock(PoseStack.class);
+        var collector = mock(SubmitNodeCollector.class);
+        var later = mock(OrderedSubmitNodeCollector.class);
+        when(collector.order(1)).thenReturn(later);
+        var type = mock(RenderType.class);
+        int light = 5 << 20;
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            try (var settings = mockStatic(BloomSettings.class); var shaders = mockStatic(BloomShaderGate.class);
+                 var pass = mockStatic(BloomPass.class); var dark = mockStatic(BloomDark.class);
+                 var glow = mockStatic(BloomItemGlow.class); var types = mockStatic(MarkTypes.class)) {
+                glow.when(BloomItemGlow::inWorld).thenReturn(true);
+                pass.when(BloomPass::marking).thenReturn(true);
+                BloomFrameGlow.submit(frame, light, pose, collector);
+                settings.when(BloomSettings::items).thenReturn(true);
+                dark.when(BloomDark::test).thenReturn(true);
+                BloomFrameGlow.submit(frame, light, pose, collector);
+                types.verifyNoInteractions();
+                shaders.when(BloomShaderGate::itemVertex).thenReturn(true);
+                types.when(() -> MarkTypes.frame(true)).thenReturn(type);
+                BloomFrameGlow.submit(frame, light, pose, collector);
+            }
+        }
+        var mark = new BloomFrameGlow(centre, light);
+        verify(later).submitCustomGeometry(pose, type, mark);
+        verifyNoMoreInteractions(later);
+        var order = inOrder(pose);
+        order.verify(pose).pushPose();
+        order.verify(pose).mulPose(transform);
+        order.verify(pose).popPose();
+        var target = mock(VertexConsumer.class);
+        var instance = ArgumentCaptor.forClass(QuadInstance.class);
+        mark.render(null, target);
+        verify(target).putBakedQuad(isNull(), eq(centre), instance.capture());
+        assertEquals(light, instance.getValue().getLightCoords(0));
     }
 
     @Test

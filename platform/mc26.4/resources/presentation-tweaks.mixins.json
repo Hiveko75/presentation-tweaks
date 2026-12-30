@@ -10,6 +10,8 @@
     "bloom.BloomDepthMixin",
     "bloom.BloomExplosionMixin",
     "bloom.BloomFluidMixin",
+    "bloom.BloomFrameAccess",
+    "bloom.BloomFrameMixin",
     "bloom.BloomPostPassAccessor",
     "bloom.BloomItemDrawMixin",
     "bloom.BloomItemFeatureMixin",

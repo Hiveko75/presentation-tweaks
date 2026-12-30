@@ -56,7 +56,7 @@ public final class BloomShaderSource {
                 #endif
                     // What the three bits say (see BloomQuadMixin): 128 an emissive quad and 192 lava, which glow as
                     // they are; 64 a list texture and 32 one at half strength, where the brighter pixels glow; 96 a
-                    // torch; 160 a list texture judged by its own colour; 224 a tiny emissive quad.
+                    // torch; 160 a list texture judged by its own colour; 224 half-strength magma with local sky.
                     float gain = 1.0;
                     if (pt_kind == 96u) {
                         // A torch: every face of the block is tagged, whatever a resource pack calls its textures,
@@ -72,17 +72,15 @@ public final class BloomShaderSource {
                         vec3 texel = color.rgb / max(v_Color.rgb, vec3(0.004));
                         visible *= smoothstep(0.18, 0.60, max(texel.r, max(texel.g, texel.b)));
                         gain = clamp(1.0 / max(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.125), 1.0, 8.0);
-                    } else if (pt_kind == 64u || pt_kind == 32u) {
+                    } else if (pt_kind == 64u || pt_kind == 32u || pt_kind == 224u) {
                         // Native lantern and other list sprites contain non-light parts too.
                         visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
-                        if (pt_kind == 32u) visible *= 0.5;
+                        if (pt_kind != 64u) visible *= 0.5;
                     }
-                    // 224: an emissive quad only a few pixels large (fireflies, eyeblossom); four times the glow
-                    else if (pt_kind == 224u) gain = 4.0;
                     // The strength of a list texture. 8: a quarter (amethyst). 16: one and a half times
                     // (lanterns). 24: three quarters (candles). The mark holds a weight of up to 8, so the
                     // stronger one stays inside it. Lava does not use the gain.
-                    // For an emissive quad the two bits are not a strength (they hold its place's sky light).
+                    // Emissive quads and magma use these bits for sky light.
                     uint pt_step = (pt_kind == 128u || pt_kind == 224u) ? 0u : (pt_Emission & 24u);
                     if (pt_step == 8u) gain *= 0.25;
                     else if (pt_step == 16u) gain = min(gain * 1.5, 8.0);

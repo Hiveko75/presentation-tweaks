@@ -5,6 +5,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import io.github.hiveko.presentationtweaks.mixin.bloom.RenderTypeAccessor;
 import java.util.function.Consumer;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -15,6 +16,13 @@ final class MarkSetup {
 
     static RenderPipeline pipeline(RenderType type) {
         return ((RenderTypeAccessor) type).pt$nonOitPipeline();
+    }
+
+    // Already in a later submit group. Consecutive frame centres can share one draw.
+    static RenderType frame(RenderPipeline pipeline, Identifier texture) {
+        return RenderTypeAccessor.pt$create("pt_bloom_frame_mark", RenderSetup.nonOitBuilder(pipeline)
+                .withTexture("Sampler0", texture).useLightmap().useOverlay()
+                .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING_FORWARD).createRenderSetup());
     }
 
     static RenderType create(String name, RenderPipeline pipeline, Identifier texture) {

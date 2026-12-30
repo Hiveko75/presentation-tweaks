@@ -14,7 +14,9 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BaseTorchBlock;
+import net.minecraft.world.level.block.MagmaBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,18 +32,18 @@ import java.util.Set;
  * Bits 5/6/7 of the compact 20-byte vertex material byte are unused in the Sodium builds the bloom accepts (Sodium itself
  * uses bits 0 to 2). 0x80: an emissive quad. 0x40: a known light texture, where the brighter texels glow. 0x40 with
  * 0x20: a torch, where only the brightest texels glow, so the handle does not. 0xC0: lava. 0x20 alone: a list
- * texture at half strength. 0xA0: a list texture judged by its own colour (see pt$ownColourSprites). 0xE0 is not
- * written: it gave the firefly bush and the open eyeblossom four times the glow for a few hours on 28 December, and
- * Hiveko took both back to the ordinary strength. The terrain shader still knows the value.
+ * texture at half strength. 0xA0: a list texture judged by its own colour (see pt$ownColourSprites).
+ * 0xE0: half-strength magma with the sky light outside the face.
  * Bits 3 and 4 are unused by those Sodium builds too and say how strong a list texture glows: 0x08 a quarter, 0x10 one
  * and a half times, 0x18 three quarters (see pt$strength). They are written with a list texture's mark only.
- * With an emissive quad's mark (0x80) the same two bits hold something else: how much sky light the place really has,
+ * With an emissive quad or magma (0x80 or 0xE0) the same two bits hold how much sky light the place really has,
  * in four steps (see pt$skyStep), for "only in the dark".
  * Only tag while an eligible world is rendering. No extra vertex fields, texture lookup or world traversal. */
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
 public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
-    // Extends the class BlockRenderer itself extends, for one inherited field: quadLightData, the light Sodium
-    // worked out for the quad it is writing (the same field, protected and final, in 0.9.2 to 0.9.4).
+    // Use Sodium's lighting and local chunk copy on the mesh worker.
+    @Unique private BlockPos.MutableBlockPos pt$outside;
+    @Unique private boolean pt$magma;
     @Unique private boolean pt$emittingBlock;
     @Unique private boolean pt$tagBlock;
     /** A lit torch of any kind (standing or on a wall; plain, soul, copper, redstone): marked whatever its textures are
@@ -136,6 +138,7 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
         pt$tagBlock = BloomPass.meshTagging();
         pt$emittingBlock = pt$tagBlock && state.getLightEmission() > 0;
         pt$torch = pt$emittingBlock && state.getBlock() instanceof BaseTorchBlock;
+        pt$magma = pt$emittingBlock && state.getBlock() instanceof MagmaBlock;
     }
 
     /**
@@ -185,7 +188,17 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
      * quadLightData here. The brightest of the four corners counts.
      */
     @Unique
-    private int pt$skyStep() {
+    private int pt$skyStep(MutableQuadViewImpl quad) {
+        // Magma's block state itself requests full brightness, even before the pack overlay is applied.
+        if (pt$magma) {
+            var face = quad.getCullFace();
+            if (face == null) face = quad.getNominalFace();
+            if (face != null) {
+                if (pt$outside == null) pt$outside = new BlockPos.MutableBlockPos();
+                pt$outside.setWithOffset(this.pos, face);
+                return (this.slice.getBrightness(LightLayer.SKY, pt$outside) + 2) / 5;
+            }
+        }
         int[] light = this.quadLightData.lm;
         int sky = 0;
         for (int vertex = 0; vertex < 4; vertex++) sky = Math.max(sky, (light[vertex] >> 20) & 0xF);
@@ -196,21 +209,20 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
             target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;bits()I"), require = 1)
     private int pt$markEmission(int bits, @Local(argsOnly = true) MutableQuadViewImpl quad,
                                @Local(argsOnly = true) Material material, @Local TextureAtlasSprite sprite) {
-        if (pt$tagBlock && !material.isTranslucent()) {
-            if (quad.emissive()) {
-                // With "resource pack glow textures" off, an emissive face glows only on a block that gives light
-                // itself (so a pack's overlay on a lantern does not punch a hole into the lantern's own glow), or
-                // with one of the game's own emissive textures. A pack's glowing ore does not.
-                if (BloomSettings.packTextures() || pt$emittingBlock || pt$gameEmissive(sprite))
-                    bits |= 0x80 | (pt$skyStep() << 3);
-            }
-            else if (pt$torch) bits |= 0x60;
-            else if (pt$emittingBlock && sprite != null) {
-                Identifier name = sprite.contents().name();
-                if (name.getNamespace().equals("minecraft")) bits |= pt$spriteBits(name.getPath());
-            }
+        if (!pt$tagBlock || material.isTranslucent()) return bits;
+        if (quad.emissive()) {
+            // Even with pack textures off, keep the overlay on a light source and the game's own emissive faces.
+            if (pt$emittingBlock || BloomSettings.packTextures() || pt$gameEmissive(sprite))
+                return bits | 0x80 | (pt$skyStep(quad) << 3);
+            return bits;
         }
-        return bits;
+        if (pt$torch) return bits | 0x60;
+        if (!pt$emittingBlock || sprite == null) return bits;
+        Identifier name = sprite.contents().name();
+        if (!name.getNamespace().equals("minecraft")) return bits;
+        int kind = pt$spriteBits(name.getPath());
+        if (pt$magma && kind == 0x20) return bits | 0xE0 | (pt$skyStep(quad) << 3);
+        return bits | kind;
     }
 
     @Unique

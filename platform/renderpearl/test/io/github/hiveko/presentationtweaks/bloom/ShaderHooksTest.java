@@ -5,10 +5,13 @@ import static org.mockito.Mockito.*;
 
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
+import net.caffeinemc.mods.sodium.client.world.LevelSlice;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -21,6 +24,8 @@ import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.fabricmc.loader.api.FabricLoader;
 import java.lang.invoke.MethodHandles;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomSpriteContentsMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomFluidMixin;
 import io.github.hiveko.presentationtweaks.skyfade.mixin.ShaderManagerConfigsMixin;
@@ -274,6 +279,59 @@ class ShaderHooksTest {
                 assertEquals(0x9d, (int) mark.invoke(5, quad, material, null));
             }
         }
+    }
+
+    @Test
+    void distantLineSharesItsBoostUsingTheExistingFourNeighbours() throws java.io.IOException {
+        var includes = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/include");
+        String source = Files.readString(includes.resolve("bloom_source.glsl"));
+        String resolve = Files.readString(includes.resolve("fxaa_resolve.glsl"));
+        assertEquals(1, source.lines().filter(line -> line.contains("texelFetch(DepthSampler")).count());
+        assertTrue(source.contains("if (z <= 0.0 || z >= 1.0) return 0.0;"));
+        assertEquals(5, resolve.split("farEnergy\\(", -1).length - 1); // definition and four calls
+        assertTrue(resolve.contains("1.0 - 0.5 * clamp(coverage - 2.0, 0.0, 1.0)"));
+        assertTrue(resolve.contains("BloomParams.x * share;"));
+        assertTrue(resolve.contains("p, size, halo.a)"));
+    }
+
+    @Test
+    void magmaReadsOutsideEachFaceEvenWhenAnOverlayIsFullBright() throws Throwable {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var owner = BloomQuadMixin.class;
+        var lookup = MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
+        var renderer = mock(BloomQuadMixin.class);
+        var emitter = lookup.findVirtual(owner, "pt$emitter", MethodType.methodType(void.class,
+                BlockStateModel.class, BlockState.class, BlockPos.class, BlockPos.class, CallbackInfo.class));
+        var mark = lookup.findVirtual(owner, "pt$markEmission", MethodType.methodType(int.class,
+                int.class, MutableQuadViewImpl.class, Material.class, TextureAtlasSprite.class)).bindTo(renderer);
+        var slice = mock(LevelSlice.class);
+        var pos = new BlockPos(4, -12, 8);
+        lookup.findVarHandle(owner, "slice", LevelSlice.class).set(renderer, slice);
+        lookup.findVarHandle(owner, "pos", BlockPos.class).set(renderer, pos);
+        when(slice.getBrightness(LightLayer.SKY, pos.above())).thenReturn(15);
+        when(slice.getBrightness(LightLayer.SKY, pos.east())).thenReturn(5);
+        var quad = mock(MutableQuadViewImpl.class);
+        var material = mock(Material.class);
+        var sprite = mock(TextureAtlasSprite.class, RETURNS_DEEP_STUBS);
+        when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/magma"));
+        try (var pass = mockStatic(BloomPass.class)) {
+            pass.when(BloomPass::meshTagging).thenReturn(true);
+            emitter.invoke(renderer, null, Blocks.MAGMA_BLOCK.defaultBlockState(), pos, null, null);
+            when(quad.getCullFace()).thenReturn(Direction.DOWN, Direction.UP, null);
+            assertEquals(0xe5, (int) mark.invoke(5, quad, material, sprite));
+            assertEquals(0xfd, (int) mark.invoke(5, quad, material, sprite));
+            when(quad.getNominalFace()).thenReturn(Direction.EAST);
+            when(quad.emissive()).thenReturn(true);
+            assertEquals(0x8d, (int) mark.invoke(5, quad, material, sprite));
+            when(quad.emissive()).thenReturn(false);
+            emitter.invoke(renderer, null, Blocks.JACK_O_LANTERN.defaultBlockState(), pos, null, null);
+            when(sprite.contents().name()).thenReturn(Identifier.withDefaultNamespace("block/jack_o_lantern"));
+            assertEquals(0x25, (int) mark.invoke(5, quad, material, sprite));
+        }
+        String fragment = BloomShaderSource.fragment("layout(location = 1) in vec2 v_TexCoord;\nfragColor = calculateFinalColor(color);");
+        assertTrue(fragment.contains("if (pt_kind != 64u) visible *= 0.5"));
+        assertTrue(fragment.contains("pt_kind == 128u || pt_kind == 224u) ? 0u"));
     }
 
     @Test

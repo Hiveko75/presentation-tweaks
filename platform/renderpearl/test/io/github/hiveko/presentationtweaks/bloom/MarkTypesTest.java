@@ -60,6 +60,14 @@ class MarkTypesTest {
             assertSame(output, BloomItemPipeline.type(1, 0));
             assertSame(output, BloomItemPipeline.type(0, 0));
             assertEquals(2, items.constructed().size());
+            setup.when(() -> MarkSetup.pipeline(output)).thenReturn(item);
+            setup.when(() -> MarkSetup.frame(eq(item), any())).thenReturn(layer);
+            assertSame(layer, MarkTypes.frame(false));
+            assertSame(layer, MarkTypes.frame(false));
+            assertSame(layer, MarkTypes.frame(true));
+            assertEquals(4, items.constructed().size());
+            assertEquals("0.25", BloomItemGlow.defines(BloomItemGlow.WEAK_RULE + 3)[2]);
+            assertEquals("0.25", BloomItemGlow.defines(BloomItemGlow.WEAK_RULE + 9)[2]);
             types.when(() -> RenderTypes.entityCutout(texture)).thenReturn(layer);
             assertNull(BloomCreaturePipeline.type(texture, false, layer));
             assertNull(BloomCreaturePipeline.type(texture, false, null));
