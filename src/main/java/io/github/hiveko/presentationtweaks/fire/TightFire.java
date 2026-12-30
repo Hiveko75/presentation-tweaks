@@ -69,14 +69,16 @@ public final class TightFire {
     private static final double MIN_GAP = 1.0E-4;
 
     /** The renderer that should report fire offsets on versions that need a chunk builder hook. */
-    private enum Hook { NONE, SODIUM, GAME }
+    enum Hook {
+        NONE, SODIUM, GAME;
 
-    private static final Hook EXPECTED_HOOK = expectedHook();
-
-    private static Hook expectedHook() {
-        if (!FireCompat.SODIUM_HOOK) return Hook.NONE;
-        return FabricLoader.getInstance().isModLoaded("sodium") ? Hook.SODIUM : Hook.GAME;
+        static Hook forRenderer(boolean needsHook) {
+            if (!needsHook) return NONE;
+            return FabricLoader.getInstance().isModLoaded("sodium") ? SODIUM : GAME;
+        }
     }
+
+    private static final Hook EXPECTED_HOOK = Hook.forRenderer(FireCompat.SODIUM_HOOK);
 
     /** Whether the fire block's states carry the offset function right now. */
     private static volatile boolean installed = false;

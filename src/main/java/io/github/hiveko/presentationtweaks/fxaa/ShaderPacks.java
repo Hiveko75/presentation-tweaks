@@ -23,6 +23,10 @@ public final class ShaderPacks {
     private record Iris(Object api, Method inUse) {
         private static final Iris INSTANCE = find();
 
+        boolean active() throws ReflectiveOperationException {
+            return Boolean.TRUE.equals(inUse.invoke(api));
+        }
+
         private static Iris find() {
             try {
                 Class<?> type = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
@@ -44,7 +48,7 @@ public final class ShaderPacks {
         Iris iris = Iris.INSTANCE;
         if (iris == null || failed) return true;
         try {
-            return Boolean.TRUE.equals(iris.inUse().invoke(iris.api()));
+            return iris.active();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             failed = true;
             unreadable(e);
