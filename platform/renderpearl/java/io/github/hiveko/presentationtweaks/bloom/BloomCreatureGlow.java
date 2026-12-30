@@ -163,16 +163,16 @@ public final class BloomCreatureGlow {
         noWriter = true;
     }
 
+    private static boolean allowsPackMark(String name) {
+        return (name.startsWith("entity_") || name.startsWith("armor_")) && BloomSettings.packTextures();
+    }
+
     /**
      * Whether Entity Texture Features has a layer override for this mob: its own rule
      * ({@code ETFConfig.getRenderLayerOverride}), read from its public settings object with the state it keeps on
      * the game's drawing state. Yes also where that cannot be told (a list with entries, and no state or key for
      * this mob, or anything that is not as expected).
      */
-    private static boolean allowsPackMark(String name) {
-        return (name.startsWith("entity_") || name.startsWith("armor_")) && BloomSettings.packTextures();
-    }
-
     private static boolean redirectedLayer(Object state) {
         return ETF_INSTALLED && (etf() == null || layerOverridden(state));
     }
