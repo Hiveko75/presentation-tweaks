@@ -23,6 +23,8 @@ class MarkQueueTest {
     private final List<List<Float>> drawn = new ArrayList<>();
     private final MultiBufferSource.BufferSource source = mock(MultiBufferSource.BufferSource.class);
     private final RenderType type = type();
+    /** The next draw fails and leaves its mesh open. */
+    private boolean interrupt = false;
 
     @AfterEach
     void empty() { MarkQueue.clear(); }
@@ -45,8 +47,34 @@ class MarkQueueTest {
 
     @Test
     void anotherBufferSourceDropsTheMarksOfTheFirst() {
+        for (boolean half : new boolean[] {false, true}) {
+            VertexConsumer marks = MarkQueue.buffer(source, type);
+            quad(marks, 100);
+            if (half) marks.addVertex(104, 0, 0);
+            assertNextIsClean(mock(MultiBufferSource.BufferSource.class));
+        }
+    }
+
+    /** A half-written face: the mesh is refused before the storage hands anything out. The other marks are drawn. */
+    @Test
+    void aMeshThatCannotBeMadeLeavesNothingBehind() {
+        VertexConsumer marks = MarkQueue.buffer(source, type);
+        quad(marks, 100);
+        marks.addVertex(104, 0, 0);
+        quad(MarkQueue.buffer(source, type()), 1);
+        drawAfter(source, true, 1);
+        assertEquals(List.of(List.of(1f, 2f, 3f, 4f, 4f)), drawn);
+        assertNextIsClean(source);
+    }
+
+    /** The storage has handed its content out and nobody has given it back. */
+    @Test
+    void anInterruptedDrawLeavesNothingBehind() {
         quad(MarkQueue.buffer(source, type), 100);
-        assertNextIsClean(mock(MultiBufferSource.BufferSource.class));
+        interrupt = true;
+        drawAfter(source, true, 1);
+        assertEquals(List.of(), drawn);
+        assertNextIsClean(source);
     }
 
     @Test
@@ -66,10 +94,13 @@ class MarkQueueTest {
         }
     }
 
-    private static void drawAfter(MultiBufferSource.BufferSource source, boolean world) {
+    private static void drawAfter(MultiBufferSource.BufferSource source, boolean world) { drawAfter(source, world, 0); }
+
+    private static void drawAfter(MultiBufferSource.BufferSource source, boolean world, int failures) {
         try (var items = mockStatic(BloomItemGlow.class)) {
             items.when(BloomItemGlow::inWorld).thenReturn(world);
             MarkQueue.drawAfter(source);
+            items.verify(() -> BloomItemGlow.failed(any()), times(failures));
         }
     }
 
@@ -83,6 +114,10 @@ class MarkQueueTest {
         when(made.mode()).thenReturn(VertexFormat.Mode.QUADS);
         when(made.format()).thenReturn(FORMAT);
         doAnswer(call -> {
+            if (interrupt) {
+                interrupt = false;
+                throw new IllegalStateException("interrupted");
+            }
             try (MeshData mesh = call.getArgument(0)) {
                 var data = mesh.vertexBuffer();
                 List<Float> places = new ArrayList<>();

@@ -26,6 +26,8 @@ class MarkQueueTest {
     private final List<List<Float>> drawn = new ArrayList<>();
     private final MarkType item = type();
     private final MarkType frame = type();
+    /** The next draw fails. */
+    private boolean interrupt = false;
 
     @BeforeAll
     static void game() {
@@ -57,12 +59,15 @@ class MarkQueueTest {
 
     @Test
     void aFrameThatFailedIsNotDrawnAndTheItemsAre() {
-        quad(MarkQueue.buffer(frame), 100);
-        MarkQueue.buffer(frame).addVertex(104, 0, 0);
-        quad(MarkQueue.buffer(item), 1);
-        draw(true, true, false);
-        assertEquals(List.of(List.of(1f, 2f, 3f, 4f, 4f)), drawn);
-        assertNextIsClean();
+        for (boolean half : new boolean[] {false, true}) {
+            drawn.clear();
+            quad(MarkQueue.buffer(frame), 100);
+            if (half) MarkQueue.buffer(frame).addVertex(104, 0, 0);
+            quad(MarkQueue.buffer(item), 1);
+            draw(true, true, false);
+            assertEquals(List.of(List.of(1f, 2f, 3f, 4f, 4f)), drawn);
+            assertNextIsClean();
+        }
 
         drawn.clear();
         quad(MarkQueue.buffer(frame), 100);
@@ -78,6 +83,26 @@ class MarkQueueTest {
         assertEquals(List.of(), drawn);
     }
 
+    /** A half-written face: the mesh is refused before the storage hands anything out. The other marks are drawn. */
+    @Test
+    void aMeshThatCannotBeMadeLeavesNothingBehind() {
+        quad(MarkQueue.buffer(item), 100);
+        MarkQueue.buffer(item).addVertex(104, 0, 0);
+        quad(MarkQueue.buffer(type()), 1);
+        draw(true, false, false, 1);
+        assertEquals(List.of(List.of(1f, 2f, 3f, 4f, 4f)), drawn);
+        assertNextIsClean();
+    }
+
+    @Test
+    void anInterruptedDrawLeavesNothingBehind() {
+        quad(MarkQueue.buffer(item), 100);
+        interrupt = true;
+        draw(true, false, false, 1);
+        assertEquals(List.of(), drawn);
+        assertNextIsClean();
+    }
+
     private void assertNextIsClean() {
         for (int next = 0; next < 2; next++) {
             drawn.clear();
@@ -87,7 +112,9 @@ class MarkQueueTest {
         }
     }
 
-    private void draw(boolean world, boolean frameFailure, boolean failure) {
+    private void draw(boolean world, boolean frameFailure, boolean failure) { draw(world, frameFailure, failure, 0); }
+
+    private void draw(boolean world, boolean frameFailure, boolean failure, int failures) {
         try (var items = mockStatic(BloomItemGlow.class); var system = mockStatic(RenderSystem.class);
              var uploader = mockStatic(BufferUploader.class)) {
             items.when(BloomItemGlow::inWorld).thenReturn(world);
@@ -95,6 +122,10 @@ class MarkQueueTest {
             items.when(BloomItemGlow::failure).thenReturn(failure);
             items.when(() -> BloomItemGlow.isFrame(any())).thenAnswer(call -> call.getArgument(0) == frame);
             uploader.when(() -> BufferUploader.drawWithShader(any())).thenAnswer(call -> {
+                if (interrupt) {
+                    interrupt = false;
+                    throw new IllegalStateException("interrupted");
+                }
                 MeshData mesh = call.getArgument(0);
                 var data = mesh.vertexBuffer();
                 List<Float> places = new ArrayList<>();
@@ -105,7 +136,7 @@ class MarkQueueTest {
                 return null;
             });
             MarkQueue.draw();
-            items.verify(() -> BloomItemGlow.failed(any()), never());
+            items.verify(() -> BloomItemGlow.failed(any()), times(failures));
         }
     }
 
