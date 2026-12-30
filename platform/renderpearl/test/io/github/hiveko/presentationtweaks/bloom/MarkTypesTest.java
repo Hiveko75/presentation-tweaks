@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -91,8 +92,8 @@ class MarkTypesTest {
             assertSame(layer, MarkTypes.frame(false));
             assertSame(layer, MarkTypes.frame(true));
             assertEquals(List.of(0, 0, MarkShaders.FRAME, MarkShaders.FRAME_DARK), variants);
-            setup.verify(() -> MarkSetup.frame(items.constructed().get(2), TextureAtlas.LOCATION_BLOCKS));
-            setup.verify(() -> MarkSetup.frame(items.constructed().get(3), TextureAtlas.LOCATION_BLOCKS));
+            assertCalls(setup, () -> MarkSetup.frame(items.constructed().get(2), TextureAtlas.LOCATION_BLOCKS));
+            assertCalls(setup, () -> MarkSetup.frame(items.constructed().get(3), TextureAtlas.LOCATION_BLOCKS));
             assertSame(output, BloomCreaturePipeline.type(texture, false, layer));
             assertSame(output, BloomCreaturePipeline.type(texture, false, layer));
             BloomCreaturePipeline.reset();
