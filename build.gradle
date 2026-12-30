@@ -20,6 +20,7 @@ sourceSets.main {
     java.srcDirs += ['platform/mc26/java', "platform/${v.graphics}/java", "platform/mc${mc}/java"]
     resources.srcDirs += ["platform/${v.graphics}/resources", "platform/mc${mc}/resources"]
     // the bloom's classes that name none of the game's graphics classes
+    if (v.graphics == 'blaze3d' || mc == '26.3') java.srcDirs += ['platform/bloomWriter/java']
     java.srcDirs += ['platform/bloomAll/java', 'platform/bloom/java', 'platform/bloom26/java']
     java.srcDirs += [mc == '26.1.2' ? 'platform/bloomGl/java' : 'platform/bloomSubmit/java']
     // Sodium for 26.1.2 draws terrain with its own OpenGL code

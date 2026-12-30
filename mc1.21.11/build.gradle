@@ -17,7 +17,7 @@ base {
 // classes named as in 26.1.2 and 26.2), platform/gl/ (Sodium's own OpenGL terrain), platform/bloomAll/,
 // platform/bloom/ and platform/bloomGl/ (the bloom, shared with 26.1.2) and platform/mc1.21.11/.
 sourceSets.main {
-    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc26/java'), new File(root, 'platform/blaze3d/java'), new File(root, 'platform/gl/java'), new File(root, 'platform/horizon/java'), new File(root, 'platform/modernFog/java'), new File(root, 'platform/glCloud/java'), new File(root, 'platform/bloomAll/java'), new File(root, 'platform/bloom/java'), new File(root, 'platform/bloomGl/java'), new File(root, 'platform/mc1.21.11/java')]
+    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc26/java'), new File(root, 'platform/blaze3d/java'), new File(root, 'platform/gl/java'), new File(root, 'platform/horizon/java'), new File(root, 'platform/modernFog/java'), new File(root, 'platform/glCloud/java'), new File(root, 'platform/bloomAll/java'), new File(root, 'platform/bloomWriter/java'), new File(root, 'platform/bloom/java'), new File(root, 'platform/bloomGl/java'), new File(root, 'platform/mc1.21.11/java')]
     resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, 'platform/blaze3d/resources'), new File(root, 'platform/mc1.21.11/resources')]
 }
 

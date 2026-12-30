@@ -34,6 +34,13 @@ run_version() {
   local mc=$1 out
   out="$dir/$mc"
   : > "$out/tests.exec"
+  if [[ $mc == 1.21.1 || $mc == 1.21.11 || $mc == 26.1.2 ]]; then
+    run_test bloom.TerrainSwitchTest -Dorg.lwjgl.opengl.explicitInit=true
+  elif [[ $mc == 26.2 ]]; then
+    run_test bloom.TerrainVariantTest
+  fi
+  if [[ $mc == 1.21.11 ]]; then run_test bloom.FrameBackingTest; fi
+  run_test bloom.BlockGlowTest
   run_test ClientAdapterTest
   run_test skyfade.config.HorizonReloadTest
   if [[ $mc != 26.4 ]]; then
@@ -48,6 +55,9 @@ run_version() {
   if [[ $mc == 1.21.1 ]]; then
     run_test skyfade.LegacyFogTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test fxaa.LegacyFxaaTest -Dorg.lwjgl.opengl.explicitInit=true
+    run_test fxaa.LegacyBloomTest -Dorg.lwjgl.opengl.explicitInit=true
+    run_test bloom.LegacyShaderTest -Dorg.lwjgl.opengl.explicitInit=true
+    run_test bloom.LegacyMarksTest -Dorg.lwjgl.opengl.explicitInit=true
     run_test bloom.BloomShadersTest
     run_test bloom.MeshWriterTest
     run_test bloom.MarkQueueTest
@@ -60,6 +70,10 @@ run_version() {
   if [[ $mc == 1.21.11 || $mc == 26.1.2 || $mc == 26.2 ]]; then
     run_test fxaa.FxaaFrameTest
     run_test fxaa.BloomPassTest
+    run_test bloom.MarkPipelineTest
+    run_test bloom.PrecisionTest -Dorg.lwjgl.opengl.explicitInit=true
+    run_test fxaa.BloomLifecycleTest
+    run_test fxaa.DepthCaptureTest
     run_test bloom.BloomShaderCopyTest
     run_test skyfade.CloudAllocationTest
     run_test skyfade.CloudViewTest -Dorg.lwjgl.opengl.explicitInit=true

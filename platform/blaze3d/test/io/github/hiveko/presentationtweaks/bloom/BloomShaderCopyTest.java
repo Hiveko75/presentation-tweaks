@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 class BloomShaderCopyTest {
     private static final Path OLDER = Path.of("platform/blaze3d/resources/assets/presentation-tweaks/shaders");
     private static final Path NEWER = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders");
+    private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL);
     private static final Pattern LICENCE_OR_COMMENT = Pattern.compile("/\\*.*?\\*/|//[^\n]*", Pattern.DOTALL);
 
     @Test
@@ -53,7 +54,7 @@ class BloomShaderCopyTest {
                 String text = Files.readString(file).replace("\r\n", "\n");
                 assertFalse(text.contains("\\\n"), file + " has a line that goes on behind a backslash");
                 int last = text.lastIndexOf("#moj_import");
-                var comments = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL).matcher(last < 0 ? "" : text.substring(0, last));
+                var comments = BLOCK_COMMENT.matcher(last < 0 ? "" : text.substring(0, last));
                 while (comments.find()) assertTrue(comments.group().length() < 500, file + " has a long comment before an import");
             }
         }
@@ -76,10 +77,24 @@ class BloomShaderCopyTest {
 
     /** From the first line that computes something: no version, imports, inputs, outputs, comments or line breaks. */
     private static String core(String text) {
-        String own = text.replace("\\\r\n", " ").replace("\\\n", " ").replace("\r\n", "\n")
-                // what is only for Minecraft 1.21.1, and the lines around it
-                .replaceAll("(?s)#ifdef PT_KEEP_PRECISION\n(.*?)#else\n(.*?)#endif\n", "$2")
-                .replaceAll("(?s)#ifndef PT_KEEP_PRECISION\n(.*?)#endif\n", "$1");
+        StringBuilder selected = new StringBuilder();
+        boolean precision = false;
+        boolean include = true;
+        for (String line : text.replace("\\\r\n", " ").replace("\\\n", " ").lines().toList()) {
+            if (line.equals("#ifdef PT_KEEP_PRECISION") || line.equals("#ifndef PT_KEEP_PRECISION")) {
+                precision = true;
+                include = line.startsWith("#ifndef");
+            } else if (precision && line.equals("#else")) {
+                include = !include;
+            } else if (precision && line.equals("#endif")) {
+                precision = false;
+                include = true;
+            } else if (include) {
+                selected.append(line).append('\n');
+            }
+        }
+        assertFalse(precision, "Unterminated precision conditional");
+        String own = selected.toString();
         return LICENCE_OR_COMMENT.matcher(own).replaceAll("")
                 .replaceAll("(?m)^#(version|include|moj_import|extension).*$", "")
                 .replaceAll("(?m)^(layout\\(location = \\d+\\) )?(in|out) .*;\\s*$", "")

@@ -1,23 +1,15 @@
 package io.github.hiveko.presentationtweaks.mixin.bloom;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.DefaultMaterials;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
-import net.caffeinemc.mods.sodium.client.render.texture.SpriteFinderCache;
+import io.github.hiveko.presentationtweaks.bloom.BlockGlow;
 import io.github.hiveko.presentationtweaks.bloom.BloomFaceRules;
-import io.github.hiveko.presentationtweaks.bloom.BloomSprites;
-import io.github.hiveko.presentationtweaks.bloom.PlaceLight;
-import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import io.github.hiveko.presentationtweaks.bloom.TorchLayer;
 import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.BaseTorchBlock;
-import net.minecraft.world.level.block.MagmaBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -43,51 +35,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
     // Use Sodium's lighting and local chunk copy on the mesh worker.
     @Unique private BlockPos.MutableBlockPos pt$outside;
-    @Unique private boolean pt$magma;
-    /** The block state asks for full brightness: magma, and a sculk sensor while it is active. */
-    @Unique private boolean pt$fullBright;
-    @Unique private boolean pt$emittingBlock;
-    @Unique private boolean pt$tagBlock;
-    /** A lit torch of any kind (standing or on a wall; plain, soul, copper, redstone): marked whatever its textures are
-     * called, because resource packs give torches textures of their own (Weskerson's Torches, Better Torches). */
-    @Unique private boolean pt$torch;
+    @Unique private int pt$flags;
 
     @Inject(method = "renderModel", at = @At("HEAD"), require = 1)
     private void pt$emitter(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
-        pt$tagBlock = BloomPass.meshTagging();
-        pt$emittingBlock = pt$tagBlock && state.getLightEmission() > 0;
-        pt$torch = pt$emittingBlock && state.getBlock() instanceof BaseTorchBlock;
-        pt$magma = pt$emittingBlock && state.getBlock() instanceof MagmaBlock;
-        pt$fullBright = pt$tagBlock && PlaceLight.fullBright(state, this.slice, pos);
+        pt$flags = BlockGlow.flags(state, this.slice, pos);
     }
 
-    /**
-     * A torch face that is translucent only by a hair goes into the cut-out layer. The game puts a face into the
-     * translucent layer when any texel of it has an alpha between 1 and 254, and a pack can use an alpha just under
-     * 255 as a signal for its own shaders (Weskerson's Torches gives the burning head 252). The translucent layer is
-     * blended, so the bloom mark cannot be written there. In the cut-out layer the face looks nearly the same (texels this
-     * close to opaque lose at most 3% of what was behind them) and can glow. Hiveko, 28 December: keep this.
-     * Kept narrow, because the change is in the mesh and so also in frames that draw without bloom: only lit torches,
-     * only while meshes are tagged at all, only textures that are nearly opaque in every texel (answered when the
-     * texture was loaded, see BloomSprites), and only faces whose own vertex colours are fully opaque. A torch face
-     * with really soft texels or a see-through tint keeps its layer.
-     */
     @ModifyVariable(method = "bufferQuad", at = @At("HEAD"), argsOnly = true, require = 1)
     private Material pt$torchLayer(Material material, @Local(argsOnly = true) MutableQuadViewImpl quad) {
-        if (pt$torch && material.isTranslucent() && pt$opaqueVertices(quad)) {
-            TextureAtlasSprite sprite = quad.sprite(SpriteFinderCache.forBlockAtlas());
-            if (sprite != null && BloomSprites.nearlyOpaque(sprite.contents()))
-                return DefaultMaterials.forChunkLayer(ChunkSectionLayer.CUTOUT);
-        }
-        return material;
-    }
-
-    @Unique
-    private static boolean pt$opaqueVertices(MutableQuadViewImpl quad) {
-        for (int vertex = 0; vertex < 4; vertex++) {
-            if ((quad.baseColor(vertex) >>> 24) != 0xFF) return false;
-        }
-        return true;
+        return TorchLayer.select(pt$flags, material, quad);
     }
 
     /**
@@ -102,35 +59,24 @@ public abstract class BloomQuadMixin extends AbstractBlockRenderContext {
     private int pt$skyStep(MutableQuadViewImpl quad) {
         // Such a block state is drawn at full light even before a pack overlay is applied, so the light of its quads
         // says nothing about the place.
-        if (pt$fullBright) {
+        if ((pt$flags & BlockGlow.FULL_BRIGHT) != 0) {
             var face = quad.getCullFace();
             if (face == null) face = quad.getNominalFace();
             if (face != null) {
                 if (pt$outside == null) pt$outside = new BlockPos.MutableBlockPos();
-                pt$outside.setWithOffset(this.pos, face);
-                // A sensor's inner faces can point at a wall, so the light in the block's own place counts too. Magma
-                // is solid and has none.
-                int place = Math.max(this.slice.getBrightness(LightLayer.SKY, this.pos),
-                        this.slice.getBrightness(LightLayer.SKY, pt$outside));
-                return (place + 2) / 5;
+                return BlockGlow.outside(this.slice, this.pos, face, pt$outside);
             }
         }
-        int[] light = this.quadLightData.lm;
-        int sky = 0;
-        for (int vertex = 0; vertex < 4; vertex++) sky = Math.max(sky, (light[vertex] >> 20) & 0xF);
-        return (sky + 2) / 5;
+        return BlockGlow.corners(this.quadLightData.lm);
     }
 
     @ModifyExpressionValue(method = "bufferQuad", at = @At(value = "INVOKE",
             target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;bits()I"), require = 1)
     private int pt$markEmission(int bits, @Local(argsOnly = true) MutableQuadViewImpl quad,
                                @Local(argsOnly = true) Material material, @Local TextureAtlasSprite sprite) {
-        if (!pt$tagBlock || material.isTranslucent()) return bits;
+        if (pt$flags == 0 || material.isTranslucent()) return bits;
         boolean emissive = quad.emissive();
-        if (!emissive && !pt$emittingBlock) return bits;
-        Identifier name = sprite == null ? null : sprite.contents().name();
-        int mark = BloomFaceRules.mark(emissive, pt$emittingBlock, pt$torch, pt$magma,
-                name == null ? null : name.getNamespace(), name == null ? null : name.getPath());
+        int mark = BlockGlow.mark(pt$flags, emissive, sprite);
         if ((mark & BloomFaceRules.WITH_SKY) != 0) mark = mark & 0xFF | (pt$skyStep(quad) << 3);
         return bits | mark;
     }

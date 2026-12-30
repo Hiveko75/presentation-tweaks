@@ -27,7 +27,10 @@ final class MarkTypes {
      */
     private static Rules rules(boolean dark, RenderType source, WorldFormat format) {
         if (source == null) return new Rules(dark, false, MarkShaders.PACK_CUTOUT, format);
-        RenderPipeline from = source.pipeline();
+        return pipelineRules(dark, source.pipeline(), format);
+    }
+
+    private static Rules pipelineRules(boolean dark, RenderPipeline from, WorldFormat format) {
         if (from == null) return null;
         String cutout = MarkShaders.cutout(from.getShaderDefines().values().get("ALPHA_CUTOUT"));
         return cutout == null ? null : new Rules(dark, from.isCull(), cutout, format);

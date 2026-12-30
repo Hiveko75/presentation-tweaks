@@ -138,16 +138,14 @@ class ShaderHooksTest {
                 BlockStateModel.class, BlockState.class, BlockPos.class, BlockPos.class, CallbackInfo.class));
         var mark = lookup.findVirtual(BloomQuadMixin.class, "pt$markEmission", MethodType.methodType(int.class,
                 int.class, MutableQuadViewImpl.class, Material.class, TextureAtlasSprite.class));
-        var opaque = lookup.findStatic(BloomQuadMixin.class, "pt$opaqueVertices",
-                MethodType.methodType(boolean.class, MutableQuadViewImpl.class));
         var renderer = mock(BloomQuadMixin.class);
         var quad = mock(MutableQuadViewImpl.class);
         var material = mock(Material.class);
         var sprite = mock(TextureAtlasSprite.class, RETURNS_DEEP_STUBS);
         var torch = Blocks.TORCH.defaultBlockState();
-        assertFalse((boolean) opaque.invoke(quad));
+        assertFalse(TorchLayer.opaqueVertices(quad));
         when(quad.baseColor(anyInt())).thenReturn(-1);
-        assertTrue((boolean) opaque.invoke(quad));
+        assertTrue(TorchLayer.opaqueVertices(quad));
         assertFalse(BloomFaceRules.gameEmissive(null, null));
         for (String id : new String[]{"block/firefly_bush_emissive", "block/open_eyeblossom_emissive"}) {
             assertTrue(BloomFaceRules.gameEmissive("minecraft", id));
@@ -238,7 +236,7 @@ class ShaderHooksTest {
                 MethodType.methodType(Material.class, Material.class, MutableQuadViewImpl.class)).bindTo(renderer);
         var mark = lookup.findVirtual(owner, "pt$markEmission", MethodType.methodType(int.class,
                 int.class, MutableQuadViewImpl.class, Material.class, TextureAtlasSprite.class)).bindTo(renderer);
-        var torch = lookup.findVarHandle(owner, "pt$torch", boolean.class);
+        var flags = lookup.findVarHandle(owner, "pt$flags", int.class);
         var light = owner.getSuperclass().getDeclaredField("quadLightData");
         light.setAccessible(true);
         var data = light.getType().getDeclaredConstructor().newInstance();
@@ -258,7 +256,7 @@ class ShaderHooksTest {
                 pass.when(BloomPass::meshTagging).thenReturn(true);
                 defaults.when(() -> DefaultMaterials.forChunkLayer(ChunkSectionLayer.CUTOUT)).thenReturn(cutout);
                 assertSame(material, layer.invoke(material, quad));
-                torch.set(renderer, true);
+                flags.set(renderer, BlockGlow.TORCH);
                 assertSame(material, layer.invoke(material, quad));
                 when(material.isTranslucent()).thenReturn(true);
                 assertSame(material, layer.invoke(material, quad));
@@ -269,8 +267,8 @@ class ShaderHooksTest {
                 var contents = sprite.contents();
                 sprites.when(() -> BloomSprites.nearlyOpaque(contents)).thenReturn(true);
                 assertSame(cutout, layer.invoke(material, quad));
-                torch.set(renderer, false);
-                lookup.findVarHandle(owner, "pt$tagBlock", boolean.class).set(renderer, true);
+                flags.set(renderer, 0);
+                flags.set(renderer, BlockGlow.TAG);
                 when(material.isTranslucent()).thenReturn(false);
                 when(quad.emissive()).thenReturn(true);
                 when(contents.name()).thenReturn(Identifier.parse("test:stone"));

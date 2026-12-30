@@ -2,14 +2,16 @@ package io.github.hiveko.presentationtweaks.bloom;
 
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
-import net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex;
 import org.lwjgl.system.MemoryStack;
 
+/**
+ * Sodium's writer for whole models. Sodium 0.8.13 for Minecraft 1.21.1 calls its method {@code push}, 0.8.14 and
+ * 0.8.15 call it {@code sodium$push}; a constant method handle costs the same as a plain call.
+ */
 final class MeshWriter {
     private static final MethodHandle TRY_OF = find(true, "tryOf", "sodium$tryOf");
     private static final MethodHandle PUSH = find(false, "push", "sodium$push");
@@ -25,7 +27,7 @@ final class MeshWriter {
                 return tryOf
                         ? lookup.findStatic(VertexBufferWriter.class, name, MethodType.methodType(VertexBufferWriter.class, VertexConsumer.class))
                         : lookup.findVirtual(VertexBufferWriter.class, name,
-                                MethodType.methodType(void.class, MemoryStack.class, long.class, int.class, VertexFormat.class));
+                                MethodType.methodType(void.class, MemoryStack.class, long.class, int.class, MeshLayout.TYPE));
             } catch (NoSuchMethodException | IllegalAccessException otherName) {
                 // the next name
             }
@@ -47,7 +49,7 @@ final class MeshWriter {
 
     static void push(VertexBufferWriter writer, MemoryStack stack, long pointer, int count) {
         try {
-            PUSH.invokeExact(writer, stack, pointer, count, EntityVertex.FORMAT);
+            PUSH.invokeExact(writer, stack, pointer, count, MeshLayout.FORMAT);
         } catch (RuntimeException | Error error) {
             throw error;
         } catch (Throwable checked) {
@@ -55,7 +57,5 @@ final class MeshWriter {
         }
     }
 
-    static boolean entityFormat(MeshData.DrawState state) {
-        return state.format() == EntityVertex.FORMAT;
-    }
+    static boolean entityFormat(MeshData.DrawState state) { return state.format() == MeshLayout.FORMAT; }
 }

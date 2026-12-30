@@ -13,14 +13,19 @@ import org.lwjgl.opengl.GL30;
  * driver knows. The glow's own small pictures are made the same way. Render thread only.
  */
 public final class GlPrecision {
-    private static WeakReference<GpuTexture> asked = new WeakReference<>(null);
-    private static boolean answer = false;
+    private static final GlPrecision CACHE = new GlPrecision();
+    private WeakReference<GpuTexture> asked = new WeakReference<>(null);
+    private boolean answer = false;
     private static boolean halfFloat = false;
 
     private GlPrecision() {}
 
     /** Whether the driver keeps this picture in 16 or 32 bits a channel, as float. Asked once per picture. */
     static boolean high(GpuTexture texture) {
+        return CACHE.query(texture);
+    }
+
+    private boolean query(GpuTexture texture) {
         if (texture == asked.get()) return answer;
         if (!(texture instanceof GlTexture picture) || picture.isClosed()) return false;
         // around the game's own record of what is bound, and put back

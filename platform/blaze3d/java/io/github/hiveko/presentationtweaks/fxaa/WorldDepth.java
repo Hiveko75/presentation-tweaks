@@ -21,17 +21,22 @@ import net.minecraft.resources.Identifier;
  */
 public final class WorldDepth {
     private static final String SAMPLER = "WorldDepth";
-    private static GpuTexture copy;
-    private static GpuTextureView view;
-    private static boolean fresh = false;
+    // The render thread owns the texture and its view for the same lifetime.
+    private static final WorldDepth CURRENT = new WorldDepth();
+    private GpuTexture copy;
+    private GpuTextureView view;
+    private boolean fresh = false;
 
     private WorldDepth() {}
 
-    static void beginFrame() { fresh = false; }
+    static void beginFrame() { CURRENT.fresh = false; }
 
     /** Called right before the game clears the depth. A frame whose depth was not kept is not given a glow. */
     public static void keep(GameRenderer renderer) {
-        if (!BloomPass.marking()) return;
+        if (BloomPass.marking()) CURRENT.capture(renderer);
+    }
+
+    private void capture(GameRenderer renderer) {
         try {
             GpuTexture depth = FxaaGame.mainTarget(renderer).getDepthTexture();
             if (depth == null) return;
@@ -39,7 +44,7 @@ public final class WorldDepth {
             int height = depth.getHeight(0);
             if (copy == null || copy.isClosed() || copy.getWidth(0) != width || copy.getHeight(0) != height
                     || copy.getFormat() != depth.getFormat()) {
-                release();
+                closeTextures();
                 copy = RenderSystem.getDevice().createTexture("PT Bloom world depth",
                         GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, depth.getFormat(), width, height, 1, 1);
                 view = RenderSystem.getDevice().createTextureView(copy);
@@ -53,7 +58,7 @@ public final class WorldDepth {
 
     /** Before a marked frame's pass is added: the entries of the chain read the copy. */
     static void prepare(List<PostPass> passes) {
-        if (!fresh) throw new IllegalStateException("The world's depth was not kept");
+        if (!CURRENT.fresh) throw new IllegalStateException("The world's depth was not kept");
         for (PostPass pass : passes) {
             List<PostPass.Input> inputs = ((PostPassAccessor) pass).presentationTweaks$inputs();
             for (int i = 0; i < inputs.size(); i++) {
@@ -63,7 +68,9 @@ public final class WorldDepth {
         }
     }
 
-    static void release() {
+    static void release() { CURRENT.closeTextures(); }
+
+    private void closeTextures() {
         fresh = false;
         if (view != null) view.close();
         if (copy != null) copy.close();
@@ -84,6 +91,7 @@ public final class WorldDepth {
 
         @Override
         public GpuTextureView texture(Map<Identifier, ResourceHandle<RenderTarget>> targets) {
+            GpuTextureView view = CURRENT.view;
             return view != null && !view.isClosed() ? view : fromFile.texture(targets);
         }
 

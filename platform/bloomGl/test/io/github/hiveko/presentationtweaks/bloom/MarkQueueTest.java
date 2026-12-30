@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
+import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -100,7 +101,7 @@ class MarkQueueTest {
         try (var items = mockStatic(BloomItemGlow.class)) {
             items.when(BloomItemGlow::inWorld).thenReturn(world);
             MarkQueue.drawAfter(source);
-            items.verify(() -> BloomItemGlow.failed(any()), times(failures));
+            assertCalls(items, () -> BloomItemGlow.failed(any()), times(failures));
         }
     }
 
