@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.BeforeAll;
+import org.mockito.MockedStatic;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL33;
@@ -29,6 +30,11 @@ class LegacyBloomTest {
     static void bootstrap() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+    }
+
+    private static MockedStatic.Verification depthAllocation(int width, int height) {
+        return () -> GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_DEPTH_COMPONENT,
+                width, height, 0, GL11.GL_DEPTH_COMPONENT, GL11.GL_FLOAT, null);
     }
 
     @Test
@@ -82,9 +88,13 @@ class LegacyBloomTest {
             BloomPass.keepWorldDepth();
             assertCalls(gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65), times(2));
             var order = inOrder(GlStateManager.class, GL11.class);
+            assertCalls(graphics, depthAllocation(101, 65));
             for (int i = 0; i < 2; i++) {
+                assertInOrder(order, graphics, () -> GlStateManager._bindTexture(73));
+                if (i == 0) assertInOrder(order, graphics, depthAllocation(101, 65));
                 assertInOrder(order, graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 19));
                 assertInOrder(order, gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 101, 65));
+                assertInOrder(order, graphics, () -> GlStateManager._bindTexture(0));
             }
             main.width = 117;
             main.height = 71;
@@ -92,8 +102,12 @@ class LegacyBloomTest {
             BloomPass.keepWorldDepth();
             assertInOrder(order, graphics, () -> GlStateManager._deleteTexture(73));
             assertInOrder(order, graphics, () -> GlStateManager._bindTexture(74));
+            assertInOrder(order, graphics, depthAllocation(117, 71));
             assertInOrder(order, graphics, () -> GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 23));
             assertInOrder(order, gl, () -> GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 117, 71));
+            assertInOrder(order, graphics, () -> GlStateManager._bindTexture(0));
+            assertCalls(graphics, depthAllocation(117, 71));
+            assertCalls(graphics, GlStateManager::_genTexture, times(2));
             assertTrue(pass.draw(fxaa, 1));
             verify(shader, times(2)).setSampler("WorldDepthSampler", 74);
             assertFalse(pass.active());
