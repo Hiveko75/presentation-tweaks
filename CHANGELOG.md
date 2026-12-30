@@ -2,72 +2,97 @@
 
 ## 1.0.0
 
+### Since the 28 December 2026 GitHub release
+
+Bloom and Explosion light first shipped on Minecraft 26.3 and 26.4 in that release.
+The changes below still need in-game testing.
+
+#### Settings
+
+- The settings screen now has two columns and four groups called **Picture**, **Light**, **Bloom** and
+  **Horizon fade**. The layout also works on 1.21.1. Updated the labels and tooltips in all 17 languages.
+- **Horizon fade** replaces the separate Sky fade screen. One slider turns the fade off or sets its width
+  to 8, 16, 24 or 32 blocks. The default is 8 blocks. Old “Game default” values now use 8, and widths
+  above 32 are capped at 32. Opening and closing the screen preserves custom widths such as 12.
+- The horizon cover stays on by default. To turn it off, set `sky_fade_horizon_cover=false` in the
+  settings file. The file keeps spaces at the start and end of values.
+- After you turn the fade back on, the controls for Voxy terrain, Sodium fog occlusion and Distant
+  Horizons biome fog show your saved choices. The haze ring belongs to Atmosphere Tweaks on all six
+  versions, so the Horizon fade tooltips no longer describe it.
+
+#### Bloom on Minecraft 26.3 and 26.4
+
+- **Bloom** starts at 50% when no strength is saved. An explicit 0 still turns it off. Removed the
+  experimental label and shortened the switch names. The seven switches are on by default.
+- The new **Mobs** switch (`bloom_creatures`) adds a halo to spider, enderman and phantom eyes.
+  With **Emissive resource packs** on, it also covers mob textures that Entity Texture Features (ETF)
+  allows to glow. It respects ETF's per-mob settings, layer overrides and fading textures.
+- **Continuity** is now needed only for emissive block textures from resource packs. Bloom still needs
+  Sodium and cbbg in 16-bit or 32-bit mode. It pauses with an Iris shader pack, Improved Transparency
+  or a replacement for the mod's anti-aliasing.
+- **Only in the dark** treats the End as dark even when the sky flashes. Emissive block textures use
+  the sky light at the block's position. Glow lichen no longer gets a halo.
+- A wider blur aims to reduce pulsing as you move and keeps the glow from darkening at screen edges.
+  To compare filters, set `bloom_filter_test=0,6` in the settings file. A line separates the original
+  filter on the left from the new default on the right. Values 0 through 6 select individual filters.
+  The shortcut `9` shows the same split comparison.
+- Mob glow supports Sodium's faster model drawing. If ETF fails, built-in glowing eyes still work.
+  Incomplete models are discarded and a failed draw frees its buffers for the next one.
+- On 26.3, reloading resources in a world or moving Bloom up from Off prepares the glow again, even
+  between frames when FXAA skips cbbg's last step. This targets a stutter on the first glowing frame.
+
+#### Explosion light
+
+- **Explosion light** now also works on 1.21.1, 1.21.11, 26.1.2 and 26.2 with LambDynamicLights.
+  It is on by default. Nearby explosions share a light that starts at full brightness and dims in
+  four steps. The Fade out switch is gone and the mod ignores `explosion_light_fade`.
+
+#### Horizon, clouds and fog
+
+- **Clouds show through** now offers Smooth, Pattern and Off on 1.21.1, 1.21.11, 26.1.2 and 26.2,
+  as on 26.3. Smooth draws the clouds a second time and is the default unless you chose Pattern or Off.
+  The pattern takes over if another mod draws the clouds or the extra draw fails.
+- Restored **Clouds show through** on 26.4 and 26.4.1. Changing it while the fade is off no longer
+  triggers an unnecessary reload on these versions.
+- On 1.21.1 with Distant Horizons, **Biome fog with DH** and **At most** can extend Atmosphere Tweaks'
+  biome and rain fog into the distance. The switch starts off. Thick fog, including Nether fog, can
+  cover nearby and distant terrain without bringing back the fog at the render distance.
+- Fixed normal fog when the camera follows a non-living entity. From 1.21.11 through 26.3, Distant
+  Horizons resumes its own fog as soon as biome fog ends. Changing worlds resets the fade and releases
+  the previous world.
+- Sky and cloud draws restore the previous textures and drawing targets, even during nested draws
+  or after a failure. On 26.2 and 26.3, resizing the window no longer fades terrain into an empty sky
+  if the sky copy fails.
+- Closing settings applies cloud and fog changes together. If another screen interrupts an edit, the
+  change survives until a reload can run. When leaving a world, it waits until settings next close.
+  Undoing an edit or reloading manually avoids a second reload unless a shader picked up an intermediate
+  value. Failed, overlapping or delayed reloads keep any changes that still need to be applied.
+
+#### Compatibility and rendering fixes
+
+- Horizon fade adds support for Sodium 0.8.14 and 0.8.15 on 1.21.1, 0.8.15 on 1.21.11 and 0.9.4 on
+  26.1.2, 26.2 and 26.3. On 26.3 this also restores fog at the edge of the render distance with 0.9.4.
+- Bloom on 26.3 now accepts Sodium 0.9.2, 0.9.3 and 0.9.4 alongside 0.9.3-beta.1. The 26.4 build,
+  also used on 26.4.1, supports Sodium 0.9.4.
+- **No floating fire** now moves the flames and the selection outline together with Fabric API and
+  no Sodium on 1.21.11 and later. The mod checks which renderer is active before moving the outline.
+- FXAA leaves the vignette to Minecraft if another mod draws on the HUD first. Resource packs that
+  replace `fxaa.json` no longer cause a double vignette.
+- Switching Iris packs or cbbg modes uses the current setting. Queries outside the render thread
+  leave cbbg's answer unchanged. Removed an obsolete FXAA version check and message.
+
+#### Maintenance
+
+- Shared rendering code across Minecraft versions, reused sky, cloud and mob buffers, and made fire
+  diagnostics safe when several chunk workers report at once.
+- Added automated tests for rendering, settings, resource reloads, mod compatibility and Mixin
+  registration. SonarQube checks the source and test files for all six targets and can run separately
+  from a build. Updated the Gradle workflow setup and added release tag validation.
+
+### Earlier 1.0.0 notes
+
 First version (20 Dec 2026).
 
-- **Bloom is prepared again after a reload inside a world on Minecraft 26.3** (29 Dec; not tried in the game yet): with
-  cbbg installed and anti-aliasing or bloom on, reloading the resources in a world, or moving the bloom slider up from
-  Off, left that step out. The picture was right, but the first glowing frame could stutter.
-- **More Sodium releases** (29 Dec; not tried in the game yet): the horizon fade also works with the newest Sodium
-  releases for the older versions, 0.9.4 on Minecraft 26.2 and 26.1.2, 0.8.15 on 1.21.11, and 0.8.14 and 0.8.15 on
-  1.21.1. Before, the terrain did not fade into the sky with them. On 26.3 the bloom also works with Sodium 0.9.2 and
-  0.9.3, so it now accepts every release for that version, as the horizon fade does.
-- **Biome fog with Distant Horizons on Minecraft 1.21.1** (29 Dec; not tried in the game yet): the switch "Biome fog
-  with DH" and its slider "At most" are there too when Distant Horizons is installed; off at first, as on the other
-  versions. Minecraft 1.21.1 has no biome fog of its own, so it hands on the fog that Atmosphere Tweaks adds for
-  biomes and rain. Thick fog as in the Nether, which Distant Horizons removes, comes back on the near terrain and goes
-  on into the distant terrain.
-- **Smooth clouds in the horizon fade on Minecraft 26.2, 26.1.2, 1.21.11 and 1.21.1** (29 Dec; not tried in the game
-  yet): "Clouds show through" has the values Smooth, Pattern and Off there too. Until now Smooth worked on 26.3 only
-  and the others used the pattern. Smooth is the default, so these versions change to it unless Pattern or Off was
-  chosen. It draws the game's clouds a second time. While another mod draws the clouds (Better Clouds, for example) it
-  uses the pattern, as on 26.3.
-- **Fixes after a review of the whole mod** (29 Dec; not tried in the game yet):
-  - No floating fire works without Sodium too when Fabric API is installed (Minecraft 1.21.11 and later). Before, only
-    the frame around the fire moved and the flames stayed where they were.
-  - Anti-aliasing: when another mod draws something into the HUD before the vignette, the game draws the vignette
-    itself, so that it darkens that as well. A resource pack with its own `fxaa.json` no longer gets the vignette
-    twice.
-  - Horizon fade: a world you have left is no longer kept in memory (all versions but 26.4). After a window resize the
-    terrain no longer fades into an empty picture if the sky could not be copied (26.2, 26.3). The normal fog is
-    recognised when the camera follows something that is not a living creature, and Distant Horizons gets its own fog
-    back at once when the biome fog ends (1.21.11 to 26.3).
-  - Spaces at the start or end of a value in the settings file are kept.
-- **Horizon fade settings, fixes after Codex's review** (29 Dec; not tried in the game yet):
-  - "Clouds show through" works again on Minecraft 26.4 and 26.4.1. It had done nothing there since 25 Dec.
-  - A change of the fade is no longer left half done when the settings screen is replaced by another screen
-    without Done or Esc (the player dies, the server ends the connection): the resources are loaded again
-    afterwards. While a world is being left that waits until a settings screen is next closed.
-  - With the slider moved up from Off, the rows for Voxy's terrain, Sodium's fog occlusion and the Distant Horizons
-    biome fog switch what they show. Before, each click wrote "on" and the row went on showing off.
-  - A fade width set in the file that is none of the slider's four (12, say) is no longer rounded by opening and
-    closing the screen.
-  - Mob glow: an error from Entity Texture Features stops only the resource packs' mob textures, and the eyes of
-    spiders, endermen and phantoms go on glowing; three rare error paths were tidied.
-- **Sodium 0.9.4 on Minecraft 26.3** (29 Dec; not tried in the game yet): the horizon fade and the bloom also work
-  with the newest Sodium release for 26.3, next to the versions they worked with before (the 26.3 pack still has
-  0.9.3-beta.1). Without this change the horizon fade would have done nothing with it, and the terrain would have
-  lost its fog at the edge of the render distance.
-- **Settings screen in groups** (29 Dec; not tried in the game yet): four headings (Picture, Light, Bloom, Horizon
-  fade), two columns. The sky fade is called "Horizon fade" on the screen and has no screen of its own any more: one
-  slider (Off, 8, 16, 24 or 32 blocks) stands for its switch and its fade width, and its other settings are rows
-  under it. The fade width goes up to 32 blocks, 8 at first; "Game default" is gone. The bloom's switches lost
-  their "Bloom:" prefix; new on the screen: "Mobs" (`bloom_creatures`). "Emissive resource packs"
-  (`bloom_pack_textures`) now also covers packs' glow textures on mobs. The horizon cover and the explosion light's
-  fade no longer have a button. The names of the settings in the file did not change.
-- **Bloom** (`bloom_strength`, at 50 at first; 28 Dec; Minecraft 26.4 and 26.3 only; called "Bloom (experimental)"
-  until 29 Dec): light sources
-  glow, with a halo around what is bright and small bright dots for far lights. Needs the packs' Sodium (0.9.4 on
-  26.4, 0.9.3-beta.1 on 26.3; on 26.3 also Sodium 0.9.2, 0.9.3 and 0.9.4) and cbbg with its 16-bit picture (Continuity only for resource packs' glow textures
-  on blocks); off with a shader pack and with
-  Improved Transparency. Seven switches, all on at first: distant lights, sun and moon, only in the dark, held and
-  dropped items, particles, mobs, and resource pack glow textures. The explosion glows while it is a fireball. The
-  twelfth test build was tried in the game; what came after it (the items, the particles, only in the dark, the
-  explosion) has not been tried yet.
-- **Explosion light** (`explosion_light`, on at first; 28 Dec for Minecraft 26.4 and 26.3, 29 Dec for 26.2, 26.1.2,
-  1.21.11 and 1.21.1; needs LambDynamicLights): a big explosion lights up its surroundings for a moment. One light per explosion at the
-  highest level, which then dims in four steps. Close
-  explosions share a light. Not tried in the game yet.
-- Texts of both in all 17 languages (28 Dec).
 - **Moved to the mod Atmosphere** (25 Dec; in a test build only, not in the released files yet): the haze ring of
   the sky fade, "Sun and moon in the rain" and "Black rain". They are gone from every Minecraft version here;
   Atmosphere has them for Minecraft 26.4.1 only so far, so on the other versions they are gone for now. The
