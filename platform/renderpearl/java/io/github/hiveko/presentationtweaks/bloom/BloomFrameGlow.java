@@ -50,7 +50,8 @@ public record BloomFrameGlow(BakedQuad face, int light) implements SubmitNodeCol
 
     @Override
     public void render(PoseStack.Pose pose, VertexConsumer target) {
-        // The game calls this after the submit, so the mixin's own catch does not cover it.
+        // An earlier callback may have failed after these backings were queued on the same buffer.
+        if (BloomItemGlow.failure()) return;
         try {
             var instance = new QuadInstance();
             instance.setColor(-1);

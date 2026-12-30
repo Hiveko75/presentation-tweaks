@@ -2,6 +2,7 @@ package io.github.hiveko.presentationtweaks.bloom;
 
 import static io.github.hiveko.presentationtweaks.StaticCalls.assertCalls;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,9 +24,11 @@ import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -122,6 +125,35 @@ class FeatureTest {
             mark.render(null, target);
             assertCalls(glow, () -> BloomItemGlow.failed(failure));
         }
+    }
+
+    @Test
+    void queuedFrameStopsAfterPartialWriteAndResumesOnReload() {
+        var face = new BakedQuad(new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(1, 1, 0),
+                new Vector3f(0, 1, 0), 0L, 0L, 0L, 0L, Direction.SOUTH, mock(BakedQuad.MaterialInfo.class));
+        var first = new BloomFrameGlow(face, 0);
+        var queued = new BloomFrameGlow(face, 5 << 20);
+        var pose = new PoseStack().last();
+        var target = mock(VertexConsumer.class);
+        doCallRealMethod().when(target).putBakedQuad(eq(pose), eq(face), any());
+        // Let Minecraft emit one vertex before the consumer fails on the second.
+        doNothing().doThrow(new IllegalStateException("partial quad")).when(target).addVertex(
+                anyFloat(), anyFloat(), anyFloat(), anyInt(), anyFloat(), anyFloat(),
+                anyInt(), anyInt(), anyFloat(), anyFloat(), anyFloat());
+        try {
+            first.render(pose, target);
+            assertTrue(BloomItemGlow.failure());
+            verify(target, times(2)).addVertex(anyFloat(), anyFloat(), anyFloat(), anyInt(), anyFloat(),
+                    anyFloat(), anyInt(), anyInt(), anyFloat(), anyFloat(), anyFloat());
+            clearInvocations(target);
+            queued.render(pose, target);
+            verifyNoInteractions(target);
+        } finally {
+            BloomItemGlow.reloaded();
+        }
+        var fresh = mock(VertexConsumer.class);
+        new BloomFrameGlow(face, 0).render(pose, fresh);
+        verify(fresh).putBakedQuad(eq(pose), eq(face), any());
     }
 
     @Test
