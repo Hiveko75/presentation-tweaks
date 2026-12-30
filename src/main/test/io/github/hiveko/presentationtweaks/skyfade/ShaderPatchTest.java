@@ -7,6 +7,10 @@ import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
 import org.junit.jupiter.api.Test;
 
 class ShaderPatchTest {
+    private static final String TEXTURE = "uniform sampler2D u_BlockTex;\n";
+    private static final String ONE = "_linearFog(color, dist, fog, start, end);";
+    private static final String TWO = "_linearFog(color, dist, fog, env, render, fade);";
+
     private static void assertFogOutput(String out, String fog, String statement) {
         if (TWO.equals(fog)) {
             assertTrue(out.contains(statement + TWO + "\n} else {"));
@@ -15,10 +19,6 @@ class ShaderPatchTest {
             assertTrue(out.endsWith(statement + "_linearFog(color, dist, sf_fog, sf_start, end);\n// end"));
         }
     }
-
-    private static final String TEXTURE = "uniform sampler2D u_BlockTex;\n";
-    private static final String ONE = "_linearFog(color, dist, fog, start, end);";
-    private static final String TWO = "_linearFog(color, dist, fog, env, render, fade);";
 
     @Test
     void leavesPacksWithUnrecognisedShadersAlone() {
