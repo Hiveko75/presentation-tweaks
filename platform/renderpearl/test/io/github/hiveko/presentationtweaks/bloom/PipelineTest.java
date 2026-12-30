@@ -10,15 +10,20 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import io.github.hiveko.presentationtweaks.mixin.bloom.RenderTypeAccessor;
+import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class PipelineTest {
     @Test
@@ -28,6 +33,7 @@ class PipelineTest {
         var frame = RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS);
         var base = SkyAttachments.framePipeline(frame);
         var vertex = Identifier.withDefaultNamespace("core/entity");
+        var fragment = Identifier.fromNamespaceAndPath("presentation-tweaks", "core/bloom_item_mark");
         assertEquals(vertex, base.getShaders().get(ShaderType.VERTEX));
         assertEquals(1, base.getColorTargetStates().size());
         assertNotNull(base.getDepthStencilState());
@@ -36,13 +42,29 @@ class PipelineTest {
         for (int variant : new int[] {MarkShaders.FRAME, MarkShaders.FRAME_DARK}) {
             var mark = BloomItemPipeline.create(base, variant, GpuFormat.RGBA16_FLOAT);
             assertEquals(vertex, mark.getShaders().get(ShaderType.VERTEX));
+            assertEquals(fragment, mark.getShaders().get(ShaderType.FRAGMENT));
             assertEquals(base.getVertexFormatBindings(), mark.getVertexFormatBindings());
             assertEquals(base.getDepthStencilState().depthTest(), mark.getDepthStencilState().depthTest());
+            assertFalse(mark.getDepthStencilState().writeDepth());
+            assertEquals(1, mark.getColorTargetStates().size());
             assertEquals(ColorTargetState.WRITE_ALPHA, mark.getColorTargetStates().getFirst().writeMask());
             assertTrue(mark.getShaderDefines().flags().contains("PT_BLOOM_FRAME"));
             assertEquals(variant == MarkShaders.FRAME_DARK, mark.getShaderDefines().flags().contains("PT_BLOOM_DARK"));
             assertEquals("0.25", mark.getShaderDefines().values().get("PT_BLOOM_ITEM_GAIN"));
+            assertForwardLayering(mark);
         }
+    }
+
+    private static void assertForwardLayering(BloomItemPipeline mark) throws ReflectiveOperationException {
+        // Only the Mixin factory is unavailable in this JVM. Capture the real setup passed to it.
+        var setup = ArgumentCaptor.forClass(RenderSetup.class);
+        try (var factory = mockStatic(RenderTypeAccessor.class)) {
+            MarkSetup.frame(mark, TextureAtlas.LOCATION_BLOCKS);
+            assertCalls(factory, () -> RenderTypeAccessor.pt$create(anyString(), setup.capture()));
+        }
+        var lookup = MethodHandles.privateLookupIn(RenderSetup.class, MethodHandles.lookup());
+        var layering = lookup.findVarHandle(RenderSetup.class, "layeringTransform", LayeringTransform.class);
+        assertSame(LayeringTransform.VIEW_OFFSET_Z_LAYERING_FORWARD, layering.get(setup.getValue()));
     }
 
     @Test

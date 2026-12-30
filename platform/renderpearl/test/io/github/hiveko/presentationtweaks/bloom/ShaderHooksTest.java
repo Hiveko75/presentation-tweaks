@@ -41,12 +41,16 @@ import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexE
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.material.FluidState;
 import java.lang.invoke.MethodType;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 class ShaderHooksTest {
+    private static final Path INCLUDES = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/include");
+    private static final Path RESOLVE = INCLUDES.resolve("fxaa_resolve.glsl");
+
     @Test
     void patchesOnlySodiumOpaqueFragments() throws Throwable {
         var owner = ShaderManagerConfigsMixin.class;
@@ -285,9 +289,8 @@ class ShaderHooksTest {
 
     @Test
     void distantLineReducesOverlapOnBothAxesUsingTheExistingFourNeighbours() throws java.io.IOException {
-        var includes = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/include");
-        String source = Files.readString(includes.resolve("bloom_source.glsl"));
-        String resolve = Files.readString(includes.resolve("fxaa_resolve.glsl"));
+        String source = Files.readString(INCLUDES.resolve("bloom_source.glsl"));
+        String resolve = Files.readString(RESOLVE);
         assertEquals(1, source.lines().filter(line -> line.contains("texelFetch(DepthSampler")).count());
         assertTrue(source.contains("if (z <= 0.0 || z >= 1.0) return 0.0;"));
         assertEquals(5, resolve.split("farEnergy\\(", -1).length - 1); // definition and four calls
@@ -295,16 +298,59 @@ class ShaderHooksTest {
         assertTrue(resolve.contains("vertical = farEnergy(cn, pn, size) + farEnergy(cs, ps, size)"));
         assertTrue(resolve.contains("horizontal = farEnergy(cw, pw, size) + farEnergy(ce, pe, size)"));
         assertTrue(resolve.contains("farLight(texelFetch(InSampler, p, 0), p, size, vertical, horizontal)"));
-        // A one-column strip has no horizontal coverage. A second column adds it even at the ends.
-        assertTrue(resolve.contains("min(1.0, min(vertical.a, horizontal.a)) * visibility"));
-        assertTrue(resolve.contains("ptFarHalo *= 1.0 - 0.5 * overlap;"));
-        assertTrue(resolve.contains("BloomParams.x * (1.0 - 0.75 * overlap)"));
+    }
+
+    @Test
+    void distantBloomEquationsMatchTheNumericReference() throws java.io.IOException {
+        String resolve = Files.readString(RESOLVE);
+        // The CPU reference reads the coefficients but cannot see a changed operator or an extra reduction.
+        // Compare contiguous statements so insertions also require a review of the reference.
+        assertShaderSection(resolve, "vec4 farEnergy(", "vec3 withBloom(", """
+                vec4 farEnergy(vec4 src, ivec2 p, ivec2 size) {
+                    if (!isSource(src)) return vec4(0.0);
+                    float d = viewDistance(p, size);
+                    float farWeight = 1.0 - nearWeightAt(d);
+                    return vec4(energy(src) * (1.0 + farRamp(d) * BloomParams.x), min(sourceWeight(src), 1.0)) * farWeight;
+                }
+                void farLight(vec4 src, ivec2 p, ivec2 size, vec4 vertical, vec4 horizontal) {
+                    ptFarHalo = vertical.rgb + horizontal.rgb;
+                    ptFarSelf = 0.0;
+                    if (!isSource(src)) return;
+                    float visibility = min(sourceWeight(src), 1.0);
+                    float overlap = min(1.0, min(vertical.a, horizontal.a)) * visibility;
+                    ptFarHalo *= 1.0 - 0.5 * overlap;
+                    ptFarSelf = visibility * farRamp(viewDistance(p, size)) * BloomParams.x * (1.0 - 0.75 * overlap);
+                }
+                """);
+        // Catch an extra attenuation outside farLight, before the final composition.
+        assertEquals(5, resolve.split("\\bptFarHalo\\b", -1).length - 1);
+        assertShaderSection(resolve, "glow += ptFarHalo", "#endif", """
+                glow += ptFarHalo * 0.15;
+                glow *= BloomParams.x;
+                float top = max(glow.r, max(glow.g, glow.b));
+                if (top > 1e-5) glow *= 0.75 * (1.0 - exp(-top / 0.75)) / top;
+                vec3 base = sharp * (1.0 + ptFarSelf);
+                return base + glow * (1.0 - clamp(base, 0.0, 1.0));
+                }
+                """);
+    }
+
+    private static void assertShaderSection(String source, String first, String after, String expected) {
+        int start = source.indexOf(first);
+        assertTrue(start >= 0, first);
+        int end = source.indexOf(after, start);
+        assertTrue(end > start, after);
+        assertEquals(statements(expected), statements(source.substring(start, end)), first);
+    }
+
+    private static List<String> statements(String shader) {
+        return shader.lines().map(String::strip)
+                .filter(line -> !line.isEmpty() && !line.startsWith("//")).toList();
     }
 
     @Test
     void distantBloomKeepsDotsAndLimitsTheJumpWhenAStripWidens() throws java.io.IOException {
-        var path = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders/include/fxaa_resolve.glsl");
-        var rule = FarLight.read(Files.readString(path));
+        var rule = FarLight.read(Files.readString(RESOLVE));
         double tolerance = 0.00001;
         assertEquals(1.394189, rule.total("#"), tolerance);
         assertEquals(3.454587, rule.total("##", "##"), tolerance);
