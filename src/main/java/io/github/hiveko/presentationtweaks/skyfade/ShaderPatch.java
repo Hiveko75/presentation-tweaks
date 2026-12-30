@@ -176,7 +176,7 @@ public final class ShaderPatch {
                 in + "} else {",
                 in + "    // Sky Fade: the normal fog as before (render distance fog left out), then fade from that into the sky",
                 in + "    vec4 sf_color = _linearFog(" + String.join(", ", color, distance, fogColor, environmentFog, "vec2(1.0e30, 2.0e30)", fade) + ");",
-                fogAlways ? "#if 1 // this Sodium has no USE_FOG: its fog is always there" : "#ifdef USE_FOG",
+                fogAlways ? "#if 1 // Distance fog is always available on this path." : "#ifdef USE_FOG",
                 in + "    float sf_edge = linear_fog_value(" + distance + ".x, " + start(renderFog + ".x", renderFog + ".y", false) + ", " + renderFog + ".y);",
                 thick(in, distance, environmentFog),
                 in + "    if (sf_edge > 0.0) {",

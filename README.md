@@ -113,7 +113,8 @@ explosion light have not been tried in the game yet. The explosion light came to
 **Bloom** makes light sources glow: a soft halo around what is bright, and small bright dots for lights far away.
 
 - **What it needs.** Minecraft 26.3 with Sodium 0.9.2, 0.9.3-beta.1, 0.9.3 or 0.9.4, or Minecraft 26.4 / 26.4.1 with
-  Sodium 0.9.4, and cbbg with its 16-bit (or 32-bit) picture. With anything else the slider is greyed out. Continuity is not
+  Sodium 0.9.4, and cbbg. The slider requires a supported Minecraft and Sodium combination, cbbg installed and no
+  conflicting anti-aliasing mod. Bloom draws only with a 16-bit or 32-bit floating-point picture. Continuity is not
   needed for the bloom itself, only for the glow textures a resource pack puts on blocks (until 29 December 2026
   the bloom asked for it). It is also
   off while an Iris shader pack is in use, with the game's Improved Transparency, and while another anti-aliasing
