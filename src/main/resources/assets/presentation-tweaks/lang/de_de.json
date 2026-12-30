@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Mittel",
   "presentation-tweaks.value.high": "Hoch",
   "presentation-tweaks.unavailable.other_mod": "Aus: %s ist installiert und macht dasselbe.",
-  "presentation-tweaks.unavailable.version": "In dieser Minecraft-Version nicht verfügbar.",
   "presentation-tweaks.unavailable.needs_mod": "Aus: benötigt %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Dichter Nebel auch",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Wolken sichtbar",

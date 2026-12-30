@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Średnie",
   "presentation-tweaks.value.high": "Wysokie",
   "presentation-tweaks.unavailable.other_mod": "Wyłączone: zainstalowano %s, który robi to samo.",
-  "presentation-tweaks.unavailable.version": "Niedostępne w tej wersji Minecrafta.",
   "presentation-tweaks.unavailable.needs_mod": "Wyłączone: wymaga %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Gęsta mgła też",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Chmury prześwitują",

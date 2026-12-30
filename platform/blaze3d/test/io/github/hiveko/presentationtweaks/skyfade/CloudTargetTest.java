@@ -1,5 +1,7 @@
 package io.github.hiveko.presentationtweaks.skyfade;
 
+import java.util.function.Supplier;
+
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +25,21 @@ class CloudTargetTest {
         var game = mock(RenderTarget.class);
         assertSame(game, routing.select(() -> game));
         assertTrue(routing.recent());
+    }
+
+    @Test
+    void nestedDrawRestoresTheOuterTargetBeforeReturningToTheGame() {
+        var outer = mock(RenderTarget.class);
+        var inner = mock(RenderTarget.class);
+        var game = mock(RenderTarget.class);
+        Supplier<RenderTarget> unallocated = () -> fail("Game clouds have not been allocated");
+
+        routing.draw(outer, () -> {
+            assertSame(outer, routing.select(unallocated));
+            routing.draw(inner, () -> assertSame(inner, routing.select(unallocated)));
+            assertSame(outer, routing.select(unallocated));
+        });
+        assertSame(game, routing.select(() -> game));
     }
 
     @Test

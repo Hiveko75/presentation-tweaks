@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Gemiddeld",
   "presentation-tweaks.value.high": "Hoog",
   "presentation-tweaks.unavailable.other_mod": "Uit: %s is geïnstalleerd en doet hetzelfde.",
-  "presentation-tweaks.unavailable.version": "Niet beschikbaar in deze Minecraft-versie.",
   "presentation-tweaks.unavailable.needs_mod": "Uit: heeft %s nodig.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Dichte mist gaat ook over",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Wolken zichtbaar",

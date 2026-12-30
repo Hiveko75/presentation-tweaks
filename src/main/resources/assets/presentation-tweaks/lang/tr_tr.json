@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Orta",
   "presentation-tweaks.value.high": "Yüksek",
   "presentation-tweaks.unavailable.other_mod": "Kapalı: %s yüklü ve aynı işi yapıyor.",
-  "presentation-tweaks.unavailable.version": "Bu Minecraft sürümünde yok.",
   "presentation-tweaks.unavailable.needs_mod": "Kapalı: %s gerekiyor.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Yoğun sis de geçer",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Bulutlar görünür",

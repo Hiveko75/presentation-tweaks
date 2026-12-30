@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Среднее",
   "presentation-tweaks.value.high": "Высокое",
   "presentation-tweaks.unavailable.other_mod": "Выключено: установлен %s, он делает то же самое.",
-  "presentation-tweaks.unavailable.version": "Недоступно в этой версии Minecraft.",
   "presentation-tweaks.unavailable.needs_mod": "Выключено: требуется %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Густой туман тоже",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Облака видны",

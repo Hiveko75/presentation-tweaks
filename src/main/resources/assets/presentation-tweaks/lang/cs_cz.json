@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Střední",
   "presentation-tweaks.value.high": "Vysoké",
   "presentation-tweaks.unavailable.other_mod": "Vypnuto: je nainstalován %s, který dělá totéž.",
-  "presentation-tweaks.unavailable.version": "V této verzi Minecraftu není k dispozici.",
   "presentation-tweaks.unavailable.needs_mod": "Vypnuto: vyžaduje %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Hustá mlha také",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Mraky prosvítají",

@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Moyen",
   "presentation-tweaks.value.high": "Élevé",
   "presentation-tweaks.unavailable.other_mod": "Désactivé : %s est installé et fait la même chose.",
-  "presentation-tweaks.unavailable.version": "Indisponible dans cette version de Minecraft.",
   "presentation-tweaks.unavailable.needs_mod": "Désactivé : nécessite %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Brouillard épais aussi",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Nuages visibles",

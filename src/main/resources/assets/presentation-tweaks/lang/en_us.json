@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Medium",
   "presentation-tweaks.value.high": "High",
   "presentation-tweaks.unavailable.other_mod": "Off: %s is installed and does the same.",
-  "presentation-tweaks.unavailable.version": "Not available in this Minecraft version.",
   "presentation-tweaks.unavailable.needs_mod": "Off: needs %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Thick fog fades too",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Clouds show through",

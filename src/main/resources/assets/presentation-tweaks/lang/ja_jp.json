@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "中",
   "presentation-tweaks.value.high": "高",
   "presentation-tweaks.unavailable.other_mod": "オフ: %s が入っていて、同じことをします。",
-  "presentation-tweaks.unavailable.version": "このMinecraftのバージョンでは使えません。",
   "presentation-tweaks.unavailable.needs_mod": "オフ: %s が必要です。",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "濃い霧もフェード",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "雲が透けて見える",

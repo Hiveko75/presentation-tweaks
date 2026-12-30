@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "중간",
   "presentation-tweaks.value.high": "높음",
   "presentation-tweaks.unavailable.other_mod": "꺼짐: %s 모드가 설치되어 같은 일을 합니다.",
-  "presentation-tweaks.unavailable.version": "이 Minecraft 버전에서는 쓸 수 없습니다.",
   "presentation-tweaks.unavailable.needs_mod": "꺼짐: %s 모드가 필요합니다.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "짙은 안개도 페이드",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "구름이 비쳐 보임",

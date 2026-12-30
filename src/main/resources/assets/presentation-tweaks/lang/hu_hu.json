@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Közepes",
   "presentation-tweaks.value.high": "Magas",
   "presentation-tweaks.unavailable.other_mod": "Kikapcsolva: a(z) %s telepítve van, és ugyanezt csinálja.",
-  "presentation-tweaks.unavailable.version": "Ebben a Minecraft-verzióban nem érhető el.",
   "presentation-tweaks.unavailable.needs_mod": "Kikapcsolva: ehhez %s szükséges.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "A sűrű köd is halványul",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Felhők átlátszanak",

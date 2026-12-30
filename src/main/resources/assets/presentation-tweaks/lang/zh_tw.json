@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "中",
   "presentation-tweaks.value.high": "高",
   "presentation-tweaks.unavailable.other_mod": "已關閉：已安裝%s，它有相同的功能。",
-  "presentation-tweaks.unavailable.version": "此Minecraft版本不可用。",
   "presentation-tweaks.unavailable.needs_mod": "已關閉：需要%s。",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "濃霧也淡出",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "雲可透過顯示",

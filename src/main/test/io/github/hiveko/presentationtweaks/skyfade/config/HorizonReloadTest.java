@@ -1,5 +1,6 @@
 package io.github.hiveko.presentationtweaks.skyfade.config;
 
+import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,6 +53,29 @@ class HorizonReloadTest {
         edit(32);
         newer.complete(null);
         older.cancel(false);
+        assertTrue(reloads.needed());
+        edit(24);
+        assertFalse(reloads.needed());
+    }
+
+    @Test
+    void laterSuccessClearsAnEarlierReloadThatNeverCompletes() {
+        edit(16);
+        var abandoned = request();
+        assertFalse(reloads.needed());
+
+        edit(24);
+        assertTrue(reloads.needed());
+        request().complete(null);
+        assertFalse(abandoned.isDone());
+        assertFalse(reloads.needed());
+
+        // An unrelated reload must no longer schedule work for the abandoned attempt.
+        var callbacks = new ArrayList<Runnable>();
+        reloads.requested(CompletableFuture.completedFuture(null), callbacks::add, () -> current);
+        assertTrue(callbacks.isEmpty());
+
+        edit(32);
         assertTrue(reloads.needed());
         edit(24);
         assertFalse(reloads.needed());

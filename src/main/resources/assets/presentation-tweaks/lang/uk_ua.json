@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Середнє",
   "presentation-tweaks.value.high": "Високе",
   "presentation-tweaks.unavailable.other_mod": "Вимкнено: встановлено %s, він робить те саме.",
-  "presentation-tweaks.unavailable.version": "Недоступно в цій версії Minecraft.",
   "presentation-tweaks.unavailable.needs_mod": "Вимкнено: потрібен %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Густий туман теж",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Хмари видно",

@@ -23,7 +23,6 @@
   "presentation-tweaks.value.medium": "Médio",
   "presentation-tweaks.value.high": "Alto",
   "presentation-tweaks.unavailable.other_mod": "Desligado: %s está instalado e faz o mesmo.",
-  "presentation-tweaks.unavailable.version": "Indisponível nesta versão do Minecraft.",
   "presentation-tweaks.unavailable.needs_mod": "Desligado: precisa de %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "A neblina densa também",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Nuvens visíveis",
