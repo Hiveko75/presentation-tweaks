@@ -10,6 +10,7 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.renderer.GameRenderer;
@@ -128,7 +129,10 @@ class DepthCaptureTest {
 
             // The enum changed from TextureFormat to GpuFormat in 26.2.
             var type = GpuTexture.class.getMethod("getFormat").getReturnType();
-            var depth = type.getField(type.getSimpleName().equals("GpuFormat") ? "D32_FLOAT" : "DEPTH32").get(null);
+            var depth = Arrays.stream(type.getEnumConstants())
+                    .filter(value -> value instanceof Enum<?> format
+                            && ("D32_FLOAT".equals(format.name()) || "DEPTH32".equals(format.name())))
+                    .findFirst().orElseThrow();
             doReturn(depth).when(source).getFormat();
             WorldDepth.beginFrame();
             WorldDepth.keep(renderer);
