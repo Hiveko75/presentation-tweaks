@@ -53,6 +53,30 @@ class MarkPipelineTest {
     }
 
     @Test
+    void terrainBloomStaysInsideMainWhenAPackAppendsAHelper() {
+        var terrain = Identifier.parse("sodium:blocks/block_layer_opaque");
+        String header = "in vec2 v_TexCoord;\nuniform sampler2D u_BlockTex;\nout vec4 fragColor;\n";
+        String tail = "\nvoid helper() { /* } */ }\n";
+        for (String equals : List.of(" = ", "=")) {
+            String body = "void main(void) {\n    vec4 color = texture(u_BlockTex, v_TexCoord);\n"
+                    + "    if (color.a < 0.1) { discard; } // }\n    fragColor" + equals + "color;\n";
+            String patched = BloomShaderSource.patch(header + body + "}" + tail, terrain, ShaderType.FRAGMENT);
+            int mark = patched.indexOf("if (pt_Emission != 0u)");
+            int start = patched.indexOf(body);
+            assertTrue(start >= 0);
+            assertTrue(mark >= start + body.length());
+            assertTrue(patched.endsWith("#endif\n}" + tail));
+        }
+        for (String invalid : List.of("void main() { /* fragColor = color; */ }",
+                "void main() { if (fragColor == color) discard; }",
+                "void main() {} void other() { fragColor = color; }",
+                "void helper() { fragColor = color; }", "void main() { fragColor = color;")) {
+            String source = header + invalid + tail;
+            assertSame(source, BloomShaderSource.patch(source, terrain, ShaderType.FRAGMENT));
+        }
+    }
+
+    @Test
     void shaderRulesRespectTheTextureCutoutAndGain() {
         assertEquals("", MarkShaders.cutout(null));
         assertEquals("0.1", MarkShaders.cutout("0.10000"));

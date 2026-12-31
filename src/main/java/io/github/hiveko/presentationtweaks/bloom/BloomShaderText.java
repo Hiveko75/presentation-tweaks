@@ -13,11 +13,11 @@ public final class BloomShaderText {
     private static final String FETCH = "texelFetch(Sampler2, UV2 / 16, 0)";
 
     private static final Pattern MAIN_TOKEN = Pattern.compile(
-            "//|/\\*|\\bvoid\\s+main\\s*\\(\\s*(?:void\\s*)?\\)\\s*\\{|[{}]|fragColor = ");
+            "//|/\\*|\\bvoid\\s+main\\s*\\(\\s*(?:void\\s*)?\\)\\s*\\{|[{}]|\\bfragColor\\s*=(?!=)");
 
     private BloomShaderText() {}
 
-    /** Only patch the expected particle output in main, even when a pack appends other functions. */
+    /** Only patch a fragment shader with the expected output inside main. Packs may append helper functions. */
     public static int mainEnd(String source, String output) {
         Matcher tokens = MAIN_TOKEN.matcher(source);
         while (nextToken(tokens, source)) {

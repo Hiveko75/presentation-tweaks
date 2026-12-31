@@ -78,7 +78,8 @@ public final class BloomTerrainSource {
 
     private static String fragment(String source, String open, String declare, String visible) {
         if (!isFragment(source)) return source;
-        int end = source.lastIndexOf('}');
+        int end = BloomShaderText.mainEnd(source, "fragColor");
+        if (end < 0) return source;
         boolean renamed = source.contains(NEW_FADE);
         String mark = "\n" + open + """
 
