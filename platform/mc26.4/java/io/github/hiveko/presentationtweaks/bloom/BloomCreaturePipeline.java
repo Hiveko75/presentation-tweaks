@@ -35,10 +35,10 @@ public final class BloomCreaturePipeline extends RenderPipeline {
                 base.pushConstantSize());
     }
 
-    /** The same mark for the last step of Improved Transparency. */
+    /** The same mark for the last step of Improved Transparency, where the stronger of two marks stays. */
     private BloomCreaturePipeline(BloomCreaturePipeline mark) {
         super(mark.getLocation().withSuffix("_oit"), mark.getShaders(), SeeThroughMarks.defines(mark.getShaderDefines()),
-                MarkSetup.bindings(mark), mark.getColorTargetStates().toArray(ColorTargetState[]::new),
+                MarkSetup.bindings(mark), new ColorTargetState[]{MarkSetup.STRONGEST},
                 mark.getDepthStencilState(), mark.getPolygonMode(), mark.isCull(),
                 mark.getVertexFormatBindings().toArray(VertexFormat[]::new), mark.getPrimitiveTopology(),
                 mark.pushConstantSize());

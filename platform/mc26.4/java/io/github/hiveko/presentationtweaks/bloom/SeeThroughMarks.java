@@ -32,7 +32,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class SeeThroughMarks {
     private static final Logger LOG = LoggerFactory.getLogger("Presentation Tweaks / Bloom");
+    /** Item and creature marks. Each keeps the stronger value ({@link MarkSetup#STRONGEST}), so their order does not matter. */
     private static final List<Consumer<RenderPass>> LATER = new ArrayList<>();
+    /** Particle marks. They add to what is there, so they come behind all of the others, whatever was handed on first. */
+    private static final List<Consumer<RenderPass>> PARTICLES = new ArrayList<>();
     private static RenderPipeline colour, depth;
     private static boolean failure = false;
     /** The first stage asked for the glow layer's pipeline: there are such particles in this group. */
@@ -48,28 +51,42 @@ public final class SeeThroughMarks {
     public static boolean pausesBloom(Minecraft mc) { return false; }
 
     /** Marks of a frame that never came to its last step are dropped. */
-    public static void beginFrame() { LATER.clear(); }
+    public static void beginFrame() { clear(); }
 
     public static void reloaded() {
         failure = false;
-        LATER.clear();
+        clear();
     }
 
-    /** What a mark draw type answers for a pipeline: its own in the ordinary passes, none for a stage. */
-    record Provider(RenderPipeline pipeline) implements Function<OitStage, RenderPipeline> {
+    private static void clear() {
+        LATER.clear();
+        PARTICLES.clear();
+    }
+
+    /**
+     * What a mark draw type answers for a pipeline: its own in the ordinary passes, none for a stage.
+     * {@code glint}: the item is drawn with the enchantment glint, which only the last step has to know.
+     */
+    record Provider(RenderPipeline pipeline, boolean glint) implements Function<OitStage, RenderPipeline> {
+        Provider(RenderPipeline pipeline) { this(pipeline, false); }
+
         @Override public RenderPipeline apply(OitStage stage) { return stage == null ? pipeline : null; }
     }
 
     /** The pipeline for the last step if the draw type is a mark's, otherwise null. */
     public static RenderPipeline variant(Function<OitStage, RenderPipeline> provider) {
         if (!(provider instanceof Provider mark)) return null;
-        if (mark.pipeline() instanceof BloomItemPipeline item) return item.seeThrough();
+        if (mark.pipeline() instanceof BloomItemPipeline item) return item.seeThrough(mark.glint());
         return mark.pipeline() instanceof BloomCreaturePipeline creature ? creature.seeThrough() : mark.pipeline();
     }
 
     /** Called in every stage for a draw that belongs into the last step. The first stage keeps it. */
     public static void later(OitStage stage, Consumer<RenderPass> draw) {
-        if (stage == OitStage.DEPTH_BOUNDS && !failure && BloomPass.marking()) LATER.add(draw);
+        keep(LATER, stage, draw);
+    }
+
+    private static void keep(List<Consumer<RenderPass>> marks, OitStage stage, Consumer<RenderPass> draw) {
+        if (stage == OitStage.DEPTH_BOUNDS && !failure && BloomPass.marking()) marks.add(draw);
     }
 
     /**
@@ -83,30 +100,42 @@ public final class SeeThroughMarks {
 
     // ---- The last step
 
-    /** In place of the game's one draw of the last step, whose pipeline is already set. */
+    /**
+     * In place of the game's one draw of the last step, whose pipeline is already set. An error in it goes on to the
+     * caller at once, with nothing more drawn into that pass, and the marks that waited are dropped either way.
+     */
     public static void composite(RenderPass pass, Runnable draw) {
+        if (LATER.isEmpty() && PARTICLES.isEmpty()) {
+            draw.run();
+            return;
+        }
+        try {
+            compositeWithMarks(pass, draw);
+        } finally {
+            clear();
+        }
+    }
+
+    private static void compositeWithMarks(RenderPass pass, Runnable draw) {
         CompiledRenderPipeline first = null, last = null;
-        if (!LATER.isEmpty()) {
-            try {
-                if (colour == null) {
-                    colour = new BloomCompositePipeline(RenderPipelines.OIT_COMPOSITE, false);
-                    depth = new BloomCompositePipeline(RenderPipelines.OIT_COMPOSITE, true);
-                }
-                first = compiled(colour, pass);
-                last = compiled(depth, pass);
-            } catch (RuntimeException error) {
-                failed(error);
+        try {
+            if (colour == null) {
+                colour = new BloomCompositePipeline(RenderPipelines.OIT_COMPOSITE, false);
+                depth = new BloomCompositePipeline(RenderPipelines.OIT_COMPOSITE, true);
             }
+            first = compiled(colour, pass);
+            last = compiled(depth, pass);
+        } catch (RuntimeException error) {
+            failed(error);
         }
         if (first == null || last == null) {
-            LATER.clear();
             draw.run();
             return;
         }
         pass.setPipeline(first);
         draw.run();
         for (Consumer<RenderPass> mark : LATER) mark.accept(pass);
-        LATER.clear();
+        for (Consumer<RenderPass> mark : PARTICLES) mark.accept(pass);
         pass.setPipeline(last);
         draw.run();
     }
@@ -132,7 +161,7 @@ public final class SeeThroughMarks {
     public static void particles(OitStage stage, RenderPass pass, BiConsumer<OitStage, RenderPass> draw) {
         glowAsked = false;
         draw.accept(stage, pass);
-        if (glowAsked) later(stage, last -> particlesAgain(last, draw));
+        if (glowAsked) keep(PARTICLES, stage, last -> particlesAgain(last, draw));
         glowAsked = false;
     }
 

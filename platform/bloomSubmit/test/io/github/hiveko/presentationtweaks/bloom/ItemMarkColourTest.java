@@ -23,12 +23,15 @@ class ItemMarkColourTest {
 
     @Test
     void marksAreWhiteWithTheLightAndOverlayOfTheItem() throws Throwable {
+        var tinted = mock(BakedQuad.MaterialInfo.class);
+        when(tinted.isTinted()).thenReturn(true);
         var face = new BakedQuad(new Vector3f(), new Vector3f(1, 0, 0), new Vector3f(1, 1, 0),
-                new Vector3f(0, 1, 0), 0L, 0L, 0L, 0L, Direction.NORTH, mock(BakedQuad.MaterialInfo.class));
+                new Vector3f(0, 1, 0), 0L, 0L, 0L, 0L, Direction.NORTH, tinted);
         var faces = List.of(face, face);
         var pose = new PoseStack().last();
         var submit = mock(ItemFeatureRenderer.Submit.class);
         when(submit.quads()).thenReturn(faces);
+        when(submit.tintLayers()).thenReturn(new int[] {0xFF3366CC});
         when(submit.pose()).thenReturn(pose);
         when(submit.lightCoords()).thenReturn(LIGHT);
         when(submit.overlayCoords()).thenReturn(OVERLAY);

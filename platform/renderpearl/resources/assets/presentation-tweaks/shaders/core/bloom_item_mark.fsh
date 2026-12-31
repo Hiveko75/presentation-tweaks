@@ -13,6 +13,10 @@
 
 #include <minecraft:fog.glsl>
 #ifdef PT_BLOOM_OIT
+#ifdef PT_BLOOM_GLINT
+#include <minecraft:globals.glsl>
+#endif
+#include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
 #endif
 
@@ -29,6 +33,12 @@ layout(location = 4) in vec4 lightMapColor;
 layout(location = 5) in vec2 texCoord0;
 #ifdef PT_BLOOM_DARK
 layout(location = 12) in float pt_ItemAmbient;
+#endif
+#endif
+#ifdef PT_BLOOM_OIT
+#ifndef PT_BLOOM_FRAME
+// Only the alpha is read: it is that of the item's own tint. The red, green and blue of a mark are always white.
+layout(location = 2) in vec4 vertexColor;
 #endif
 #endif
 
@@ -65,8 +75,20 @@ void main() {
 #ifdef PT_BLOOM_OIT
     // The last step of Improved Transparency (26.4). The see-through things in front of this face, without the face
     // itself, fade the mark towards the 1 of an ordinary picture, as their blending does without that mode.
-    float front = sampleTransmittance(normalizeDepth(gl_FragCoord.z), 1.0 - texel.a);
+    // The face is taken out as opaque as the game's core/item drew it, or a part of it would count as in front.
+    float own = texel.a;
+#ifndef PT_BLOOM_FRAME
+    own *= vertexColor.a * ColorModulator.a;
+#ifdef PT_BLOOM_GLINT
+    own = max(own, GlintAlpha);
+#endif
+#endif
+    float front = sampleTransmittance(normalizeDepth(gl_FragCoord.z), 1.0 - own);
     fragColor.a = mix(1.0, fragColor.a, front);
+    // Faded out: no longer a mark for the bloom (isSource in bloom_source.glsl). What is there already stays.
+    if (fragColor.a >= -0.015625) {
+        discard;
+    }
 #ifdef RENDERPEARL_EXPLICIT_DEPTH_INVARIANCE
     gl_FragDepth = gl_FragCoord.z;
 #endif

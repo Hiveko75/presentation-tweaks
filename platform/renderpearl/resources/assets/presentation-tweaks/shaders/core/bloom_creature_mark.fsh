@@ -59,6 +59,10 @@ void main() {
     // glowing layer itself, fade the mark towards the 1 of an ordinary picture.
     float front = sampleTransmittance(normalizeDepth(gl_FragCoord.z), 1.0 - texel.a * clamp(sourceColor.a, 0.0, 1.0));
     fragColor.a = mix(1.0, fragColor.a, front);
+    // Faded out: no longer a mark for the bloom (isSource in bloom_source.glsl). What is there already stays.
+    if (fragColor.a >= -0.015625) {
+        discard;
+    }
 #ifdef RENDERPEARL_EXPLICIT_DEPTH_INVARIANCE
     gl_FragDepth = gl_FragCoord.z;
 #endif

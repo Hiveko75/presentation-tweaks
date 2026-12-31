@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import java.util.Optional;
+import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
@@ -19,8 +20,10 @@ import net.minecraft.resources.Identifier;
  */
 public final class BloomItemPipeline extends RenderPipeline {
     private static final Identifier MARK_SHADER = Identifier.fromNamespaceAndPath("presentation-tweaks", "core/bloom_item_mark");
+    private static final ShaderDefines GLINT = ShaderDefines.builder().define("PT_BLOOM_GLINT").build();
     public static final int ATLASES = 2;
-    private BloomItemPipeline seeThrough;
+    /** Without and with the enchantment glint. */
+    private final BloomItemPipeline[] seeThrough = new BloomItemPipeline[2];
 
     private BloomItemPipeline(RenderPipeline base, int variant) {
         super(base.getLocation().withSuffix("_pt_bloom_mark_" + variant), MarkShaders.shaders(base.getShaders(), MARK_SHADER),
@@ -31,19 +34,21 @@ public final class BloomItemPipeline extends RenderPipeline {
                 base.pushConstantSize());
     }
 
-    /** The same mark for the last step of Improved Transparency. */
-    private BloomItemPipeline(BloomItemPipeline mark) {
-        super(mark.getLocation().withSuffix("_oit"), mark.getShaders(), SeeThroughMarks.defines(mark.getShaderDefines()),
-                MarkSetup.bindings(mark), mark.getColorTargetStates().toArray(ColorTargetState[]::new),
+    /** The same mark for the last step of Improved Transparency, where the stronger of two marks stays. */
+    private BloomItemPipeline(BloomItemPipeline mark, boolean glint) {
+        super(mark.getLocation().withSuffix(glint ? "_oit_glint" : "_oit"), mark.getShaders(),
+                SeeThroughMarks.defines(glint ? mark.getShaderDefines().withOverrides(GLINT) : mark.getShaderDefines()),
+                MarkSetup.bindings(mark), new ColorTargetState[]{MarkSetup.STRONGEST},
                 mark.getDepthStencilState(), mark.getPolygonMode(), mark.isCull(),
                 mark.getVertexFormatBindings().toArray(VertexFormat[]::new), mark.getPrimitiveTopology(),
                 mark.pushConstantSize());
     }
 
     /** Made when the first see-through item asks for it. Render thread only. */
-    BloomItemPipeline seeThrough() {
-        if (seeThrough == null) seeThrough = new BloomItemPipeline(this);
-        return seeThrough;
+    BloomItemPipeline seeThrough(boolean glint) {
+        int slot = glint ? 1 : 0;
+        if (seeThrough[slot] == null) seeThrough[slot] = new BloomItemPipeline(this, glint);
+        return seeThrough[slot];
     }
 
     /**

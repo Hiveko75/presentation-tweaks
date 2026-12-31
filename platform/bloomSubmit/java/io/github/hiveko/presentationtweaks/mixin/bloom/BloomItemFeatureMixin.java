@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.hiveko.presentationtweaks.bloom.BloomItemGlow;
 import io.github.hiveko.presentationtweaks.bloom.BloomItemPipeline;
+import io.github.hiveko.presentationtweaks.bloom.ItemMarkFace;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -22,7 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <p>The marks are always white. A resource pack's item shader may read a face's tint as an instruction, such as
  * "draw this face as a large glow". The game's own {@link QuadInstance} still holds the last tint of the item, which
- * would give that instruction to every face.
+ * would give that instruction to every face. Where the mark's shader needs it, the alpha is that of the face's own
+ * tint ({@link ItemMarkFace}).
  */
 @Mixin(ItemFeatureRenderer.class)
 public abstract class BloomItemFeatureMixin extends RenderTypeFeatureRenderer<ItemFeatureRenderer.Submit> {
@@ -32,7 +34,6 @@ public abstract class BloomItemFeatureMixin extends RenderTypeFeatureRenderer<It
         if (variant < 0) return;
         try {
             var white = new QuadInstance();
-            white.setColor(-1);
             white.setLightCoords(submit.lightCoords());
             white.setOverlayCoords(submit.overlayCoords());
             for (int atlas = 0; atlas < BloomItemPipeline.ATLASES; atlas++) {
@@ -42,8 +43,9 @@ public abstract class BloomItemFeatureMixin extends RenderTypeFeatureRenderer<It
                     if (marks == null) {
                         RenderType type = BloomItemPipeline.type(atlas, variant);
                         if (type == null) break;
-                        marks = this.getVertexBuilder(type);
+                        marks = this.getVertexBuilder(ItemMarkFace.type(submit, type));
                     }
+                    white.setColor(ItemMarkFace.colour(submit, quad.materialInfo()));
                     marks.putBakedQuad(submit.pose(), quad, white);
                 }
             }
