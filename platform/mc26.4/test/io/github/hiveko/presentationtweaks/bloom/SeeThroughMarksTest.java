@@ -5,6 +5,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.ShaderSource;
@@ -21,6 +23,7 @@ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import com.mojang.renderpearl.frontend.shaders.SPIRVModule;
 import io.github.hiveko.presentationtweaks.fxaa.BloomPass;
+import io.github.hiveko.presentationtweaks.mixin.bloom.BloomCompositeMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.BloomItemFeatureMixin;
 import io.github.hiveko.presentationtweaks.mixin.bloom.RenderTypeAccessor;
 import java.io.IOException;
@@ -33,6 +36,7 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,6 +46,7 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
@@ -60,6 +65,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Marks of see-through things with Improved Transparency. The game's shader compiler is real, the device is not. */
@@ -425,6 +435,101 @@ class SeeThroughMarksTest {
         }
     }
 
+    /** In both shaders and all their variants: the mark is written, faded, and only then dropped if it is too weak. */
+    @Test
+    void aMarkIsDroppedOnlyAfterItIsFaded() throws Exception {
+        int seen = 0;
+        for (var mark : marks()) {
+            if (mark instanceof BloomParticlePipeline) continue;
+            String name = mark.getLocation().toString();
+            String file = mark instanceof BloomItemPipeline ? "core/bloom_item_mark.fsh" : "core/bloom_creature_mark.fsh";
+            var defines = new HashSet<>(mark.getShaderDefines().flags());
+            defines.addAll(mark.getShaderDefines().values().keySet());
+            String text = Files.readString(SHADERS.resolve(file));
+            var lines = main(text, defines);
+            var colour = lines.stream().filter(line -> line.contains("fragColor")).toList();
+            assertEquals(List.of("fragColor = vec4(0.0, 0.0, 0.0, -8.0 * min(weight, 8.0));",
+                    "fragColor.a = mix(1.0, fragColor.a, front);",
+                    "if (fragColor.a >= " + FADED.matcher(text).results().findFirst().orElseThrow().group(1) + ") {"), colour, name);
+            int limit = lines.indexOf(colour.getLast());
+            assertEquals("discard;", lines.get(limit + 1), name);
+            assertEquals(limit + 1, lines.lastIndexOf("discard;"), name);
+            int front = lines.indexOf(lines.stream().filter(line -> line.startsWith("float front = ")).findFirst().orElseThrow());
+            assertTrue(front < lines.indexOf(colour.get(1)), name);
+            // the ordinary marks have neither the fade nor the limit
+            defines.remove("PT_BLOOM_OIT");
+            assertEquals(1, main(text, defines).stream().filter(line -> line.contains("fragColor")).count(), name);
+            seen++;
+        }
+        assertEquals(2 * BloomItemGlow.VARIANTS + 2 + 4, seen);
+    }
+
+    // ---- The hook of the last step
+
+    /** In the game's method the last step's pipeline is asked for once, and only that step's draw comes after it. */
+    @Test
+    void theGameDrawsTheLastStepOnceAfterAskingForItsPipeline() throws IOException {
+        var game = new ClassNode();
+        try (var in = LevelRenderer.class.getResourceAsStream("LevelRenderer.class")) {
+            new ClassReader(in.readAllBytes()).accept(game, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        }
+        var methods = game.methods.stream().filter(method -> method.name.equals("executeOit")).toList();
+        assertEquals(1, methods.size());
+        var found = new ArrayList<String>();
+        for (var step : methods.getFirst().instructions) {
+            if (step instanceof FieldInsnNode field && field.name.equals("OIT_COMPOSITE")) {
+                assertEquals(Opcodes.GETSTATIC, field.getOpcode());
+                assertEquals("net/minecraft/client/renderer/pipeline/RenderPipelines", field.owner);
+                assertEquals("Lcom/mojang/blaze3d/pipeline/RenderPipeline;", field.desc);
+                found.add("pipeline");
+            } else if (step instanceof MethodInsnNode call && call.owner.equals("com/mojang/renderpearl/api/commands/RenderPass")
+                    && call.name.equals("draw")) {
+                assertEquals("(IIII)V", call.desc);
+                found.add("draw");
+            }
+        }
+        assertEquals(List.of("draw", "draw", "pipeline", "draw"), found);
+    }
+
+    @Test
+    void onlyTheDrawAfterTheLastStepsPipelineTakesTheMarks() throws ReflectiveOperationException {
+        var mixin = mock(BloomCompositeMixin.class);
+        var asked = BloomCompositeMixin.class.getDeclaredMethod("pt$lastStep", RenderPipeline.class, LocalBooleanRef.class);
+        var draw = BloomCompositeMixin.class.getDeclaredMethod("pt$marks", RenderPass.class, int.class, int.class, int.class,
+                int.class, Operation.class, LocalBooleanRef.class);
+        asked.setAccessible(true);
+        draw.setAccessible(true);
+        var log = new ArrayList<String>();
+        var pass = pass(log);
+        var last = new LocalBooleanRef() {
+            private boolean value;
+            @Override public boolean get() { return value; }
+            @Override public void set(boolean to) { value = to; }
+        };
+        Operation<Void> triangle = arguments -> {
+            assertArrayEquals(new Object[] {pass, 3, 1, 0, 0}, arguments);
+            log.add("triangle");
+            return null;
+        };
+        try (var marks = mockStatic(SeeThroughMarks.class)) {
+            marks.when(() -> SeeThroughMarks.composite(any(), any())).thenAnswer(call -> {
+                assertSame(pass, call.getArgument(0));
+                log.add("last step");
+                call.<Runnable>getArgument(1).run();
+                return null;
+            });
+            for (int frame = 0; frame < 2; frame++) {
+                log.clear();
+                draw.invoke(mixin, pass, 3, 1, 0, 0, triangle, last);
+                draw.invoke(mixin, pass, 3, 1, 0, 0, triangle, last);
+                assertSame(RenderPipelines.OIT_COMPOSITE, asked.invoke(mixin, RenderPipelines.OIT_COMPOSITE, last));
+                draw.invoke(mixin, pass, 3, 1, 0, 0, triangle, last);
+                draw.invoke(mixin, pass, 3, 1, 0, 0, triangle, last);
+                assertEquals(List.of("triangle", "triangle", "last step", "triangle", "triangle"), log);
+            }
+        }
+    }
+
     // ---- The opacity of the face itself
 
     /** The lines of main() that are compiled with these defines. Only the plain forms these two shaders use there. */
@@ -622,8 +727,14 @@ class SeeThroughMarksTest {
             setUp.accept(log, pass);
             assertSame(error, assertThrows(RuntimeException.class, () -> SeeThroughMarks.composite(pass, triangle.apply(log))));
             assertEquals(expected, log);
-            log.clear();
-            // no beginFrame in between
+        }
+        // No beginFrame in between, and the pipelines are there now whatever happened before: a mark that still
+        // waited would be drawn.
+        log.clear();
+        try (var bloom = mockStatic(BloomPass.class); var particles = mockStatic(BloomParticles.class);
+             var dark = mockStatic(BloomDark.class); var render = compiler()) {
+            bloom.when(BloomPass::marking).thenReturn(true);
+            particles.when(BloomParticles::on).thenReturn(true);
             SeeThroughMarks.composite(pass, () -> log.add("triangle"));
             assertEquals(List.of("triangle"), log);
         }
