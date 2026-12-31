@@ -42,6 +42,8 @@ public final class BloomCreaturePipeline extends RenderPipeline {
                 mark.getDepthStencilState(), mark.getPolygonMode(), mark.isCull(),
                 mark.getVertexFormatBindings().toArray(VertexFormat[]::new), mark.getPrimitiveTopology(),
                 mark.pushConstantSize());
+        // This is already the composite variant. Asking again must not add another set of bindings.
+        this.seeThrough = this;
     }
 
     /** Made when the first glowing layer asks for it. Render thread only. */

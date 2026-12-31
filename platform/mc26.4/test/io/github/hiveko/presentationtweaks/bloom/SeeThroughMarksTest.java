@@ -270,6 +270,7 @@ class SeeThroughMarksTest {
         assertNotSame(item.seeThrough(false), item.seeThrough(true));
         var mob = new BloomCreaturePipeline(base, new MarkShaders.Rules(false, false, "", null));
         assertSame(mob.seeThrough(), SeeThroughMarks.variant(new SeeThroughMarks.Provider(mob)));
+        assertSame(mob.seeThrough(), mob.seeThrough().seeThrough());
         assertFalse(SeeThroughMarks.pausesBloom(mock(Minecraft.class)));
     }
 
@@ -308,6 +309,28 @@ class SeeThroughMarksTest {
             // the layers left out ask for the stage before, the glow layer for the real one
             render.verify(() -> RenderSystem.getCompiledPipeline(BloomParticlePipeline.seeThrough(false), RenderPassLayouts.OIT_COMPOSITE_SUBPASS));
             render.verify(() -> RenderSystem.getCompiledPipeline(any(), eq(RenderPassLayouts.OIT_ACCUMULATE_SUBPASS)), times(2));
+        }
+    }
+
+    @Test
+    void aNestedOrdinaryGroupDoesNotEraseTheOuterGlowRequest() {
+        var log = new ArrayList<String>();
+        var pass = pass(log);
+        try (var bloom = mockStatic(BloomPass.class); var particles = mockStatic(BloomParticles.class);
+             var dark = mockStatic(BloomDark.class); var render = compiler()) {
+            bloom.when(BloomPass::marking).thenReturn(true);
+            particles.when(BloomParticles::on).thenReturn(true);
+            SeeThroughMarks.particles(OitStage.DEPTH_BOUNDS, pass, (stage, into) -> {
+                if (stage == OitStage.DEPTH_BOUNDS) {
+                    BloomParticleLayer.GLOW.pipelineProvider().apply(stage);
+                    SeeThroughMarks.particles(stage, into, (nested, target) -> log.add("ordinary"));
+                } else {
+                    log.add("glow");
+                }
+            });
+            SeeThroughMarks.composite(pass, () -> log.add("triangle"));
+            String base = RenderPipelines.OIT_COMPOSITE.getLocation().getPath();
+            assertEquals(List.of("ordinary", colourHalf(), "triangle", "glow", "set " + base + "_pt_bloom_depth", "triangle"), log);
         }
     }
 

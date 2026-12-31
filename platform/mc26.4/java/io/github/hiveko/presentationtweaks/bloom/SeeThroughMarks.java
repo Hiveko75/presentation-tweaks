@@ -41,8 +41,8 @@ public final class SeeThroughMarks {
     /** The first stage asked for the glow layer's pipeline: there are such particles in this group. */
     private static boolean glowAsked = false;
     /** While the particles are drawn again for their marks: the marking pipeline. */
-    private static RenderPipeline particles;
-    /** The pipeline handed out last was {@link #particles}. */
+    private static RenderPipeline particleMarkPipeline;
+    /** The pipeline handed out last was {@link #particleMarkPipeline}. */
     private static boolean glowNext = false;
 
     private SeeThroughMarks() {}
@@ -159,10 +159,19 @@ public final class SeeThroughMarks {
      * once more in the last step, and only the glow layer reaches the picture then ({@link MarkRenderPass}).
      */
     public static void particles(OitStage stage, RenderPass pass, BiConsumer<OitStage, RenderPass> draw) {
+        if (drawsGlow(stage, pass, draw)) keep(PARTICLES, stage, last -> particlesAgain(last, draw));
+    }
+
+    /** The layer provider records glow during the draw. A nested group must leave its caller's result intact. */
+    private static boolean drawsGlow(OitStage stage, RenderPass pass, BiConsumer<OitStage, RenderPass> draw) {
+        boolean previous = glowAsked;
         glowAsked = false;
-        draw.accept(stage, pass);
-        if (glowAsked) keep(PARTICLES, stage, last -> particlesAgain(last, draw));
-        glowAsked = false;
+        try {
+            draw.accept(stage, pass);
+            return glowAsked;
+        } finally {
+            glowAsked = previous;
+        }
     }
 
     private static void particlesAgain(RenderPass pass, BiConsumer<OitStage, RenderPass> draw) {
@@ -171,22 +180,22 @@ public final class SeeThroughMarks {
             RenderPipeline marking = BloomParticlePipeline.seeThrough(BloomDark.test());
             if (marking == null) return;
             compiled(marking, pass);
-            particles = marking;
+            particleMarkPipeline = marking;
             draw.accept(OitStage.ACCUMULATE, new MarkRenderPass(pass));
         } catch (RuntimeException error) {
             // Nothing is left open: the pass given to the draw passes no debug group on.
             BloomParticles.failed(error);
         } finally {
-            particles = null;
+            particleMarkPipeline = null;
             glowNext = false;
         }
     }
 
     /** The glow layer's pipeline in a stage: the game's, or the marking one while the particles are drawn again. */
     static RenderPipeline glowLayer(RenderPipeline base, OitStage stage) {
-        if (particles != null) {
+        if (particleMarkPipeline != null) {
             glowNext = true;
-            return particles;
+            return particleMarkPipeline;
         }
         if (stage == OitStage.DEPTH_BOUNDS && BloomParticles.on()) glowAsked = true;
         return base;
