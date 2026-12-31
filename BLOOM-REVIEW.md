@@ -1133,3 +1133,18 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     - Left as they are: on 26.2 with Sodium 0.9.1 item marks are written corner by corner, as the game's own items are there
       (0.9.2 and 0.9.4 write them in one go); the driver is asked for the program at each terrain layer, by the horizon
       fade as well.
+
+62. **A held soul torch with Weskerson's Torches 1.1** (Hiveko, 31 December, with a screenshot from 26.4.1: a large pale
+    square around the torch).
+    - *Cause.* That pack's item shader reads some tints as instructions. One of them turns a tiny face into a glow of
+      0.35 blocks that faces the camera. The mark draw took the game's own `QuadInstance`, which still had the tint of
+      the last face the game drew. The game draws the faces without a `cullface` first. The hand models of the torch, the
+      copper and the redstone torch end with a face that has one and no tint, so their marks were white. The soul torch's
+      have none, so the glow face came last and each of its faces was marked as such a square.
+    - *Fix.* The mark draw has a `QuadInstance` of its own: white, with the light and overlay of the item. Nothing else
+      in the mark reads the tint. The game's object is not changed, as the glint of 26.2 uses it after this point. The
+      same on 26.1.2, 26.2, 26.3 and 26.4. 1.21.11 and 1.21.1 already passed white.
+    - In white, the pack's glow face has the size its model gives it, a thousandth of a pixel. The pack's own round glow
+      is drawn by the game's draw and stays.
+    - Checks. `ItemMarkColourTest`, new for the four versions, fails with the code before this point. Not built, not
+      tried in the game.

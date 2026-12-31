@@ -91,6 +91,8 @@ The changes below still need in-game testing.
   also used on 26.4.1, supports Sodium 0.9.4.
 - **No floating fire** now moves the flames and the selection outline together with Fabric API and
   no Sodium on 1.21.11 and later. The mod checks which renderer is active before moving the outline.
+- With Weskerson's Torches 1.1, a soul torch in the hand no longer brightens a large square around it.
+  Only its flame counts as light for the bloom.
 - FXAA leaves the vignette to Minecraft if another mod draws on the HUD first. Resource packs that
   replace `fxaa.json` no longer cause a double vignette.
 - Switching Iris packs or cbbg modes uses the current setting. Queries outside the render thread

@@ -40,6 +40,7 @@ run_version() {
     run_test bloom.TerrainVariantTest
   fi
   if [[ $mc == 1.21.11 ]]; then run_test bloom.FrameBackingTest; fi
+  if [[ $mc == 26.* ]]; then run_test bloom.ItemMarkColourTest; fi
   if [[ $mc == 26.3 ]]; then
     runtime_file=runtime-prefixed run_test bloom.MeshWriterTest -Dbloom.prefixedWriter=true
   fi
