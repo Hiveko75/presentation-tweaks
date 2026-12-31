@@ -128,7 +128,8 @@ versions has not been tried in the game.
 - **What glows.** The game's light sources: torches, lanterns, candles, glowstone, sea lanterns, shroomlight,
   froglights, end rods, lit furnaces, lava, amethyst and the like, each with a strength of its own. Glow lichen
   does not glow.
-  Magma blocks and jack o'lanterns glow at half strength.
+  Magma blocks and jack o'lanterns glow at half strength, lit candles at a quarter. The flame on a candle is a
+  particle and glows fully.
 - **Its switches**, all on at first, all without effect while the slider is at 0:
 
 | Switch | What it does |

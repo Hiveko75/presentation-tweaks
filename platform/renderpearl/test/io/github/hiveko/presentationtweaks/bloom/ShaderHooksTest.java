@@ -481,7 +481,7 @@ class ShaderHooksTest {
     @Test
     void spriteKindAndStrengthRemainIndependent() {
         var cases = Map.of("lava_still", 0xc0, "torch", 0x40, "magma", 0x20, "furnace_front_on", 0x60,
-                "sea_pickle", 0xa0, "amethyst_cluster", 0xa8, "lantern", 0x50, "white_candle_lit", 0xb8,
+                "sea_pickle", 0xa0, "amethyst_cluster", 0xa8, "lantern", 0x50, "white_candle_lit", 0xa8,
                 "custom_candle_lit", 0, "stone", 0);
         for (var entry : cases.entrySet()) {
             assertEquals(entry.getValue().intValue(), BloomFaceRules.spriteBits("block/" + entry.getKey()));

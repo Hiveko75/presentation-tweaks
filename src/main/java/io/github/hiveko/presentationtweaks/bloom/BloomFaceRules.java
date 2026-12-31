@@ -85,13 +85,13 @@ public final class BloomFaceRules {
             "block/weathered_copper_lantern", "block/oxidized_copper_lantern");
 
     /**
-     * The strength bits of a list texture. Lit candles, all seventeen, glow at three quarters (Hiveko: "candles a
-     * bit less"); they are the only list textures whose name ends this way.
+     * The strength bits of a list texture. Lit candles, all seventeen, are at a quarter too (Hiveko, 31 December: "only
+     * 25%, and the flame on top of it with 100%"; three quarters before). They are the only list textures whose name
+     * ends this way. Their flame is a particle, which has no such step and glows fully. 0x18, three quarters, is free.
      */
     static int strength(String path) {
-        if (FAINTER.contains(path)) return 0x08;
-        if (STRONGER.contains(path)) return 0x10;
-        return path.endsWith("candle_lit") ? 0x18 : 0;
+        if (FAINTER.contains(path) || path.endsWith("candle_lit")) return 0x08;
+        return STRONGER.contains(path) ? 0x10 : 0;
     }
 
     private BloomFaceRules() {}

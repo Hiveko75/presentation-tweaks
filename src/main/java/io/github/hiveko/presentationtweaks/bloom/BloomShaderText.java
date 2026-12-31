@@ -102,8 +102,8 @@ public final class BloomShaderText {
                     visible *= smoothstep(0.18, 0.60, max(color.r, max(color.g, color.b)));
                     if (pt_kind != 64u) visible *= 0.5;
                 }
-                // The strength of a list texture. 8: a quarter (amethyst). 16: one and a half times
-                // (lanterns). 24: three quarters (candles). The mark holds a weight of up to 8, so the
+                // The strength of a list texture. 8: a quarter (amethyst, candles). 16: one and a half
+                // times (lanterns). 24: three quarters (not used now). The mark holds a weight of up to 8, so the
                 // stronger one stays inside it. Lava does not use the gain.
                 // Emissive quads and magma use these bits for sky light.
                 uint pt_step = (pt_kind == 128u || pt_kind == 224u) ? 0u : (pt_Emission & 24u);

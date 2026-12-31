@@ -1148,3 +1148,12 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
       is drawn by the game's draw and stays.
     - Checks. `ItemMarkColourTest`, new for the four versions, fails with the code before this point. Not built, not
       tried in the game.
+
+63. **Candles at a quarter, their flame at full strength** (Hiveko, 31 December: "the candles should glow less. only 25%,
+    and the flame on top of it with 100%").
+    - Before: the wax was at full strength when it came onto the list on 28 December, and at three quarters since point
+      30 of the same day. Now the seventeen lit textures have the step of the amethyst, 0x08. Candles on a cake use the
+      same textures. The step 0x18 is free, and the terrain shader keeps its line for it.
+    - The flame needed no change. It is a particle of the game (`small_flame`, the class of the torch flame), which the
+      bloom marks at full strength on all six versions while the Particles switch is on.
+    - Checks. All six versions compile and the tests of the strength steps are updated. Not built, not tried in the game.
