@@ -34,16 +34,17 @@ public final class TerrainFadePreload {
         prepare(mc, true);
     }
 
-    private static boolean supportedRenderer(Minecraft mc) {
+    /** The fade also prepares the see-through layer, which Improved Transparency draws another way. Bloom does not. */
+    private static boolean supportedRenderer(Minecraft mc, boolean bloom) {
         if (!RenderSystem.isOnRenderThread() || mc.options == null || mc.gameRenderer == null
-                || mc.gameRenderer.useImprovedTransparency() || mc.options.improvedTransparency().get()
+                || !bloom && (mc.gameRenderer.useImprovedTransparency() || mc.options.improvedTransparency().get())
                 || ShaderPacks.inUse() || !Supported.VALUE) return false;
         String backend = RenderSystem.getDevice().getDeviceInfo().backendName();
         return "Vulkan".equalsIgnoreCase(backend) || "OpenGL".equalsIgnoreCase(backend);
     }
 
     private static void prepare(Minecraft mc, boolean bloom) {
-        if (!supportedRenderer(mc)) return;
+        if (!supportedRenderer(mc, bloom)) return;
         boolean fog = mc.options.improvedFog().get();
         // Only our fade mixin can supply PT_SKY_FADE. Its shader source is patched at reload.
         // Voxy can pause it between draws without a reload, so prepare both marked forms.

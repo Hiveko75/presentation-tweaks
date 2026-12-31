@@ -135,12 +135,8 @@ class PreloadTest {
                 var renderer = mock(GameRenderer.class);
                 install(mc, "gameRenderer", renderer);
                 when(options.improvedTransparency().get()).thenReturn(true);
-                assertFalse(BloomTerrainChecks.allowed(mc));
                 TerrainFadePreload.run(mc);
                 when(options.improvedTransparency().get()).thenReturn(false);
-                when(renderer.useImprovedTransparency()).thenReturn(true);
-                assertFalse(BloomTerrainChecks.allowed(mc));
-                when(renderer.useImprovedTransparency()).thenReturn(false);
                 packs.when(ShaderPacks::inUse).thenReturn(true);
                 assertFalse(BloomTerrainChecks.allowed(mc));
                 packs.when(ShaderPacks::inUse).thenReturn(false);
@@ -150,6 +146,12 @@ class PreloadTest {
                 assertFalse(BloomTerrainChecks.allowed(mc));
                 assertTrue(BloomTerrainChecks.allowed(mc));
                 assertTrue(BloomTerrainChecks.allowed(mc));
+                // Improved Transparency holds back only the fade's own preparation on this version
+                when(options.improvedTransparency().get()).thenReturn(true);
+                when(renderer.useImprovedTransparency()).thenReturn(true);
+                assertTrue(BloomTerrainChecks.allowed(mc));
+                when(options.improvedTransparency().get()).thenReturn(false);
+                when(renderer.useImprovedTransparency()).thenReturn(false);
                 settings.when(BloomSettings::sunAndMoon).thenReturn(false);
                 var prepared = new AtomicInteger();
                 BloomTerrainChecks.afterLoad(prepared::incrementAndGet);

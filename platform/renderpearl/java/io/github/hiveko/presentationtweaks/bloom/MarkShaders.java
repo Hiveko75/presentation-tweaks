@@ -79,11 +79,14 @@ final class MarkShaders {
         return defines.build();
     }
 
+    static boolean particleShaders(Map<ShaderType, Identifier> shaders) {
+        return PARTICLE.equals(shaders.get(ShaderType.FRAGMENT)) && PARTICLE.equals(shaders.get(ShaderType.VERTEX));
+    }
+
     static boolean acceptsParticle(java.util.List<ColorTargetState> targets, Map<ShaderType, Identifier> shaders, boolean glow) {
         if (targets.size() != 1) return false;
         ColorTargetState state = targets.getFirst();
-        return state.writeAlpha() && PARTICLE.equals(shaders.get(ShaderType.FRAGMENT))
-                && PARTICLE.equals(shaders.get(ShaderType.VERTEX))
+        return state.writeAlpha() && particleShaders(shaders)
                 && (glow ? state.blendFunction().map(BlendFunction.TRANSLUCENT::equals).orElse(false)
                          : state.blendFunction().isEmpty());
     }

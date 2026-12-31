@@ -12,6 +12,9 @@
 // strength come from the pipeline's defines.
 
 #include <minecraft:fog.glsl>
+#ifdef PT_BLOOM_OIT
+#include <minecraft:oit.glsl>
+#endif
 
 uniform sampler2D Sampler0;
 
@@ -59,4 +62,13 @@ void main() {
     // pipeline's depth test lets an equal depth pass. (A nudge towards the camera was tried on paper and dropped:
     // far away its smallest step was hundreds of depth steps, enough to mark a face hidden just behind another.)
     fragColor = vec4(0.0, 0.0, 0.0, -8.0 * min(weight, 8.0));
+#ifdef PT_BLOOM_OIT
+    // The last step of Improved Transparency (26.4). The see-through things in front of this face, without the face
+    // itself, fade the mark towards the 1 of an ordinary picture, as their blending does without that mode.
+    float front = sampleTransmittance(normalizeDepth(gl_FragCoord.z), 1.0 - texel.a);
+    fragColor.a = mix(1.0, fragColor.a, front);
+#ifdef RENDERPEARL_EXPLICIT_DEPTH_INVARIANCE
+    gl_FragDepth = gl_FragCoord.z;
+#endif
+#endif
 }

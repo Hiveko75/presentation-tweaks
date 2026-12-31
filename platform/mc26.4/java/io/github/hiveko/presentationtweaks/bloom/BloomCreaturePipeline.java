@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
  */
 public final class BloomCreaturePipeline extends RenderPipeline {
     private static final Identifier MARK_SHADER = Identifier.fromNamespaceAndPath("presentation-tweaks", "core/bloom_creature_mark");
+    private BloomCreaturePipeline seeThrough;
 
     BloomCreaturePipeline(RenderPipeline base, Rules rules) {
         super(base.getLocation().withSuffix(rules.suffix()), MarkShaders.shaders(base.getShaders(), MARK_SHADER),
@@ -32,6 +33,21 @@ public final class BloomCreaturePipeline extends RenderPipeline {
                 new DepthStencilState(base.getDepthStencilState().depthTest(), false), base.getPolygonMode(), rules.cull(),
                 base.getVertexFormatBindings().toArray(VertexFormat[]::new), base.getPrimitiveTopology(),
                 base.pushConstantSize());
+    }
+
+    /** The same mark for the last step of Improved Transparency. */
+    private BloomCreaturePipeline(BloomCreaturePipeline mark) {
+        super(mark.getLocation().withSuffix("_oit"), mark.getShaders(), SeeThroughMarks.defines(mark.getShaderDefines()),
+                MarkSetup.bindings(mark), mark.getColorTargetStates().toArray(ColorTargetState[]::new),
+                mark.getDepthStencilState(), mark.getPolygonMode(), mark.isCull(),
+                mark.getVertexFormatBindings().toArray(VertexFormat[]::new), mark.getPrimitiveTopology(),
+                mark.pushConstantSize());
+    }
+
+    /** Made when the first glowing layer asks for it. Render thread only. */
+    BloomCreaturePipeline seeThrough() {
+        if (seeThrough == null) seeThrough = new BloomCreaturePipeline(this);
+        return seeThrough;
     }
 
     /**

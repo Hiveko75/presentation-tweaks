@@ -10,6 +10,7 @@ import io.github.hiveko.presentationtweaks.PreloadOptions;
 import io.github.hiveko.presentationtweaks.bloom.BloomPreload;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
 import io.github.hiveko.presentationtweaks.bloom.BloomTerrainChecks;
+import io.github.hiveko.presentationtweaks.bloom.SeeThroughMarks;
 import io.github.hiveko.presentationtweaks.fire.FireCompat;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostChainAccessor;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
@@ -40,7 +41,7 @@ public final class BloomPass {
     private static boolean skyFailure = false;
     /**
      * Whether chunk meshes get their light quads tagged. Decided by lasting states alone (supported set-up, no
-     * shader pack, Improved Transparency off, a high-precision world picture, no bloom pass or terrain shader that
+     * shader pack, no Improved Transparency on 26.3, a high-precision world picture, no bloom pass or terrain shader that
      * failed) and written in one place, {@link #beginFrame}: meshes are built on other
      * threads at any moment, so a frame that draws without bloom (the first one after a start or a resource reload,
      * one with another post effect) must not leave chunks without tags until they are rebuilt. Tags nobody reads cost
@@ -94,6 +95,7 @@ public final class BloomPass {
         io.github.hiveko.presentationtweaks.bloom.BloomItemGlow.reloaded();
         io.github.hiveko.presentationtweaks.bloom.BloomCreatureGlow.reloaded();
         io.github.hiveko.presentationtweaks.bloom.BloomParticles.reloaded();
+        SeeThroughMarks.reloaded();
     }
     PostChain cleanUpChain() { return cleanUp; }
 
@@ -101,7 +103,7 @@ public final class BloomPass {
     boolean preload(Minecraft mc) {
         if (!RenderSystem.isOnRenderThread() || failed || !BloomSettings.available()
                 || BloomSettings.strength() <= 0f || ShaderPacks.inUse()) return false;
-        if (mc.options != null && mc.options.improvedTransparency().get()) return false;
+        if (SeeThroughMarks.pausesBloom(mc)) return false;
         PostChain glow = mc.getShaderManager().getPostChain(CHAIN_ID, TARGETS);
         PostChain fallback = mc.getShaderManager().getPostChain(CLEAN_UP, CLEAN_UP_TARGETS);
         if (glow == null || fallback == null) return false;
@@ -134,10 +136,10 @@ public final class BloomPass {
         chain = null;
         var mc = Minecraft.getInstance();
         boolean supported = BloomSettings.available() && !ShaderPacks.inUse();
-        // Improved Transparency draws the world through other targets and its own compositing pass, which this mask
-        // was not made for. Until that is worked out and tested, bloom stays off with it.
-        boolean transparency = supported && mc.options != null && (mc.options.improvedTransparency().get()
-                || (mc.gameRenderer != null && mc.gameRenderer.useImprovedTransparency()));
+        // Improved Transparency draws see-through things through other targets and its own compositing step. 26.4
+        // draws their marks inside that step; on 26.3 bloom stays off with it.
+        SeeThroughMarks.beginFrame();
+        boolean transparency = supported && SeeThroughMarks.pausesBloom(mc);
         // The world's picture: marks need its high-precision form (cbbg switched on). Only known while a world is
         // drawn; in between the last answer stands, so leaving a world and coming back rebuilds nothing.
         if (supported && mc.level != null && mc.gameRenderer != null) {

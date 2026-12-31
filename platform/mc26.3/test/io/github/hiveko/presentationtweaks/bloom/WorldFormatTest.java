@@ -75,4 +75,16 @@ class WorldFormatTest {
             }
         }
     }
+
+    @Test
+    void improvedTransparencyStillPausesBloomHere() throws ReflectiveOperationException {
+        var mc = mock(Minecraft.class);
+        assertFalse(SeeThroughMarks.pausesBloom(mc));
+        var options = mock(net.minecraft.client.Options.class, RETURNS_DEEP_STUBS);
+        var field = Minecraft.class.getField("options");
+        field.setAccessible(true);
+        field.set(mc, options);
+        when(options.improvedTransparency().get()).thenReturn(true);
+        assertTrue(SeeThroughMarks.pausesBloom(mc));
+    }
 }

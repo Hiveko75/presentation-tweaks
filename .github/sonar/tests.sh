@@ -120,6 +120,7 @@ run_version() {
     run_test screen.ScreenTest -Dscreen.vanilla=true
     run_test screen.ScreenTest -Dscreen.vanilla=false
     run_test bloom.PreloadTest
+    run_test bloom.SeeThroughMarksTest
     run_test fxaa.EffectTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
     run_test skyfade.SkyPolicyTest
     run_test light.ExplosionLightTest

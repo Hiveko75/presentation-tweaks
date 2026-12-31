@@ -48,8 +48,7 @@ public final class BloomTerrainChecks {
     public static boolean allowed(Minecraft mc) {
         if (!RenderSystem.isOnRenderThread() || !BloomSettings.available() || BloomSettings.strength() <= 0f
                 || Overlaps.installed(Overlaps.FXAA) != null
-                || mc.options == null || mc.gameRenderer == null || mc.options.improvedTransparency().get()
-                || mc.gameRenderer.useImprovedTransparency() || ShaderPacks.inUse()
+                || mc.options == null || mc.gameRenderer == null || SeeThroughMarks.pausesBloom(mc) || ShaderPacks.inUse()
                 || "false".equalsIgnoreCase(System.getProperty("cbbg.floatPipelineWarmUp"))) return false;
         String backend = RenderSystem.getDevice().getDeviceInfo().backendName();
         return ("Vulkan".equalsIgnoreCase(backend) || "OpenGL".equalsIgnoreCase(backend)) && cbbgOn();

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 class BloomShaderCopyTest {
     private static final Path OLDER = Path.of("platform/blaze3d/resources/assets/presentation-tweaks/shaders");
     private static final Path NEWER = Path.of("platform/renderpearl/resources/assets/presentation-tweaks/shaders");
+    private static final String LAST_STEP = "PT_BLOOM_OIT";
     private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL);
     private static final Pattern LICENCE_OR_COMMENT = Pattern.compile("/\\*.*?\\*/|//[^\n]*", Pattern.DOTALL);
 
@@ -37,8 +38,23 @@ class BloomShaderCopyTest {
     @Test
     void markShadersWorkOutTheSame() throws IOException {
         for (String name : List.of("bloom_creature_mark", "bloom_item_mark", "bloom_sky_light")) {
-            assertEquals(main(NEWER.resolve("core/" + name + ".fsh")), main(OLDER.resolve("core/" + name + ".fsh")), name);
+            Path older = OLDER.resolve("core/" + name + ".fsh");
+            assertFalse(Files.readString(older).contains(LAST_STEP), name);
+            assertEquals(main(NEWER.resolve("core/" + name + ".fsh")), main(older), name);
         }
+    }
+
+    /** Without the parts for the last step of Improved Transparency, which only 26.4 uses. */
+    private static String withoutLastStep(String text) {
+        var kept = new StringBuilder();
+        int open = 0;
+        for (String line : text.lines().toList()) {
+            if (open > 0 ? line.startsWith("#if") : line.equals("#ifdef " + LAST_STEP)) open++;
+            if (open == 0) kept.append(line).append('\n');
+            else if (line.startsWith("#endif")) open--;
+        }
+        assertEquals(0, open);
+        return kept.toString();
     }
 
     /**
@@ -103,7 +119,7 @@ class BloomShaderCopyTest {
     }
 
     private static String main(Path file) throws IOException {
-        String text = Files.readString(file);
+        String text = withoutLastStep(Files.readString(file));
         return core(text.substring(text.indexOf("void main()")));
     }
 }

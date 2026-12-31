@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 
 /**
  * The glow layer: the see-through particles that glow. Asked for its pipeline at every draw: the marking variant in
- * a frame the bloom marks, otherwise the game's own see-through pipeline, and always the game's with Improved
- * Transparency (a stage is given then).
+ * a frame the bloom marks, otherwise the game's own see-through pipeline. With Improved Transparency (a stage is given
+ * then) the game's as well, and their marks follow in the last step ({@link SeeThroughMarks}).
  */
 public final class BloomParticleLayer {
     public static final SingleQuadParticle.Layer GLOW = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES,
@@ -20,7 +20,7 @@ public final class BloomParticleLayer {
 
     private static RenderPipeline pipeline(OitStage stage) {
         RenderPipeline base = RenderPipelines.particle(new RenderPipelines.ParticleParameters(ParticleRenderPipelineVariant.TRANSLUCENT, stage));
-        return stage == null ? BloomParticlePipeline.select(base, true) : base;
+        return stage == null ? BloomParticlePipeline.select(base, true) : SeeThroughMarks.glowLayer(base, stage);
     }
 
     public static SingleQuadParticle.Layer select(SingleQuadParticle.Layer original, Object particle) {

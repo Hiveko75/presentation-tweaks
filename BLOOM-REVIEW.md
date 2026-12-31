@@ -1157,3 +1157,29 @@ changes (`Tweaks`, `FxaaPostEffect`), which need the built file.
     - The flame needed no change. It is a particle of the game (`small_flame`, the class of the torch flame), which the
       bloom marks at full strength on all six versions while the Particles switch is on.
     - Checks. All six versions compile and the tests of the strength steps are updated. Not built, not tried in the game.
+
+64. **Bloom with Improved Transparency on 26.4 and 26.4.1** (Hiveko, 31 December: "what does it take to maker bloom
+    compatible with improved transparency on 26.4.1?", then "Yes, add it"). 26.3 and older keep the pause.
+    - *Before.* Point 1's guard stayed: `beginFrame`, the preload and the terrain check all left bloom off.
+      `SeeThroughMarks.pausesBloom` now decides this for each version.
+    - *Solid things* needed nothing. Terrain, torches, flames, the sun and the moon are marked before the mode begins, and
+      its last step fades a mark by how much covers it, as blending does without the mode.
+    - *See-through things.* The mode draws them in three stages, none of which writes the main picture. Their marks (items,
+      mob eyes, glowing particles) are noted in the first stage and drawn once, inside the game's last step. The depth of
+      the solid world is still there, and the shader asks the game's own `sampleTransmittance` how much light gets
+      through what is in front, without the glowing face itself. A mark in front of glass is not dimmed by it.
+    - The last step also writes the nearest see-through depth, which would hide the marks. With marks waiting, the game's
+      one triangle is drawn twice: colour only, then the marks, then depth only. Without marks it is the game's own draw.
+    - *Particles.* The group is drawn once more for the marks, through a render pass that lets only the glow layer
+      through. It wraps `executeGroup`, so AsyncParticles' own draw inside it is covered without naming its classes.
+    - If a pipeline is missing, the game's own step is drawn, one line goes to the log, and see-through things do not glow
+      until a reload.
+    - *Limits.* The game keeps eight depth steps for each pixel. With glass and a glow close together and water far
+      behind, the glow is dimmed too little (worked out for one case: 0.95 of the light instead of 0.60). After the step
+      the picture's depth is that of the nearest see-through thing, so the glow of a far light behind glass, rain or snow
+      may get the size of a nearer one.
+    - The terrain preload for bloom runs with the mode too. The horizon fade's own preload still waits.
+    - Checks. `SeeThroughMarksTest`, new, puts every mark and both halves of the last step through the game's shader
+      compiler and its binding check, for both depth ranges, and fails when a binding or a function is taken away. The
+      hooks fit the game files of 26.4 and 26.4.1. All six versions compile and their tests pass. No picture was drawn:
+      not built, not tried in the game, on Vulkan or OpenGL.

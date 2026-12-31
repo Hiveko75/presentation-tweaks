@@ -33,8 +33,10 @@ The changes below still need in-game testing.
   Bloom with a supported Minecraft and Sodium combination and cbbg installed, unless another mod
   replaces the anti-aliasing. Up to 25% the slider increases brightness. Above 25% it widens the halo.
 - The slider can stay available even when there is no visible glow. Bloom draws only when cbbg
-  supplies a 16-bit or 32-bit floating-point image. An active Iris shader pack or Improved Transparency
-  also pauses the glow.
+  supplies a 16-bit or 32-bit floating-point image. An active Iris shader pack also pauses the glow, and
+  so does Improved Transparency on 26.3.
+- On 26.4 and 26.4.1 Bloom now works with **Improved Transparency**. Mob eyes, fireflies, sparks and the
+  see-through parts of items glow there too, dimmed by glass, water and clouds in front of them.
 - **Only in the dark** treats the End as dark even when the sky flashes. Emissive block textures use
   the sky light at the block's position. Glow lichen no longer gets a halo.
 - A wider blur aims to reduce pulsing as you move and keeps the glow from darkening at screen edges.

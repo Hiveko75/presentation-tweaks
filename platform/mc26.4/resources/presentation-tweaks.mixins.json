@@ -4,6 +4,7 @@
   "plugin": "io.github.hiveko.presentationtweaks.MixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "bloom.BloomCompositeMixin",
     "bloom.BloomCreatureEntityMixin",
     "bloom.BloomCreatureFeatureMixin",
     "bloom.BloomCreatureStateMixin",
@@ -22,6 +23,7 @@
     "bloom.BloomItemSubmitMixin",
     "bloom.BloomMarkTypeMixin",
     "bloom.BloomParticleDrawMixin",
+    "bloom.BloomParticleGroupMixin",
     "bloom.BloomParticleLayerMixin",
     "bloom.BloomParticlePipelineMixin",
     "bloom.BloomParticleTagMixin",

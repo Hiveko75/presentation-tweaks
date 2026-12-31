@@ -123,8 +123,8 @@ versions has not been tried in the game.
   on 1.21.1 use 0.8.13, 0.8.14 or 0.8.15.
   A conflicting anti-aliasing mod also greys out the slider.
 - **When bloom appears.** Bloom needs a 16-bit or 32-bit floating-point picture from cbbg. With an 8-bit picture,
-  you can still move the slider, but bloom stays off. It also stays off while an Iris shader pack or the game's
-  Improved Transparency (Fabulous graphics on 1.21.1) is active. Since 29 December 2026, only block glow textures from resource packs need Continuity.
+  you can still move the slider, but bloom stays off. It also stays off while an Iris shader pack is active and,
+  except on Minecraft 26.4 and 26.4.1, while the game's Improved Transparency (Fabulous graphics on 1.21.1) is on. Since 29 December 2026, only block glow textures from resource packs need Continuity.
 - **What glows.** The game's light sources: torches, lanterns, candles, glowstone, sea lanterns, shroomlight,
   froglights, end rods, lit furnaces, lava, amethyst and the like, each with a strength of its own. Glow lichen
   does not glow.

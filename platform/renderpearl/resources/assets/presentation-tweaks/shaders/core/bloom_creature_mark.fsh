@@ -17,6 +17,9 @@
 // from that pipeline).
 
 #include <minecraft:fog.glsl>
+#ifdef PT_BLOOM_OIT
+#include <minecraft:oit.glsl>
+#endif
 
 uniform sampler2D Sampler0;
 
@@ -51,4 +54,13 @@ void main() {
     }
     // The depth is the vertex stage's: the same stage and vertices drew the creature, and an equal depth passes.
     fragColor = vec4(0.0, 0.0, 0.0, -8.0 * min(weight, 8.0));
+#ifdef PT_BLOOM_OIT
+    // The last step of Improved Transparency (26.4). The see-through things in front of this part, without the
+    // glowing layer itself, fade the mark towards the 1 of an ordinary picture.
+    float front = sampleTransmittance(normalizeDepth(gl_FragCoord.z), 1.0 - texel.a * clamp(sourceColor.a, 0.0, 1.0));
+    fragColor.a = mix(1.0, fragColor.a, front);
+#ifdef RENDERPEARL_EXPLICIT_DEPTH_INVARIANCE
+    gl_FragDepth = gl_FragCoord.z;
+#endif
+#endif
 }

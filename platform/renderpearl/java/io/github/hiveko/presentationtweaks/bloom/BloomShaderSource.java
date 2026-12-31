@@ -108,6 +108,9 @@ public final class BloomShaderSource {
      * for colour and for alpha): the light is added to the picture, and the mark is added to the picture's alpha.
      * An opaque picture holds 1 there, so the mark is written as "mark minus 1"; a pixel too faint to glow adds 0
      * and leaves the alpha, and a mark that is already there, as it is.
+     *
+     * <p>PT_BLOOM_OIT (26.4, the last step of Improved Transparency): only the mark is added, as far as the
+     * see-through things in front of the particle let it through. The game drew the colours before.</p>
      */
     public static String particleFragment(String source) {
         boolean fits = source != null && source.contains(PARTICLE_IN) && source.contains(PARTICLE_OUTPUT);
@@ -119,11 +122,15 @@ public final class BloomShaderSource {
                 #endif""")
                 .replace(PARTICLE_OUTPUT, PARTICLE_OUTPUT + """
 
-                #if defined(PT_BLOOM_PARTICLE) && !defined(OIT_ALPHA_ONLY) && !defined(OIT_ACCUMULATE)
+                #if defined(PT_BLOOM_PARTICLE) && (defined(PT_BLOOM_OIT) || !defined(OIT_ALPHA_ONLY) && !defined(OIT_ACCUMULATE))
                     {
                         float pt_clear = 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance,
                                 FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
                 """ + BloomShaderText.PARTICLE_MARK + """
+                #ifdef PT_BLOOM_OIT
+                        fragColor = vec4(0.0, 0.0, 0.0, fragColor.a
+                                * sampleTransmittance(normalizeDepth(gl_FragCoord.z), 1.0 - color.a));
+                #endif
                     }
                 #endif""");
     }
