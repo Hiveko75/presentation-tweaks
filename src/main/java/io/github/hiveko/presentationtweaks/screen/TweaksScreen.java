@@ -7,6 +7,7 @@ import io.github.hiveko.presentationtweaks.Tweaks;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import io.github.hiveko.presentationtweaks.light.ExplosionLightSettings;
 import io.github.hiveko.presentationtweaks.skyfade.config.HorizonFadeRows;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,7 @@ import net.minecraft.network.chat.MutableComponent;
  * <ul>
  *   <li>Picture: anti-aliasing (steps through Off, Medium and High), no floating fire, name tag background, own
  *       effect particles;</li>
- *   <li>Light: glowing armor trims, explosion light;</li>
+ *   <li>Light: glowing armor trims, explosion light, sun and moon halo;</li>
  *   <li>Bloom: its strength slider over the full width, then its switches, greyed out while the slider is at
  *       Off;</li>
  *   <li>Horizon fade: the sky fade, with its settings in the list ({@link HorizonFadeRows}); it had a screen of its
@@ -52,7 +53,7 @@ public class TweaksScreen extends OptionsSubScreen {
 
     private static final List<String> PICTURE = List.of(Tweaks.FXAA, Tweaks.TIGHT_FIRE, Tweaks.CLEAN_NAME_TAGS,
             Tweaks.HIDE_OWN_EFFECT_PARTICLES);
-    private static final List<String> LIGHT = List.of(Tweaks.GLOWING_TRIMS, ExplosionLightSettings.KEY);
+    private static final List<String> LIGHT = List.of(Tweaks.GLOWING_TRIMS, ExplosionLightSettings.KEY, SkyHalo.KEY);
     /** The bloom's switches, under its slider. */
     private static final List<String> BLOOM = List.of(BloomSettings.DARK_KEY, BloomSettings.FAR_KEY, BloomSettings.SKY_KEY,
             BloomSettings.ITEMS_KEY, BloomSettings.PARTICLES_KEY, BloomSettings.CREATURES_KEY, BloomSettings.PACK_KEY);
@@ -131,10 +132,13 @@ public class TweaksScreen extends OptionsSubScreen {
         return true;
     }
 
-    /** The bloom's switches do nothing while the bloom is off or cannot work here: grey them out. */
+    /** The bloom's switches do nothing while the bloom is off or cannot work here: grey them out. So does the sun's
+     * and the moon's while their halo is on. */
     private void updateBloomRows() {
         boolean on = BloomSettings.percent() > 0 && Tweaks.unavailable(BloomSettings.KEY) == null;
-        for (AbstractWidget row : this.bloomRows) row.active = on;
+        for (int i = 0; i < this.bloomRows.size(); i++) {
+            this.bloomRows.get(i).active = on && !(BLOOM.get(i).equals(BloomSettings.SKY_KEY) && SkyHalo.on());
+        }
     }
 
     @Override
@@ -212,13 +216,14 @@ public class TweaksScreen extends OptionsSubScreen {
         }
     }
 
-    private static Button button(String key, int width) {
+    private Button button(String key, int width) {
         Component why = Tweaks.unavailable(key);
         Button button = Button.builder(label(key), b -> {
             // anti-aliasing steps through its three values; every other button is a switch
             if (Tweaks.FXAA.equals(key)) Tweaks.cycleFxaa();
             else Tweaks.set(key, !Tweaks.isOn(key));
             b.setMessage(label(key));
+            if (SkyHalo.KEY.equals(key)) updateBloomRows();
         }).width(width).tooltip(Tooltip.create(tooltip(key, why))).build();
         button.active = why == null;
         return button;

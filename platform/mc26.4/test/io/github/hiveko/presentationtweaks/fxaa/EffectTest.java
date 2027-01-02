@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.GpuFormat;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
 import io.github.hiveko.presentationtweaks.bloom.BloomTerrainChecks;
 import io.github.hiveko.presentationtweaks.fire.FireCompat;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Options;
 import com.qb20nh.cbbg.CbbgClient;
@@ -185,6 +186,51 @@ class EffectTest {
             verify(bloom, times(2)).preload(mc);
             effect.releaseResources();
         }
+    }
+
+    @Test
+    void theHaloAloneRunsThePassAndEveryPassGetsIt() {
+        var mc = mock(Minecraft.class, RETURNS_DEEP_STUBS);
+        mc.level = mock(ClientLevel.class);
+        var main = mock(RenderTarget.class);
+        var result = mock(RenderTarget.class);
+        var renderer = mock(GameRenderer.class);
+        var ordinary = mock(PostChain.class);
+        var glow = mock(PostChain.class);
+        when(mc.getShaderManager().getPostChain(eq(Identifier.parse("presentation-tweaks:fxaa")), anySet())).thenReturn(ordinary);
+        float[] values = new float[SkyHalo.FLOATS];
+        try (var game = mockStatic(Minecraft.class); var halo = mockStatic(SkyHalo.class);
+             var fx = mockStatic(FxaaGame.class); var uniforms = mockStatic(FxaaUniforms.class);
+             var created = mockConstruction(BloomPass.class); var scenes = mockConstruction(ResolvedScene.class);
+             var vignettes = mockConstruction(FxaaVignette.class)) {
+            game.when(Minecraft::getInstance).thenReturn(mc);
+            fx.when(() -> FxaaGame.mainTarget(renderer)).thenReturn(main);
+            fx.when(() -> FxaaGame.worldDrawn(renderer)).thenReturn(true);
+            var effect = new FxaaPostEffect();
+            var scene = scenes.constructed().getFirst();
+            var bloom = created.constructed().getFirst();
+            when(scene.prepare(main)).thenReturn(result);
+            when(scene.shown()).thenReturn(true);
+            writeOutput(ordinary, result);
+            writeOutput(glow, result);
+            effect.apply(renderer, Fxaa.OFF);
+            verify(scene, never()).showOn(main);
+            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(values);
+            effect.apply(renderer, Fxaa.OFF);
+            verify(scene).showOn(main);
+            assertCalls(uniforms, () -> FxaaUniforms.halo(ordinary, values));
+            when(bloom.active()).thenReturn(true);
+            when(bloom.chain()).thenReturn(glow);
+            effect.apply(renderer, Fxaa.OFF);
+            assertCalls(uniforms, () -> FxaaUniforms.halo(glow, values));
+            when(bloom.active()).thenReturn(false);
+            // the next frame without one tells the shader so
+            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(null);
+            effect.apply(renderer, Fxaa.MEDIUM);
+            assertCalls(uniforms, () -> FxaaUniforms.halo(ordinary, null));
+        }
+        assertTrue(Fxaa.edgeThreshold(Fxaa.OFF) > 100f);
+        assertTrue(Fxaa.minContrast(Fxaa.OFF) > 100f);
     }
 
     @Test
@@ -453,7 +499,7 @@ class EffectTest {
         var target = mock(RenderTarget.class);
         var client = mock(Minecraft.class);
         try (var effects = mockConstruction(FxaaPostEffect.class);
-             var level = mockStatic(Fxaa.class);
+             var level = mockStatic(Fxaa.class); var halo = mockStatic(SkyHalo.class);
              var cbbg = mockStatic(CbbgClient.class)) {
             FxaaCompat.beginFrame();
             var effect = effects.constructed().getFirst();
@@ -462,9 +508,13 @@ class EffectTest {
             level.when(Fxaa::levelToDraw).thenReturn(Fxaa.OFF);
             FxaaCompat.afterWorld(renderer);
             verify(effect).releaseResources();
-            when(effect.bloomActive()).thenReturn(true);
+            halo.when(SkyHalo::wanted).thenReturn(true);
             FxaaCompat.afterWorld(renderer);
             verify(effect).apply(renderer, Fxaa.OFF);
+            halo.when(SkyHalo::wanted).thenReturn(false);
+            when(effect.bloomActive()).thenReturn(true);
+            FxaaCompat.afterWorld(renderer);
+            verify(effect, times(2)).apply(renderer, Fxaa.OFF);
             level.when(Fxaa::levelToDraw).thenReturn(Fxaa.HIGH);
             FxaaCompat.afterWorld(renderer);
             verify(effect).apply(renderer, Fxaa.HIGH);

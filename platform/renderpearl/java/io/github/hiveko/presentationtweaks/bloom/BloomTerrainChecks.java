@@ -22,7 +22,7 @@ public final class BloomTerrainChecks {
     /** At load the separate FXAA hook fetches both chains. On a slider transition fetch just bloom. */
     public static void afterLoad(Runnable terrain) {
         Runnable sky = () -> guarded("sun and moon", () -> {
-            if (BloomSettings.sunAndMoon()) BloomPreload.sky(Minecraft.getInstance());
+            if (BloomSettings.marksSky()) BloomPreload.sky(Minecraft.getInstance());
         });
         Runnable geometry = () -> {
             guarded("terrain", terrain);

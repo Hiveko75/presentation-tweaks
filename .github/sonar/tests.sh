@@ -46,6 +46,7 @@ run_version() {
   fi
   run_test bloom.BlockGlowTest
   run_test ClientAdapterTest
+  run_test halo.SkyHaloTest
   run_test skyfade.config.HorizonReloadTest
   if [[ $mc != 26.4 ]]; then
     run_test bloom.MeshWriterTest

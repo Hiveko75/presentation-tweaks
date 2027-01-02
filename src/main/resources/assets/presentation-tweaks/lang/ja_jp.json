@@ -24,6 +24,7 @@
   "presentation-tweaks.value.high": "高",
   "presentation-tweaks.unavailable.other_mod": "オフ: %s が入っていて、同じことをします。",
   "presentation-tweaks.unavailable.needs_mod": "オフ: %s が必要です。",
+  "presentation-tweaks.unavailable.not_with": "オフ: %s と一緒には使えません。",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "濃い霧もフェード",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "雲が透けて見える",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "DH使用時のバイオームの霧",
@@ -52,7 +53,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "遠くの光",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "オン：約60ブロックより遠くの光を小さな明るい点として描画します。オフ：まったく光りません。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.bloom_sun_moon": "太陽と月",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "オン：太陽と月が光ります。オフ：ゲーム本来のまま、光らせずに描画します。ブルームがオンのときだけ効果があります。",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "オン：太陽と月が光ります。オフ：ゲーム本来のまま、光らせずに描画します。ブルームがオンで、太陽と月の光輪がオフのときだけ効果があります。",
   "presentation-tweaks.option.bloom_dark_only": "暗い場所のみ",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "オン：洞窟の中、夜間、薄暗い部屋では光り、日光の下では光りません。オフ：どこでも同じように光ります。太陽と月は対象外です。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.bloom_items": "アイテム",
@@ -64,5 +65,7 @@
   "presentation-tweaks.option.bloom_pack_textures": "発光リソースパック",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "オン：リソースパックが追加する発光テクスチャも光ります。光る鉱石などのブロック（Continuity使用時）と、Mob（Entity Texture Features使用時）が対象です。オフ：これらは光りません。ブルームがオンのときだけ効果があります。",
   "presentation-tweaks.option.explosion_light": "爆発の光",
-  "presentation-tweaks.option.explosion_light.tooltip": "オン：TNTやクリーパーなどの大きな爆発が、周囲を一瞬照らします。LambDynamicLightsが必要です。オフ：爆発は光を出しません。"
+  "presentation-tweaks.option.explosion_light.tooltip": "オン：TNTやクリーパーなどの大きな爆発が、周囲を一瞬照らします。LambDynamicLightsが必要です。オフ：爆発は光を出しません。",
+  "presentation-tweaks.option.sun_moon_halo": "太陽と月の光輪",
+  "presentation-tweaks.option.sun_moon_halo.tooltip": "オン：太陽のまわりの広くやわらかな光が空と雲を明るくし、月のまわりにはずっと淡い光が広がります。太陽と月のブルームの代わりになります。オフ：光輪はありません。シェーダーパックの使用中はオフになります。"
 }

@@ -1,6 +1,7 @@
 package io.github.hiveko.presentationtweaks.fxaa;
 
 import java.io.IOException;
+import java.util.List;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -10,6 +11,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import org.lwjgl.opengl.GL11;
@@ -35,6 +37,10 @@ final class FxaaPass {
     /** In the game's own folder, because this version only looks for such shaders there. */
     private static final String SHADER_NAME = "presentation_tweaks_fxaa";
 
+    /** The halo's names in the shaders, in the order {@link SkyHalo} gives the values. */
+    static final List<String> HALO = List.of("HaloRay", "HaloRayAcross", "HaloRayUp", "HaloSun", "HaloSunLight",
+            "HaloMoon", "HaloMoonLight");
+
     private ShaderInstance shader;
     private TextureTarget picture;
     /** The main target the second picture was made for. */
@@ -42,6 +48,21 @@ final class FxaaPass {
     private int smoothSampler;
     private boolean disabledAfterFailure;
     private boolean announced;
+    /** This frame's sun and moon halo, or null. */
+    private float[] halo;
+
+    void halo(float[] values) { halo = values; }
+
+    /** Hands this frame's halo to a shader that adds it; without one the shader is told so. */
+    void sendHalo(ShaderInstance shader) {
+        if (halo == null) {
+            shader.safeGetUniform(HALO.getFirst()).set(0F, 0F, 0F, 0F);
+            return;
+        }
+        for (int i = 0; i < HALO.size(); i++) {
+            shader.safeGetUniform(HALO.get(i)).set(halo[4 * i], halo[4 * i + 1], halo[4 * i + 2], halo[4 * i + 3]);
+        }
+    }
 
     void draw(int level) {
         if (disabledAfterFailure) return;
@@ -59,6 +80,7 @@ final class FxaaPass {
             fxaa.safeGetUniform("SubpixelBlend").set(Fxaa.SUBPIXEL);
             fxaa.safeGetUniform("EdgeThreshold").set(Fxaa.edgeThreshold(level));
             fxaa.safeGetUniform("EdgeThresholdMin").set(Fxaa.minContrast(level));
+            sendHalo(fxaa);
             // The game reads its main picture pixel by pixel; FXAA needs it smoothly. A sampler object does that for
             // this one draw without touching the texture's own settings.
             GL33.glBindSampler(0, smoothSampler());

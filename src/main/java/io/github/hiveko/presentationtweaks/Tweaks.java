@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 
 import io.github.hiveko.presentationtweaks.fire.TightFire;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import io.github.hiveko.presentationtweaks.light.ExplosionLightSettings;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
@@ -29,7 +30,8 @@ import net.minecraft.network.chat.Component;
  *   <li>{@code sky_fade}: the terrain at the edge of the render distance fades into the sky behind it
  *       ({@link SkyFade}; its own settings are in {@link SkyFadeConfig});</li>
  *   <li>{@code fxaa}: anti-aliasing of the finished world picture, off, medium or high ({@link Fxaa}; high
- *       at first). The one setting that is not a plain switch.</li>
+ *       at first). The one setting that is not a plain switch;</li>
+ *   <li>{@code sun_moon_halo}: a wide, soft light around the sun and a fainter one around the moon ({@link SkyHalo}).</li>
  * </ul>
  * {@code clean_name_tags} and {@code hide_own_effect_particles} came over from Convenience Tweaks (20 Dec 2026). A value set there is taken over once, see
  * {@link #defaultValue}. {@code sky_fade} was the separate mod Sky Fade; the values in its settings file are taken over
@@ -54,7 +56,7 @@ public final class Tweaks {
     public static final List<String> KEYS = List.of(GLOWING_TRIMS, CLEAN_NAME_TAGS, HIDE_OWN_EFFECT_PARTICLES,
             TIGHT_FIRE, SKY_FADE, FXAA, BloomSettings.KEY, BloomSettings.FAR_KEY, BloomSettings.SKY_KEY,
             BloomSettings.DARK_KEY, BloomSettings.ITEMS_KEY, BloomSettings.PARTICLES_KEY, BloomSettings.CREATURES_KEY,
-            BloomSettings.PACK_KEY, ExplosionLightSettings.KEY);
+            BloomSettings.PACK_KEY, ExplosionLightSettings.KEY, SkyHalo.KEY);
 
     private static final Set<String> BLOOM_KEYS = Set.of(BloomSettings.KEY, BloomSettings.FAR_KEY,
             BloomSettings.SKY_KEY, BloomSettings.DARK_KEY, BloomSettings.ITEMS_KEY,
@@ -131,6 +133,7 @@ public final class Tweaks {
             case SKY_FADE -> skyFade();
             case FXAA -> fxaaLevel() != Fxaa.OFF;
             case ExplosionLightSettings.KEY -> ExplosionLightSettings.on();
+            case SkyHalo.KEY -> SkyHalo.on();
             default -> bloomSwitch(key);
         };
     }
@@ -175,6 +178,9 @@ public final class Tweaks {
                 && (!BloomSettings.available() || Overlaps.installed(Overlaps.FXAA) != null)) {
             return Component.translatable("presentation-tweaks.option.bloom_strength.unavailable");
         }
+        if (SkyHalo.KEY.equals(key) && Overlaps.installed(Overlaps.FXAA) != null) {
+            return Component.translatable("presentation-tweaks.unavailable.not_with", Overlaps.installedName(Overlaps.FXAA));
+        }
         if (ExplosionLightSettings.KEY.equals(key) && !ExplosionLightSettings.available()) {
             return Component.translatable("presentation-tweaks.unavailable.needs_mod", ExplosionLightSettings.MOD_NAME);
         }
@@ -211,7 +217,8 @@ public final class Tweaks {
         reload();
         if (TIGHT_FIRE.equals(key)) TightFire.apply(true);
         if (SKY_FADE.equals(key)) SkyFade.switched();
-        if (BloomSettings.SKY_KEY.equals(key) && on) BloomSettings.skyEnabled();
+        // the halo takes the place of the sun's and the moon's bloom, so switching it off brings that back
+        if (BloomSettings.SKY_KEY.equals(key) && on || SkyHalo.KEY.equals(key) && !on) BloomSettings.skyEnabled();
         // which faces are marked is decided while the chunk meshes are built: draw the world again
         if (BloomSettings.PACK_KEY.equals(key) && BloomSettings.available() && BloomSettings.percent() > 0) {
             var mc = net.minecraft.client.Minecraft.getInstance();
@@ -231,6 +238,7 @@ public final class Tweaks {
         fxaaLevel = readFxaa();
         BloomSettings.reload();
         ExplosionLightSettings.reload();
+        SkyHalo.reload();
         loaded = true;
     }
 

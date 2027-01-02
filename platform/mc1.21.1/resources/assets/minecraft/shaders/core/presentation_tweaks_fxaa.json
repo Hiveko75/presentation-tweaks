@@ -8,6 +8,13 @@
     { "name": "InSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
     { "name": "SubpixelBlend", "type": "float", "count": 1, "values": [ 0.5 ] },
     { "name": "EdgeThreshold", "type": "float", "count": 1, "values": [ 0.125 ] },
-    { "name": "EdgeThresholdMin", "type": "float", "count": 1, "values": [ 0.0312 ] }
+    { "name": "EdgeThresholdMin", "type": "float", "count": 1, "values": [ 0.0312 ] },
+    { "name": "HaloRay", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+    { "name": "HaloRayAcross", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+    { "name": "HaloRayUp", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+    { "name": "HaloSun", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+    { "name": "HaloSunLight", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+    { "name": "HaloMoon", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+    { "name": "HaloMoonLight", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] }
   ]
 }

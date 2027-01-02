@@ -80,7 +80,8 @@ processResources {
     // The bloom's shaders are the ones of 1.21.11 to 26.2; BloomShaders brings them into this version's form.
     from(new File(root, 'platform/blaze3d/resources')) {
         include 'assets/presentation-tweaks/shaders/post/bloom_*.fsh', 'assets/presentation-tweaks/shaders/core/bloom_*.fsh',
-                'assets/presentation-tweaks/shaders/include/bloom_source.glsl', 'assets/presentation-tweaks/shaders/include/fxaa_resolve.glsl'
+                'assets/presentation-tweaks/shaders/include/bloom_source.glsl', 'assets/presentation-tweaks/shaders/include/fxaa_resolve.glsl',
+                'assets/presentation-tweaks/shaders/include/sky_halo.glsl'
     }
 }
 
