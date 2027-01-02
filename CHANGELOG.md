@@ -66,6 +66,9 @@ The changes below still need in-game testing.
 
 #### Horizon, clouds and fog
 
+- With Atmospherics, its horizon haze no longer shows as a bright strip under water on 26.1.2, 26.2, 26.3, 26.4 and
+  26.4.1. The view above the water is unchanged. It belongs to **Horizon fade**. Before 26.4 it does not work while
+  Voxy draws.
 - **Clouds show through** now offers Smooth, Pattern and Off on 1.21.1, 1.21.11, 26.1.2 and 26.2,
   as on 26.3. Smooth draws the clouds a second time and is the default unless you chose Pattern or Off.
   The pattern takes over if another mod draws the clouds or the extra draw fails.

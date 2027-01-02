@@ -53,6 +53,7 @@ run_version() {
   fi
   if [[ $mc == 26.1.2 || $mc == 26.2 || $mc == 26.3 ]]; then
     run_test skyfade.HorizonRendererTest
+    run_test skyfade.WaterCoverTest
   fi
   if [[ $mc == 26.2 || $mc == 26.3 ]]; then
     run_test skyfade.SkyCopyTest
@@ -123,6 +124,7 @@ run_version() {
     run_test bloom.SeeThroughMarksTest
     run_test fxaa.EffectTest "-Dbloom.chain=platform/mc$mc/resources/assets/presentation-tweaks/post_effect/bloom_fxaa.json"
     run_test skyfade.SkyPolicyTest
+    run_test skyfade.WaterHazeTest
     run_test light.ExplosionLightTest
     run_test gui.ButtonFocusTest
     run_test skyfade.config.ColdSettingsTest

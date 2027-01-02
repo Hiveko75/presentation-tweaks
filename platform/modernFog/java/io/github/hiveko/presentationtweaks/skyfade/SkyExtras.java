@@ -109,6 +109,29 @@ public final class SkyExtras {
         return new FogRange(dhFogStart, dhFogEnd);
     }
 
+    private static boolean skyEndSeen;
+    private static Runnable waiting;
+
+    /**
+     * True when the cover has to wait for the end of the sky: the camera is under water and Atmospherics is on. That
+     * mod draws its horizon haze after the sun and the moon, so after the cover's usual place, and does not ask for
+     * water; the bright haze then showed wherever no terrain hides the sky. The drawing is kept for {@link #skyEnd()}.
+     * Without that hook (it has not run yet) the cover stays where it was.
+     */
+    public static boolean waitsForHaze(Runnable draw) {
+        if (!skyEndSeen || !underWater || !SkyFade.atmospherics()) return false;
+        waiting = draw;
+        return true;
+    }
+
+    /** The Overworld sky is finished, with everything other mods drew into it. */
+    public static void skyEnd() {
+        skyEndSeen = true;
+        Runnable draw = waiting;
+        waiting = null;
+        if (draw != null) draw.run();
+    }
+
     private static boolean failed = false;
 
     static boolean prepare() {

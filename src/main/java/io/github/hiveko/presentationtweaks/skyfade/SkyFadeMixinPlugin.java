@@ -17,7 +17,8 @@ public class SkyFadeMixinPlugin extends MixinDefaults {
         if (mixinClassName.endsWith(".HorizonReloadMixin")) return true;
         // Chunk visibility is independent of the terrain shader. The field read is an optional injection.
         if (mixinClassName.endsWith(".FogOcclusionMixin")) return true;
-        if (mixinClassName.endsWith(".SkyRendererMixin") || mixinClassName.endsWith(".FogRendererMixin")
+        if (mixinClassName.endsWith(".SkyRendererMixin") || mixinClassName.endsWith(".SkyEndMixin")
+                || mixinClassName.endsWith(".FogRendererMixin")
                 || mixinClassName.endsWith(".AtmosphericFogMixin")) return true;
         // The Voxy hook: Atmospherics changes the same spot in Voxy, so with Atmospherics it is left to that mod.
         if (mixinClassName.endsWith(".VoxyFogCutoffMixin")) {

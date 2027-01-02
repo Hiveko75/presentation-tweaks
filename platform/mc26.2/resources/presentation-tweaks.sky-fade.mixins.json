@@ -14,6 +14,7 @@
     "LevelRendererMixin",
     "ShaderChunkRendererMixin",
     "ShaderManagerMixin",
+    "SkyEndMixin",
     "SkyRendererMixin",
     "VoxyFogCutoffMixin"
   ],

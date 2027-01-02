@@ -10,7 +10,8 @@
     "TerrainPipelineMixin",
     "TerrainPreloadMixin",
     "FogRendererMixin",
-    "ShaderManagerConfigsMixin"
+    "ShaderManagerConfigsMixin",
+    "SkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -55,7 +55,7 @@ class SkyPolicyTest {
             when(loader.isModLoaded("sodium")).thenReturn(true);
             assertFalse(SodiumCheck.matches());
             SkyFade.start();
-            for (String hook : List.of("HorizonReload", "FogOcclusion", "SkyRenderer", "FogRenderer",
+            for (String hook : List.of("HorizonReload", "FogOcclusion", "SkyRenderer", "SkyEnd", "FogRenderer",
                     "AtmosphericFog", "VoxyFogCutoff")) {
                 assertTrue(plugin.shouldApplyMixin("", "sky." + hook + "Mixin"));
             }

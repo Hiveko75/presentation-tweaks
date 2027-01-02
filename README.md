@@ -191,7 +191,7 @@ The sky fade beside other sky and terrain mods:
 | Installed | What the sky fade does |
 |---|---|
 | Voxy, drawing | The terrain fade pauses, because Voxy's distant terrain continues behind the edge. The horizon cover stays. |
-| Atmospherics, switched on | Only the terrain fade and the horizon cover. Voxy's distant terrain is left to Atmospherics. |
+| Atmospherics, switched on | Only the terrain fade and the horizon cover. Voxy's distant terrain is left to Atmospherics. Under water its horizon haze is hidden (not needed on 1.21.11). |
 | Both | Sky Fade draws nothing. Fog occlusion stays off for Voxy. |
 | Distant Horizons (not on 26.4) | On request (`sky_fade_dh_biome_fog`) the biome fog runs on into its terrain. Minecraft 1.21.1 has no biome fog of its own: there it is the fog Atmosphere Tweaks adds, and thick fog as in the Nether. |
 
@@ -353,6 +353,11 @@ than that nothing changes. The sky is read without its stars, so they do not shi
   betas between the last releases are not all on it, nor are the oldest releases for 26.1.2, 1.21.11 and 1.21.1.
 - **Horizon cover.** From 1° below the horizon down, the sky is covered in the fog colour, so sun, moon and stars do
   not show there. Under water and below the world the cover rises. Minecraft 26.4 does this itself.
+- **Atmospherics under water.** Atmospherics draws its horizon haze after the cover, also while the camera is under
+  water, where it showed as a bright strip wherever no terrain hides the sky. On 26.4 the haze is now drawn just before
+  the game's cover, on 26.3, 26.2 and 26.1.2 the cover of this mod is drawn after the haze. Only under water, and not
+  with a shader pack. On those three versions it needs the horizon cover, which is off while both Atmospherics
+  and Voxy draw. On 1.21.11 the cover already came after the haze.
 - **Haze ring: moved.** The band of haze around the horizon that resource packs describe in
   `assets/sky-fade/haze.json` was drawn here until 25 December 2026. The mod Atmosphere Tweaks draws it now, on
   all six Minecraft versions it is made for ("Haze ring" on its settings screen), together with "Sun and moon in

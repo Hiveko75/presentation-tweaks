@@ -2,6 +2,7 @@ package io.github.hiveko.presentationtweaks.skyfade.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.hiveko.presentationtweaks.skyfade.HorizonRenderer;
+import io.github.hiveko.presentationtweaks.skyfade.SkyExtras;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.world.level.MoonPhase;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +20,7 @@ public abstract class SkyRendererMixin {
     @Inject(method = "renderSunMoonAndStars", at = @At("TAIL"), require = 0)
     private void skyFade$horizon(PoseStack poseStack, float sunAngle, float moonAngle, float starAngle, MoonPhase moonPhase,
                                  float rainBrightness, float starBrightness, CallbackInfo ci) {
+        if (SkyExtras.waitsForHaze(() -> HorizonRenderer.draw(sunAngle))) return;
         HorizonRenderer.draw(sunAngle);
     }
 }

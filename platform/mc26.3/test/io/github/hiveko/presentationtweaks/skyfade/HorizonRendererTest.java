@@ -34,6 +34,17 @@ class HorizonRendererTest {
             verify(pass, times(2)).draw(18, 1, 0, 0);
             verify(RenderSystem.getDevice(), times(2)).createBuffer(any(java.util.function.Supplier.class), anyInt(), any(java.nio.ByteBuffer.class));
             verify(pass, times(2)).popDebugGroup();
+
+            // After the sky: a pass of its own on the same picture, closed again.
+            var own = mock(RenderPass.class);
+            var target = mock(com.mojang.blaze3d.pipeline.RenderTarget.class);
+            when(RenderSystem.getDevice().createCommandEncoder().createRenderPass(any(), any(), any(), any(), any())).thenReturn(own);
+            HorizonRenderer.draw(target, 0f);
+            verify(own, times(48)).draw(eq(4), eq(1), anyInt(), eq(0));
+            verify(own).close();
+            sky.when(SkyExtras::prepare).thenReturn(false);
+            HorizonRenderer.draw(target, 0f);
+            verify(own).close();
         }
     }
 }
