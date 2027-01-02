@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class HaloProjectionMixin {
     @ModifyArg(method = "renderLevel", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"))
-    private Matrix4f presentationTweaks$haloProjection(Matrix4f projection) {
+    protected Matrix4f presentationTweaks$haloProjection(Matrix4f projection) {
         SkyHalo.projection(projection);
         return projection;
     }
