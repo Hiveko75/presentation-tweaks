@@ -52,7 +52,6 @@
     "fxaa.FxaaRenderTargetMixin",
     "fxaa.FxaaShaderRecoveryMixin",
     "fxaa.GameRendererHudAccessor",
-    "fxaa.HaloProjectionMixin",
     "fxaa.PostChainAccessor",
     "fxaa.PostPassAccessor",
     "fxaa.RenderTargetAccessor",

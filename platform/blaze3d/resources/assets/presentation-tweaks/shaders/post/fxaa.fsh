@@ -1,7 +1,4 @@
 #version 330
-// Imported in front of the licence: the game reads everything before an import with a pattern that needs stack for
-// each letter of a block comment.
-#moj_import <presentation-tweaks:sky_halo.glsl>
 
 /*
  * NVIDIA FXAA 3.11 by Timothy Lottes
@@ -90,7 +87,7 @@ vec3 withVignette(vec3 color) {
 // exactly as it is, so with an 8-bit main picture only the pixels this pass changed can differ, by one step.
 // The vignette comes first: a darkening added after this step would be rounded again, without the noise.
 vec4 roundToEightBits(vec4 color) {
-    vec3 c = clamp(withVignette(withHalo(color.rgb, texCoord)), 0.0, 1.0);
+    vec3 c = clamp(withVignette(color.rgb), 0.0, 1.0);
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     return vec4(floor(c * 255.0 + noise) / 255.0, color.a);
 }

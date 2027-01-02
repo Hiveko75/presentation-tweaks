@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "Magas",
   "presentation-tweaks.unavailable.other_mod": "Kikapcsolva: a(z) %s telepítve van, és ugyanezt csinálja.",
   "presentation-tweaks.unavailable.needs_mod": "Kikapcsolva: ehhez %s szükséges.",
-  "presentation-tweaks.unavailable.not_with": "Kikapcsolva: nem működik együtt ezzel: %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "A sűrű köd is halványul",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Felhők átlátszanak",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Biomköd DH-val",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Távoli fények",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "BE: a nagyjából 60 blokknál távolabbi fények kis, fényes pontként látszanak. KI: ezek egyáltalán nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.bloom_sun_moon": "Nap és Hold",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "BE: a Nap és a Hold ragyog. KI: úgy látszanak, ahogy a játék rajzolja őket, ragyogás nélkül. Csak akkor van hatása, ha a Ragyogás be, a Nap és Hold fényudvara pedig ki van kapcsolva.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "BE: a Nap és a Hold ragyog. KI: úgy látszanak, ahogy a játék rajzolja őket, ragyogás nélkül. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.bloom_dark_only": "Csak sötétben",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "BE: a fények barlangban, éjszaka és félhomályos helyiségben ragyognak, nappali fényben nem. KI: mindenhol egyformán ragyognak. A Napra és a Holdra nincs hatással. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.bloom_items": "Tárgyak",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Világító forráscsomagok",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "BE: a forráscsomagok világító textúrái is ragyognak: a blokkokon (a Continuity moddal), például a világító érceken, és a mobokon (az Entity Texture Features moddal). KI: ezek nem ragyognak. Csak bekapcsolt Ragyogás mellett van hatása.",
   "presentation-tweaks.option.explosion_light": "Robbanás fénye",
-  "presentation-tweaks.option.explosion_light.tooltip": "BE: egy nagy robbanás, például a TNT-é vagy egy Creeperé, egy pillanatra megvilágítja a környezetét. Kell hozzá a LambDynamicLights. KI: a robbanások nem adnak fényt.",
-  "presentation-tweaks.option.sun_moon_halo": "Nap és Hold fényudvara",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "BE: a Nap körül széles, lágy fény világosítja meg az eget és a felhőket, a Hold körül pedig egy sokkal halványabb látszik. A ragyogásuk helyébe lép. KI: nincs fényudvar. Shadercsomag használata közben nem működik."
+  "presentation-tweaks.option.explosion_light.tooltip": "BE: egy nagy robbanás, például a TNT-é vagy egy Creeperé, egy pillanatra megvilágítja a környezetét. Kell hozzá a LambDynamicLights. KI: a robbanások nem adnak fényt."
 }

@@ -28,7 +28,6 @@ class BloomShaderCopyTest {
             assertEquals(core(NEWER.resolve("post/" + name + ".fsh")), core(OLDER.resolve("post/" + name + ".fsh")), name);
         }
         assertEquals(core(NEWER.resolve("include/fxaa_resolve.glsl")), core(OLDER.resolve("include/fxaa_resolve.glsl")));
-        assertEquals(core(NEWER.resolve("post/fxaa.fsh")), core(OLDER.resolve("post/fxaa.fsh")));
         // the older versions keep the world's depth themselves, for the pixels no hand covers
         String source = Files.readString(OLDER.resolve("include/bloom_source.glsl"));
         assertTrue(source.contains("texelFetch(WorldDepthSampler"));

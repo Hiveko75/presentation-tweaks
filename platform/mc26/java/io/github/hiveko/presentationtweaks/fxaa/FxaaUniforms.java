@@ -22,7 +22,6 @@ import org.lwjgl.system.MemoryStack;
  */
 final class FxaaUniforms {
     private static final String FXAA_UNIFORM = "FxaaConfig";
-    private static final String HALO_UNIFORM = "SkyHalo";
     private static final int WRITABLE_UNIFORM_USAGE = UniformUsage.UNIFORM | UniformUsage.COPY_DST;
     private static final Map<Object, Integer> LAST_UPLOADED_HASHES = new WeakHashMap<>();
 
@@ -31,13 +30,6 @@ final class FxaaUniforms {
     static void update(PostChain chain, float subpixel, float edgeThreshold, float minContrast) {
         for (PostPass pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
             write((PostPassAccessor) pass, FXAA_UNIFORM, subpixel, edgeThreshold, minContrast);
-        }
-    }
-
-    /** The sun and moon halo of this frame; without values the block goes back to none. */
-    static void halo(PostChain chain, float[] values) {
-        for (PostPass pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
-            write((PostPassAccessor) pass, HALO_UNIFORM, values);
         }
     }
 

@@ -70,7 +70,6 @@ Every switch is on at first, anti-aliasing is on High, and the bloom is at 50.
 | `fxaa` | "Anti-aliasing (FXAA)": the jagged edges of the finished world picture are smoothed, after the world is drawn and before the HUD, so the HUD and the menus stay sharp. One button with three values: Off, Medium, High (`off`, `medium`, `high` in the file; High at first; a `low` from an older file counts as Medium). A higher level counts more contrasts as edges and smooths them. Nothing runs while an Iris shader pack is in use. Works with and without cbbg. On every supported Minecraft version. See "How anti-aliasing works". |
 | `bloom_strength` | "Bloom", a slider from 0 (off) to 100, at 50 at first: light sources glow. Up to 25 the glow gets brighter, above that it reaches wider. Needs Sodium and cbbg, and is off with a shader pack. See [Bloom and explosion light](#bloom-and-explosion-light) for its seven switches. |
 | `explosion_light` | "Explosion light": a big explosion (TNT, a Creeper) lights up its surroundings for a moment. Needs LambDynamicLights. The light dims in a few steps. |
-| `sun_moon_halo` | "Sun and moon halo": a wide, soft light around the sun, over the sky and the clouds, and a much fainter one around the moon. Works with the bloom off too, and takes the place of the sun's and the moon's bloom. Off with a shader pack. See [Sun and moon halo](#sun-and-moon-halo). |
 
 `clean_name_tags` and `hide_own_effect_particles` came over from Convenience Tweaks on 20 Dec 2026. The keys that hide all name tags and show your own
 name tag stay in Convenience Tweaks.
@@ -82,10 +81,9 @@ the game's own options screen, the one Video Settings uses, with a tooltip on ev
 The settings are in four groups, each under a heading, in two columns:
 
 - **Picture:** Anti-aliasing, No floating fire, Name tag background, Own effect particles.
-- **Light:** Glowing armor trims, Explosion light, Sun and moon halo.
+- **Light:** Glowing armor trims, Explosion light.
 - **Bloom:** its strength slider, then its switches (Only in the dark, Distant lights, Sun and moon, Items,
-  Particles, Mobs, Emissive resource packs). They are greyed out while the slider is at Off,
-  and Sun and moon also while the Sun and moon halo is on.
+  Particles, Mobs, Emissive resource packs). They are greyed out while the slider is at Off.
 - **Horizon fade:** one slider for the sky fade: Off, then how many blocks before the edge of the render distance
   the fade starts (8, 16, 24 or 32). Under it the sky fade's other settings, only those that exist for the game
   version and the installed mods, greyed out while the slider is at Off.
@@ -137,7 +135,7 @@ versions has not been tried in the game.
 | Switch | What it does |
 |---|---|
 | `bloom_distant_lights` | Lights farther than about 60 blocks are drawn as small bright dots. Off: they do not glow. |
-| `bloom_sun_moon` | The sun and the moon glow. Only while `sun_moon_halo` is off: the halo takes its place. |
+| `bloom_sun_moon` | The sun and the moon glow. |
 | `bloom_dark_only` | Lights glow in caves, at night and in dim rooms, not in daylight. The End always counts as dark, also while its sky flashes. The sun and the moon are not affected. |
 | `bloom_items` | A light source glows in the hand, on the ground and in an item frame. Items in the inventory stay unchanged. The entire exposed backing of a glow item frame glows at half strength. The wooden border emits no light. |
 | `bloom_creatures` | The glowing parts of creatures glow: the eyes of spiders, endermen and phantoms, and the emissive creature textures of resource packs (through Entity Texture Features, and only where that mod's own emissive switch and per-mob list allow them; a pack's textures also need `bloom_pack_textures`). No mark for a mob that has a layer override in that mod. "Mobs" on the settings screen. Not tried in the game yet. |
@@ -169,28 +167,6 @@ bright.
   4.8.12 (1.21.1). Its lights reach 7.75 blocks.
 - On Minecraft 1.21 and 1.21.1 the server sends a small and a large particle with each explosion and the game picks
   one; the mod makes the same choice, so there too only the big kind gets a light.
-
-## Sun and moon halo
-
-Added on 2 January 2027, on every Minecraft version, and not tried in the game yet. How strong it is and its colours
-are a first guess.
-
-- **The sun's** reaches much wider than its bloom did: half of the light is left 7 degrees from the sun, a tenth at 19,
-  and nothing from 45. By day it is a warm white, near the horizon it turns orange. It fades as the sun sets.
-- **The moon's** has the same shape, a cool colour and at most about a quarter of the sun's strength. It follows the
-  moon phase, with nothing at new moon, and comes up once the sun is gone.
-- It lies over the finished picture, so the sky, the clouds and the terrain near the sun brighten together. A cloud
-  right in front of the sun can turn white.
-- **Behind blocks** it fades out within about a tenth of a second. The mod looks along one line per frame, at the
-  middle of the sun and four places around it in turn. Glass lets it through. Terrain beyond the loaded chunks (Voxy,
-  Distant Horizons) does not hide it.
-- It fades with the rain. There is none in the Nether and the End, with the camera in water, lava or powder snow, with
-  Blindness or Darkness, and with a shader pack.
-- **How.** It is added in the step that does the anti-aliasing and the bloom, before the picture is rounded to 8 bits,
-  so it gets the same noise against bands. With both of those off, that step runs for the halo alone and smooths
-  nothing. While Salt's Anti Aliasing is installed that step is left out, and the halo with it.
-- Atmospherics has a flare of its own (`celestialLensFlare`) that also brightens the sky around the sun. With both on,
-  the two add up. Atmosphere Tweaks' light on the clouds is separate as well and stays as it is.
 
 ## Together with other mods
 

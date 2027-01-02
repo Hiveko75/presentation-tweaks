@@ -35,15 +35,6 @@
             "value": 0.0312
           }
         ],
-        "SkyHalo": [
-          { "name": "HaloRay", "type": "vec4", "value": [ 0.0, 0.0, 0.0, 0.0 ] },
-          { "name": "HaloRayAcross", "type": "vec4", "value": [ 0.0, 0.0, 0.0, 0.0 ] },
-          { "name": "HaloRayUp", "type": "vec4", "value": [ 0.0, 0.0, 0.0, 0.0 ] },
-          { "name": "HaloSun", "type": "vec4", "value": [ 0.0, 0.0, 0.0, 0.0 ] },
-          { "name": "HaloSunLight", "type": "vec4", "value": [ 0.0, 0.0, 0.0, 0.0 ] },
-          { "name": "HaloMoon", "type": "vec4", "value": [ 0.0, 0.0, 0.0, 0.0 ] },
-          { "name": "HaloMoonLight", "type": "vec4", "value": [ 0.0, 0.0, 0.0, 0.0 ] }
-        ],
         "FxaaVignette": [
           {
             "name": "VignetteTint",

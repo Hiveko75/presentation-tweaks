@@ -182,7 +182,6 @@ vec4 roundToEightBits(vec4 color) {
     if (BloomMore.w > 0.5 && abs(texCoord.x - 0.5) * InSize.x < 1.0) color.rgb = mix(color.rgb, vec3(1.0), 0.6);
     if (color.a < 0.0 || color.a > 1.0) color.a = 1.0; // the private terrain markers must not escape to the HUD
 #endif
-    color.rgb = withHalo(color.rgb, texCoord);
 #ifdef PT_KEEP_PRECISION
     return color;
 #else

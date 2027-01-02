@@ -152,7 +152,7 @@ class PreloadTest {
                 assertTrue(BloomTerrainChecks.allowed(mc));
                 when(options.improvedTransparency().get()).thenReturn(false);
                 when(renderer.useImprovedTransparency()).thenReturn(false);
-                settings.when(BloomSettings::marksSky).thenReturn(false);
+                settings.when(BloomSettings::sunAndMoon).thenReturn(false);
                 var prepared = new AtomicInteger();
                 BloomTerrainChecks.afterLoad(prepared::incrementAndGet);
                 assertEquals(1, prepared.get());
@@ -164,7 +164,7 @@ class PreloadTest {
                         justSky.set(call.getArgument(1));
                         return null;
                     });
-                    settings.when(BloomSettings::marksSky).thenReturn(true);
+                    settings.when(BloomSettings::sunAndMoon).thenReturn(true);
                     var calls = new AtomicInteger();
                     BloomTerrainChecks.afterLoad(calls::incrementAndGet);
                     justSky.get().run();

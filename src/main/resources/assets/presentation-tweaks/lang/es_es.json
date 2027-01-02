@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "Alto",
   "presentation-tweaks.unavailable.other_mod": "Desactivado: %s está instalado y hace lo mismo.",
   "presentation-tweaks.unavailable.needs_mod": "Desactivado: necesita %s.",
-  "presentation-tweaks.unavailable.not_with": "Desactivado: no funciona junto con %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "La niebla espesa también",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Nubes visibles",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Niebla de bioma con DH",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Luces lejanas",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Activado: las luces a más de unos 60 bloques se dibujan como pequeños puntos brillantes. Desactivado: no resplandecen en absoluto. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_sun_moon": "Sol y luna",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Activado: el sol y la luna resplandecen. Desactivado: se dibujan como los dibuja el juego, sin resplandor. Solo tiene efecto con Resplandor activado y Halo del sol y la luna desactivado.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Activado: el sol y la luna resplandecen. Desactivado: se dibujan como los dibuja el juego, sin resplandor. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_dark_only": "Solo en la oscuridad",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Activado: las luces resplandecen en cuevas, de noche y en habitaciones poco iluminadas, pero no a la luz del día. Desactivado: resplandecen igual en todas partes. No afecta al sol ni a la luna. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.bloom_items": "Objetos",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Paquetes de recursos luminosos",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Activado: las texturas luminosas que añaden los paquetes de recursos también resplandecen: en bloques (con Continuity), como las menas luminosas, y en criaturas (con Entity Texture Features). Desactivado: no resplandecen. Solo tiene efecto con Resplandor activado.",
   "presentation-tweaks.option.explosion_light": "Luz de explosión",
-  "presentation-tweaks.option.explosion_light.tooltip": "Activado: una explosión grande, como la de la dinamita o un Creeper, ilumina por un momento lo que la rodea. Necesita LambDynamicLights. Desactivado: las explosiones no dan luz.",
-  "presentation-tweaks.option.sun_moon_halo": "Halo del sol y la luna",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "Activado: una luz amplia y suave alrededor del sol ilumina el cielo y las nubes, y otra mucho más tenue rodea la luna. Sustituye a su resplandor. Desactivado: sin halo. Desactivado mientras se usa un paquete de shaders."
+  "presentation-tweaks.option.explosion_light.tooltip": "Activado: una explosión grande, como la de la dinamita o un Creeper, ilumina por un momento lo que la rodea. Necesita LambDynamicLights. Desactivado: las explosiones no dan luz."
 }

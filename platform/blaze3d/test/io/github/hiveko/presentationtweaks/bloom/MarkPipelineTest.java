@@ -158,7 +158,7 @@ class MarkPipelineTest {
              var render = mockStatic(RenderSystem.class); var setup = mockStatic(MarkSetup.class)) {
             pass.when(BloomPass::format).thenReturn(format);
             pass.when(BloomPass::marking).thenReturn(true);
-            settings.when(BloomSettings::marksSky).thenReturn(true);
+            settings.when(BloomSettings::sunAndMoon).thenReturn(true);
             particles.when(BloomParticles::on).thenReturn(true);
             render.when(RenderSystem::isOnRenderThread).thenReturn(true);
             assertSame(sky, BloomSkyPipeline.select(sky, CelestialMark.SUN));

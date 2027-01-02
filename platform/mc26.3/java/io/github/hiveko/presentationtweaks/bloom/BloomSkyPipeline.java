@@ -56,7 +56,7 @@ public final class BloomSkyPipeline extends RenderPipeline {
 
     /** As above; {@code sun} asks for the sun's variant, whose halo is larger. */
     public static RenderPipeline select(RenderPipeline base, boolean sun) {
-        if (!BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.marksSky() || base == null) return base;
+        if (!BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.sunAndMoon() || base == null) return base;
         return variant(base, BloomPass.format(), sun);
     }
 

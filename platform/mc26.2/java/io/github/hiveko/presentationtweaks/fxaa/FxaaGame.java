@@ -5,15 +5,11 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
-import io.github.hiveko.presentationtweaks.halo.HaloSky;
-import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.material.FogType;
 
 /**
  * What {@link FxaaPostEffect} and {@link FxaaVignette} need from the game and Minecraft 26.2 names in its own way.
@@ -50,16 +46,5 @@ public final class FxaaGame extends FxaaFrame {
     static boolean linear(BlitRenderState blit) {
         GpuSampler sampler = blit.textureSetup().sampler0();
         return sampler == null || sampler.getMagFilter() == FilterMode.LINEAR;
-    }
-
-    /** What the sun and moon halo needs of this frame's sky, or null where the game draws no sun and no moon. */
-    static HaloSky haloSky(GameRenderer renderer) {
-        var level = renderer.gameRenderState().levelRenderState;
-        var sky = level.skyRenderState;
-        var camera = level.cameraRenderState;
-        if (camera == null || camera.fogType != FogType.NONE || sky.skybox != DimensionType.Skybox.OVERWORLD
-                || sky.moonPhase == null) return null;
-        return new HaloSky(sky.sunAngle, sky.moonAngle, sky.rainBrightness, SkyHalo.litPart(sky.moonPhase.index()),
-                camera.orientation, camera.pos);
     }
 }

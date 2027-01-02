@@ -33,7 +33,7 @@ public final class BloomSkyPipeline extends PipelineCopy {
      * is drawn as it is, and so are both if the variant does not compile.
      */
     public static RenderPipeline select(RenderPipeline base, CelestialMark body) {
-        if (body == CelestialMark.NONE || base == null || !BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.marksSky()) return base;
+        if (body == CelestialMark.NONE || base == null || !BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.sunAndMoon()) return base;
         try {
             RenderPipeline variant = variant(base, BloomPass.format(), body == CelestialMark.SUN);
             if (variant == base || MarkSetup.compiles(variant)) return variant;

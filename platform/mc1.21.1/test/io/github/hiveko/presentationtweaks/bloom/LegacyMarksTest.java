@@ -215,7 +215,7 @@ class LegacyMarksTest {
         try (var settings = mockStatic(BloomSettings.class); var pass = mockStatic(BloomPass.class);
              var renderer = mockStatic(GameRenderer.class); var shaders = mockStatic(BloomShaders.class);
              var render = mockStatic(RenderSystem.class); var gl = mockStatic(GL11.class)) {
-            settings.when(BloomSettings::marksSky).thenReturn(true);
+            settings.when(BloomSettings::sunAndMoon).thenReturn(true);
             pass.when(BloomPass::marking).thenReturn(true);
             assertNull(BloomSky.shader(CelestialMark.NONE));
             assertNull(BloomSky.shader(CelestialMark.SUN));

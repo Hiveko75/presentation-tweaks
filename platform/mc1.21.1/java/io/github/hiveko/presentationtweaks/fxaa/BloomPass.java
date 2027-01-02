@@ -244,7 +244,6 @@ public final class BloomPass {
             shader.safeGetUniform("SubpixelBlend").set(Fxaa.SUBPIXEL);
             shader.safeGetUniform("EdgeThreshold").set(Fxaa.edgeThreshold(fxaaLevel));
             shader.safeGetUniform("EdgeThresholdMin").set(Fxaa.minContrast(fxaaLevel));
-            fxaa.sendHalo(shader);
             // the main picture is the first sampler of this shader, and the only one that is not already read smoothly
             GL33.glBindSampler(0, fxaa.smoothSampler());
             try {
@@ -312,11 +311,9 @@ public final class BloomPass {
     }
 
     private static ShaderInstance resolveShader() throws IOException {
-        Map<String, Integer> uniforms = uniforms(Map.of("InSize", 2, "SubpixelBlend", 1, "EdgeThreshold", 1,
-                "EdgeThresholdMin", 1), true);
-        for (String value : FxaaPass.HALO) uniforms.put(value, 4);
         return BloomShaders.screen("bloom_fxaa",
-                List.of("InSampler", "GlowSampler", "DepthSampler", "WorldDepthSampler"), uniforms);
+                List.of("InSampler", "GlowSampler", "DepthSampler", "WorldDepthSampler"), uniforms(Map.of("InSize", 2,
+                        "SubpixelBlend", 1, "EdgeThreshold", 1, "EdgeThresholdMin", 1), true));
     }
 
     private static Map<String, Integer> withMore(Map<String, Integer> own) { return uniforms(own, false); }

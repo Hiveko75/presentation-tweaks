@@ -33,22 +33,17 @@ public final class Fxaa {
     /** How strongly fine detail is softened (0 to 1), the same at every level. */
     public static final float SUBPIXEL = 0.5F;
 
-    /** More contrast than any picture has: with it the pass smooths nothing, when it runs for the sun and moon halo alone. */
-    private static final float NO_EDGE = 1000F;
-
     private static boolean shaderPackInUse;
 
     private Fxaa() {}
 
     /** The share of the local brightness that a contrast must reach to count as an edge. */
     public static float edgeThreshold(int level) {
-        if (level == OFF) return NO_EDGE;
         return level >= HIGH ? 0.125F : 0.166F;
     }
 
     /** The contrast below which nothing counts as an edge, so dark areas are left alone. */
     public static float minContrast(int level) {
-        if (level == OFF) return NO_EDGE;
         return level >= HIGH ? 0.0312F : 0.0625F;
     }
 

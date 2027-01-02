@@ -178,7 +178,6 @@ vec4 roundToEightBits(vec4 color) {
     if (BloomMore.w > 0.5 && abs(texCoord.x - 0.5) * InSize.x < 1.0) color.rgb = mix(color.rgb, vec3(1.0), 0.6);
     if (color.a < 0.0 || color.a > 1.0) color.a = 1.0; // the private terrain markers must not escape to the HUD
 #endif
-    color.rgb = withHalo(color.rgb, texCoord);
     vec3 c = clamp(withVignette(color.rgb), 0.0, 1.0);
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     return vec4(floor(c * 255.0 + noise) / 255.0, color.a);

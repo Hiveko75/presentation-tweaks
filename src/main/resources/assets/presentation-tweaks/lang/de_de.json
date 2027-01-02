@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "Hoch",
   "presentation-tweaks.unavailable.other_mod": "Aus: %s ist installiert und macht dasselbe.",
   "presentation-tweaks.unavailable.needs_mod": "Aus: benötigt %s.",
-  "presentation-tweaks.unavailable.not_with": "Aus: funktioniert nicht zusammen mit %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Dichter Nebel auch",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Wolken sichtbar",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Biomnebel mit DH",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Ferne Lichter",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "An: Lichter, die weiter als etwa 60 Blöcke entfernt sind, werden als kleine helle Punkte gezeichnet. Aus: Sie glühen gar nicht. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_sun_moon": "Sonne und Mond",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "An: Sonne und Mond glühen. Aus: Sie werden so gezeichnet, wie das Spiel sie zeichnet, ohne Glühen. Wirkt nur, solange Glühen an und Lichthof um Sonne und Mond aus ist.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "An: Sonne und Mond glühen. Aus: Sie werden so gezeichnet, wie das Spiel sie zeichnet, ohne Glühen. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_dark_only": "Nur im Dunkeln",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "An: Lichter glühen in Höhlen, nachts und in schwach beleuchteten Räumen, aber nicht bei Tageslicht. Aus: Sie glühen überall gleich. Sonne und Mond sind davon nicht betroffen. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.bloom_items": "Gegenstände",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Leuchtende Ressourcenpakete",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "An: Leuchtende Texturen aus Ressourcenpaketen glühen ebenfalls: auf Blöcken (mit Continuity), etwa leuchtende Erze, und auf Kreaturen (mit Entity Texture Features). Aus: Sie glühen nicht. Wirkt nur, solange Glühen an ist.",
   "presentation-tweaks.option.explosion_light": "Explosionslicht",
-  "presentation-tweaks.option.explosion_light.tooltip": "An: Eine große Explosion, etwa von TNT oder einem Creeper, erhellt für einen Moment ihre Umgebung. Benötigt LambDynamicLights. Aus: Explosionen geben kein Licht.",
-  "presentation-tweaks.option.sun_moon_halo": "Lichthof um Sonne und Mond",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "An: Ein weites, weiches Licht um die Sonne hellt Himmel und Wolken auf, ein viel schwächeres umgibt den Mond. Es ersetzt ihr Glühen. Aus: kein Lichthof. Aus, solange ein Shaderpaket verwendet wird."
+  "presentation-tweaks.option.explosion_light.tooltip": "An: Eine große Explosion, etwa von TNT oder einem Creeper, erhellt für einen Moment ihre Umgebung. Benötigt LambDynamicLights. Aus: Explosionen geben kein Licht."
 }

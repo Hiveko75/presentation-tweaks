@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "Hoog",
   "presentation-tweaks.unavailable.other_mod": "Uit: %s is geïnstalleerd en doet hetzelfde.",
   "presentation-tweaks.unavailable.needs_mod": "Uit: heeft %s nodig.",
-  "presentation-tweaks.unavailable.not_with": "Uit: werkt niet samen met %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Dichte mist gaat ook over",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Wolken zichtbaar",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Biomemist met DH",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Verre lichten",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Aan: lichten die verder dan ongeveer 60 blokken weg zijn, worden als kleine heldere punten getekend. Uit: ze gloeien helemaal niet. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_sun_moon": "Zon en maan",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Aan: de zon en de maan gloeien. Uit: ze worden getekend zoals het spel ze tekent, zonder gloed. Werkt alleen als Gloed aan staat en Halo van zon en maan uit.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Aan: de zon en de maan gloeien. Uit: ze worden getekend zoals het spel ze tekent, zonder gloed. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_dark_only": "Alleen in het donker",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Aan: lichten gloeien in grotten, 's nachts en in zwak verlichte ruimtes, maar niet bij daglicht. Uit: ze gloeien overal even sterk. Dit geldt niet voor de zon en de maan. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.bloom_items": "Voorwerpen",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Lichtgevende bronpakketten",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Aan: lichtgevende texturen uit bronpakketten gloeien ook: op blokken (met Continuity), zoals lichtgevende ertsen, en op wezens (met Entity Texture Features). Uit: ze gloeien niet. Werkt alleen als Gloed aan staat.",
   "presentation-tweaks.option.explosion_light": "Explosielicht",
-  "presentation-tweaks.option.explosion_light.tooltip": "Aan: een grote explosie, zoals van TNT of een Creeper, verlicht even de omgeving. Heeft LambDynamicLights nodig. Uit: explosies geven geen licht.",
-  "presentation-tweaks.option.sun_moon_halo": "Halo van zon en maan",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "Aan: een breed, zacht licht rond de zon maakt de lucht en de wolken lichter, en een veel zwakker licht omringt de maan. Het vervangt hun gloed. Uit: geen halo. Uit zolang er een shaderpakket in gebruik is."
+  "presentation-tweaks.option.explosion_light.tooltip": "Aan: een grote explosie, zoals van TNT of een Creeper, verlicht even de omgeving. Heeft LambDynamicLights nodig. Uit: explosies geven geen licht."
 }

@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "Élevé",
   "presentation-tweaks.unavailable.other_mod": "Désactivé : %s est installé et fait la même chose.",
   "presentation-tweaks.unavailable.needs_mod": "Désactivé : nécessite %s.",
-  "presentation-tweaks.unavailable.not_with": "Désactivé : ne fonctionne pas avec %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Brouillard épais aussi",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Nuages visibles",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Brouillard de biome avec DH",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Lumières lointaines",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Activé : les lumières situées à plus de 60 blocs environ sont affichées comme de petits points brillants. Désactivé : elles ne luisent pas du tout. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.bloom_sun_moon": "Soleil et lune",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Activé : le soleil et la lune luisent. Désactivé : ils sont affichés comme le jeu les affiche, sans lueur. N'a d'effet que si Lueur est activé et Halo du soleil et de la lune désactivé.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Activé : le soleil et la lune luisent. Désactivé : ils sont affichés comme le jeu les affiche, sans lueur. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.bloom_dark_only": "Seulement dans le noir",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Activé : les lumières luisent dans les cavernes, la nuit et dans les pièces peu éclairées, mais pas à la lumière du jour. Désactivé : elles luisent partout de la même façon. Le soleil et la lune ne sont pas concernés. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.bloom_items": "Objets",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Packs de ressources lumineux",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Activé : les textures lumineuses ajoutées par les packs de ressources luisent aussi : sur les blocs (avec Continuity), comme les minerais lumineux, et sur les créatures (avec Entity Texture Features). Désactivé : elles ne luisent pas. N'a d'effet que si Lueur est activé.",
   "presentation-tweaks.option.explosion_light": "Lumière d'explosion",
-  "presentation-tweaks.option.explosion_light.tooltip": "Activé : une grande explosion, comme celle de la TNT ou d'un Creeper, éclaire ses alentours pendant un instant. Nécessite LambDynamicLights. Désactivé : les explosions ne donnent pas de lumière.",
-  "presentation-tweaks.option.sun_moon_halo": "Halo du soleil et de la lune",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "Activé : une lumière large et douce autour du soleil éclaircit le ciel et les nuages, et une autre, bien plus faible, entoure la lune. Elle remplace leur lueur. Désactivé : pas de halo. Désactivé tant qu'un pack de shaders est utilisé."
+  "presentation-tweaks.option.explosion_light.tooltip": "Activé : une grande explosion, comme celle de la TNT ou d'un Creeper, éclaire ses alentours pendant un instant. Nécessite LambDynamicLights. Désactivé : les explosions ne donnent pas de lumière."
 }

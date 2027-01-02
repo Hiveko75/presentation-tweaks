@@ -18,7 +18,7 @@ public final class BloomSky {
      * is drawn as it is.
      */
     public static ShaderInstance shader(CelestialMark body) {
-        if (body == CelestialMark.NONE || !BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.marksSky()
+        if (body == CelestialMark.NONE || !BloomPass.marking() || BloomPass.skyFailure() || !BloomSettings.sunAndMoon()
                 || RenderSystem.getShader() == null || RenderSystem.getShader() != GameRenderer.getPositionTexShader()
                 || !GL11.glIsEnabled(GL11.GL_BLEND)
                 || GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB) != GL11.GL_SRC_ALPHA

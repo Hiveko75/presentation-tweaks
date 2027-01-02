@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "High",
   "presentation-tweaks.unavailable.other_mod": "Off: %s is installed and does the same.",
   "presentation-tweaks.unavailable.needs_mod": "Off: needs %s.",
-  "presentation-tweaks.unavailable.not_with": "Off: does not work together with %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Thick fog fades too",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Clouds show through",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Biome fog with DH",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Distant lights",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "On: lights farther than about 60 blocks are drawn as small bright dots. Off: they do not glow at all. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_sun_moon": "Sun and moon",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "On: the sun and the moon glow. Off: they are drawn as the game draws them, without a glow. Only has an effect while Bloom is on and Sun and moon halo is off.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "On: the sun and the moon glow. Off: they are drawn as the game draws them, without a glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_dark_only": "Only in the dark",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "On: lights glow in caves, at night and in dim rooms, and not in daylight. Off: they glow the same everywhere. The sun and the moon are not affected. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.bloom_items": "Items",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Emissive resource packs",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "On: glowing textures added by resource packs glow too: on blocks (with Continuity), such as glowing ores, and on mobs (with Entity Texture Features). Off: they do not glow. Only has an effect while Bloom is on.",
   "presentation-tweaks.option.explosion_light": "Explosion light",
-  "presentation-tweaks.option.explosion_light.tooltip": "On: a big explosion, such as TNT or a Creeper, lights up its surroundings for a moment. Needs LambDynamicLights. Off: explosions give no light.",
-  "presentation-tweaks.option.sun_moon_halo": "Sun and moon halo",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "On: a wide, soft light around the sun brightens the sky and the clouds, and a much fainter one surrounds the moon. It replaces their bloom. Off: no halo. Off while a shader pack is in use."
+  "presentation-tweaks.option.explosion_light.tooltip": "On: a big explosion, such as TNT or a Creeper, lights up its surroundings for a moment. Needs LambDynamicLights. Off: explosions give no light."
 }

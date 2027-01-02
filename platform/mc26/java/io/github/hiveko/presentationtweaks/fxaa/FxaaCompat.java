@@ -1,7 +1,6 @@
 package io.github.hiveko.presentationtweaks.fxaa;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.minecraft.client.renderer.GameRenderer;
 
 /**
@@ -50,7 +49,7 @@ public final class FxaaCompat {
     /** After the world is drawn and before the HUD. */
     public static void afterWorld(GameRenderer renderer) {
         int level = Fxaa.levelToDraw();
-        if (level == Fxaa.OFF && !EFFECT.bloomActive() && !SkyHalo.wanted()) {
+        if (level == Fxaa.OFF && !EFFECT.bloomActive()) {
             EFFECT.releaseResources();
             return;
         }

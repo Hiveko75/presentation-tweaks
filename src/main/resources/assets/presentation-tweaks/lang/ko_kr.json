@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "높음",
   "presentation-tweaks.unavailable.other_mod": "꺼짐: %s 모드가 설치되어 같은 일을 합니다.",
   "presentation-tweaks.unavailable.needs_mod": "꺼짐: %s 모드가 필요합니다.",
-  "presentation-tweaks.unavailable.not_with": "꺼짐: %s 모드와 함께 작동하지 않습니다.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "짙은 안개도 페이드",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "구름이 비쳐 보임",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "DH 사용 시 생물 군계 안개",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "먼 불빛",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "켜짐: 약 60블록보다 먼 불빛을 작고 밝은 점으로 그립니다. 꺼짐: 전혀 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_sun_moon": "해와 달",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "켜짐: 해와 달이 빛납니다. 꺼짐: 게임이 그리는 그대로, 빛남 없이 그립니다. 블룸이 켜져 있고 해와 달의 빛무리가 꺼져 있을 때만 적용됩니다.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "켜짐: 해와 달이 빛납니다. 꺼짐: 게임이 그리는 그대로, 빛남 없이 그립니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_dark_only": "어두운 곳에서만",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "켜짐: 불빛이 동굴 안, 밤, 어두운 방에서는 빛나고 햇빛 아래에서는 빛나지 않습니다. 꺼짐: 어디서나 똑같이 빛납니다. 해와 달은 해당하지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.bloom_items": "아이템",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "발광 리소스 팩",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "켜짐: 리소스 팩이 추가한 발광 텍스처도 빛납니다. 빛나는 광석 같은 블록(Continuity 사용 시)과 몹(Entity Texture Features 사용 시)이 해당됩니다. 꺼짐: 빛나지 않습니다. 블룸이 켜져 있을 때만 적용됩니다.",
   "presentation-tweaks.option.explosion_light": "폭발 빛",
-  "presentation-tweaks.option.explosion_light.tooltip": "켜짐: TNT나 크리퍼 같은 큰 폭발이 잠깐 주변을 밝힙니다. LambDynamicLights 모드가 필요합니다. 꺼짐: 폭발은 빛을 내지 않습니다.",
-  "presentation-tweaks.option.sun_moon_halo": "해와 달의 빛무리",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "켜짐: 해 주위의 넓고 부드러운 빛이 하늘과 구름을 밝히고, 달 주위에는 훨씬 옅은 빛이 둘러집니다. 해와 달의 블룸을 대신합니다. 꺼짐: 빛무리가 없습니다. 셰이더 팩을 사용하는 동안에는 꺼집니다."
+  "presentation-tweaks.option.explosion_light.tooltip": "켜짐: TNT나 크리퍼 같은 큰 폭발이 잠깐 주변을 밝힙니다. LambDynamicLights 모드가 필요합니다. 꺼짐: 폭발은 빛을 내지 않습니다."
 }

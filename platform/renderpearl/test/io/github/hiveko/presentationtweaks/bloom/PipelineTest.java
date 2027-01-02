@@ -190,7 +190,7 @@ class PipelineTest {
                 assertSame(base, sky.select(base, false));
                 pass.when(BloomPass::marking).thenReturn(true);
                 assertSame(base, sky.select(base, false));
-                settings.when(BloomSettings::marksSky).thenReturn(true);
+                settings.when(BloomSettings::sunAndMoon).thenReturn(true);
                 assertNull(sky.select(null, false));
                 sky.checkInvalid(base);
                 sky.format(GpuFormat.RGBA16_FLOAT);

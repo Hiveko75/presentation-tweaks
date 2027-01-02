@@ -9,8 +9,6 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
-import io.github.hiveko.presentationtweaks.halo.HaloGame;
-import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import org.lwjgl.opengl.GL11;
@@ -71,14 +69,12 @@ class LegacyFxaaTest {
     @Test
     void drawsOnlyForWorldFramesAndReleasesDisabledOutput() {
         try (var shader = mockStatic(Fxaa.class); var created = mockConstruction(FxaaPass.class);
-             var glow = mockConstruction(BloomPass.class); var halo = mockStatic(SkyHalo.class);
-             var sky = mockStatic(HaloGame.class); var game = mockStatic(Minecraft.class)) {
-            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(new float[0]);
+             var glow = mockConstruction(BloomPass.class)) {
             FxaaCompat.beginFrame();
             var pass = created.constructed().getFirst();
             shader.when(Fxaa::levelToDraw).thenReturn(Fxaa.HIGH);
             FxaaCompat.afterWorld();
-            verify(pass, never()).draw(anyInt());
+            verifyNoInteractions(pass);
             FxaaCompat.worldDrawn();
             FxaaCompat.afterWorld();
             verify(pass).draw(Fxaa.HIGH);
@@ -107,20 +103,6 @@ class LegacyFxaaTest {
             FxaaCompat.reloaded();
             verify(pass, times(2)).retry();
             verify(bloom).reloaded();
-            // With FXAA and bloom off the pass runs for the halo alone. A world frame without one keeps the picture.
-            when(bloom.active()).thenReturn(false);
-            shader.when(Fxaa::levelToDraw).thenReturn(Fxaa.OFF);
-            halo.when(SkyHalo::wanted).thenReturn(true);
-            FxaaCompat.worldDrawn();
-            FxaaCompat.afterWorld();
-            verify(pass, never()).draw(Fxaa.OFF);
-            verify(pass).releasePicture();
-            float[] values = new float[SkyHalo.FLOATS];
-            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(values);
-            FxaaCompat.worldDrawn();
-            FxaaCompat.afterWorld();
-            verify(pass).useHalo(values);
-            verify(pass).draw(Fxaa.OFF);
             FxaaCompat.close();
             verify(pass).close();
             verify(bloom).close();

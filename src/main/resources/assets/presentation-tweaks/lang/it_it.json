@@ -24,7 +24,6 @@
   "presentation-tweaks.value.high": "Alto",
   "presentation-tweaks.unavailable.other_mod": "Disattivato: %s è installato e fa la stessa cosa.",
   "presentation-tweaks.unavailable.needs_mod": "Disattivato: richiede %s.",
-  "presentation-tweaks.unavailable.not_with": "Disattivato: non funziona insieme a %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Anche la nebbia fitta",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Nuvole visibili",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Nebbia del bioma con DH",
@@ -53,7 +52,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Luci lontane",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Attivato: le luci più lontane di circa 60 blocchi sono disegnate come piccoli punti luminosi. Disattivato: non brillano affatto. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.bloom_sun_moon": "Sole e luna",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Attivato: il sole e la luna brillano. Disattivato: sono disegnati come li disegna il gioco, senza bagliore. Ha effetto solo con Bagliore attivato e Alone di sole e luna disattivato.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Attivato: il sole e la luna brillano. Disattivato: sono disegnati come li disegna il gioco, senza bagliore. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.bloom_dark_only": "Solo al buio",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Attivato: le luci brillano nelle caverne, di notte e nelle stanze poco illuminate, ma non alla luce del giorno. Disattivato: brillano ovunque allo stesso modo. Il sole e la luna non sono interessati. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.bloom_items": "Oggetti",
@@ -65,7 +64,5 @@
   "presentation-tweaks.option.bloom_pack_textures": "Pacchetti di risorse luminosi",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Attivato: anche le texture luminose aggiunte dai pacchetti di risorse brillano: sui blocchi (con Continuity), come i minerali luminosi, e sulle creature (con Entity Texture Features). Disattivato: non brillano. Ha effetto solo con Bagliore attivato.",
   "presentation-tweaks.option.explosion_light": "Luce delle esplosioni",
-  "presentation-tweaks.option.explosion_light.tooltip": "Attivato: una grande esplosione, come quella del TNT o di un Creeper, illumina per un momento ciò che la circonda. Richiede LambDynamicLights. Disattivato: le esplosioni non fanno luce.",
-  "presentation-tweaks.option.sun_moon_halo": "Alone di sole e luna",
-  "presentation-tweaks.option.sun_moon_halo.tooltip": "Attivato: una luce ampia e morbida attorno al sole schiarisce il cielo e le nuvole, e una molto più tenue circonda la luna. Sostituisce il loro bagliore. Disattivato: nessun alone. Disattivato mentre è in uso un pacchetto di shader."
+  "presentation-tweaks.option.explosion_light.tooltip": "Attivato: una grande esplosione, come quella del TNT o di un Creeper, illumina per un momento ciò che la circonda. Richiede LambDynamicLights. Disattivato: le esplosioni non fanno luce."
 }
