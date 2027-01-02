@@ -38,6 +38,7 @@
     "fxaa.FxaaGameRendererMixin",
     "fxaa.FxaaReloadMixin",
     "fxaa.FxaaRenderTargetMixin",
+    "fxaa.HaloProjectionMixin",
     "light.ExplosionPacketMixin",
     "light.ExplosionTickMixin",
     "nametags.NameTagBackgroundMixin",

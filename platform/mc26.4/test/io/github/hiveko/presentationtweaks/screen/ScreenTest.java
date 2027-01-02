@@ -7,6 +7,7 @@ import io.github.hiveko.presentationtweaks.Tweaks;
 import io.github.hiveko.presentationtweaks.bloom.BloomSettings;
 import io.github.hiveko.presentationtweaks.fxaa.Fxaa;
 import io.github.hiveko.presentationtweaks.fxaa.FxaaCompat;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import io.github.hiveko.presentationtweaks.skyfade.SkyFade;
 import io.github.hiveko.presentationtweaks.skyfade.config.HorizonFadeRows;
 import io.github.hiveko.presentationtweaks.skyfade.config.SkyFadeConfig;
@@ -97,6 +98,19 @@ class ScreenTest {
                 move(sliders.getLast(), 0.35);
                 assertEquals(0.35f, SkyFadeConfig.dhBiomeFogMax());
             }
+            // the bloom's "Sun and moon" waits while the halo does its work
+            var all = rows.stream().flatMap(List::stream).filter(Button.class::isInstance).map(Button.class::cast).toList();
+            var halo = byKey(all, SkyHalo.KEY);
+            var bloomSky = byKey(all, BloomSettings.SKY_KEY);
+            assertTrue(SkyHalo.on());
+            assertFalse(bloomSky.active);
+            move(bloom, 0.5);
+            assertFalse(bloomSky.active);
+            halo.onPress(null);
+            assertFalse(SkyHalo.on());
+            assertEquals(byKey(all, BloomSettings.DARK_KEY).active, bloomSky.active);
+            halo.onPress(null);
+            assertFalse(bloomSky.active);
             var width = sliders.get(1);
             assertTrue(width.active);
             move(width, 0);
@@ -179,6 +193,10 @@ class ScreenTest {
             assertEquals(1, rows.size());
             assertFalse(rows.getFirst().getFirst().active);
         }
+    }
+
+    private static Button byKey(List<Button> buttons, String key) {
+        return buttons.stream().filter(b -> b.getMessage().toString().contains("option." + key + "'")).findFirst().orElseThrow();
     }
 
     private static void move(AbstractSliderButton slider, double value) throws Exception {

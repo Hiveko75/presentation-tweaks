@@ -24,6 +24,7 @@
   "presentation-tweaks.value.high": "Високе",
   "presentation-tweaks.unavailable.other_mod": "Вимкнено: встановлено %s, він робить те саме.",
   "presentation-tweaks.unavailable.needs_mod": "Вимкнено: потрібен %s.",
+  "presentation-tweaks.unavailable.not_with": "Вимкнено: не працює разом із %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Густий туман теж",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Хмари видно",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Туман біому з DH",
@@ -52,7 +53,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Далекі вогні",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Увімкнено: вогні далі ніж приблизно за 60 блоків малюються маленькими яскравими цятками. Вимкнено: вони не сяють зовсім. Діє лише коли Сяйво увімкнено.",
   "presentation-tweaks.option.bloom_sun_moon": "Сонце і місяць",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Увімкнено: сонце і місяць сяють. Вимкнено: вони малюються так, як їх малює гра, без сяйва. Діє лише коли Сяйво увімкнено.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Увімкнено: сонце і місяць сяють. Вимкнено: вони малюються так, як їх малює гра, без сяйва. Діє лише коли Сяйво увімкнено, а Ореол сонця і місяця вимкнено.",
   "presentation-tweaks.option.bloom_dark_only": "Лише в темряві",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Увімкнено: вогні сяють у печерах, уночі та в слабко освітлених приміщеннях, але не при денному світлі. Вимкнено: вони сяють усюди однаково. Сонця і місяця це не стосується. Діє лише коли Сяйво увімкнено.",
   "presentation-tweaks.option.bloom_items": "Предмети",
@@ -64,5 +65,7 @@
   "presentation-tweaks.option.bloom_pack_textures": "Світні пакети ресурсів",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Увімкнено: світні текстури, додані пакетами ресурсів, теж сяють: на блоках (з Continuity), наприклад світні руди, і на мобах (з Entity Texture Features). Вимкнено: вони не сяють. Діє лише коли Сяйво увімкнено.",
   "presentation-tweaks.option.explosion_light": "Світло вибуху",
-  "presentation-tweaks.option.explosion_light.tooltip": "Увімкнено: великий вибух, наприклад динаміту чи кріпера, на мить освітлює все довкола. Потрібен LambDynamicLights. Вимкнено: вибухи не дають світла."
+  "presentation-tweaks.option.explosion_light.tooltip": "Увімкнено: великий вибух, наприклад динаміту чи кріпера, на мить освітлює все довкола. Потрібен LambDynamicLights. Вимкнено: вибухи не дають світла.",
+  "presentation-tweaks.option.sun_moon_halo": "Ореол сонця і місяця",
+  "presentation-tweaks.option.sun_moon_halo.tooltip": "Увімкнено: широке м'яке світло довкола сонця освітлює небо і хмари, а місяць оточує значно слабше. Воно замінює їхнє сяйво. Вимкнено: ореолу немає. Вимкнено, поки використовується пакет шейдерів."
 }

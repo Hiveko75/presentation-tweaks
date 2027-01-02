@@ -24,6 +24,7 @@
   "presentation-tweaks.value.high": "高",
   "presentation-tweaks.unavailable.other_mod": "已关闭：已安装%s，它有相同的功能。",
   "presentation-tweaks.unavailable.needs_mod": "已关闭：需要%s。",
+  "presentation-tweaks.unavailable.not_with": "已关闭：无法与%s同时使用。",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "浓雾也渐隐",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "云可透过显示",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "使用DH时的生物群系雾",
@@ -52,7 +53,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "远处的光源",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "开启：约60格方块以外的光源绘制为小亮点。关闭：它们完全不泛光。仅在泛光开启时有效。",
   "presentation-tweaks.option.bloom_sun_moon": "太阳和月亮",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "开启：太阳和月亮会泛光。关闭：按游戏原本的方式绘制，不泛光。仅在泛光开启时有效。",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "开启：太阳和月亮会泛光。关闭：按游戏原本的方式绘制，不泛光。仅在泛光开启且日月光晕关闭时有效。",
   "presentation-tweaks.option.bloom_dark_only": "仅在黑暗中",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "开启：光源在洞穴中、夜晚和昏暗的房间里泛光，在日光下不泛光。关闭：在任何地方都一样泛光。太阳和月亮不受影响。仅在泛光开启时有效。",
   "presentation-tweaks.option.bloom_items": "物品",
@@ -64,5 +65,7 @@
   "presentation-tweaks.option.bloom_pack_textures": "发光资源包",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "开启：资源包添加的发光纹理也会泛光：方块上的（需要 Continuity，例如发光的矿石）和生物身上的（需要 Entity Texture Features）。关闭：它们不泛光。仅在泛光开启时有效。",
   "presentation-tweaks.option.explosion_light": "爆炸光照",
-  "presentation-tweaks.option.explosion_light.tooltip": "开启：TNT或苦力怕等造成的大爆炸会短暂照亮周围。需要LambDynamicLights。关闭：爆炸不发光。"
+  "presentation-tweaks.option.explosion_light.tooltip": "开启：TNT或苦力怕等造成的大爆炸会短暂照亮周围。需要LambDynamicLights。关闭：爆炸不发光。",
+  "presentation-tweaks.option.sun_moon_halo": "日月光晕",
+  "presentation-tweaks.option.sun_moon_halo.tooltip": "开启：太阳周围宽广柔和的光会照亮天空和云，月亮周围则有淡得多的光。它会取代太阳和月亮的泛光。关闭：没有光晕。使用光影包时关闭。"
 }

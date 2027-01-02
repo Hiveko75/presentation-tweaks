@@ -64,6 +64,14 @@ The changes below still need in-game testing.
   It is on by default. Nearby explosions share a light that starts at full brightness and dims in
   four steps. The Fade out switch is gone and the mod ignores `explosion_light_fade`.
 
+#### Sun and moon halo
+
+- New switch **Sun and moon halo** (`sun_moon_halo`, on by default) on all six Minecraft versions. A wide, soft light
+  around the sun brightens the sky and the clouds. The moon has the same kind of halo, cooler and much
+  fainter, by its phase. Blocks in front of the sun and rain fade it. It works without the bloom.
+- While it is on, the bloom leaves the sun and the moon out. Switch it off to get their bloom back.
+- Off with a shader pack and while Salt's Anti Aliasing is installed.
+
 #### Horizon, clouds and fog
 
 - With Atmospherics, its horizon haze no longer shows as a bright strip under water on 26.1.2, 26.2, 26.3, 26.4 and

@@ -52,6 +52,36 @@ uniform float EdgeThresholdMin;
 in vec2 texCoord;
 out vec4 fragColor;
 
+// The halo of the sun and the moon, the same code as assets/presentation-tweaks/shaders/include/sky_halo.glsl: this
+// version cannot import a file of this mod here.
+uniform vec4 HaloRay;
+uniform vec4 HaloRayAcross;
+uniform vec4 HaloRayUp;
+uniform vec4 HaloSun;
+uniform vec4 HaloSunLight;
+uniform vec4 HaloMoon;
+uniform vec4 HaloMoonLight;
+
+// The squared length between two directions stands in for the squared angle, which saves the inverse cosine. Half of
+// the light is left at 7 degrees, a tenth at 19, and the last of it ends smoothly at 45.
+vec3 haloOf(vec3 ray, vec3 body, vec3 light) {
+    vec3 apart = ray - body;
+    float q = dot(apart, apart);
+    float rim = max(1.0 - q / 0.5858, 0.0);
+    return light * (pow(1.0 + q / 0.0195, -1.25) * rim * rim);
+}
+
+vec3 withHalo(vec3 color, vec2 uv) {
+    if (HaloRay.w < 0.5) {
+        return color;
+    }
+    vec2 at = uv * 2.0 - 1.0;
+    vec3 ray = normalize(HaloRay.xyz + HaloRayAcross.xyz * at.x + HaloRayUp.xyz * at.y);
+    // The sun's only fills what a colour still lacks to white, so a bright sky cannot burn out around it.
+    vec3 sun = haloOf(ray, HaloSun.xyz, HaloSunLight.rgb) * max(1.0 - color, 0.0);
+    return color + sun + haloOf(ray, HaloMoon.xyz, HaloMoonLight.rgb);
+}
+
 const int FXAA_SEARCH_STEP_COUNT = 11;
 const float FXAA_SEARCH_STEPS[FXAA_SEARCH_STEP_COUNT] = float[](
     1.0, 1.5,
@@ -94,7 +124,7 @@ void main() {
     float rangeMin = min(lumaM, min(min(lumaN, lumaS), min(lumaW, lumaE)));
     float lumaRange = rangeMax - rangeMin;
     if (lumaRange < max(EdgeThresholdMin, rangeMax * EdgeThreshold)) {
-        fragColor = colorM;
+        fragColor = vec4(withHalo(colorM.rgb, texCoord), colorM.a);
         return;
     }
 
@@ -206,5 +236,5 @@ void main() {
     }
 
     vec4 resolved = sampleScene(posM, texel);
-    fragColor = vec4(resolved.rgb, colorM.a);
+    fragColor = vec4(withHalo(resolved.rgb, texCoord), colorM.a);
 }

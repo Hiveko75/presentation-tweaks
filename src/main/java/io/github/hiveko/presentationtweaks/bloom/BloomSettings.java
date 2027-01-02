@@ -1,6 +1,7 @@
 package io.github.hiveko.presentationtweaks.bloom;
 
 import io.github.hiveko.presentationtweaks.TweaksSettings;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.fabricmc.loader.api.FabricLoader;
 
 /** Only the Sodium builds for which the packed material/terrain interfaces were audited ({@link #SODIUM}). */
@@ -39,11 +40,13 @@ public final class BloomSettings {
     public static final String SKY_KEY = "bloom_sun_moon";
     private static volatile boolean sunAndMoon = true;
     public static boolean sunAndMoon() { return sunAndMoon; }
+    /** Whether the sun and the moon are marked for the glow: the sun and moon halo takes its place while that is on. */
+    public static boolean marksSky() { return sunAndMoon && !SkyHalo.replacesBloom(); }
 
-    /** Only the sun and moon switch changed. Never recompile terrain on this path. */
+    /** Only the sun and moon switch, or the halo's, changed. Never recompile terrain on this path. */
     public static void skyEnabled() {
         Runnable action = prepareSky;
-        if (percent > 0 && sunAndMoon && action != null) action.run();
+        if (percent > 0 && marksSky() && action != null) action.run();
     }
 
     /**

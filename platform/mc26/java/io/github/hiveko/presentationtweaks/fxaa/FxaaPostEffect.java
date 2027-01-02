@@ -9,6 +9,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import io.github.hiveko.presentationtweaks.PreloadOptions;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
@@ -32,6 +33,9 @@ import org.slf4j.LoggerFactory;
  * The game's vignette is applied in the same pass, before the rounding ({@link FxaaVignette}): the game draws it
  * as part of the HUD, and on the rounded result it would be rounded a second time, without noise.
  * <p>
+ * The sun and moon halo ({@link SkyHalo}) is added in the same pass too. With anti-aliasing and bloom off the pass
+ * runs for the halo alone, and smooths nothing.
+ * <p>
  * Moved here from Hiveko's OpenGL build of Salt's Anti Aliasing (branch mc26.4, 1.1+opengl.5), where this class
  * was written.
  */
@@ -50,6 +54,8 @@ final class FxaaPostEffect {
     private boolean announced;
     private boolean warnedAboutReplacedEffect;
     private boolean warnedAboutMarks;
+    /** This frame's sun and moon halo, empty for none. */
+    private float[] halo = {};
     /** The ordinary chain did not load; the game keeps it as missing until the resources are loaded again. */
     private boolean unloadable;
 
@@ -89,7 +95,8 @@ final class FxaaPostEffect {
     void preload(Minecraft minecraft) {
         if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return;
         try {
-            if (!disabledAfterFailure && PreloadOptions.allowed("fxaaPreload") && Fxaa.levelToDraw() != Fxaa.OFF) {
+            if (!disabledAfterFailure && PreloadOptions.allowed("fxaaPreload")
+                    && (Fxaa.levelToDraw() != Fxaa.OFF || SkyHalo.wanted())) {
                 long start = System.nanoTime();
                 if (minecraft.getShaderManager().getPostChain(FXAA_EFFECT, CHAIN_TARGETS) != null)
                     LOGGER.info("FXAA chain prepared in {} ms", (System.nanoTime() - start) / 1_000_000);
@@ -140,6 +147,7 @@ final class FxaaPostEffect {
             bloom.finish();
             return;
         }
+        halo = SkyHalo.frame(FxaaGame.haloSky(gameRenderer), minecraft);
         if (bloom.active()) {
             // This frame was marked for bloom, and its bloom pass resolves it. Should that fail, the mod's own
             // clean-up chain takes the frame; it was fetched and checked before the frame was marked. It does not
@@ -153,7 +161,7 @@ final class FxaaPostEffect {
             }
             return;
         }
-        if (level != Fxaa.OFF && !disabledAfterFailure) pass(gameRenderer, minecraft, level, Kind.ORDINARY, null);
+        if ((level != Fxaa.OFF || halo.length > 0) && !disabledAfterFailure) pass(gameRenderer, minecraft, level, Kind.ORDINARY, null);
     }
 
     private enum Kind { ORDINARY, BLOOM, CLEAN_UP }
@@ -183,6 +191,7 @@ final class FxaaPostEffect {
             }
             if (kind != Kind.CLEAN_UP) {
                 FxaaUniforms.update(postChain, Fxaa.SUBPIXEL, Fxaa.edgeThreshold(level), Fxaa.minContrast(level));
+                FxaaUniforms.halo(postChain, halo);
                 if (kind == Kind.BLOOM) bloom.configure(gameRenderer, level);
                 vignette.prepare(postChain, gameRenderer);
             }

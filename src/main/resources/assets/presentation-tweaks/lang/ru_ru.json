@@ -24,6 +24,7 @@
   "presentation-tweaks.value.high": "Высокое",
   "presentation-tweaks.unavailable.other_mod": "Выключено: установлен %s, он делает то же самое.",
   "presentation-tweaks.unavailable.needs_mod": "Выключено: требуется %s.",
+  "presentation-tweaks.unavailable.not_with": "Выключено: не работает вместе с %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Густой туман тоже",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Облака видны",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Туман биома с DH",
@@ -52,7 +53,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Далёкие огни",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Включено: огни дальше примерно 60 блоков рисуются маленькими яркими точками. Выключено: они не светятся совсем. Действует только при включённом Свечении.",
   "presentation-tweaks.option.bloom_sun_moon": "Солнце и луна",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Включено: солнце и луна светятся. Выключено: они рисуются так, как их рисует игра, без свечения. Действует только при включённом Свечении.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Включено: солнце и луна светятся. Выключено: они рисуются так, как их рисует игра, без свечения. Действует только при включённом Свечении и выключенном Ореоле солнца и луны.",
   "presentation-tweaks.option.bloom_dark_only": "Только в темноте",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Включено: огни светятся в пещерах, ночью и в слабо освещённых помещениях, но не при дневном свете. Выключено: они светятся везде одинаково. Солнца и луны это не касается. Действует только при включённом Свечении.",
   "presentation-tweaks.option.bloom_items": "Предметы",
@@ -64,5 +65,7 @@
   "presentation-tweaks.option.bloom_pack_textures": "Светящиеся наборы ресурсов",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Включено: светящиеся текстуры, добавленные наборами ресурсов, тоже светятся: на блоках (с Continuity), например светящиеся руды, и на мобах (с Entity Texture Features). Выключено: они не светятся. Действует только при включённом Свечении.",
   "presentation-tweaks.option.explosion_light": "Свет взрыва",
-  "presentation-tweaks.option.explosion_light.tooltip": "Включено: большой взрыв, например динамита или крипера, на мгновение освещает всё вокруг. Требуется LambDynamicLights. Выключено: взрывы не дают света."
+  "presentation-tweaks.option.explosion_light.tooltip": "Включено: большой взрыв, например динамита или крипера, на мгновение освещает всё вокруг. Требуется LambDynamicLights. Выключено: взрывы не дают света.",
+  "presentation-tweaks.option.sun_moon_halo": "Ореол солнца и луны",
+  "presentation-tweaks.option.sun_moon_halo.tooltip": "Включено: широкий мягкий свет вокруг солнца осветляет небо и облака, а луну окружает гораздо более слабый. Он заменяет их свечение. Выключено: ореола нет. Отключено, пока используется набор шейдеров."
 }

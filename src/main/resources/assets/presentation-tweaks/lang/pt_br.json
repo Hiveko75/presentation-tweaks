@@ -24,6 +24,7 @@
   "presentation-tweaks.value.high": "Alto",
   "presentation-tweaks.unavailable.other_mod": "Desligado: %s está instalado e faz o mesmo.",
   "presentation-tweaks.unavailable.needs_mod": "Desligado: precisa de %s.",
+  "presentation-tweaks.unavailable.not_with": "Desligado: não funciona junto com %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "A neblina densa também",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Nuvens visíveis",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Neblina do bioma com DH",
@@ -52,7 +53,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Luzes distantes",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Ligado: luzes a mais de cerca de 60 blocos são desenhadas como pequenos pontos brilhantes. Desligado: elas não resplandecem. Só tem efeito com o Resplendor ligado.",
   "presentation-tweaks.option.bloom_sun_moon": "Sol e lua",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Ligado: o sol e a lua resplandecem. Desligado: são desenhados como o jogo os desenha, sem resplendor. Só tem efeito com o Resplendor ligado.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Ligado: o sol e a lua resplandecem. Desligado: são desenhados como o jogo os desenha, sem resplendor. Só tem efeito com o Resplendor ligado e o Halo do sol e da lua desligado.",
   "presentation-tweaks.option.bloom_dark_only": "Só no escuro",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Ligado: as luzes resplandecem em cavernas, à noite e em salas pouco iluminadas, mas não à luz do dia. Desligado: resplandecem do mesmo jeito em todo lugar. O sol e a lua não são afetados. Só tem efeito com o Resplendor ligado.",
   "presentation-tweaks.option.bloom_items": "Itens",
@@ -64,5 +65,7 @@
   "presentation-tweaks.option.bloom_pack_textures": "Pacotes de recursos luminosos",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Ligado: texturas luminosas adicionadas por pacotes de recursos também resplandecem: em blocos (com o Continuity), como minérios luminosos, e em criaturas (com o Entity Texture Features). Desligado: não resplandecem. Só tem efeito com o Resplendor ligado.",
   "presentation-tweaks.option.explosion_light": "Luz de explosão",
-  "presentation-tweaks.option.explosion_light.tooltip": "Ligado: uma explosão grande, como a de uma TNT ou de um Creeper, ilumina os arredores por um instante. Precisa do LambDynamicLights. Desligado: as explosões não dão luz."
+  "presentation-tweaks.option.explosion_light.tooltip": "Ligado: uma explosão grande, como a de uma TNT ou de um Creeper, ilumina os arredores por um instante. Precisa do LambDynamicLights. Desligado: as explosões não dão luz.",
+  "presentation-tweaks.option.sun_moon_halo": "Halo do sol e da lua",
+  "presentation-tweaks.option.sun_moon_halo.tooltip": "Ligado: uma luz ampla e suave ao redor do sol clareia o céu e as nuvens, e outra bem mais fraca cerca a lua. Substitui o resplendor deles. Desligado: sem halo. Desativado enquanto um pacote de sombreadores está em uso."
 }

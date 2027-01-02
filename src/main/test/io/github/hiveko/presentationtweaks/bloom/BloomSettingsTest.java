@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import io.github.hiveko.presentationtweaks.TweaksSettings;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.nio.file.Path;
@@ -30,6 +31,11 @@ class BloomSettingsTest {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
             assertTrue(BloomSettings.available());
             percentAndFilters();
+            assertTrue(BloomSettings.sunAndMoon());
+            assertFalse(BloomSettings.marksSky());
+            assertTrue(TweaksSettings.set(SkyHalo.KEY, "false"));
+            SkyHalo.reload();
+            assertTrue(BloomSettings.marksSky());
             var all = new AtomicInteger();
             var sky = new AtomicInteger();
             BloomSettings.whenEnabled(all::incrementAndGet, sky::incrementAndGet);

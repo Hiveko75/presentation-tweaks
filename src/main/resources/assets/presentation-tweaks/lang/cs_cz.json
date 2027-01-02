@@ -24,6 +24,7 @@
   "presentation-tweaks.value.high": "Vysoké",
   "presentation-tweaks.unavailable.other_mod": "Vypnuto: je nainstalován %s, který dělá totéž.",
   "presentation-tweaks.unavailable.needs_mod": "Vypnuto: vyžaduje %s.",
+  "presentation-tweaks.unavailable.not_with": "Vypnuto: nefunguje společně s %s.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Hustá mlha také",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Mraky prosvítají",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "Mlha biomu s DH",
@@ -52,7 +53,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Vzdálená světla",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Zapnuto: světla vzdálená více než asi 60 bloků se vykreslují jako malé jasné body. Vypnuto: nezáří vůbec. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.bloom_sun_moon": "Slunce a měsíc",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Zapnuto: slunce a měsíc září. Vypnuto: vykreslují se tak, jak je vykresluje hra, bez záře. Projeví se jen při zapnuté Záři.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Zapnuto: slunce a měsíc září. Vypnuto: vykreslují se tak, jak je vykresluje hra, bez záře. Projeví se jen při zapnuté Záři a vypnuté volbě Halo slunce a měsíce.",
   "presentation-tweaks.option.bloom_dark_only": "Jen ve tmě",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Zapnuto: světla září v jeskyních, v noci a ve slabě osvětlených místnostech, ale ne za denního světla. Vypnuto: září všude stejně. Slunce a měsíce se to netýká. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.bloom_items": "Předměty",
@@ -64,5 +65,7 @@
   "presentation-tweaks.option.bloom_pack_textures": "Svítící balíčky modifikací",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Zapnuto: svítící textury přidané balíčky modifikací září také: na blocích (s Continuity), například svítící rudy, a na stvořeních (s Entity Texture Features). Vypnuto: nezáří. Projeví se jen při zapnuté Záři.",
   "presentation-tweaks.option.explosion_light": "Světlo exploze",
-  "presentation-tweaks.option.explosion_light.tooltip": "Zapnuto: velká exploze, například TNT nebo creepera, na okamžik osvětlí své okolí. Vyžaduje LambDynamicLights. Vypnuto: exploze nedávají žádné světlo."
+  "presentation-tweaks.option.explosion_light.tooltip": "Zapnuto: velká exploze, například TNT nebo creepera, na okamžik osvětlí své okolí. Vyžaduje LambDynamicLights. Vypnuto: exploze nedávají žádné světlo.",
+  "presentation-tweaks.option.sun_moon_halo": "Halo slunce a měsíce",
+  "presentation-tweaks.option.sun_moon_halo.tooltip": "Zapnuto: široké, měkké světlo kolem slunce rozjasní oblohu i mraky a mnohem slabší obklopuje měsíc. Nahrazuje jejich záři. Vypnuto: žádné halo. Při použití balíčku shaderů je vypnuto."
 }

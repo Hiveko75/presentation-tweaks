@@ -24,6 +24,7 @@
   "presentation-tweaks.value.high": "Yüksek",
   "presentation-tweaks.unavailable.other_mod": "Kapalı: %s yüklü ve aynı işi yapıyor.",
   "presentation-tweaks.unavailable.needs_mod": "Kapalı: %s gerekiyor.",
+  "presentation-tweaks.unavailable.not_with": "Kapalı: %s ile birlikte çalışmaz.",
   "presentation-tweaks.sky_fade.option.thick_fog_blend": "Yoğun sis de geçer",
   "presentation-tweaks.sky_fade.option.clouds_through_fade": "Bulutlar görünür",
   "presentation-tweaks.sky_fade.option.dh_biome_fog": "DH ile biyom sisi",
@@ -52,7 +53,7 @@
   "presentation-tweaks.option.bloom_distant_lights": "Uzak ışıklar",
   "presentation-tweaks.option.bloom_distant_lights.tooltip": "Açık: yaklaşık 60 bloktan uzaktaki ışıklar küçük parlak noktalar olarak çizilir. Kapalı: hiç parlamazlar. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.bloom_sun_moon": "Güneş ve ay",
-  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Açık: güneş ve ay parlar. Kapalı: oyunun çizdiği gibi, parıltısız çizilirler. Yalnızca Parıltı açıkken etkilidir.",
+  "presentation-tweaks.option.bloom_sun_moon.tooltip": "Açık: güneş ve ay parlar. Kapalı: oyunun çizdiği gibi, parıltısız çizilirler. Yalnızca Parıltı açıkken ve Güneş ve ay halesi kapalıyken etkilidir.",
   "presentation-tweaks.option.bloom_dark_only": "Yalnızca karanlıkta",
   "presentation-tweaks.option.bloom_dark_only.tooltip": "Açık: ışıklar mağaralarda, gece ve loş odalarda parlar, gün ışığında parlamaz. Kapalı: her yerde aynı parlarlar. Güneş ve ay bundan etkilenmez. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.bloom_items": "Eşyalar",
@@ -64,5 +65,7 @@
   "presentation-tweaks.option.bloom_pack_textures": "Işıklı kaynak paketleri",
   "presentation-tweaks.option.bloom_pack_textures.tooltip": "Açık: kaynak paketlerinin eklediği ışıklı dokular da parlar: bloklarda (Continuity ile), örneğin ışıklı cevherler, ve canlılarda (Entity Texture Features ile). Kapalı: parlamazlar. Yalnızca Parıltı açıkken etkilidir.",
   "presentation-tweaks.option.explosion_light": "Patlama ışığı",
-  "presentation-tweaks.option.explosion_light.tooltip": "Açık: TNT ya da bir Creeper gibi büyük bir patlama çevresini bir an için aydınlatır. LambDynamicLights gerekir. Kapalı: patlamalar ışık vermez."
+  "presentation-tweaks.option.explosion_light.tooltip": "Açık: TNT ya da bir Creeper gibi büyük bir patlama çevresini bir an için aydınlatır. LambDynamicLights gerekir. Kapalı: patlamalar ışık vermez.",
+  "presentation-tweaks.option.sun_moon_halo": "Güneş ve ay halesi",
+  "presentation-tweaks.option.sun_moon_halo.tooltip": "Açık: güneşin çevresindeki geniş, yumuşak ışık gökyüzünü ve bulutları aydınlatır, ayın çevresinde de çok daha soluk bir ışık olur. Parıltılarının yerini alır. Kapalı: hale yoktur. Bir shader paketi kullanılırken kapalıdır."
 }
