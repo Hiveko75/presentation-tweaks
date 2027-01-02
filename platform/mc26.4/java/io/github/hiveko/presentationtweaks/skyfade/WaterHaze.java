@@ -21,20 +21,32 @@ import net.minecraft.world.level.material.FogType;
 public final class WaterHaze {
     private static final String LAYER = "com.beash.atmospherics.render.CelestialSkyLayer";
 
-    private static boolean looked;
-    private static MethodHandle drawPending;
-
     private WaterHaze() {}
+
+    /** Atmospherics' step, looked up when it is first asked for. Null when it is not there, or after a failure. */
+    private static final class Layer {
+        private static MethodHandle drawPending = find();
+
+        private static MethodHandle find() {
+            try {
+                return MethodHandles.publicLookup().findVirtual(Class.forName(LAYER),
+                        "atmospherics$drawPendingHorizonLayer", MethodType.methodType(void.class, RenderPass.class));
+            } catch (ReflectiveOperationException | LinkageError e) {
+                SkyFade.LOGGER.warn("Atmospherics' horizon haze could not be reached; it can show under water ({})", e.toString());
+                return null;
+            }
+        }
+    }
 
     /** Called right before the game draws its cover into the Overworld sky. */
     public static void beforeCover(SkyRenderer sky, RenderPass pass) {
         if (!Tweaks.skyFade() || !underWater() || !SkyFade.atmospherics() || SkyFade.shaderPack()) return;
-        MethodHandle draw = drawPending();
+        MethodHandle draw = Layer.drawPending;
         if (draw == null || !draw.type().parameterType(0).isInstance(sky)) return;
         try {
             draw.invoke(sky, pass);
         } catch (Throwable e) {
-            drawPending = null;
+            Layer.drawPending = null;
             SkyFade.LOGGER.warn("Atmospherics' horizon haze could not be drawn early; it can show under water", e);
         }
     }
@@ -42,18 +54,5 @@ public final class WaterHaze {
     /** The same question the game asks before it raises its cover. */
     private static boolean underWater() {
         return Minecraft.getInstance().gameRenderer.mainCamera().getFogType() == FogType.WATER;
-    }
-
-    private static MethodHandle drawPending() {
-        if (!looked) {
-            looked = true;
-            try {
-                drawPending = MethodHandles.publicLookup().findVirtual(Class.forName(LAYER),
-                        "atmospherics$drawPendingHorizonLayer", MethodType.methodType(void.class, RenderPass.class));
-            } catch (ReflectiveOperationException | LinkageError e) {
-                SkyFade.LOGGER.warn("Atmospherics' horizon haze could not be reached; it can show under water ({})", e.toString());
-            }
-        }
-        return drawPending;
     }
 }

@@ -48,19 +48,20 @@ final class FxaaPass {
     private int smoothSampler;
     private boolean disabledAfterFailure;
     private boolean announced;
-    /** This frame's sun and moon halo, or null. */
-    private float[] halo;
+    /** This frame's sun and moon halo, empty for none. */
+    private float[] haloValues = {};
 
-    void halo(float[] values) { halo = values; }
+    void useHalo(float[] values) { haloValues = values; }
 
     /** Hands this frame's halo to a shader that adds it; without one the shader is told so. */
     void sendHalo(ShaderInstance shader) {
-        if (halo == null) {
+        if (haloValues.length == 0) {
             shader.safeGetUniform(HALO.getFirst()).set(0F, 0F, 0F, 0F);
             return;
         }
         for (int i = 0; i < HALO.size(); i++) {
-            shader.safeGetUniform(HALO.get(i)).set(halo[4 * i], halo[4 * i + 1], halo[4 * i + 2], halo[4 * i + 3]);
+            shader.safeGetUniform(HALO.get(i)).set(haloValues[4 * i], haloValues[4 * i + 1],
+                    haloValues[4 * i + 2], haloValues[4 * i + 3]);
         }
     }
 

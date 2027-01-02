@@ -19,6 +19,6 @@ public final class HaloGame {
         float partial = camera.getPartialTickTime();
         float sun = level.getSunAngle(partial);
         return new HaloSky(sun, sun + (float) Math.PI, 1f - level.getRainLevel(partial),
-                HaloSky.moonLight(level.getMoonPhase()), camera.rotation(), camera.getPosition());
+                SkyHalo.litPart(level.getMoonPhase()), camera.rotation(), camera.getPosition());
     }
 }

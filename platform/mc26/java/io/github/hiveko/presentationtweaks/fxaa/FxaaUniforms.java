@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostChainAccessor;
 import io.github.hiveko.presentationtweaks.mixin.fxaa.PostPassAccessor;
 import net.minecraft.client.renderer.PostChain;
@@ -24,7 +23,6 @@ import org.lwjgl.system.MemoryStack;
 final class FxaaUniforms {
     private static final String FXAA_UNIFORM = "FxaaConfig";
     private static final String HALO_UNIFORM = "SkyHalo";
-    private static final float[] NO_HALO = new float[SkyHalo.FLOATS];
     private static final int WRITABLE_UNIFORM_USAGE = UniformUsage.UNIFORM | UniformUsage.COPY_DST;
     private static final Map<Object, Integer> LAST_UPLOADED_HASHES = new WeakHashMap<>();
 
@@ -36,10 +34,10 @@ final class FxaaUniforms {
         }
     }
 
-    /** The sun and moon halo of this frame; null puts the block back to none. */
+    /** The sun and moon halo of this frame; without values the block goes back to none. */
     static void halo(PostChain chain, float[] values) {
         for (PostPass pass : ((PostChainAccessor) chain).presentationTweaks$passes()) {
-            write((PostPassAccessor) pass, HALO_UNIFORM, values == null ? NO_HALO : values);
+            write((PostPassAccessor) pass, HALO_UNIFORM, values);
         }
     }
 

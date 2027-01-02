@@ -213,6 +213,8 @@ class EffectTest {
             when(scene.shown()).thenReturn(true);
             writeOutput(ordinary, result);
             writeOutput(glow, result);
+            float[] none = {};
+            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(none);
             effect.apply(renderer, Fxaa.OFF);
             verify(scene, never()).showOn(main);
             halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(values);
@@ -225,9 +227,9 @@ class EffectTest {
             assertCalls(uniforms, () -> FxaaUniforms.halo(glow, values));
             when(bloom.active()).thenReturn(false);
             // the next frame without one tells the shader so
-            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(null);
+            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(none);
             effect.apply(renderer, Fxaa.MEDIUM);
-            assertCalls(uniforms, () -> FxaaUniforms.halo(ordinary, null));
+            assertCalls(uniforms, () -> FxaaUniforms.halo(ordinary, none));
         }
         assertTrue(Fxaa.edgeThreshold(Fxaa.OFF) > 100f);
         assertTrue(Fxaa.minContrast(Fxaa.OFF) > 100f);

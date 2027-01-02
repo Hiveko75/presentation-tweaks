@@ -13,9 +13,4 @@ import org.joml.Quaternionf;
  * @param orientation the camera's turn
  * @param eye         where the camera is
  */
-public record HaloSky(float sunAngle, float moonAngle, float clear, float moonLight, Quaternionf orientation, Vec3 eye) {
-    /** The lit part of the moon for the game's eight phases, 0 the full moon and 4 the new moon. */
-    public static float moonLight(int phase) {
-        return Math.abs(Math.floorMod(phase, 8) - 4) / 4f;
-    }
-}
+public record HaloSky(float sunAngle, float moonAngle, float clear, float moonLight, Quaternionf orientation, Vec3 eye) {}

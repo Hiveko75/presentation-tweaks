@@ -39,13 +39,21 @@ public final class SkyHalo {
     /** Below this a halo cannot be seen in any picture. */
     private static final float NOTHING = 0.001f;
 
+    /** No halo in this frame. */
+    private static final float[] NONE = {};
+
     private static volatile boolean on = true;
-    private static final Matrix4f PROJECTION = new Matrix4f();
-    private static boolean projectionKnown;
-    /** A frame came without its projection, so the halo cannot be placed: the bloom keeps the sun and the moon. */
-    private static boolean unplaced;
+    private static final Frames FRAMES = new Frames();
     private static final Cover SUN = new Cover(), MOON_COVER = new Cover();
-    private static long lastTime;
+
+    /** What is kept from one frame to the next. */
+    private static final class Frames {
+        private final Matrix4f projection = new Matrix4f();
+        private boolean projectionKnown;
+        /** A frame came without its projection, so the halo cannot be placed: the bloom keeps the sun and the moon. */
+        private boolean unplaced;
+        private long lastTime;
+    }
 
     private SkyHalo() {}
 
@@ -56,29 +64,29 @@ public final class SkyHalo {
     public static boolean on() { return on; }
 
     /** Whether the halo takes the place of the sun's and the moon's bloom. */
-    public static boolean replacesBloom() { return on && !unplaced; }
+    public static boolean replacesBloom() { return on && !FRAMES.unplaced; }
 
     /** Whether this frame may have a halo at all. */
     public static boolean wanted() { return on && !ShaderPacks.inUse(); }
 
     /** The projection the world of this frame is drawn with, with the view's sway, so the halo stays on the sun. */
     public static void projection(Matrix4f used) {
-        PROJECTION.set(used);
-        projectionKnown = true;
+        FRAMES.projection.set(used);
+        FRAMES.projectionKnown = true;
     }
 
-    /** The shader's values for this frame, or null when there is no halo to draw. {@code sky}: null for no such sky. */
+    /** The shader's values for this frame, empty when there is no halo to draw. {@code sky}: null for no such sky. */
     public static float[] frame(HaloSky sky, Minecraft mc) {
-        boolean known = projectionKnown;
-        projectionKnown = false;
-        if (!on || sky == null || mc.level == null || blinded(mc) || !wanted()) return null;
-        unplaced = !known;
-        float[] values = known ? rays(PROJECTION) : null;
-        if (values == null) return null;
+        boolean known = FRAMES.projectionKnown;
+        FRAMES.projectionKnown = false;
+        if (!on || sky == null || mc.level == null || blinded(mc) || !wanted()) return NONE;
+        FRAMES.unplaced = !known;
+        float[] values = known ? rays(FRAMES.projection) : NONE;
+        if (values.length == 0) return NONE;
 
         long now = System.nanoTime();
-        float seconds = Math.min(Math.max((now - lastTime) / 1e9f, 0f), 0.25f);
-        lastTime = now;
+        float seconds = Math.min(Math.max((now - FRAMES.lastTime) / 1e9f, 0f), 0.25f);
+        FRAMES.lastTime = now;
         Vector3f sun = direction(sky.sunAngle());
         Vector3f moon = direction(sky.moonAngle());
         float sunLight = sunLight(sun.y, sky.clear());
@@ -87,7 +95,7 @@ public final class SkyHalo {
         float reach = Math.min(Math.max(mc.options.getEffectiveRenderDistance() * 16f, 64f), 512f);
         if (sunLight > 0f) sunLight *= SUN.look(sun, seconds, to -> clear(mc, sky.eye(), to, reach));
         if (moonLight > 0f) moonLight *= MOON_COVER.look(moon, seconds, to -> clear(mc, sky.eye(), to, reach));
-        if (sunLight < NOTHING && moonLight < NOTHING) return null;
+        if (sunLight < NOTHING && moonLight < NOTHING) return NONE;
 
         Quaternionf view = new Quaternionf(sky.orientation()).conjugate();
         put(values, 12, view.transform(new Vector3f(sun)), sunColour(sun.y).mul(sunLight));
@@ -108,11 +116,11 @@ public final class SkyHalo {
     /**
      * The direction a pixel looks in, as a sum the shader can make: the middle's ray, plus the pixel's place across
      * (-1 to 1) times the second, plus its place up times the third. Read from the inverse projection where it
-     * reaches infinity, which is the same for every depth range the game uses. Null without such a point.
+     * reaches infinity, which is the same for every depth range the game uses. Empty without such a point.
      */
     static float[] rays(Matrix4f projection) {
         Matrix4f inverse = new Matrix4f(projection).invert();
-        if (!inverse.isFinite() || Math.abs(inverse.m23()) < 1e-9f) return null;
+        if (!inverse.isFinite() || Math.abs(inverse.m23()) < 1e-9f) return NONE;
         float infinity = -inverse.m33() / inverse.m23();
         float[] values = new float[FLOATS];
         values[0] = inverse.m20() * infinity + inverse.m30();
@@ -145,6 +153,11 @@ public final class SkyHalo {
     /** The same for the moon, whose light also waits for the sun to be gone. */
     static float moonLight(float height, float sunHeight, float clear, float lit) {
         return step(-0.08f, 0.08f, height) * (1f - step(-0.15f, 0.10f, sunHeight)) * clamp(clear) * clamp(lit);
+    }
+
+    /** The lit part of the moon for the game's eight phases, 0 the full moon and 4 the new moon. */
+    public static float litPart(int phase) {
+        return Math.abs(Math.floorMod(phase, 8) - 4) / 4f;
     }
 
     static float step(float from, float to, float value) {

@@ -34,11 +34,11 @@ public final class FxaaCompat {
     public static void afterWorld() {
         int level = Fxaa.levelToDraw();
         Minecraft mc = Minecraft.getInstance();
-        float[] halo = worldDrawn && SkyHalo.wanted() ? SkyHalo.frame(HaloGame.sky(mc), mc) : null;
-        PASS.halo(halo);
+        float[] halo = worldDrawn && SkyHalo.wanted() ? SkyHalo.frame(HaloGame.sky(mc), mc) : new float[0];
+        PASS.useHalo(halo);
         if (worldDrawn && BLOOM.active() && BLOOM.draw(PASS, level)) return;
         BLOOM.finish();
-        if (level == Fxaa.OFF && halo == null) {
+        if (level == Fxaa.OFF && halo.length == 0) {
             if (!SkyHalo.wanted()) PASS.releasePicture();
             return;
         }

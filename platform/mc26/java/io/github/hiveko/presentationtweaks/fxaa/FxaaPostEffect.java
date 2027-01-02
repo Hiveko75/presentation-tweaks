@@ -54,8 +54,8 @@ final class FxaaPostEffect {
     private boolean announced;
     private boolean warnedAboutReplacedEffect;
     private boolean warnedAboutMarks;
-    /** This frame's sun and moon halo, or null. */
-    private float[] halo;
+    /** This frame's sun and moon halo, empty for none. */
+    private float[] halo = {};
     /** The ordinary chain did not load; the game keeps it as missing until the resources are loaded again. */
     private boolean unloadable;
 
@@ -161,7 +161,7 @@ final class FxaaPostEffect {
             }
             return;
         }
-        if ((level != Fxaa.OFF || halo != null) && !disabledAfterFailure) pass(gameRenderer, minecraft, level, Kind.ORDINARY, null);
+        if ((level != Fxaa.OFF || halo.length > 0) && !disabledAfterFailure) pass(gameRenderer, minecraft, level, Kind.ORDINARY, null);
     }
 
     private enum Kind { ORDINARY, BLOOM, CLEAN_UP }

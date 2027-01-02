@@ -6,6 +6,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 import io.github.hiveko.presentationtweaks.halo.HaloSky;
+import io.github.hiveko.presentationtweaks.halo.SkyHalo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -58,7 +59,7 @@ public final class FxaaGame extends FxaaFrame {
         var camera = level.cameraRenderState;
         if (camera == null || camera.fogType != FogType.NONE || sky.skybox != DimensionType.Skybox.OVERWORLD
                 || sky.moonPhase == null) return null;
-        return new HaloSky(sky.sunAngle, sky.moonAngle, sky.rainBrightness, HaloSky.moonLight(sky.moonPhase.index()),
+        return new HaloSky(sky.sunAngle, sky.moonAngle, sky.rainBrightness, SkyHalo.litPart(sky.moonPhase.index()),
                 camera.orientation, camera.pos);
     }
 }

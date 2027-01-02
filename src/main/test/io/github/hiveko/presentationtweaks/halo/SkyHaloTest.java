@@ -69,8 +69,8 @@ class SkyHaloTest {
                 }
             }
         }
-        assertNull(SkyHalo.rays(new Matrix4f().zero()));
-        assertNull(SkyHalo.rays(new Matrix4f()));
+        assertEquals(0, SkyHalo.rays(new Matrix4f().zero()).length);
+        assertEquals(0, SkyHalo.rays(new Matrix4f()).length);
     }
 
     @Test
@@ -84,7 +84,7 @@ class SkyHaloTest {
         assertEquals(0f, SkyHalo.moonLight(1f, -1f, 1f, 0f));
         assertEquals(0f, SkyHalo.moonLight(-0.2f, 0.2f, 1f, 1f));
         float[] phases = {1f, 0.75f, 0.5f, 0.25f, 0f, 0.25f, 0.5f, 0.75f};
-        for (int phase = 0; phase < 8; phase++) assertEquals(phases[phase], HaloSky.moonLight(phase));
+        for (int phase = 0; phase < 8; phase++) assertEquals(phases[phase], SkyHalo.litPart(phase));
         // the sun is warmer while it is low
         var low = SkyHalo.sunColour(0f);
         var high = SkyHalo.sunColour(1f);
@@ -131,7 +131,7 @@ class SkyHaloTest {
             assertTrue(SkyHalo.on());
             var noon = sky(0f, HALF);
             // without the hook's projection there is nothing to place it with, and the bloom keeps the sun
-            assertNull(SkyHalo.frame(noon, mc));
+            assertEquals(0, SkyHalo.frame(noon, mc).length);
             assertFalse(SkyHalo.replacesBloom());
 
             float[] values = settle(noon, mc, projection);
@@ -153,32 +153,32 @@ class SkyHaloTest {
             assertArrayEquals(new float[] {0f, 0f, -1f}, new float[] {morning[12], morning[13], morning[14]}, 1e-5f);
 
             SkyHalo.projection(projection);
-            assertNull(SkyHalo.frame(null, mc));
+            assertEquals(0, SkyHalo.frame(null, mc).length);
             SkyHalo.projection(projection);
-            assertNull(SkyHalo.frame(new HaloSky(0f, HALF, 0f, 1f, new Quaternionf(), Vec3.ZERO), mc));
+            assertEquals(0, SkyHalo.frame(new HaloSky(0f, HALF, 0f, 1f, new Quaternionf(), Vec3.ZERO), mc).length);
             when(hit.getType()).thenReturn(HitResult.Type.BLOCK);
-            assertNull(settle(noon, mc, projection));
+            assertEquals(0, settle(noon, mc, projection).length);
             when(hit.getType()).thenReturn(HitResult.Type.MISS);
 
             var player = mock(LocalPlayer.class);
             when(mc.getCameraEntity()).thenReturn(player);
-            assertNotNull(settle(noon, mc, projection));
+            assertEquals(SkyHalo.FLOATS, settle(noon, mc, projection).length);
             for (var effect : List.of(MobEffects.BLINDNESS, MobEffects.DARKNESS)) {
                 when(player.hasEffect(effect)).thenReturn(true);
                 SkyHalo.projection(projection);
-                assertNull(SkyHalo.frame(noon, mc));
+                assertEquals(0, SkyHalo.frame(noon, mc).length);
                 when(player.hasEffect(effect)).thenReturn(false);
             }
             packs.when(ShaderPacks::inUse).thenReturn(true);
             SkyHalo.projection(projection);
-            assertNull(SkyHalo.frame(noon, mc));
+            assertEquals(0, SkyHalo.frame(noon, mc).length);
             assertFalse(SkyHalo.wanted());
             packs.when(ShaderPacks::inUse).thenReturn(false);
 
             settings.when(() -> TweaksSettings.get(SkyHalo.KEY, "true")).thenReturn(" FALSE ");
             SkyHalo.reload();
             SkyHalo.projection(projection);
-            assertNull(SkyHalo.frame(noon, mc));
+            assertEquals(0, SkyHalo.frame(noon, mc).length);
             assertFalse(SkyHalo.replacesBloom());
             settings.when(() -> TweaksSettings.get(SkyHalo.KEY, "true")).thenReturn("true");
             SkyHalo.reload();
@@ -223,7 +223,7 @@ class SkyHaloTest {
 
     /** Frames until the fade has settled; they take no time of their own, so the clock is waited for. */
     private static float[] settle(HaloSky sky, Minecraft mc, Matrix4f projection) {
-        float[] values = null;
+        float[] values = {};
         for (int i = 0; i < 12; i++) {
             try {
                 Thread.sleep(100);

@@ -73,6 +73,7 @@ class LegacyFxaaTest {
         try (var shader = mockStatic(Fxaa.class); var created = mockConstruction(FxaaPass.class);
              var glow = mockConstruction(BloomPass.class); var halo = mockStatic(SkyHalo.class);
              var sky = mockStatic(HaloGame.class); var game = mockStatic(Minecraft.class)) {
+            halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(new float[0]);
             FxaaCompat.beginFrame();
             var pass = created.constructed().getFirst();
             shader.when(Fxaa::levelToDraw).thenReturn(Fxaa.HIGH);
@@ -118,7 +119,7 @@ class LegacyFxaaTest {
             halo.when(() -> SkyHalo.frame(any(), any())).thenReturn(values);
             FxaaCompat.worldDrawn();
             FxaaCompat.afterWorld();
-            verify(pass).halo(values);
+            verify(pass).useHalo(values);
             verify(pass).draw(Fxaa.OFF);
             FxaaCompat.close();
             verify(pass).close();
